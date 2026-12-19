@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Course 8 · Security &amp; Governance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+  :root{
+    --ground:#F4F7F9;--surface:#FFFFFF;--surface-2:#EDF2F5;--ink:#101A20;--ink-2:#3D515D;--ink-3:#6B808C;
+    --rule:#D3DEE4;--rule-soft:#E4ECF0;--accent:#0E7C86;--accent-soft:#DCEFF0;--on-accent:#FFFFFF;
+    --warn:#9A5B00;--warn-soft:#F8EBD5;--bad:#A33427;--bad-soft:#F8E3E0;--good:#1F6B45;--good-soft:#DEEEE4;
+    --f-display:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--f-body:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;
+    --wide:54rem;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;
+    --rule:#2A3B44;--rule-soft:#1E2C33;--accent:#46B8C0;--accent-soft:#12333A;--on-accent:#06191D;
+    --warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;}}
+  :root[data-theme="dark"]{
+    --ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;
+    --rule:#2A3B44;--rule-soft:#1E2C33;--accent:#46B8C0;--accent-soft:#12333A;--on-accent:#06191D;
+    --warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .page{max-width:var(--wide);margin:0 auto;padding:3rem 1.5rem 6rem;display:flex;flex-direction:column;gap:2.4rem}
+  a{color:var(--accent);text-underline-offset:2px}
+  p,ul,ol{max-width:40rem}
+  .back{font-family:var(--f-display);font-size:.8rem;color:var(--ink-3);text-decoration:none}
+  .eyebrow{font-family:var(--f-display);font-size:.6875rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  h1{font-family:var(--f-display);font-size:clamp(1.9rem,5vw,2.6rem);font-weight:600;letter-spacing:-.025em;line-height:1.08;margin:.4rem 0 0}
+  .standfirst{font-size:1.15rem;color:var(--ink-2);max-width:38rem;margin:.9rem 0 0}
+  .spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+  .spec div{background:var(--surface);padding:.7rem .85rem}
+  .spec dt{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .spec dd{margin:.2rem 0 0;font-family:var(--f-mono);font-size:.8rem;color:var(--ink)}
+  h2{font-family:var(--f-display);font-size:1.4rem;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.2}
+  h3{font-family:var(--f-display);font-size:1.02rem;font-weight:600;margin:.4rem 0 0}
+  section{display:flex;flex-direction:column;gap:.9rem;border-top:1px solid var(--rule);padding-top:1.3rem}
+  .tnum{font-family:var(--f-mono);font-size:.75rem;color:var(--accent)}
+  .runsheet,table.data{border-collapse:collapse;width:100%;font-family:var(--f-display);font-size:.9rem}
+  .runsheet th,.runsheet td,table.data th,table.data td{border-bottom:1px solid var(--rule);padding:.5rem .6rem;text-align:left;vertical-align:top}
+  .runsheet th,table.data th{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+  .runsheet td:first-child{font-family:var(--f-mono);color:var(--accent);white-space:nowrap}
+  code{font-family:var(--f-mono);font-size:.86em;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .3em}
+  pre{font-family:var(--f-mono);font-size:.8rem;line-height:1.55;background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:4px;padding:1rem 1.1rem;overflow:auto;max-width:none}
+  pre .c{color:var(--ink-3)} pre .p{color:var(--accent)}
+  .callout{border:1px solid var(--rule);border-left:3px solid var(--ink-3);background:var(--surface);border-radius:4px;padding:.9rem 1.1rem;max-width:40rem}
+  .callout.good{border-left-color:var(--good);background:var(--good-soft)}
+  .callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .callout.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+  .callout.demo{border-left-color:var(--accent);background:var(--accent-soft)}
+  .callout .lbl{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:.3rem}
+  svg.diagram{width:100%;max-width:42rem;height:auto;display:block;margin:.2rem 0}
+  .diagram text{fill:var(--ink);font-family:var(--f-display)} .diagram .t{font-size:12.5px;font-weight:600} .diagram .s{font-size:10px;fill:var(--ink-3)} .diagram .mono{font-family:var(--f-mono);font-size:10px;fill:var(--ink-3)}
+  .diagram rect{rx:8} .d-accent rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5} .d-plain rect{fill:var(--surface);stroke:var(--rule);stroke-width:1.5}
+  .d-warn rect{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5} .d-good rect{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5} .d-surf rect{fill:var(--surface-2);stroke:var(--rule);stroke-width:1.5}
+  .diagram .arrow{stroke:var(--ink-3);stroke-width:1.5;fill:none}
+  .pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.6rem}
+  .pillar{border:1px solid var(--rule);border-top:3px solid var(--accent);border-radius:6px;background:var(--surface);padding:.7rem .8rem;font-family:var(--f-display);font-size:.85rem}
+  .pillar b{display:block;font-size:.95rem}
+  .themebtn{position:fixed;top:1rem;right:1rem;font-family:var(--f-display);font-size:.75rem;background:var(--surface);color:var(--ink-2);border:1px solid var(--rule);border-radius:6px;padding:.4rem .7rem;cursor:pointer}
+  .foot{color:var(--ink-3);font-size:.8rem;font-family:var(--f-display);border-top:1px solid var(--rule);padding-top:1rem}
+  @media print{.themebtn{display:none} pre,section,svg{break-inside:avoid}}
+  .tnum .mode{display:inline-block;margin-left:.5rem;font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;border:1px solid currentColor;border-radius:3px;padding:.05rem .35rem;vertical-align:1px}
+  .tw{overflow-x:auto;max-width:100%}
+  .codewrap{position:relative;max-width:none}
+  .copy{position:absolute;top:.45rem;right:.45rem;font-family:var(--f-display);font-size:.68rem;border:1px solid var(--rule);background:var(--surface-2);color:var(--ink-2);border-radius:4px;padding:.15rem .5rem;cursor:pointer;opacity:.75}
+  .copy:hover{opacity:1;border-color:var(--accent)}
+  .callout.try{border-left-color:var(--accent);background:var(--accent-soft)}
+  details{border:1px solid var(--rule);border-radius:6px;background:var(--surface);padding:.6rem .9rem;max-width:44rem}
+  details summary{font-family:var(--f-display);font-weight:600;font-size:.92rem;cursor:pointer}
+  details[open] summary{margin-bottom:.5rem}
+  .path{display:inline-flex;flex-wrap:wrap;align-items:center;row-gap:.3rem;font-family:var(--f-display);font-size:.8rem;line-height:1.3}
+  .path b{font-weight:500;background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;padding:.08rem .45rem;position:relative}
+  .path b+b{margin-left:1.05rem}
+  .path b+b::before{content:"\203A";position:absolute;left:-.8rem;top:.02rem;color:var(--ink-3);font-weight:600}
+  .twocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem}
+  svg.diagram{width:100%;max-width:46rem;height:auto;display:block;margin:.2rem 0;overflow:visible}
+  .diagram .zt{font-size:9.5px;font-weight:600;letter-spacing:.1em;fill:var(--ink-3)}
+  .diagram .lbl{font-family:var(--f-mono);font-size:9.5px;fill:var(--ink-2)}
+  .d-bad rect{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+  .diagram rect.zone{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:5 4}
+  .diagram rect.zone.acc{stroke:var(--accent)}
+  .diagram .arrow.acc{stroke:var(--accent)} .diagram .arrow.good{stroke:var(--good)} .diagram .arrow.bad{stroke:var(--bad)}
+  .diagram .flow{stroke-dasharray:6 5;animation:flow 1.1s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-22}}
+  .diagram .x{stroke:var(--bad);stroke-width:2.5;fill:none;stroke-linecap:round}
+  .stepper{display:flex;flex-direction:column;gap:.7rem;max-width:46rem}
+  .stepper [data-on]{transition:opacity .3s}
+  .stepper.js [data-on].off{opacity:.14}
+  .stepper.js .alt.off{opacity:0}
+  .stepper.js ol.steps{display:none}
+  .stepper .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;font-family:var(--f-display);font-size:.8rem;color:var(--ink-3)}
+  .stepper .cnt{min-width:6.5rem;text-align:center;font-family:var(--f-mono);font-size:.75rem}
+  .stepper .narr{border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--surface);border-radius:4px;padding:.75rem 1rem;min-height:3.6rem;font-size:.98rem}
+  .stepper .narr .sn{display:inline-block;font-family:var(--f-mono);font-size:.72rem;color:var(--on-accent);background:var(--accent);border-radius:999px;min-width:1.4rem;text-align:center;padding:.05rem .4rem;margin-right:.5rem;vertical-align:1px}
+  .btn{font-family:var(--f-display);font-size:.78rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.35rem .7rem;cursor:pointer;line-height:1.3}
+  .btn:hover{border-color:var(--accent)} .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .quiz{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;max-width:44rem;display:flex;flex-direction:column;gap:.6rem}
+  .quiz .q{font-family:var(--f-display);font-weight:600;margin:0;font-size:.98rem}
+  .quiz .opts{display:flex;flex-direction:column;gap:.4rem}
+  .quiz .opts button{text-align:left;font-family:var(--f-body);font-size:.95rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.5rem .75rem;cursor:pointer;line-height:1.4}
+  .quiz .opts button:hover{border-color:var(--accent)}
+  .quiz .opts button.right{border-color:var(--good);background:var(--good-soft)}
+  .quiz .opts button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .quiz .opts button.right::after{content:"  \2713";color:var(--good);font-weight:600}
+  .quiz .opts button.wrong::after{content:"  \2717";color:var(--bad);font-weight:600}
+  .quiz .why{display:none;margin:0;color:var(--ink-2);font-size:.95rem;border-top:1px dashed var(--rule);padding-top:.5rem}
+  .quiz.done .why{display:block}
+  .score{font-family:var(--f-mono);font-size:.8rem;color:var(--ink-3);margin:0}
+  .progress{position:relative;height:1.4rem;border:1px solid var(--rule);border-radius:999px;background:var(--surface);overflow:hidden;max-width:44rem}
+  .progress .fill{position:absolute;inset:0 auto 0 0;background:var(--good-soft);border-right:2px solid var(--good);transition:width .3s}
+  .progress span{position:relative;font-family:var(--f-mono);font-size:.72rem;color:var(--ink-2);padding-left:.7rem;line-height:1.35rem}
+  ul.checklist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.3rem;max-width:46rem}
+  ul.checklist li{border:1px solid var(--rule-soft);border-radius:6px;background:var(--surface);padding:.45rem .7rem}
+  ul.checklist label{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer;font-size:.95rem}
+  ul.checklist input{margin-top:.3rem;accent-color:var(--good);width:1rem;height:1rem;flex:none}
+  ul.checklist li:has(input:checked){background:var(--good-soft);border-color:var(--good)}
+  ul.checklist .cat{font-family:var(--f-display);font-size:.62rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-right:.35rem}
+  .widget{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.7rem;max-width:46rem;font-family:var(--f-display);font-size:.9rem}
+  .widget label{font-size:.8rem;color:var(--ink-2)}
+  .widget input[type=range]{accent-color:var(--accent);width:100%}
+  .widget select,.widget input[type=text],.widget input[type=number]{font-family:var(--f-mono);font-size:.85rem;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:.3rem .5rem}
+  .widget .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+  .widget .out{font-family:var(--f-mono);font-size:.82rem;background:var(--surface-2);border-radius:4px;padding:.6rem .75rem;white-space:pre-wrap}
+  .pill{display:inline-block;font-family:var(--f-mono);font-size:.72rem;border-radius:999px;padding:.08rem .5rem;border:1px solid var(--rule)}
+  .pill.ok{color:var(--good);border-color:var(--good);background:var(--good-soft)}
+  .pill.no{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+  .pill.mid{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+  figure.shot{margin:.2rem 0;max-width:46rem;display:flex;flex-direction:column;gap:.45rem}
+  figure.shot figcaption{font-family:var(--f-display);font-size:.82rem;color:var(--ink-2);line-height:1.9}
+  figure.shot figcaption .path{margin-right:.45rem;vertical-align:1px}
+  .shot-box{position:relative;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .shot-box img{display:none;width:100%;height:auto;cursor:zoom-in}
+  figure.shot.has .shot-box img{display:block}
+  .shot-ph{display:none}
+  figure.shot.loading .shot-box{min-height:4rem}
+  figure.shot.missing .shot-box{border:0;background:transparent}
+  figure.shot.missing .shot-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:10.5rem;padding:1rem;text-align:center;border:2px dashed var(--rule);border-radius:6px;background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--surface-2) 14px 28px);cursor:copy;font-family:var(--f-display)}
+  .shot-ph:focus{outline:none}
+  figure.shot.armed .shot-ph{border-color:var(--accent);background:var(--accent-soft)}
+  .shot-ph .ph-i{width:2.1rem;height:1.6rem;border:2px solid var(--ink-3);border-radius:5px;position:relative}
+  .shot-ph .ph-i::after{content:"";position:absolute;left:50%;top:50%;width:.6rem;height:.6rem;margin:-.3rem 0 0 -.3rem;border:2px solid var(--ink-3);border-radius:50%}
+  .shot-ph .ph-t{font-weight:600;font-size:.85rem;color:var(--ink-2)}
+  .shot-ph .ph-f{font-size:.72rem}
+  .shot-ph .ph-h{font-size:.72rem;color:var(--ink-3);opacity:0;transition:opacity .2s}
+  figure.shot.missing .shot-ph:hover .ph-h,figure.shot.armed .shot-ph .ph-h{opacity:1}
+  .shot-tools{display:none;gap:.4rem;flex-wrap:wrap;align-items:center}
+  figure.shot.pasted .shot-tools{display:flex}
+  .shot-tools .note{font-family:var(--f-display);font-size:.72rem;color:var(--warn)}
+  .lb{position:fixed;inset:0;background:rgba(5,10,14,.86);display:flex;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:1rem}
+  .lb img{max-width:96vw;max-height:94vh;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .kbd{font-family:var(--f-mono);font-size:.78em;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:.02em .35em;background:var(--surface)}
+  .codewrap pre{margin:0}
+  .foot .own{display:block;margin-bottom:.4rem;color:var(--ink-2)}
+  @media (prefers-reduced-motion:reduce){.diagram .flow{animation:none}}
+  @media print{.copy,.stepper .ctl,.shot-tools{display:none!important}.stepper.js ol.steps{display:block}.stepper.js [data-on].off{opacity:1}.stepper.js .alt.off{opacity:0}.stepper .narr{display:none}.quiz .why{display:block}figure.shot.missing .shot-ph{min-height:5rem}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <marker id="aha" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--accent)"/></marker>
+  <marker id="ahg" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--good)"/></marker>
+  <marker id="ahb" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--bad)"/></marker>
+</defs></svg>
+<button class="themebtn" id="themeBtn">◐ Theme</button>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ink-3)"/></marker>
+</defs></svg>
+<div class="page">
+
+  <header style="display:flex;flex-direction:column;gap:.2rem">
+    <a class="back" href="../index.html">← Azure from Scratch</a>
+    <div class="eyebrow">Part VIII · Secure &amp; govern · Course 8</div>
+    <h1>Security &amp; governance</h1>
+    <p class="standfirst">The capstone of the core series: defence in depth pulling Courses 1–7 together, Azure Policy as automatic guard rails,
+      landing zones, and the Well-Architected lens to judge any design.</p>
+  </header>
+
+  <dl class="spec">
+    <div><dt>Duration</dt><dd>30 min</dd></div>
+    <div><dt>Audience</dt><dd>whole team</dd></div>
+    <div><dt>Prereq</dt><dd>Courses 1–7</dd></div>
+    <div><dt>You'll show</dt><dd>Policy + Defender</dd></div>
+    <div><dt>Outcome</dt><dd>a guard-rail policy</dd></div>
+  </dl>
+
+  <section>
+    <div class="tnum">RUN SHEET</div>
+    <h2>Thirty minutes, blocked out</h2>
+    <table class="runsheet">
+      <tr><th>Time</th><th>Block</th><th>Goal</th></tr>
+      <tr><td>0–3</td><td>Security is layers, not a product</td><td>Defence in depth recap.</td></tr>
+      <tr><td>3–10</td><td>The layers, course by course</td><td>Identity · network · secrets · data.</td></tr>
+      <tr><td>10–18</td><td>Azure Policy (live)</td><td>Audit/deny/auto-fix as guard rails.</td></tr>
+      <tr><td>18–24</td><td>Governance &amp; landing zones</td><td>Management groups, tags, PIM, Defender.</td></tr>
+      <tr><td>24–29</td><td>Well-Architected lens</td><td>Five pillars to judge any design.</td></tr>
+      <tr><td>29–30</td><td>Recap &amp; next steps</td><td>Our standards, written down.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <div class="tnum">0–3 MIN</div>
+    <h2>Security is layers, not a product you buy</h2>
+    <p>There is no "turn on security" button. It's <b>defence in depth</b>: several independent layers, so one failure isn't a
+      breach. We've already built most of them in Courses 1–7 — this course names the layers, then adds the piece that keeps
+      them in place automatically (<b>Policy</b>) and the lens to judge the whole thing (<b>Well-Architected</b>).</p>
+    <div class="callout demo"><span class="lbl">The big idea</span> "Everything we've learned has been quietly building a
+      security posture. Today we see the layers as one picture and make them stick."</div>
+  </section>
+
+  <section>
+    <div class="tnum">3–10 MIN</div>
+    <h2>The layers — a recap you've earned</h2>
+    <svg class="diagram" viewBox="0 0 720 230" role="img" aria-label="Defence in depth layers">
+      <g class="d-plain"><rect x="30" y="15" width="660" height="200"/></g><text class="s" x="44" y="35">GOVERNANCE · Policy · tags · management groups (this course)</text>
+      <g class="d-warn"><rect x="70" y="45" width="580" height="150"/></g><text class="s" x="84" y="65">IDENTITY · Entra, RBAC, managed identity (Course 2)</text>
+      <g class="d-accent"><rect x="110" y="75" width="500" height="112"/></g><text class="s" x="124" y="95">NETWORK · VNet, NSG, Private Endpoints (Course 3)</text>
+      <g class="d-surf"><rect x="150" y="105" width="420" height="74"/></g><text class="s" x="164" y="125">SECRETS · Key Vault, no stored secrets (Courses 2 &amp; 5)</text>
+      <g class="d-good"><rect x="190" y="132" width="340" height="40"/></g><text class="t" x="360" y="157" text-anchor="middle">DATA · encryption, RBAC data roles, backups (Course 5)</text>
+    </svg>
+    <table class="data">
+      <tr><th>Layer</th><th>Our control</th><th>From</th></tr>
+      <tr><td>Identity</td><td>RBAC least-privilege, managed identity, MFA/Conditional Access</td><td>Course 2</td></tr>
+      <tr><td>Network</td><td>Private Endpoints, NSGs, WAF front door</td><td>Course 3</td></tr>
+      <tr><td>Secrets</td><td>Key Vault + MI, no secrets in git/config</td><td>Courses 2, 5</td></tr>
+      <tr><td>Data</td><td>encryption at rest/in transit, data-plane RBAC, backups</td><td>Course 5</td></tr>
+      <tr><td>Governance</td><td>Policy, tags, management groups, Defender</td><td>this course</td></tr>
+    </table>
+  </section>
+
+<section>
+  <div class="tnum">STEP BY STEP <span class="mode">INTERACTIVE</span></div>
+  <h2>Defence in depth: one attacker, five walls</h2>
+  <p>Layers only matter if each one holds <em>on its own</em>. Follow one attacker who keeps trying a new way in, and assume
+    each time that the wall before had a gap. Click <b>Next</b> to walk it.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 282" role="img" aria-label="Defence in depth: an attacker is stopped in turn by network rules, disabled keys, MFA, least privilege with PIM, and Defender for Cloud detection before reaching prod data">
+      <g class="d-bad"><rect x="14" y="118" width="84" height="64"/></g>
+      <text class="t" x="56" y="144" text-anchor="middle">Attacker</text>
+      <text class="s" x="56" y="161" text-anchor="middle">internet</text>
+
+      <g data-on="1 2">
+        <g class="d-accent"><rect x="116" y="24" width="88" height="202"/></g>
+        <text class="t" x="160" y="50" text-anchor="middle">Network</text>
+        <text class="s" x="160" y="67" text-anchor="middle">no public</text>
+        <text class="s" x="160" y="83" text-anchor="middle">access</text>
+        <text class="mono" x="160" y="214" text-anchor="middle">wall 1</text>
+      </g>
+      <g data-on="1 3">
+        <g class="d-accent"><rect x="215" y="24" width="88" height="202"/></g>
+        <text class="t" x="259" y="50" text-anchor="middle">Keys off</text>
+        <text class="s" x="259" y="67" text-anchor="middle">Entra auth</text>
+        <text class="s" x="259" y="83" text-anchor="middle">only</text>
+        <text class="mono" x="259" y="214" text-anchor="middle">wall 2</text>
+      </g>
+      <g data-on="1 4">
+        <g class="d-accent"><rect x="314" y="24" width="88" height="202"/></g>
+        <text class="t" x="358" y="50" text-anchor="middle">MFA</text>
+        <text class="s" x="358" y="67" text-anchor="middle">Conditional</text>
+        <text class="s" x="358" y="83" text-anchor="middle">Access</text>
+        <text class="mono" x="358" y="214" text-anchor="middle">wall 3</text>
+      </g>
+      <g data-on="1 5">
+        <g class="d-accent"><rect x="413" y="24" width="88" height="202"/></g>
+        <text class="t" x="457" y="50" text-anchor="middle">RBAC + PIM</text>
+        <text class="s" x="457" y="67" text-anchor="middle">dev RG only,</text>
+        <text class="s" x="457" y="83" text-anchor="middle">prod via PIM</text>
+        <text class="mono" x="457" y="214" text-anchor="middle">wall 4</text>
+      </g>
+      <g data-on="1 6">
+        <g class="d-accent"><rect x="512" y="24" width="88" height="202"/></g>
+        <text class="t" x="556" y="50" text-anchor="middle">Detect</text>
+        <text class="s" x="556" y="67" text-anchor="middle">Defender</text>
+        <text class="s" x="556" y="83" text-anchor="middle">for Cloud</text>
+        <text class="mono" x="556" y="214" text-anchor="middle">wall 5</text>
+      </g>
+
+      <g class="d-good"><rect x="618" y="110" width="88" height="80"/></g>
+      <text class="t" x="662" y="136" text-anchor="middle">Prod data</text>
+      <text class="s" x="662" y="153" text-anchor="middle">storage</text>
+      <text class="s" x="662" y="170" text-anchor="middle">and SQL</text>
+
+      <g class="alt" data-on="2"><path class="arrow bad flow" d="M98 150 H148" marker-end="url(#ahb)"/><path class="x" d="M154 144 L166 156"/><path class="x" d="M166 144 L154 156"/></g>
+      <g class="alt" data-on="3"><path class="arrow bad flow" d="M98 150 H247" marker-end="url(#ahb)"/><path class="x" d="M253 144 L265 156"/><path class="x" d="M265 144 L253 156"/></g>
+      <g class="alt" data-on="4"><path class="arrow bad flow" d="M98 150 H346" marker-end="url(#ahb)"/><path class="x" d="M352 144 L364 156"/><path class="x" d="M364 144 L352 156"/></g>
+      <g class="alt" data-on="5"><path class="arrow bad flow" d="M98 150 H445" marker-end="url(#ahb)"/><path class="x" d="M451 144 L463 156"/><path class="x" d="M463 144 L451 156"/></g>
+      <g class="alt" data-on="6"><path class="arrow bad flow" d="M98 150 H544" marker-end="url(#ahb)"/><path class="x" d="M550 144 L562 156"/><path class="x" d="M562 144 L550 156"/></g>
+
+      <text class="lbl alt" x="14" y="252" data-on="1">recon: stplatformprod.blob.core.windows.net is a public DNS name</text>
+      <text class="lbl alt" x="14" y="252" data-on="2">attempt: connect from the internet → refused by the network</text>
+      <text class="lbl alt" x="14" y="252" data-on="3">attempt: an old storage key from a leaked config → rejected</text>
+      <text class="lbl alt" x="14" y="252" data-on="4">attempt: a phished password → stopped at the MFA prompt</text>
+      <text class="lbl alt" x="14" y="252" data-on="5">attempt: a hijacked developer session → reaches dev, not prod</text>
+      <text class="lbl alt" x="14" y="252" data-on="6">anything unusual → a Defender for Cloud alert to the team</text>
+      <text class="mono" x="14" y="270">each attempt assumes the walls before it had a gap</text>
+    </svg>
+    <ol class="steps">
+      <li><b>The attacker starts with a name.</b> Storage and SQL endpoints such as
+        <code>stplatformprod.blob.core.windows.net</code> are public DNS names, so finding one is easy. Defence in depth assumes
+        the attacker will, and stacks independent walls so that no single mistake becomes a breach.</li>
+      <li><b>Wall 1, network.</b> Public network access is disabled and the data is reachable only through a private endpoint
+        inside the VNet. A connection from the internet is refused before any credential is even looked at.</li>
+      <li><b>Wall 2, no keys.</b> Suppose someone re-enabled public access by mistake, and the attacker holds an old storage key
+        from a leaked config file. Shared key access is disabled and SQL uses Microsoft Entra-only authentication, so keys and
+        SQL passwords simply don't work.</li>
+      <li><b>Wall 3, identity.</b> So the attacker phishes a developer's password instead. A Conditional Access policy requires
+        MFA for that sign-in, and a password alone gets no token.</li>
+      <li><b>Wall 4, least privilege.</b> Say the developer's signed-in session is stolen anyway. That identity has Contributor on
+        <code>rg-platform-dev</code> only. Nothing on prod is standing: Owner on prod is a PIM-eligible role that has to be
+        activated, with MFA and, if configured, approval, for a limited time. The damage stops at dev.</li>
+      <li><b>Wall 5, detection.</b> Whatever gets through behaves unusually: a sign-in from a new country, access from a
+        suspicious IP, an unusual amount of data read. With the Defender plans for Storage and SQL turned on, Defender for Cloud
+        raises a security alert so a person can respond. Detection doesn't block; it shortens the time an attacker has.</li>
+    </ol>
+  </div>
+  <figure class="shot" data-src="screenshots/01-defender-recommendations.png"><figcaption><span class="path"><b>Microsoft Defender for Cloud</b><b>Recommendations</b></span> the open recommendations, for example storage accounts that still allow public network access or shared key access, with the secure score on the overview</figcaption></figure>
+</section>
+
+
+  <section>
+    <div class="tnum">10–18 MIN</div>
+    <h2>Azure Policy — guard rails that enforce themselves</h2>
+    <p>RBAC says <em>who can</em> act; <b>Policy</b> says <em>what is allowed to exist</em>. A policy evaluates resources and
+      applies an <b>effect</b>. Assign it high in the tree (management group / subscription) and it rolls down to everything.</p>
+    <svg class="diagram" viewBox="0 0 720 150" role="img" aria-label="Azure Policy effects">
+      <g class="d-plain"><rect x="20" y="50" width="200" height="50"/></g><text class="t" x="120" y="72" text-anchor="middle">Create/change a resource</text><text class="s" x="120" y="88" text-anchor="middle">e.g. a storage account</text>
+      <g class="d-surf"><rect x="270" y="50" width="150" height="50"/></g><text class="t" x="345" y="79" text-anchor="middle">Policy evaluates</text>
+      <g class="d-good"><rect x="470" y="10" width="230" height="38"/></g><text class="t" x="585" y="34" text-anchor="middle">Audit — allow, flag non-compliant</text>
+      <g class="d-warn"><rect x="470" y="56" width="230" height="38"/></g><text class="t" x="585" y="80" text-anchor="middle">Deny — block if non-compliant</text>
+      <g class="d-accent"><rect x="470" y="102" width="230" height="38"/></g><text class="t" x="585" y="120" text-anchor="middle">DeployIfNotExists — auto-remediate</text>
+      <path class="arrow" d="M220 75 H270" marker-end="url(#ah)"/><path class="arrow" d="M420 70 L470 29" marker-end="url(#ah)"/><path class="arrow" d="M420 75 H470" marker-end="url(#ah)"/><path class="arrow" d="M420 80 L470 121" marker-end="url(#ah)"/>
+    </svg>
+    <ul>
+      <li><b>Audit</b> to learn the estate, then tighten to <b>Deny</b> once clean.</li>
+      <li><b>DeployIfNotExists / Modify</b> auto-fix (e.g. turn on diagnostics, add a tag).</li>
+      <li>Group related policies into an <b>initiative</b> (e.g. a security baseline) and assign once.</li>
+    </ul>
+<pre><span class="c"># example: deny storage accounts that allow public blob access (a built-in policy)</span>
+az policy assignment create --name deny-public-blob \
+  --scope "/subscriptions/<span class="p">&lt;sub-id&gt;</span>" \
+  --policy "<span class="p">&lt;built-in-policy-definition-id&gt;</span>" \
+  --params '{"effect": {"value": "Deny"}}'          <span class="c"># this built-in defaults to Audit</span>
+az policy state summarize --subscription <span class="p">&lt;sub-id&gt;</span>   <span class="c"># compliance overview</span></pre>
+    <div class="callout demo"><span class="lbl">Try it</span> Assign a "require tag <code>owner</code> on resource groups"
+      or "deny public blob" policy, then try to create a non-compliant resource and watch it be blocked or flagged. Guard rails
+      you can see working land the concept.</div>
+  </section>
+
+<section>
+  <div class="tnum">STEP BY STEP <span class="mode">INTERACTIVE</span></div>
+  <h2>What Azure Policy does with one request</h2>
+  <p>Policy isn't a scanner that tidies up later: for Deny, Audit and Modify it sits <em>inside</em> the request path, after
+    RBAC and before the resource exists. Click <b>Next</b> to follow one storage account request.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 296" role="img" aria-label="Azure Policy at request time: request to Resource Manager, RBAC check, policy engine evaluates assignments at management group, subscription and resource group, then Deny, Audit, Modify or DeployIfNotExists">
+      <g class="d-plain"><rect x="14" y="20" width="184" height="82"/></g>
+      <text class="t" x="106" y="46" text-anchor="middle">PUT storage account</text>
+      <text class="mono" x="106" y="63" text-anchor="middle">stplatformdev</text>
+      <text class="mono alt" x="106" y="80" text-anchor="middle" data-on="1 2 3 4 5">allowBlobPublicAccess: true</text>
+      <text class="mono alt" x="106" y="80" text-anchor="middle" data-on="6 7">allowBlobPublicAccess: false</text>
+      <path class="arrow acc flow" d="M198 61 H230" marker-end="url(#aha)" data-on="1 2"/>
+      <g class="d-surf"><rect x="232" y="20" width="196" height="82"/></g>
+      <text class="t" x="330" y="46" text-anchor="middle">Azure Resource Manager</text>
+      <text class="s" x="330" y="63" text-anchor="middle">1 · authenticate the caller</text>
+      <text class="s" x="330" y="80" text-anchor="middle">2 · RBAC: may they write?</text>
+      <path class="arrow acc flow" d="M428 61 H460" marker-end="url(#aha)" data-on="3"/>
+      <g class="d-accent"><rect x="462" y="20" width="244" height="82"/></g>
+      <text class="t" x="584" y="46" text-anchor="middle">Policy engine</text>
+      <text class="s" x="584" y="63" text-anchor="middle">3 · collect assignments in scope</text>
+      <text class="s" x="584" y="80" text-anchor="middle">4 · apply each effect</text>
+
+      <text class="zt" x="14" y="124">ASSIGNMENTS COVERING THIS RESOURCE</text>
+      <g data-on="3">
+        <g class="d-plain"><rect x="14" y="132" width="414" height="26"/></g>
+        <text class="mono" x="221" y="149" text-anchor="middle">management group · allowed locations · Deny</text>
+      </g>
+      <g data-on="3 4 5">
+        <g class="d-plain"><rect x="14" y="164" width="414" height="26"/></g>
+        <text class="mono alt" x="221" y="181" text-anchor="middle" data-on="1 2 3 4 6 7">subscription · public blob access · Deny</text>
+        <text class="mono alt" x="221" y="181" text-anchor="middle" data-on="5">subscription · public blob access · Audit</text>
+      </g>
+      <g data-on="3 6">
+        <g class="d-plain"><rect x="14" y="196" width="414" height="26"/></g>
+        <text class="mono" x="221" y="213" text-anchor="middle">rg-platform-dev · add tag env · Modify</text>
+      </g>
+      <g data-on="3 7">
+        <g class="d-plain"><rect x="14" y="228" width="414" height="26"/></g>
+        <text class="mono" x="221" y="245" text-anchor="middle">subscription · diagnostic settings · DeployIfNotExists</text>
+      </g>
+      <path class="arrow acc" d="M428 148 C 450 148, 470 130, 474 104" marker-end="url(#aha)" data-on="3"/>
+
+      <path class="arrow acc" d="M584 102 V130" marker-end="url(#aha)" data-on="4 5 6 7"/>
+      <g class="alt" data-on="1 2 3">
+        <g class="d-surf"><rect x="462" y="132" width="244" height="78"/></g>
+        <text class="t" x="584" y="158" text-anchor="middle">The effect decides</text>
+        <text class="s" x="584" y="175" text-anchor="middle">Deny · Audit · Modify ·</text>
+        <text class="s" x="584" y="192" text-anchor="middle">DeployIfNotExists</text>
+      </g>
+      <g class="alt" data-on="4">
+        <g class="d-bad"><rect x="462" y="132" width="244" height="78"/></g>
+        <text class="t" x="584" y="158" text-anchor="middle">Deny: request rejected</text>
+        <text class="mono" x="584" y="175" text-anchor="middle">RequestDisallowedByPolicy</text>
+        <text class="s" x="584" y="192" text-anchor="middle">403 · nothing is created</text>
+      </g>
+      <g class="alt" data-on="5">
+        <g class="d-warn"><rect x="462" y="132" width="244" height="78"/></g>
+        <text class="t" x="584" y="158" text-anchor="middle">Audit: created, flagged</text>
+        <text class="s" x="584" y="175" text-anchor="middle">shows as Non-compliant</text>
+        <text class="s" x="584" y="192" text-anchor="middle">in Policy › Compliance</text>
+      </g>
+      <g class="alt" data-on="6">
+        <g class="d-accent"><rect x="462" y="132" width="244" height="78"/></g>
+        <text class="t" x="584" y="158" text-anchor="middle">Modify: request edited</text>
+        <text class="mono" x="584" y="175" text-anchor="middle">+ tags.env = 'dev'</text>
+        <text class="s" x="584" y="192" text-anchor="middle">then created, already tagged</text>
+      </g>
+      <g class="alt" data-on="7">
+        <g class="d-good"><rect x="462" y="132" width="244" height="78"/></g>
+        <text class="t" x="584" y="158" text-anchor="middle">DeployIfNotExists</text>
+        <text class="s" x="584" y="175" text-anchor="middle">after the create: diagnostics</text>
+        <text class="s" x="584" y="192" text-anchor="middle">missing? deploy them</text>
+      </g>
+
+      <g class="alt" data-on="5 6 7"><path class="arrow good" d="M584 210 V232" marker-end="url(#ahg)"/></g>
+      <g class="alt" data-on="4"><path class="x" d="M578 216 L590 228"/><path class="x" d="M590 216 L578 228"/></g>
+      <g class="d-plain"><rect x="462" y="234" width="244" height="50"/></g>
+      <text class="t" x="584" y="256" text-anchor="middle">Microsoft.Storage</text>
+      <text class="s alt" x="584" y="273" text-anchor="middle" data-on="1 2 3">resource provider</text>
+      <text class="s alt" x="584" y="273" text-anchor="middle" data-on="4">never receives the request</text>
+      <text class="s alt" x="584" y="273" text-anchor="middle" data-on="5 6 7">creates stplatformdev</text>
+    </svg>
+    <ol class="steps">
+      <li><b>A create request arrives.</b> Portal, CLI or a Bicep deployment, it's all the same: a <code>PUT</code> for storage
+        account <code>stplatformdev</code> with <code>allowBlobPublicAccess: true</code>. Every create or update goes through
+        Azure Resource Manager.</li>
+      <li><b>ARM checks who is asking.</b> It authenticates the caller and checks RBAC. The developer has Contributor on the
+        resource group, so they <em>may</em> create storage accounts. RBAC answers "who can"; it says nothing about
+        <em>what</em> is allowed to exist.</li>
+      <li><b>The policy engine collects assignments.</b> Every assignment whose scope contains the resource counts: management
+        group, subscription and resource group, minus exclusions and exemptions. Each definition's <code>if</code> condition is
+        evaluated against the request body.</li>
+      <li><b>Deny matches, so the request is rejected.</b> The subscription's "public blob access · Deny" assignment matches.
+        ARM returns 403 <code>RequestDisallowedByPolicy</code> with the assignment's name. The storage resource provider never
+        sees the request, so nothing is created.</li>
+      <li><b>Had the effect been Audit.</b> The same request goes through and the account is created. Policy writes a warning
+        to the activity log, and the account shows as non-compliant under <b>Policy › Compliance</b>. Audit tells you; it
+        doesn't stop you.</li>
+      <li><b>Modify edits the request on the way in.</b> Take a compliant request (public access off) that has no
+        <code>env</code> tag. Modify is applied before Deny is checked: the <code>rg-platform-dev</code> assignment adds
+        <code>env = dev</code> to the request, and the account is created already tagged. Existing resources are fixed with a
+        remediation task.</li>
+      <li><b>DeployIfNotExists adds what's missing afterwards.</b> After that create succeeds, the engine checks for a related
+        resource, here diagnostic settings sending logs to the workspace. If none exists, it runs a deployment with the
+        assignment's managed identity to create them. Resources that existed before the assignment need a remediation
+        task.</li>
+    </ol>
+  </div>
+  <div class="callout warn"><span class="lbl">Check the default effect</span> Many built-in definitions default to Audit. The
+    built-in "Storage account public access should be disallowed" has an <code>effect</code> parameter that defaults to
+    Audit, so assign it with <code>--params '{ "effect": { "value": "Deny" } }'</code> (or pick Deny on the Parameters tab),
+    otherwise it only flags.</div>
+  <figure class="shot" data-src="screenshots/02-assign-policy.png"><figcaption><span class="path"><b>Policy</b><b>Authoring</b><b>Assignments</b><b>Assign policy</b></span> the Basics tab with the subscription as scope and the built-in definition selected; the Parameters tab with effect set to Deny</figcaption></figure>
+  <figure class="shot" data-src="screenshots/03-policy-compliance.png"><figcaption><span class="path"><b>Policy</b><b>Compliance</b></span> compliance per assignment; open <code>deny-public-blob</code> to see the non-compliant storage accounts and why each one fails</figcaption></figure>
+</section>
+
+
+  <section>
+    <div class="tnum">18–24 MIN</div>
+    <h2>Governance at scale &amp; landing zones</h2>
+    <ul>
+      <li><b>Management groups</b> (Course 1) are where org-wide Policy and RBAC attach once and inherit down — your
+        governance backbone.</li>
+      <li><b>Landing zone</b> = a pre-baked, compliant environment (networking, identity, policy, logging) that new workloads
+        drop into, so every team starts secure instead of improvising. Microsoft's Cloud Adoption Framework ships reference
+        landing zones.</li>
+      <li><b>Tags, enforced by Policy</b> (<code>owner</code>, <code>env</code>, <code>costcenter</code>) make cost (Course 7)
+        and ownership real.</li>
+      <li><b>PIM</b> (Privileged Identity Management): make powerful roles <b>just-in-time</b> — you <em>activate</em> Owner for
+        an hour with approval, instead of holding it always.</li>
+      <li><b>Microsoft Defender for Cloud</b>: continuous posture scoring (<b>Secure Score</b>) + threat alerts across the
+        estate. Turn it on and work the recommendations down.</li>
+    </ul>
+    <div class="callout good"><span class="lbl">The governance loop</span> Management group → initiative (policy baseline) →
+      assigned once → inherited everywhere → Defender scores it → you remediate. That loop is "governance" in one sentence.</div>
+  </section>
+
+  <section>
+    <div class="tnum">24–29 MIN</div>
+    <h2>The Well-Architected lens</h2>
+    <p>Microsoft's <b>Well-Architected Framework</b> gives five pillars to judge <em>any</em> design — a shared checklist for
+      our reviews. Hold a proposed architecture against all five:</p>
+    <div class="pillars">
+      <div class="pillar"><b>Reliability</b> redundancy, failover, backups, tested recovery</div>
+      <div class="pillar"><b>Security</b> identity, network, secrets, data (this course)</div>
+      <div class="pillar"><b>Cost optimization</b> right-size, budgets, turn off idle (Course 7)</div>
+      <div class="pillar"><b>Operational excellence</b> IaC, CI/CD, monitoring (Courses 6–7)</div>
+      <div class="pillar"><b>Performance efficiency</b> scale to load, right services (Course 4)</div>
+    </div>
+    <div class="callout"><span class="lbl">Use it like this</span> In a design review, go pillar by pillar and ask one hard
+      question each: "What fails if a region goes down? Where's the secret? What's the monthly cost? How do we deploy it? Does
+      it scale to peak?" If any answer is "we don't know", that's the work.</div>
+  </section>
+
+<section>
+  <div class="tnum">CHECK YOURSELF <span class="mode">QUIZ</span></div>
+  <h2>Three quick questions</h2>
+  <div class="quiz">
+    <p class="q">You hold Owner on the subscription and create a storage account with public blob access while a Deny assignment
+      for it is in place. What happens?</p>
+    <div class="opts">
+      <button>It's created: Owner is the one role that Azure Policy doesn't apply to</button>
+      <button data-ok>It's rejected with <code>RequestDisallowedByPolicy</code>: a role decides who can act, not what may exist</button>
+      <button>It's created, then deleted by the next compliance scan</button>
+    </div>
+    <p class="why">RBAC and Policy are separate checks and both must pass. Getting past a Deny takes an exemption or an exclusion on
+      the assignment, not a bigger role.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">An assignment uses DeployIfNotExists to add diagnostic settings. When do they appear on a brand-new storage
+      account?</p>
+    <div class="opts">
+      <button>Before the account exists, as part of the same create request</button>
+      <button>Never on their own; DeployIfNotExists only reports what's missing</button>
+      <button data-ok>After the create succeeds, through a follow-up deployment run by the assignment's managed identity</button>
+    </div>
+    <p class="why">DeployIfNotExists is evaluated after the resource provider reports success. Resources that existed before the
+      assignment need a remediation task.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">Someone re-enables public network access on a prod storage account, and an old account key leaks the same week.
+      Shared key access is disabled. What can an attacker do with the key?</p>
+    <div class="opts">
+      <button data-ok>Nothing: with shared key access off, requests signed with the key are refused</button>
+      <button>Read every blob, because the network wall is down</button>
+      <button>Read blobs until someone rotates the key</button>
+    </div>
+    <p class="why">That's defence in depth: each wall works on its own. One wall failing (the network) doesn't open the next one
+      (keys).</p>
+  </div>
+  <p class="score" id="quizScore"></p>
+</section>
+
+
+  <section>
+    <div class="tnum">29–30 MIN</div>
+    <h2>Recap &amp; next steps</h2>
+    <ul>
+      <li><b>Defence in depth</b>: identity, network, secrets, data — most of it already built in Courses 1–7.</li>
+      <li><b>Policy</b> enforces guard rails automatically; assign high in the tree via initiatives.</li>
+      <li><b>Governance</b> = management groups + landing zones + enforced tags + PIM + Defender.</li>
+      <li><b>Well-Architected's five pillars</b> are our review checklist for everything we build.</li>
+    </ul>
+    <div class="callout good"><span class="lbl">Series action</span> Write our standards into the team wiki: default region(s),
+      naming/tags, "managed identity not secrets", "private endpoints for data", "slots for deploys", "budget + App Insights on
+      every app", and a baseline policy initiative. That document <em>is</em> our landing zone in prose — Courses 1–8 made it.</div>
+    <p style="margin-top:1rem"><b>Hands-on:</b> Azure in Practice <a href="../../Azure in Practice/Course 15 - Capstone - ship the whole app/index.html">Course 15 (go-live checklist)</a>, <a href="../../Azure in Practice/Course 9 - Securing the database/index.html">Course 9 (database security)</a>.<br><b>Go deeper:</b> <a href="../../Azure from Scratch/Course 9 - Securing the tenant/index.html">Course 9 (tenant hardening, Conditional Access, PIM)</a>, <a href="../../Azure from Scratch/Course 14 - Landing zones at scale/index.html">Course 14 (landing zones at scale)</a> and <a href="../../Azure from Scratch/Course 13 - Edge, egress and firewall/index.html">Course 13 (Azure Firewall, DDoS)</a>.</p>
+  </section>
+
+  <div class="foot"><span class="own">&copy; 2026 Miryasha Asgharpour. Shared under CC BY-NC 4.0: share and adapt it with credit, not for money.</span>Course 8 of “Azure from Scratch” — the end of the core series; Courses 9–14 go deeper. Policy/Defender blades and <code>az policy</code> flags change; verify against current Microsoft Learn before a live demo.</div>
+</div>
+<script>
+(function(){
+  var root=document.documentElement;
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+  /* theme */
+  var tb=document.getElementById('themeBtn');
+  if(tb)tb.addEventListener('click',function(){
+    var c=root.getAttribute('data-theme');
+    var dark=c?c==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme',dark?'light':'dark');
+  });
+
+  /* Node.js / .NET switch */
+  if(document.querySelector('.only-node,.only-dotnet')){
+    var sw=document.getElementById('stackSwitch');if(sw)sw.hidden=false;
+    document.querySelectorAll('.codetabs').forEach(function(ct){
+      var h=document.createElement('div');h.className='tabhead';h.setAttribute('role','group');h.setAttribute('aria-label','Code stack');
+      h.innerHTML='<button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button>';
+      ct.insertBefore(h,ct.firstChild);
+    });
+    var setStack=function(s){
+      root.setAttribute('data-stack',s);store('aip-stack',s);
+      document.querySelectorAll('[data-set-stack]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-set-stack')===s?'true':'false')});
+    };
+    document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-set-stack]');if(b)setStack(b.getAttribute('data-set-stack'))});
+    setStack(store('aip-stack')==='dotnet'?'dotnet':'node');
+  }
+
+  /* wide tables scroll on small screens */
+  document.querySelectorAll('table').forEach(function(t){
+    if(t.parentNode.classList&&t.parentNode.classList.contains('tw'))return;
+    var w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t);
+  });
+
+  /* copy buttons on code */
+  document.querySelectorAll('pre').forEach(function(p){
+    var w=document.createElement('div');w.className='codewrap';p.parentNode.insertBefore(w,p);w.appendChild(p);
+    var b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copy';
+    b.addEventListener('click',function(){
+      var t=p.innerText,done=function(m){b.textContent=m;setTimeout(function(){b.textContent='Copy'},1600)};
+      var fallback=function(){var r=document.createRange();r.selectNodeContents(p);var s=getSelection();s.removeAllRanges();s.addRange(r);done('Selected: Ctrl+C')};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done('Copied')},fallback);else fallback();
+    });
+    w.appendChild(b);
+  });
+
+  /* quizzes */
+  var quizzes=document.querySelectorAll('.quiz');
+  function score(){
+    var s=document.getElementById('quizScore');if(!s)return;
+    var ok=0,done=0;quizzes.forEach(function(q){if(q.dataset.result){done++;if(q.dataset.result==='ok')ok++}});
+    s.textContent=done?ok+' of '+quizzes.length+' correct'+(done<quizzes.length?' · '+(quizzes.length-done)+' to go':''):quizzes.length+' questions · click an answer';
+  }
+  quizzes.forEach(function(q){
+    var opts=q.querySelectorAll('.opts button');
+    opts.forEach(function(b){b.type='button';b.addEventListener('click',function(){
+      opts.forEach(function(x){x.classList.remove('right','wrong')});
+      var ok=b.hasAttribute('data-ok');b.classList.add(ok?'right':'wrong');
+      var r=q.querySelector('[data-ok]');if(r)r.classList.add('right');
+      q.classList.add('done');q.dataset.result=ok?'ok':'no';score();
+    })});
+  });
+  score();
+
+  /* step-by-step diagrams */
+  document.querySelectorAll('.stepper').forEach(function(st){
+    var items=st.querySelectorAll('ol.steps > li'),n=items.length,i=0,timer=null;if(!n)return;
+    st.classList.add('js');st.tabIndex=0;
+    var ol=st.querySelector('ol.steps');
+    var ctl=document.createElement('div');ctl.className='ctl';
+    ctl.innerHTML='<button type="button" class="btn" data-a="prev">◀ Back</button><span class="cnt"></span><button type="button" class="btn primary" data-a="next">Next ▶</button><button type="button" class="btn" data-a="play">▶ Play</button><button type="button" class="btn" data-a="reset">Start over</button>';
+    var narr=document.createElement('div');narr.className='narr';narr.setAttribute('aria-live','polite');
+    ol.parentNode.insertBefore(ctl,ol);ol.parentNode.insertBefore(narr,ol);
+    function show(k){
+      i=Math.max(0,Math.min(n-1,k));
+      narr.innerHTML='<span class="sn">'+(i+1)+'</span>'+items[i].innerHTML;
+      ctl.querySelector('.cnt').textContent='Step '+(i+1)+' of '+n;
+      ctl.querySelector('[data-a=prev]').disabled=i===0;ctl.querySelector('[data-a=next]').disabled=i===n-1;
+      st.querySelectorAll('[data-on]').forEach(function(el){
+        var on=el.getAttribute('data-on').split(/[\s,]+/).indexOf(String(i+1))>=0;
+        el.classList.toggle('on',on);el.classList.toggle('off',!on);
+      });
+    }
+    function stop(){clearInterval(timer);timer=null;ctl.querySelector('[data-a=play]').textContent='▶ Play'}
+    ctl.addEventListener('click',function(e){
+      var a=e.target.closest('[data-a]');if(!a)return;a=a.getAttribute('data-a');
+      if(a==='next'){stop();show(i+1)}else if(a==='prev'){stop();show(i-1)}else if(a==='reset'){stop();show(0)}
+      else if(a==='play'){if(timer){stop();return}if(i>=n-1)show(0);ctl.querySelector('[data-a=play]').textContent='❚❚ Pause';timer=setInterval(function(){if(i>=n-1){stop();return}show(i+1)},3200)}
+    });
+    st.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){stop();show(i+1);e.preventDefault()}if(e.key==='ArrowLeft'){stop();show(i-1);e.preventDefault()}});
+    show(0);
+  });
+
+  /* checklists that remember (this browser only) */
+  document.querySelectorAll('ul.checklist').forEach(function(cl){
+    var key='aip-check:'+location.pathname+':'+(cl.getAttribute('data-key')||'');
+    var saved={};try{saved=JSON.parse(store(key)||'{}')||{}}catch(e){saved={}}
+    var boxes=cl.querySelectorAll('input[type=checkbox]');
+    var bar=document.createElement('div');bar.className='progress';bar.innerHTML='<div class="fill"></div><span></span>';
+    var rs=document.createElement('button');rs.type='button';rs.className='btn';rs.textContent='Clear all ticks';rs.style.alignSelf='flex-start';
+    cl.parentNode.insertBefore(bar,cl);cl.parentNode.insertBefore(rs,cl.nextSibling);
+    function upd(){var c=0;boxes.forEach(function(b){if(b.checked)c++});bar.querySelector('.fill').style.width=(boxes.length?100*c/boxes.length:0)+'%';bar.querySelector('span').textContent=c+' of '+boxes.length+' done'}
+    boxes.forEach(function(b,ix){b.checked=!!saved[ix];b.addEventListener('change',function(){saved[ix]=b.checked;store(key,JSON.stringify(saved));upd()})});
+    rs.addEventListener('click',function(){saved={};boxes.forEach(function(b){b.checked=false});store(key,'{}');upd()});
+    upd();
+  });
+
+  /* image zoom */
+  function lightbox(src){
+    var d=document.createElement('div');d.className='lb';var im=document.createElement('img');im.src=src;im.alt='';d.appendChild(im);
+    var close=function(){d.remove();document.removeEventListener('keydown',esc)};
+    var esc=function(e){if(e.key==='Escape')close()};
+    d.addEventListener('click',close);document.addEventListener('keydown',esc);document.body.appendChild(d);
+  }
+
+  /* screenshot slots: shows screenshots/<file> when present; otherwise a slot you can paste (Ctrl+V) or drop an image into */
+  var DB=null,armed=null;
+  function db(){return new Promise(function(res,rej){if(DB)return res(DB);try{var r=indexedDB.open('aip-shots',1);r.onupgradeneeded=function(){r.result.createObjectStore('s')};r.onsuccess=function(){DB=r.result;res(DB)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
+  function idb(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var tx=d.transaction('s',mode),rq=fn(tx.objectStore('s'));tx.oncomplete=function(){res(rq&&rq.result)};tx.onerror=function(){rej(tx.error)}})})}
+  function saveBlob(blob,name){
+    if(!blob)return;
+    if(window.showSaveFilePicker){window.showSaveFilePicker({suggestedName:name,types:[{description:'Image',accept:{'image/png':['.png']}}]}).then(function(h){return h.createWritable()}).then(function(w){return w.write(blob).then(function(){return w.close()})}).catch(function(){});return}
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  }
+  function arm(f){if(armed&&armed!==f)armed.classList.remove('armed');armed=f;f.classList.add('armed')}
+  document.querySelectorAll('figure.shot').forEach(function(f){
+    var src=f.getAttribute('data-src'),name=src.split('/').pop(),key=location.pathname+'|'+src;
+    var cap=f.querySelector('figcaption');
+    var box=document.createElement('div');box.className='shot-box';
+    var img=document.createElement('img');img.alt=cap?cap.textContent.replace(/\s+/g,' ').trim():name;
+    var ph=document.createElement('div');ph.className='shot-ph';ph.tabIndex=0;ph.setAttribute('role','button');
+    ph.setAttribute('aria-label','Screenshot slot '+name+': click, then paste an image');
+    ph.innerHTML='<span class="ph-i" aria-hidden="true"></span><span class="ph-t">Screenshot</span><code class="ph-f"></code><span class="ph-h">Click here, then press Ctrl+V to paste, or drop an image file</span>';
+    ph.querySelector('.ph-f').textContent=src;
+    var tools=document.createElement('div');tools.className='shot-tools';
+    tools.innerHTML='<button type="button" class="btn" data-t="save"></button><button type="button" class="btn" data-t="del">Remove</button><span class="note">Pasted image is kept in this browser only. Save it into the screenshots folder to keep it with the page.</span>';
+    tools.querySelector('[data-t=save]').textContent='Save as '+name;
+    box.appendChild(img);box.appendChild(ph);f.insertBefore(box,f.firstChild);f.appendChild(tools);
+    f.classList.add('loading');
+    function showBlob(blob){f._blob=blob;img.onerror=null;img.src=URL.createObjectURL(blob);f.classList.remove('missing','loading','armed');f.classList.add('has','pasted')}
+    f._accept=function(blob){showBlob(blob);idb('readwrite',function(s){return s.put(blob,key)}).catch(function(){})};
+    img.onload=function(){f.classList.remove('loading','missing');f.classList.add('has')};
+    img.onerror=function(){
+      f.classList.remove('loading');f.classList.add('missing');
+      idb('readonly',function(s){return s.get(key)}).then(function(b){if(b)showBlob(b)}).catch(function(){});
+    };
+    img.addEventListener('click',function(){lightbox(img.src)});
+    ph.addEventListener('click',function(){arm(f)});ph.addEventListener('focus',function(){arm(f)});
+    ph.addEventListener('dragover',function(e){e.preventDefault();arm(f)});
+    ph.addEventListener('drop',function(e){e.preventDefault();var fl=e.dataTransfer&&e.dataTransfer.files[0];if(fl&&/^image\//.test(fl.type))f._accept(fl)});
+    tools.addEventListener('click',function(e){
+      var t=e.target.closest('[data-t]');if(!t)return;
+      if(t.getAttribute('data-t')==='save')saveBlob(f._blob,name);
+      else{idb('readwrite',function(s){return s.delete(key)}).catch(function(){});f._blob=null;img.removeAttribute('src');f.classList.remove('has','pasted');f.classList.add('missing')}
+    });
+    img.src=src;
+  });
+  document.addEventListener('paste',function(e){
+    if(!armed||!armed.classList.contains('missing'))return;
+    var items=(e.clipboardData&&e.clipboardData.items)||[];
+    for(var k=0;k<items.length;k++){if(items[k].type.indexOf('image/')===0){var b=items[k].getAsFile();if(b){e.preventDefault();armed._accept(b);armed=null}return}}
+  });
+  document.addEventListener('click',function(e){if(armed&&!e.target.closest('figure.shot')){armed.classList.remove('armed');armed=null}});
+})();
+</script>
+</body>
+</html>

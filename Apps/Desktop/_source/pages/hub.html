@@ -1,0 +1,89 @@
+  <section id="how">
+    <div class="tnum">How this course works</div>
+    <h2>Three kinds of learning, then AI on top</h2>
+    <p>You learn three different kinds of thing here, and each one has its own part. Do them in order: Part 2 assumes the habits from Part 1, and Part 3 assumes you can build the app from Part 2. Part 4 then puts an AI assistant on top of all of it.</p>
+    <div class="hero-modes">
+      <div class="card"><span class="no">PART 1 &middot; THE CRAFT</span><span class="ct">Code like a professional</span><span class="cd">Habits that apply to any C# code: tools, Git, clean code, SOLID, dependency injection, tests. <b>What good code looks like.</b></span></div>
+      <div class="card"><span class="no">PART 2 &middot; THE DESKTOP APP</span><span class="ct">Build Windows desktop apps</span><span class="cd">Technology and architecture for Windows apps: WPF, MVVM, layers and modules, three example apps, the desktop essentials. <b>How a desktop app is put together.</b></span></div>
+      <div class="card"><span class="no">PART 3 &middot; AROUND THE CODE</span><span class="ct">Data, docs and shipping</span><span class="cd">What keeps an app alive: databases, migrations, backups, documentation, builds and releases. <b>How it reaches users and stays safe.</b></span></div>
+      <div class="card"><span class="no">PART 4 &middot; ON TOP</span><span class="ct">AI on top of everything</span><span class="cd">An AI assistant, in the cloud or on your own PC, that follows the folder's rules and skills and proves its work. <b>How to go faster without losing control.</b></span></div>
+    </div>
+    <p>Every module page runs the same way, so you always know where you are:</p>
+    <div class="rules" style="grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))">
+      <div class="rule why"><span class="k">1 &middot; See it</span>A picture first, then the rules on short cards. Read these before anything else.</div>
+      <div class="rule do"><span class="k">2 &middot; Try it</span>Folded how-to cards with real C#, and something to click: a simulator, a game or a live demo.</div>
+      <div class="rule tip"><span class="k">2 &middot; Decide</span>Every choice has exactly two options and a default to start from. You will not be stuck choosing.</div>
+      <div class="rule watch"><span class="k">3 &middot; Move on</span>No quizzes, no scores. When you can do the how-to cards, mark the module done and go on. Stuck? Ask an AI assistant to show you the idea in the example apps (module 17).</div>
+    </div>
+  </section>
+
+  <section id="map">
+    <div class="tnum">The whole course on one picture</div>
+    <h2>A desktop app, layer by layer, and where you learn each part</h2>
+    <p>This is the shape of every app you will build in this course. Click a box to jump to the module that teaches it.</p>
+    <svg class="diagram" viewBox="0 0 780 470" role="img" aria-label="The course mapped onto the layers of a desktop app, with an AI assistant on top">
+      <text class="zt" x="0" y="14">ON TOP OF EVERYTHING</text>
+      <a href="{{href:ai-on-top}}"><g class="d-off"><rect x="0" y="22" width="780" height="40"/></g><text class="t" x="390" y="46" text-anchor="middle">An AI assistant that follows AGENTS.md and the skills, and proves its work with your tests (17)</text></a>
+      <g transform="translate(0,70)">
+      <text class="zt" x="0" y="14">WHAT THE USER SEES AND DOES</text>
+      <a href="{{href:ui-technology}}"><g class="d-in"><rect x="0" y="22" width="250" height="56"/></g><text class="t" x="125" y="46" text-anchor="middle">Views (XAML windows)</text><text class="s" x="125" y="64" text-anchor="middle">WPF or WinUI 3 &middot; module 06</text></a>
+      <a href="{{href:mvvm}}"><g class="d-in"><rect x="265" y="22" width="250" height="56"/></g><text class="t" x="390" y="46" text-anchor="middle">ViewModels</text><text class="s" x="390" y="64" text-anchor="middle">the desktop's "controller" &middot; module 07</text></a>
+      <a href="{{href:desktop-essentials}}"><g class="d-warn"><rect x="530" y="22" width="250" height="56"/></g><text class="t" x="655" y="46" text-anchor="middle">Desktop essentials</text><text class="s" x="655" y="64" text-anchor="middle">UI thread, settings, logs, crashes &middot; 10</text></a>
+      <path class="arrow" d="M390,78 L390,104" marker-end="url(#ah)"/>
+      <text class="zt" x="0" y="100">THE RULES OF THE BUSINESS</text>
+      <a href="{{href:architecture}}"><g class="d-calc"><rect x="0" y="108" width="380" height="56"/></g><text class="t" x="190" y="132" text-anchor="middle">Services and domain model</text><text class="s" x="190" y="150" text-anchor="middle">layers, modules, dependency rule &middot; module 08</text></a>
+      <a href="{{href:three-apps}}"><g class="d-calc"><rect x="400" y="108" width="380" height="56"/></g><text class="t" x="590" y="132" text-anchor="middle">Folder structure</text><text class="s" x="590" y="150" text-anchor="middle">three example apps, small to large &middot; module 09</text></a>
+      <path class="arrow" d="M390,164 L390,190" marker-end="url(#ah)"/>
+      <text class="zt" x="0" y="186">THE DATA</text>
+      <a href="{{href:databases}}"><g class="d-set"><rect x="0" y="194" width="250" height="56"/></g><text class="t" x="125" y="218" text-anchor="middle">Repositories &amp; database</text><text class="s" x="125" y="236" text-anchor="middle">SQLite or SQL Server &middot; 11</text></a>
+      <a href="{{href:migrations}}"><g class="d-set"><rect x="265" y="194" width="250" height="56"/></g><text class="t" x="390" y="218" text-anchor="middle">Migrations</text><text class="s" x="390" y="236" text-anchor="middle">change the schema safely &middot; 12</text></a>
+      <a href="{{href:backups}}"><g class="d-set"><rect x="530" y="194" width="250" height="56"/></g><text class="t" x="655" y="218" text-anchor="middle">Backups &amp; restore</text><text class="s" x="655" y="236" text-anchor="middle">get the data back &middot; 13</text></a>
+      <text class="zt" x="0" y="276">AROUND THE CODE, EVERY DAY</text>
+      <a href="{{href:git-github}}"><g class="d-tot"><rect x="0" y="284" width="185" height="56"/></g><text class="t" x="92" y="308" text-anchor="middle">Git &amp; GitHub</text><text class="s" x="92" y="326" text-anchor="middle">track every change &middot; 02</text></a>
+      <a href="{{href:testing}}"><g class="d-tot"><rect x="198" y="284" width="185" height="56"/></g><text class="t" x="290" y="308" text-anchor="middle">Tests</text><text class="s" x="290" y="326" text-anchor="middle">prove it works &middot; 05</text></a>
+      <a href="{{href:documentation}}"><g class="d-tot"><rect x="396" y="284" width="185" height="56"/></g><text class="t" x="488" y="308" text-anchor="middle">Documentation</text><text class="s" x="488" y="326" text-anchor="middle">README, ADR, changelog &middot; 14</text></a>
+      <a href="{{href:release}}"><g class="d-tot"><rect x="595" y="284" width="185" height="56"/></g><text class="t" x="687" y="308" text-anchor="middle">Build &amp; release</text><text class="s" x="687" y="326" text-anchor="middle">CI, versions, installer &middot; 15</text></a>
+      <a href="{{href:clean-code}}"><g class="d-off"><rect x="0" y="352" width="780" height="40"/></g><text class="t" x="390" y="376" text-anchor="middle">Under everything: clean code (03) &middot; SOLID and dependency injection (04) &middot; your tools (01)</text></a>
+      </g>
+    </svg>
+  </section>
+
+  <section id="example">
+    <div class="tnum">Three working apps</div>
+    <h2>The three example apps of module 09, built and tested</h2>
+    <p>Every module points at real code. The folder {{root:Examples/README.md|Examples}} holds the three apps of module 09, each built exactly the way this course teaches and proved by its tests, including end-to-end tests that start the real app and use it like a person would. Each app's README says what to install, how to run it, what you should see, and which file shows each module.</p>
+    <div class="shots">
+      <figure class="shot"><img src="{{root:Examples/TimeLog/docs/screenshots/02-timer-running.png}}" alt="TimeLog with a timer running on a project" loading="lazy"><figcaption><b>TimeLog</b> (small): one project, SQLite, an installer with updates.</figcaption></figure>
+      <figure class="shot"><img src="{{root:Examples/InventoryDesk/docs/screenshots/03-list-with-low-stock.png}}" alt="The product list with a low-stock row tinted" loading="lazy"><figcaption><b>InventoryDesk</b> (medium): App, Core and Data, migrations, backups.</figcaption></figure>
+      <figure class="shot"><img src="{{root:Examples/ClinicSuite/docs/screenshots/06-calendar.png}}" alt="ClinicSuite's calendar with two appointments" loading="lazy"><figcaption><b>ClinicSuite</b> (large): modules and a Web API on SQL Server.</figcaption></figure>
+    </div>
+    <table class="data">
+      <tr><th></th><th>{{root:Examples/TimeLog/README.md|TimeLog}}</th><th>{{root:Examples/InventoryDesk/README.md|InventoryDesk}}</th><th>{{root:Examples/ClinicSuite/README.md|ClinicSuite}}</th></tr>
+      <tr><td>Install first</td><td>the .NET 10 SDK</td><td>the .NET 10 SDK</td><td>the .NET 10 SDK and SQL Server LocalDB</td></tr>
+      <tr><td>Run it (in its folder)</td><td><code>dotnet run --project TimeLog</code></td><td><code>dotnet run --project src/InventoryDesk.App</code></td><td>create the database, then run the API and the desktop app (two commands, in two terminals)</td></tr>
+      <tr><td>Open it for</td><td>Part 1, and a first look at a whole app</td><td>Parts 2 and 3: the shape most apps should have</td><td>modules 08, 11 and 15: an API with real Controllers, SQL Server, several teams</td></tr>
+    </table>
+    <div class="rules" style="grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))">
+      <div class="rule do"><span class="k">Run it</span>Install what the table says, then follow the app's README: <b>Run it</b>, then <b>What you should see</b>, a short tour with the exact text each step shows.</div>
+      <div class="rule why"><span class="k">Read it</span>Follow one click from the button to the database: InventoryDesk's README walks through <b>Save</b>, ClinicSuite's through <b>Book</b>, file by file.</div>
+      <div class="rule tip"><span class="k">Compare</span>Build your own in the capstone (module 16) first. Then put yours next to InventoryDesk and look for the differences.</div>
+    </div>
+    <div class="callout info"><span class="lbl">Improve them with an AI assistant</span>
+      <p>The {{root:skills/README.md|skills folder}} has step-by-step instructions any AI assistant can follow to check that the course and the apps still work, fix what broke, add a feature, or review a change, with proof each time: a report that lists every check and its result. Start with its {{root:skills/prompts.md|ready-made prompts}}. {{link:ai-on-top}} shows how, in the cloud or on your own PC with Ollama.</p>
+    </div>
+  </section>
+
+  <section id="use">
+    <div class="tnum">Before you start</div>
+    <h2>How to get the most from it</h2>
+    <ol class="steps-plain">
+      <li><b>Go in order.</b> Use the <b>Next up</b> box at the top of this page; it always points at the first module you have not marked done.</li>
+      <li><b>Type the code, do not paste it.</b> Every how-to card has C# you can run. Typing it is how your fingers learn the patterns.</li>
+      <li><b>Commit as you go.</b> From module 02 on, keep one GitHub repository for your practice work, and commit after every exercise.</li>
+      <li><b>Then move on.</b> When you can do the how-to cards yourself, press <b>Mark this module done</b> at the bottom of the page. Nothing is scored; progress is saved in this browser.</li>
+      <li><b>Keep the checklists.</b> The capstone's checklists (module 16) are the ones your pull requests will be reviewed against. Use them every day.</li>
+    </ol>
+    <div class="callout key"><span class="lbl">Defaults used in this course</span>
+      <p>C# on the current <b>LTS release of .NET</b> &middot; <b>WPF</b> with <b>MVVM</b> (CommunityToolkit.Mvvm) &middot; the <b>.NET Generic Host</b> for dependency injection, settings and logging &middot; <b>EF Core</b> with <b>SQLite</b> for one user or <b>SQL Server</b> for a team &middot; <b>xUnit</b> for tests &middot; <b>GitHub</b> with <code>main</code>, <code>develop</code> and <code>feat/…</code> branches and pull requests. Each default is explained where it first appears, together with the one alternative worth knowing.</p>
+    </div>
+  </section>

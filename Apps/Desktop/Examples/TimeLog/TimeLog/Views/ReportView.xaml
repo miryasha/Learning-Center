@@ -1,0 +1,76 @@
+<UserControl x:Class="TimeLog.Views.ReportView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:TimeLog.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:ReportViewModel}"
+             d:DesignWidth="980" d:DesignHeight="560">
+  <DockPanel>
+    <!-- The week picker -->
+    <StackPanel DockPanel.Dock="Top">
+      <TextBlock Text="{Binding WeekTitle}" Style="{StaticResource PageTitle}" AutomationProperties.AutomationId="WeekTitle" />
+      <StackPanel Orientation="Horizontal">
+        <Button Content="&#x2190; Previous week" Command="{Binding PreviousWeekCommand}" AutomationProperties.AutomationId="PreviousWeek" />
+        <Button Content="This week" Command="{Binding ThisWeekCommand}" Margin="8,0,0,0" AutomationProperties.AutomationId="ThisWeek" />
+        <Button Content="Next week &#x2192;" Command="{Binding NextWeekCommand}" Margin="8,0,0,0" AutomationProperties.AutomationId="NextWeek" />
+        <Label Content="_Go to the week of" Target="{Binding ElementName=WeekPicker}" Margin="20,0,0,0" />
+        <DatePicker x:Name="WeekPicker" Width="170" SelectedDate="{Binding Week}" AutomationProperties.AutomationId="Week" />
+      </StackPanel>
+      <TextBlock Text="Time per project" Style="{StaticResource SectionTitle}" />
+    </StackPanel>
+
+    <!-- The total and the exports -->
+    <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <StackPanel Orientation="Horizontal">
+        <TextBlock Text="Total this week:" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding Total}" FontWeight="SemiBold" Margin="8,0,0,0" AutomationProperties.AutomationId="WeekTotal" />
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+        <TextBlock Text="Export this week as" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <!-- One button per registered IReportExporter: a new format appears here with no change to this file. -->
+        <ItemsControl ItemsSource="{Binding Exporters}" Focusable="False">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button Content="{Binding Format}" Margin="0,0,8,0"
+                      Command="{Binding DataContext.ExportCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                      CommandParameter="{Binding}"
+                      AutomationProperties.AutomationId="{Binding Format, StringFormat=Export{0}}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <!-- Busy while an export runs: bound to the async command's IsRunning. -->
+        <ProgressBar Width="120" IsIndeterminate="True" VerticalAlignment="Center" Margin="8,0,0,0"
+                     Visibility="{Binding ExportCommand.IsRunning, Converter={StaticResource BoolToVisibility}}"
+                     AutomationProperties.AutomationId="ExportBusy" />
+      </StackPanel>
+
+      <TextBlock Text="{Binding Error}" Style="{StaticResource ErrorText}" AutomationProperties.AutomationId="ReportError" />
+      <TextBlock Text="{Binding Message}" Style="{StaticResource OkText}" AutomationProperties.AutomationId="ReportMessage" />
+    </StackPanel>
+
+    <DataGrid ItemsSource="{Binding Rows}" AutomationProperties.AutomationId="TotalsGrid">
+      <DataGrid.Columns>
+        <DataGridTemplateColumn Header="Project" Width="*">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <StackPanel Orientation="Horizontal">
+                <Ellipse Width="10" Height="10" Fill="{Binding Color}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Project}" Margin="10,0,0,0" VerticalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn Header="Time (h:mm)" Width="140" Binding="{Binding Time}" ElementStyle="{StaticResource NumberCell}" />
+        <DataGridTextColumn Header="Hours" Width="120" Binding="{Binding Hours}" ElementStyle="{StaticResource NumberCell}" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

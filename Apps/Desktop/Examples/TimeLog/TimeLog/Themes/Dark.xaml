@@ -1,0 +1,22 @@
+<!-- The dark colors: the same keys as Light.xaml. See Light.xaml for how the switch works. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="PageBrush" Color="#17151F" />
+  <SolidColorBrush x:Key="SurfaceBrush" Color="#221F2D" />
+  <SolidColorBrush x:Key="TextBrush" Color="#ECEAF4" />
+  <SolidColorBrush x:Key="MutedBrush" Color="#A8A3BA" />
+  <SolidColorBrush x:Key="LineBrush" Color="#3E3A4E" />
+  <SolidColorBrush x:Key="HoverBrush" Color="#2D2939" />
+  <SolidColorBrush x:Key="SelectedBrush" Color="#41356B" />
+  <SolidColorBrush x:Key="HeaderBrush" Color="#0E0C14" />
+  <SolidColorBrush x:Key="HeaderTextBrush" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="MenuBarBrush" Color="#1C1A26" />
+  <SolidColorBrush x:Key="StatusBrush" Color="#1C1A26" />
+  <SolidColorBrush x:Key="AccentBrush" Color="#7C5CE6" />
+  <SolidColorBrush x:Key="AccentDarkBrush" Color="#6A4AD6" />
+  <SolidColorBrush x:Key="AccentTextBrush" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="GridHeaderBrush" Color="#2B2738" />
+  <SolidColorBrush x:Key="GridLineBrush" Color="#302C3E" />
+  <SolidColorBrush x:Key="ErrorBrush" Color="#FF8A80" />
+  <SolidColorBrush x:Key="OkBrush" Color="#6FD69B" />
+</ResourceDictionary>

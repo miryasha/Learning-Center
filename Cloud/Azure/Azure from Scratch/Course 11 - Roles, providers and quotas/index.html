@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scratch · Course 11 · Roles, resource providers &amp; quotas</title>
+<meta name="description" content="How a role definition is matched, the roles worth handing out, custom roles, why a deployment identity is assigned directly, what registering a resource provider really does, and how quotas and limits stop deployments.">
+<meta name="author" content="Miryasha Asgharpour">
+<meta name="copyright" content="Miryasha Asgharpour">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+  :root{--ground:#F4F7F9;--surface:#FFFFFF;--surface-2:#EDF2F5;--ink:#101A20;--ink-2:#3D515D;--ink-3:#6B808C;--rule:#D3DEE4;--rule-soft:#E4ECF0;--warn:#9A5B00;--warn-soft:#F8EBD5;--bad:#A33427;--bad-soft:#F8E3E0;--good:#1F6B45;--good-soft:#DEEEE4;--accent:#0E7C86;--accent-soft:#DCEFF0;--on-accent:#FFFFFF;--f-display:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--f-body:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;--wide:var(--page-wide,54rem);}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;--rule:#2A3B44;--rule-soft:#1E2C33;--warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;--accent:#46B8C0;--accent-soft:#12333A;--on-accent:#06191D;}}
+  :root[data-theme="dark"]{--ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;--rule:#2A3B44;--rule-soft:#1E2C33;--warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;--accent:#46B8C0;--accent-soft:#12333A;--on-accent:#06191D;}
+  :root{--page-wide:54rem}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .page{max-width:var(--wide);margin:0 auto;padding:3rem 1.5rem 6rem;display:flex;flex-direction:column;gap:2.4rem}
+  a{color:var(--accent);text-underline-offset:2px}
+  p,ul,ol{max-width:42rem}
+  .back{font-family:var(--f-display);font-size:.8rem;color:var(--ink-3);text-decoration:none}
+  .eyebrow{font-family:var(--f-display);font-size:.6875rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  h1{font-family:var(--f-display);font-size:clamp(1.9rem,5vw,2.6rem);font-weight:600;letter-spacing:-.025em;line-height:1.08;margin:.4rem 0 0}
+  .standfirst{font-size:1.15rem;color:var(--ink-2);max-width:40rem;margin:.9rem 0 0}
+  header.hd{display:flex;flex-direction:column;gap:.2rem}
+  .tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.8rem}
+  .tag{font-family:var(--f-display);font-size:.68rem;font-weight:500;letter-spacing:.04em;border:1px solid var(--rule);border-radius:999px;padding:.12rem .55rem;color:var(--ink-2);background:var(--surface)}
+  .tag.lv{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin:0}
+  .spec div{background:var(--surface);padding:.7rem .85rem}
+  .spec dt{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .spec dd{margin:.2rem 0 0;font-family:var(--f-mono);font-size:.8rem;color:var(--ink)}
+  h2{font-family:var(--f-display);font-size:1.4rem;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.2}
+  h3{font-family:var(--f-display);font-size:1.02rem;font-weight:600;margin:.5rem 0 0}
+  section{display:flex;flex-direction:column;gap:.9rem;border-top:1px solid var(--rule);padding-top:1.3rem}
+  .tnum{font-family:var(--f-mono);font-size:.75rem;color:var(--accent);letter-spacing:.04em}
+  .tnum .mode{display:inline-block;margin-left:.5rem;font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;border:1px solid currentColor;border-radius:3px;padding:.05rem .35rem;vertical-align:1px}
+  .tw{overflow-x:auto;max-width:100%}
+  .runsheet,table.data,table.fields{border-collapse:collapse;width:100%;font-family:var(--f-display);font-size:.9rem}
+  .runsheet th,.runsheet td,table.data th,table.data td,table.fields th,table.fields td{border-bottom:1px solid var(--rule);padding:.5rem .6rem;text-align:left;vertical-align:top}
+  .runsheet th,table.data th,table.fields th{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+  .runsheet td:first-child{font-family:var(--f-mono);color:var(--accent);white-space:nowrap}
+  table.fields td:first-child{font-weight:600;white-space:nowrap}
+  table.fields td:nth-child(2){font-family:var(--f-mono);font-size:.82rem}
+  code{font-family:var(--f-mono);font-size:.86em;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .3em}
+  .codewrap{position:relative;max-width:none}
+  pre{font-family:var(--f-mono);font-size:.8rem;line-height:1.55;background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:4px;padding:1rem 1.1rem;overflow:auto;max-width:none;margin:0}
+  pre .c{color:var(--ink-3)} pre .p{color:var(--accent)} pre .k{color:var(--accent);font-weight:600} pre .str{color:var(--good)}
+  .copy{position:absolute;top:.45rem;right:.45rem;font-family:var(--f-display);font-size:.68rem;border:1px solid var(--rule);background:var(--surface-2);color:var(--ink-2);border-radius:4px;padding:.15rem .5rem;cursor:pointer;opacity:.75}
+  .copy:hover{opacity:1;border-color:var(--accent)}
+  .callout{border:1px solid var(--rule);border-left:3px solid var(--ink-3);background:var(--surface);border-radius:4px;padding:.9rem 1.1rem;max-width:42rem}
+  .callout.good{border-left-color:var(--good);background:var(--good-soft)}
+  .callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .callout.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+  .callout.try{border-left-color:var(--accent);background:var(--accent-soft)}
+  .callout .lbl{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:.3rem}
+  .callout p{margin:.3rem 0 0}
+  details{border:1px solid var(--rule);border-radius:6px;background:var(--surface);padding:.6rem .9rem;max-width:44rem}
+  details summary{font-family:var(--f-display);font-weight:600;font-size:.92rem;cursor:pointer}
+  details[open] summary{margin-bottom:.5rem}
+  .path{display:inline-flex;flex-wrap:wrap;align-items:center;row-gap:.3rem;font-family:var(--f-display);font-size:.8rem;line-height:1.3}
+  .path b{font-weight:500;background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;padding:.08rem .45rem;position:relative}
+  .path b+b{margin-left:1.05rem}
+  .path b+b::before{content:"\203A";position:absolute;left:-.8rem;top:.02rem;color:var(--ink-3);font-weight:600}
+  ol.portal{display:flex;flex-direction:column;gap:1rem;padding-left:1.4rem;max-width:44rem}
+  ol.portal>li::marker{font-family:var(--f-mono);color:var(--accent);font-weight:500}
+  ol.portal>li>p:first-child{margin-top:0}
+  .twocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem}
+  .card{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.4rem}
+  .card h3{margin:0}
+  .card p{margin:0;font-size:.95rem;color:var(--ink-2)}
+  svg.diagram{width:100%;max-width:46rem;height:auto;display:block;margin:.2rem 0;overflow:visible}
+  .diagram text{fill:var(--ink);font-family:var(--f-display)} .diagram .t{font-size:12.5px;font-weight:600} .diagram .s{font-size:10px;fill:var(--ink-3)} .diagram .mono{font-family:var(--f-mono);font-size:10px;fill:var(--ink-3)}
+  .diagram .zt{font-size:9.5px;font-weight:600;letter-spacing:.1em;fill:var(--ink-3)}
+  .diagram .lbl{font-family:var(--f-mono);font-size:9.5px;fill:var(--ink-2)}
+  .diagram rect{rx:8} .d-accent rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5} .d-plain rect{fill:var(--surface);stroke:var(--rule);stroke-width:1.5}
+  .d-warn rect{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5} .d-good rect{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5} .d-surf rect{fill:var(--surface-2);stroke:var(--rule);stroke-width:1.5}
+  .d-bad rect{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+  .diagram rect.zone{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:5 4}
+  .diagram rect.zone.acc{stroke:var(--accent)}
+  .diagram .arrow{stroke:var(--ink-3);stroke-width:1.5;fill:none}
+  .diagram .arrow.acc{stroke:var(--accent)} .diagram .arrow.good{stroke:var(--good)} .diagram .arrow.bad{stroke:var(--bad)}
+  .diagram .flow{stroke-dasharray:6 5;animation:flow 1.1s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-22}}
+  .diagram .x{stroke:var(--bad);stroke-width:2.5;fill:none;stroke-linecap:round}
+  .stepper{display:flex;flex-direction:column;gap:.7rem;max-width:46rem}
+  .stepper [data-on]{transition:opacity .3s}
+  .stepper.js [data-on].off{opacity:.14}
+  .stepper.js .alt.off{opacity:0}
+  .stepper.js ol.steps{display:none}
+  .stepper .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;font-family:var(--f-display);font-size:.8rem;color:var(--ink-3)}
+  .stepper .cnt{min-width:6.5rem;text-align:center;font-family:var(--f-mono);font-size:.75rem}
+  .stepper .narr{border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--surface);border-radius:4px;padding:.75rem 1rem;min-height:3.6rem;font-size:.98rem}
+  .stepper .narr .sn{display:inline-block;font-family:var(--f-mono);font-size:.72rem;color:var(--on-accent);background:var(--accent);border-radius:999px;min-width:1.4rem;text-align:center;padding:.05rem .4rem;margin-right:.5rem;vertical-align:1px}
+  .btn{font-family:var(--f-display);font-size:.78rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.35rem .7rem;cursor:pointer;line-height:1.3}
+  .btn:hover{border-color:var(--accent)} .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .quiz{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;max-width:44rem;display:flex;flex-direction:column;gap:.6rem}
+  .quiz .q{font-family:var(--f-display);font-weight:600;margin:0;font-size:.98rem}
+  .quiz .opts{display:flex;flex-direction:column;gap:.4rem}
+  .quiz .opts button{text-align:left;font-family:var(--f-body);font-size:.95rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.5rem .75rem;cursor:pointer;line-height:1.4}
+  .quiz .opts button:hover{border-color:var(--accent)}
+  .quiz .opts button.right{border-color:var(--good);background:var(--good-soft)}
+  .quiz .opts button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .quiz .opts button.right::after{content:"  \2713";color:var(--good);font-weight:600}
+  .quiz .opts button.wrong::after{content:"  \2717";color:var(--bad);font-weight:600}
+  .quiz .why{display:none;margin:0;color:var(--ink-2);font-size:.95rem;border-top:1px dashed var(--rule);padding-top:.5rem}
+  .quiz.done .why{display:block}
+  .score{font-family:var(--f-mono);font-size:.8rem;color:var(--ink-3);margin:0}
+  .progress{position:relative;height:1.4rem;border:1px solid var(--rule);border-radius:999px;background:var(--surface);overflow:hidden;max-width:44rem}
+  .progress .fill{position:absolute;inset:0 auto 0 0;background:var(--good-soft);border-right:2px solid var(--good);transition:width .3s}
+  .progress span{position:relative;font-family:var(--f-mono);font-size:.72rem;color:var(--ink-2);padding-left:.7rem;line-height:1.35rem}
+  ul.checklist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.3rem;max-width:46rem}
+  ul.checklist li{border:1px solid var(--rule-soft);border-radius:6px;background:var(--surface);padding:.45rem .7rem}
+  ul.checklist label{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer;font-size:.95rem}
+  ul.checklist input{margin-top:.3rem;accent-color:var(--good);width:1rem;height:1rem;flex:none}
+  ul.checklist li:has(input:checked){background:var(--good-soft);border-color:var(--good)}
+  ul.checklist .cat{font-family:var(--f-display);font-size:.62rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-right:.35rem}
+  .widget{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.7rem;max-width:46rem;font-family:var(--f-display);font-size:.9rem}
+  .widget label{font-size:.8rem;color:var(--ink-2)}
+  .widget input[type=range]{accent-color:var(--accent);width:100%}
+  .widget select,.widget input[type=text],.widget input[type=number]{font-family:var(--f-mono);font-size:.85rem;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:.3rem .5rem}
+  .widget .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+  .widget .out{font-family:var(--f-mono);font-size:.82rem;background:var(--surface-2);border-radius:4px;padding:.6rem .75rem;white-space:pre-wrap}
+  .pill{display:inline-block;font-family:var(--f-mono);font-size:.72rem;border-radius:999px;padding:.08rem .5rem;border:1px solid var(--rule)}
+  .pill.ok{color:var(--good);border-color:var(--good);background:var(--good-soft)}
+  .pill.no{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+  .pill.mid{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+  figure.shot{margin:.2rem 0;max-width:46rem;display:flex;flex-direction:column;gap:.45rem}
+  figure.shot figcaption{font-family:var(--f-display);font-size:.82rem;color:var(--ink-2);line-height:1.9}
+  figure.shot figcaption .path{margin-right:.45rem;vertical-align:1px}
+  .shot-box{position:relative;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .shot-box img{display:none;width:100%;height:auto;cursor:zoom-in}
+  figure.shot.has .shot-box img{display:block}
+  .shot-ph{display:none}
+  figure.shot.loading .shot-box{min-height:4rem}
+  figure.shot.missing .shot-box{border:0;background:transparent}
+  figure.shot.missing .shot-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:10.5rem;padding:1rem;text-align:center;border:2px dashed var(--rule);border-radius:6px;background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--surface-2) 14px 28px);cursor:copy;font-family:var(--f-display)}
+  .shot-ph:focus{outline:none}
+  figure.shot.armed .shot-ph{border-color:var(--accent);background:var(--accent-soft)}
+  .shot-ph .ph-i{width:2.1rem;height:1.6rem;border:2px solid var(--ink-3);border-radius:5px;position:relative}
+  .shot-ph .ph-i::after{content:"";position:absolute;left:50%;top:50%;width:.6rem;height:.6rem;margin:-.3rem 0 0 -.3rem;border:2px solid var(--ink-3);border-radius:50%}
+  .shot-ph .ph-t{font-weight:600;font-size:.85rem;color:var(--ink-2)}
+  .shot-ph .ph-f{font-size:.72rem}
+  .shot-ph .ph-h{font-size:.72rem;color:var(--ink-3);opacity:0;transition:opacity .2s}
+  figure.shot.missing .shot-ph:hover .ph-h,figure.shot.armed .shot-ph .ph-h{opacity:1}
+  .shot-tools{display:none;gap:.4rem;flex-wrap:wrap;align-items:center}
+  figure.shot.pasted .shot-tools{display:flex}
+  .shot-tools .note{font-family:var(--f-display);font-size:.72rem;color:var(--warn)}
+  .lb{position:fixed;inset:0;background:rgba(5,10,14,.86);display:flex;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:1rem}
+  .lb img{max-width:96vw;max-height:94vh;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .topbar{position:fixed;top:1rem;right:1rem;display:flex;gap:.45rem;z-index:30;align-items:center}
+  .themebtn{font-family:var(--f-display);font-size:.75rem;background:var(--surface);color:var(--ink-2);border:1px solid var(--rule);border-radius:6px;padding:.4rem .7rem;cursor:pointer}
+  .stackswitch{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .stackswitch button,.tabhead button{font-family:var(--f-display);font-size:.75rem;border:0;background:transparent;color:var(--ink-2);padding:.4rem .65rem;cursor:pointer}
+  .stackswitch button[aria-pressed="true"],.tabhead button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+  .codetabs{display:flex;flex-direction:column;gap:.45rem;max-width:none}
+  .tabhead{display:inline-flex;align-self:flex-start;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .tabhead button{font-size:.7rem;padding:.25rem .6rem}
+  .codetabs>.only-node,.codetabs>.only-dotnet{display:flex;flex-direction:column;gap:.6rem}
+  html[data-stack="node"] .only-dotnet,html[data-stack="dotnet"] .only-node{display:none!important}
+  .stacknote{font-family:var(--f-display);font-size:.78rem;color:var(--ink-3)}
+  nav.pn{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:1.1rem;font-family:var(--f-display);font-size:.88rem}
+  nav.pn a{text-decoration:none;display:flex;flex-direction:column;gap:.1rem;max-width:48%}
+  nav.pn a span{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  nav.pn a.nx{text-align:right;margin-left:auto}
+  .foot{color:var(--ink-3);font-size:.8rem;font-family:var(--f-display);border-top:1px solid var(--rule);padding-top:1rem;display:flex;flex-direction:column;gap:.35rem}
+  .foot .own{color:var(--ink-2)}
+  .kbd{font-family:var(--f-mono);font-size:.78em;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:.02em .35em;background:var(--surface)}
+  @media (max-width:640px){
+    .topbar{position:static;justify-content:flex-end;padding:.75rem 1rem 0}
+    .page{padding-top:1.2rem;padding-left:1rem;padding-right:1rem}
+    nav.pn a{max-width:100%}
+  }
+  @media (prefers-reduced-motion:reduce){.diagram .flow{animation:none}}
+  @media print{
+    .topbar,.copy,.stepper .ctl,.shot-tools,.tabhead{display:none!important}
+    .stepper.js ol.steps{display:block} .stepper.js [data-on].off{opacity:1} .stepper .narr{display:none}
+    pre,section,svg,figure,.quiz,.callout{break-inside:avoid}
+    .quiz .why{display:block}
+    figure.shot.missing .shot-ph{min-height:5rem}
+  }
+  .part{display:flex;align-items:baseline;gap:1rem;border-top:2px solid var(--ink);padding-top:.7rem;margin-top:.6rem;flex-wrap:wrap}
+  .part-n{font-family:var(--f-mono);font-size:.75rem;color:var(--accent);letter-spacing:.1em}
+  .part-t{font-family:var(--f-display);font-size:1.125rem;font-weight:600}
+  .part-d{font-family:var(--f-display);font-size:.82rem;color:var(--ink-3)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem}
+  a.card{text-decoration:none;color:inherit}
+  a.card:hover{border-color:var(--accent)}
+  .card .no{font-family:var(--f-mono);font-size:.75rem;color:var(--accent)}
+  .card .ct{font-family:var(--f-display);font-weight:600;font-size:1.03rem;line-height:1.25}
+  .card .cd{font-size:.93rem;color:var(--ink-2)}
+  .card .meta{margin-top:auto;display:flex;gap:.3rem;flex-wrap:wrap;padding-top:.35rem}
+  .lane{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font-family:var(--f-display);font-size:.82rem}
+  .lane span{border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:.25rem .7rem}
+  .lane i{font-style:normal;color:var(--ink-3)}
+  ol.route{display:flex;flex-wrap:wrap;gap:.35rem;list-style:none;padding:0;margin:.3rem 0 0;max-width:none}
+  ol.route li{font-family:var(--f-display);font-size:.78rem}
+  ol.route li a{display:inline-block;text-decoration:none;border:1px solid var(--rule);border-radius:4px;padding:.15rem .5rem;background:var(--surface);color:var(--ink)}
+  ol.route li a:hover{border-color:var(--accent)}
+  ol.route li a b{font-weight:600;margin-right:.3rem}
+  .sb{display:inline-block;width:.6rem;height:.6rem;border-radius:2px;margin-right:.35rem;vertical-align:0}
+  .sb-scratch{background:#0E7C86}.sb-web{background:#1457B8}.sb-mobile{background:#6A3FB5}.sb-aip{background:#A62B6B}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="stackswitch" id="stackSwitch" hidden role="group" aria-label="Code stack"><button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button></div><button class="themebtn" id="themeBtn" type="button">&#9680; Theme</button></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--ink-3)"/></marker>
+  <marker id="aha" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--accent)"/></marker>
+  <marker id="ahg" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--good)"/></marker>
+  <marker id="ahb" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--bad)"/></marker>
+</defs></svg>
+<div class="page">
+<header class="hd">
+  <a class="back" href="../index.html">&larr; Azure from Scratch</a>
+  <div class="eyebrow">Part XI · Access &amp; limits · Course 11</div>
+  <h1>Roles, resource providers &amp; quotas</h1>
+  <p class="standfirst">A template can be perfectly correct and still fail for reasons that have nothing to do with your code: no role
+    contains the action, the subscription never registered the service's resource provider, or a quota is used up. This course opens up
+    each one: how a role definition is matched, which roles to hand out, when a custom role is worth it, what registering a provider
+    actually does, and how quota is checked and raised.</p>
+  <div class="tags"><span class="tag lv">Concept</span><span class="tag lv">Portal</span><span class="tag lv">CLI</span><span class="tag lv">Interactive</span><span class="tag">RBAC</span><span class="tag">Resource providers</span><span class="tag">Quotas</span></div>
+</header>
+
+<dl class="spec">
+  <div><dt>Duration</dt><dd>40 min</dd></div>
+  <div><dt>Audience</dt><dd>devs · platform team</dd></div>
+  <div><dt>Prereq</dt><dd>Courses 1 &amp; 2</dd></div>
+  <div><dt>You'll use</dt><dd>portal + az</dd></div>
+  <div><dt>Outcome</dt><dd>403s, registrations and quota errors decoded</dd></div>
+</dl>
+
+<section>
+  <div class="tnum">AGENDA</div>
+  <h2>Forty minutes, blocked out</h2>
+  <table class="runsheet">
+    <tr><th>Time</th><th>Block</th><th>Goal</th></tr>
+    <tr><td>0–4</td><td>Three gates a correct template can fail</td><td>Map each error code to the thing that stopped you.</td></tr>
+    <tr><td>4–11</td><td>Inside a role definition (interactive)</td><td>Actions, NotActions, DataActions, wildcards.</td></tr>
+    <tr><td>11–16</td><td>The roles worth handing out</td><td>Owner, Contributor, the two access roles, narrow built-ins.</td></tr>
+    <tr><td>16–21</td><td>Custom roles &amp; checking access</td><td>Write one, assign it, prove who has what.</td></tr>
+    <tr><td>21–23</td><td>The group rule and its one exception</td><td>Why a deployment identity is assigned directly.</td></tr>
+    <tr><td>23–30</td><td>Resource providers (step by step)</td><td>Registration, who can do it, and the vending baseline.</td></tr>
+    <tr><td>30–37</td><td>Quotas and limits (step by step)</td><td>From <code>OperationNotAllowed</code> to an approved increase.</td></tr>
+    <tr><td>37–40</td><td>Pitfalls, quiz &amp; recap</td><td>Recognise each failure from its symptom.</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="tnum">0–4 MIN <span class="mode">CONCEPT</span></div>
+  <h2>Three gates a correct template can still fail</h2>
+  <p>Course 2 showed how Azure Resource Manager (ARM) decides <em>allowed or denied</em> from your role assignments. Behind that decision
+    sit more checks: is the subscription registered for this kind of resource, is there quota left, and is there hardware right now? Each
+    one fails with its own error code, and the code tells you which fix to reach for.</p>
+  <table class="data">
+    <tr><th>Error code</th><th>Gate</th><th>What it really means</th><th>Fix</th></tr>
+    <tr><td><code>AuthorizationFailed</code> (403)</td><td>RBAC</td><td>No role assigned to you at this scope or above contains the action.</td><td>A role that contains it, at the right scope.</td></tr>
+    <tr><td><code>RequestDisallowedByPolicy</code></td><td>Azure Policy</td><td>You may act, but the result isn't allowed to exist.</td><td>Change the request, or get an exemption (Courses 8 and 14).</td></tr>
+    <tr><td><code>MissingSubscriptionRegistration</code></td><td>Resource provider</td><td>This subscription never registered the namespace, e.g. <code>Microsoft.App</code>.</td><td>Register it, at subscription scope.</td></tr>
+    <tr><td><code>NoRegisteredProviderFound</code></td><td>Resource provider</td><td>Not registered, <em>or</em> that type doesn't exist in that region or API version.</td><td>Check location and <code>apiVersion</code>, then registration.</td></tr>
+    <tr><td><code>OperationNotAllowed</code> / <code>QuotaExceeded</code></td><td>Quota</td><td>The request would push a counted quota (e.g. vCPUs of one VM family in one region) over its limit.</td><td>Request an increase, or use another family or region.</td></tr>
+    <tr><td><code>SkuNotAvailable</code></td><td>Offer</td><td>That size isn't offered in this region or zone for this subscription.</td><td>Another size or region, or ask support for access.</td></tr>
+    <tr><td><code>AllocationFailed</code> / <code>ZonalAllocationFailed</code></td><td>Capacity</td><td>Quota is fine; there's no free hardware of that size there right now.</td><td>Retry, change size, zone or region, or reserve capacity.</td></tr>
+  </table>
+  <div class="callout"><span class="lbl">Read the code, not the sentence</span> <code>MissingSubscriptionRegistration</code> reads like a
+    permissions problem and isn't one. <code>AllocationFailed</code> reads like a quota problem and isn't one either. Most lost afternoons
+    in this area come from fixing the wrong gate.</div>
+</section>
+
+<section>
+  <div class="tnum">4–11 MIN <span class="mode">INTERACTIVE</span></div>
+  <h2>Inside a role definition</h2>
+  <p>A role is a JSON document. A <b>role assignment</b> then says "this principal gets this role at this scope". Here is Contributor,
+    as Azure defines it today:</p>
+<pre>{
+  "roleName": "Contributor",
+  "permissions": [{
+    "actions":    [ "*" ],
+    "notActions": [ "Microsoft.Authorization/*/Delete",
+                    "Microsoft.Authorization/*/Write",
+                    "Microsoft.Authorization/elevateAccess/Action",
+                    "Microsoft.Blueprint/blueprintAssignments/write",
+                    "Microsoft.Blueprint/blueprintAssignments/delete",
+                    "Microsoft.Compute/galleries/share/action",
+                    "Microsoft.Purview/consents/write",
+                    "Microsoft.Purview/consents/delete",
+                    "Microsoft.Resources/deploymentStacks/manageDenySetting/action",
+                    "Microsoft.Subscription/cancel/action",
+                    "Microsoft.Subscription/enable/action" ],
+    "dataActions": [], "notDataActions": []
+  }],
+  "assignableScopes": [ "/" ]
+}</pre>
+  <table class="data">
+    <tr><th>Property</th><th>What it holds</th></tr>
+    <tr><td><code>Actions</code></td><td>Control-plane operations the role allows: managing resources through ARM.</td></tr>
+    <tr><td><code>NotActions</code></td><td>Operations subtracted from <code>Actions</code>. Effective permissions = Actions − NotActions.</td></tr>
+    <tr><td><code>DataActions</code></td><td>Data-plane operations: read a blob, get a secret, send a queue message.</td></tr>
+    <tr><td><code>NotDataActions</code></td><td>Subtracted from <code>DataActions</code>.</td></tr>
+    <tr><td><code>AssignableScopes</code></td><td>Where the role may be assigned. Built-in roles use <code>/</code>: everywhere.</td></tr>
+    <tr><td><code>Condition</code></td><td>Only on a few built-in roles, e.g. Key Vault Data Access Administrator, which may assign only Key Vault roles.</td></tr>
+  </table>
+  <p>An operation is written <code>{Company}.{Provider}/{resourceType}/{action}</code> and ends in <code>read</code> (GET),
+    <code>write</code> (PUT or PATCH), <code>delete</code>, or <code>action</code> (a POST such as
+    <code>Microsoft.Web/sites/restart/action</code>). A <code>*</code> matches anything in its place, including operations Azure adds
+    later, and matching ignores case. A bare <code>*</code> covers every control-plane action but <b>no data actions</b>: that's why an
+    Owner can't read your blobs without a data role (Course 1).</p>
+  <h3>Try it: does this role allow that operation?</h3>
+  <p>Pick a role and an example, or type any operation string. The check below is the same subtraction ARM does inside one role
+    definition.</p>
+  <div class="widget" id="r11">
+    <div class="row"><label for="r11-role">Role</label><select id="r11-role"></select>
+      <label for="r11-pre">Example</label><select id="r11-pre"></select></div>
+    <div class="row"><label for="r11-op">Operation</label><input type="text" id="r11-op" spellcheck="false" style="flex:1;min-width:15rem">
+      <label for="r11-pl">Plane</label><select id="r11-pl"><option value="c">control (Actions)</option><option value="d">data (DataActions)</option></select></div>
+    <div class="out" id="r11-out"></div>
+  </div>
+  <script>
+  (function(){
+    var $=function(i){return document.getElementById(i)};
+    var R={
+      'Owner':[['*'],[],[],[]],
+      'Contributor':[['*'],['Microsoft.Authorization/*/Delete','Microsoft.Authorization/*/Write','Microsoft.Authorization/elevateAccess/Action','Microsoft.Blueprint/blueprintAssignments/write','Microsoft.Blueprint/blueprintAssignments/delete','Microsoft.Compute/galleries/share/action','Microsoft.Purview/consents/write','Microsoft.Purview/consents/delete','Microsoft.Resources/deploymentStacks/manageDenySetting/action','Microsoft.Subscription/cancel/action','Microsoft.Subscription/enable/action'],[],[]],
+      'Reader':[['*/read'],[],[],[]],
+      'User Access Administrator':[['*/read','Microsoft.Authorization/*','Microsoft.Support/*'],[],[],[]],
+      'Role Based Access Control Administrator':[['Microsoft.Authorization/roleAssignments/write','Microsoft.Authorization/roleAssignments/delete','*/read','Microsoft.Support/*'],[],[],[]],
+      'Storage Blob Data Reader':[['Microsoft.Storage/storageAccounts/blobServices/containers/read','Microsoft.Storage/storageAccounts/blobServices/generateUserDelegationKey/action'],[],['Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read'],[]],
+      'Key Vault Secrets User':[[],[],['Microsoft.KeyVault/vaults/secrets/getSecret/action','Microsoft.KeyVault/vaults/secrets/readMetadata/action'],[]],
+      'Web App Operator (custom role, below)':[['Microsoft.Web/sites/read','Microsoft.Web/sites/restart/action','Microsoft.Web/sites/start/action','Microsoft.Web/sites/stop/action','Microsoft.Resources/subscriptions/resourceGroups/read','Microsoft.Support/*'],[],[],[]]
+    };
+    var P=[
+      ['Restart a web app','Microsoft.Web/sites/restart/action','c'],
+      ['Read app settings (with secrets)','Microsoft.Web/sites/config/list/action','c'],
+      ['List storage account keys','Microsoft.Storage/storageAccounts/listKeys/action','c'],
+      ['Create a role assignment','Microsoft.Authorization/roleAssignments/write','c'],
+      ['Create a policy assignment','Microsoft.Authorization/policyAssignments/write','c'],
+      ['Register a resource provider','Microsoft.Web/register/action','c'],
+      ['Cancel the subscription','Microsoft.Subscription/cancel/action','c'],
+      ['Read a blob','Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read','d'],
+      ['Get a Key Vault secret','Microsoft.KeyVault/vaults/secrets/getSecret/action','d']
+    ];
+    function rx(p){return new RegExp('^'+p.split('*').map(function(s){return s.replace(/[.+?^${}()|[\]\\\/]/g,'\\$&')}).join('.*')+'$','i')}
+    function first(list,op){for(var i=0;i<list.length;i++){if(rx(list[i]).test(op))return list[i]}return null}
+    Object.keys(R).forEach(function(k){var o=document.createElement('option');o.textContent=k;$('r11-role').appendChild(o)});
+    P.forEach(function(p,i){var o=document.createElement('option');o.value=i;o.textContent=p[0];$('r11-pre').appendChild(o)});
+    $('r11-role').value='Contributor';
+    function pick(){var p=P[+$('r11-pre').value];$('r11-op').value=p[1];$('r11-pl').value=p[2];run()}
+    function run(){
+      var name=$('r11-role').value,r=R[name],op=$('r11-op').value.trim(),d=$('r11-pl').value==='d';
+      var allow=d?r[2]:r[0],deny=d?r[3]:r[1],A=d?'DataActions':'Actions',N=d?'NotDataActions':'NotActions',L=[];
+      if(!op){$('r11-out').textContent='Type an operation, e.g. Microsoft.Web/sites/restart/action';return}
+      L.push(name+' · '+A+': '+(allow.length?allow.join(', '):'none'));
+      var a=first(allow,op);
+      if(!a){
+        L.push('✗ nothing in '+A+' matches '+op);
+        L.push('Result: NOT granted by this role.');
+        if(d&&r[0].indexOf('*')>=0)L.push('A "*" in Actions never reaches the data plane. Data needs a data role.');
+        if(!d&&r[2].length)L.push('This role works mostly on the data plane: switch Plane to data.');
+      }else{
+        L.push('✓ matches '+A+': '+a);
+        var n=first(deny,op);
+        if(n){L.push('✗ removed by '+N+': '+n);L.push('Result: NOT granted by this role.');L.push('Another role assigned to the same principal can still grant it: '+N+' is not a deny.')}
+        else{L.push('Result: GRANTED'+(a.indexOf('*')>=0?' (through a wildcard, so matching operations Azure adds later are granted too).':'.'))}
+        if(n===null&&/roleAssignments\/write$/i.test(op)&&name==='User Access Administrator')L.push('Including Owner, to itself. Treat this role as Owner.');
+      }
+      $('r11-out').textContent=L.join('\n');
+    }
+    $('r11-pre').addEventListener('change',pick);
+    ['r11-role','r11-op','r11-pl'].forEach(function(i){$(i).addEventListener('input',run);$(i).addEventListener('change',run)});
+    pick();
+  })();
+  </script>
+  <div class="callout warn"><span class="lbl">NotActions is not a deny</span> It only trims the role it's written in. Give someone
+    Contributor (which excludes <code>roleAssignments/write</code>) <em>and</em> Role Based Access Control Administrator, and they can assign
+    roles: assignments add up, and nothing in a role definition can take away what another assignment grants. Real denies are <b>deny
+    assignments</b>, which you can't write by hand today: Azure creates them, for example for deployment stacks with deny settings and for
+    managed applications.</div>
+</section>
+
+<section>
+  <div class="tnum">11–16 MIN <span class="mode">CONCEPT</span></div>
+  <h2>The roles worth handing out</h2>
+  <p>There are hundreds of built-in roles. Three carry almost all the risk, a fourth exists to tame them, and a long tail of narrow roles
+    should do most of the everyday work.</p>
+  <table class="data">
+    <tr><th>Role</th><th>Manage resources</th><th>Grant access</th><th>Hand it to</th></tr>
+    <tr><td><b>Owner</b></td><td>yes (<code>*</code>)</td><td>yes</td><td>Almost nobody, permanently. Break-glass accounts, and the platform team through PIM.</td></tr>
+    <tr><td><b>Contributor</b></td><td>yes, minus the NotActions above</td><td>no</td><td>People who build in a dev resource group; deployment identities that create many resource types.</td></tr>
+    <tr><td><b>User Access Administrator</b></td><td>no (read only)</td><td>yes: any role, to anyone</td><td>Rarely. It can make itself Owner, so treat it as Owner.</td></tr>
+    <tr><td><b>Role Based Access Control Administrator</b></td><td>no (read only)</td><td>role assignments only, and a condition can limit which</td><td>Team leads who must grant <em>some</em> roles (e.g. AcrPull to an identity) without waiting for you.</td></tr>
+  </table>
+  <p>The split between Contributor and the access roles is deliberate: someone who can both deploy <em>and</em> grant roles can quietly
+    give themselves anything. Contributor can't escalate because every <code>Microsoft.Authorization/*/Write</code> is subtracted, which also
+    means a Contributor can't create policy assignments or role assignments.</p>
+  <h3>Delegating access without handing out Owner</h3>
+  <p><b>Role Based Access Control Administrator</b> can only create and delete role assignments (plus read everything and open support
+    tickets). Its real value is the <b>condition</b> you attach when you assign it. In the portal, the <b>Conditions</b> tab appears for
+    this role (and for Owner and User Access Administrator): under <b>What user can do</b>, choose <b>Allow user to only assign selected
+    roles to selected principals (fewer privileges)</b>. For example: Sam may assign only AcrPull and Key Vault Secrets User, only to
+    service principals and groups, in <code>rg-platform-dev</code>. Delegation with conditions costs nothing extra.</p>
+<pre><span class="c"># what's inside a role, and which roles mention a service</span>
+az role definition list --name "Role Based Access Control Administrator" --query "[].permissions" -o json
+az role definition list --query "[?contains(roleName,'Storage')].roleName" -o tsv
+az role definition list --custom-role-only true -o table</pre>
+  <h3>Prefer a narrow built-in</h3>
+  <p>Narrow built-in roles are maintained by Microsoft: when a service gains an operation, its role usually gains it too, at no effort to
+    you. Before reaching for Contributor, check this list.</p>
+  <table class="data">
+    <tr><th>Instead of Contributor for…</th><th>Use</th><th>Why it's enough</th></tr>
+    <tr><td>deploying and restarting web apps</td><td>Website Contributor</td><td>Manages web apps, not the plan they run on, and not access.</td></tr>
+    <tr><td>a pipeline pushing images</td><td>AcrPush (AcrPull for the app)</td><td>Registry access only.</td></tr>
+    <tr><td>an app reading secrets</td><td>Key Vault Secrets User</td><td>The <code>getSecret</code> data action, nothing else.</td></tr>
+    <tr><td>an app reading or writing blobs</td><td>Storage Blob Data Reader / Contributor</td><td>Data plane only; can be scoped to one container.</td></tr>
+    <tr><td>network changes</td><td>Network Contributor</td><td>Networks, not the VMs or apps attached to them.</td></tr>
+    <tr><td>VM operations</td><td>Virtual Machine Contributor</td><td>Manages VMs; signing in to them is a separate role (Virtual Machine User Login).</td></tr>
+    <tr><td>finance and audit</td><td>Cost Management Reader, Reader</td><td>Sees cost or configuration, changes nothing.</td></tr>
+  </table>
+  <div class="callout warn"><span class="lbl">Two roles that look narrow and aren't</span> <b>User Access Administrator</b> "can't touch
+    resources", but it can assign itself Owner. <b>Reader and Data Access</b> sounds read-only, but it can list storage account keys, and a
+    key reads every blob in the account. Read the definition before you assign either.</div>
+</section>
+
+<section>
+  <div class="tnum">16–21 MIN <span class="mode">IN THE PORTAL</span></div>
+  <h2>Custom roles, and checking who really has access</h2>
+  <p>Write a custom role only when no built-in fits. Here's a real case: the on-call group should restart <code>app-platform-dev</code> at
+    3 a.m., but not change its settings, read its secrets or deploy to it. Website Contributor is too much (it can read app settings, which
+    hold connection strings); Reader is too little.</p>
+<pre>{
+  "Name": "Web App Operator (platform)",
+  "IsCustom": true,
+  "Description": "Read, start, stop and restart web apps. No config, no secrets, no deploys.",
+  "Actions": [
+    "Microsoft.Web/sites/read",
+    "Microsoft.Web/sites/restart/action",
+    "Microsoft.Web/sites/start/action",
+    "Microsoft.Web/sites/stop/action",
+    "Microsoft.Resources/subscriptions/resourceGroups/read",
+    "Microsoft.Support/*"
+  ],
+  "NotActions": [],
+  "DataActions": [],
+  "NotDataActions": [],
+  "AssignableScopes": [ "/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-platform-dev" ]
+}</pre>
+  <table class="data">
+    <tr><th>Rule for custom roles</th><th>What it means for you</th></tr>
+    <tr><td>At least one assignable scope: a management group, a subscription or a resource group. Never <code>/</code>, never a wildcard.</td><td>Decide up front where the role must be usable.</td></tr>
+    <tr><td>Only <b>one</b> management group in <code>AssignableScopes</code>.</td><td>Put the definition on a parent group that covers every subscription that needs it.</td></tr>
+    <tr><td>A custom role with <code>DataActions</code> can't be assigned at management group scope.</td><td>Define it at the management group, assign it at the subscriptions below.</td></tr>
+    <tr><td>One wildcard per action string; strings ignore case.</td><td><code>Microsoft.Web/sites/*</code> is fine. Explicit lists are safer than wildcards.</td></tr>
+    <tr><td>Explicit actions never grow.</td><td>When a service adds an operation you need, you update the role. (Wildcards grow silently, which is the opposite risk.)</td></tr>
+    <tr><td>5,000 custom roles per tenant.</td><td>Don't make one role per resource; assign one role at a narrow scope instead.</td></tr>
+    <tr><td>Creating one needs <code>roleDefinitions/write</code> on <em>every</em> assignable scope.</td><td>Owner or User Access Administrator there. Role Based Access Control Administrator can't.</td></tr>
+    <tr><td>You can't delete a role that still has assignments (<code>RoleDefinitionHasAssignments</code>).</td><td>Remove the assignments first, including eligible PIM ones.</td></tr>
+  </table>
+  <ol class="portal">
+    <li><p>Open <code>rg-platform-dev</code> → <b>Access control (IAM)</b> → <b>Roles</b> tab. Search for Website Contributor and select
+      <b>View</b> to see its Permissions and JSON. To start from it, use the <b>…</b> at the end of the row → <b>Clone</b>. (Or
+      <b>+ Add</b> → <b>Add custom role</b> to start from scratch or from a JSON file.)</p>
+      <figure class="shot" data-src="screenshots/01-iam-roles-clone.png"><figcaption><span class="path"><b>Resource groups</b><b>rg-platform-dev</b><b>Access control (IAM)</b><b>Roles</b></span> Website Contributor in the roles list, with the row menu open on Clone</figcaption></figure></li>
+    <li><p><b>Basics</b>: name <code>Web App Operator (platform)</code>; <b>Baseline permissions</b> shows Clone a role, Start from scratch
+      or Start from JSON. <b>Permissions</b> tab: <b>+ Add permissions</b> searches operations by keyword (try "restart"), with an
+      Actions / Data Actions toggle; <b>Exclude permissions</b> writes <code>NotActions</code>. Wildcards can only be typed on the
+      <b>JSON</b> tab.</p>
+      <figure class="shot" data-src="screenshots/02-custom-role-permissions.png"><figcaption><span class="path"><b>Access control (IAM)</b><b>Create a custom role</b><b>Permissions</b></span> the four Microsoft.Web actions listed, with Add permissions and Exclude permissions</figcaption></figure></li>
+    <li><p><b>Assignable scopes</b>: the resource group (or one management group). <b>JSON</b> → <b>Edit</b> if you need to.
+      <b>Review + create</b> → <b>Create</b>. The role can take a few minutes to appear everywhere; filter the Roles list by
+      <b>Type: CustomRole</b> to find it.</p></li>
+    <li><p>Assign it like any role: <b>Role assignments</b> → <b>+ Add</b> → <b>Add role assignment</b> → <b>Job function roles</b> →
+      Web App Operator (platform) → <b>Members</b>: <code>grp-platform-oncall</code> → <b>Review + assign</b>.</p></li>
+    <li><p>Prove it: <b>Check access</b> tab → <b>Check access</b> → <b>User, group, or service principal</b> (or Managed identity) →
+      pick Alex. The pane lists Alex's role assignments at this scope <em>and inherited from above</em>, plus deny assignments. Assignments
+      on child resources aren't shown. <b>View my access</b> does the same for you.</p>
+      <figure class="shot" data-src="screenshots/03-check-access.png"><figcaption><span class="path"><b>rg-platform-dev</b><b>Access control (IAM)</b><b>Check access</b></span> Alex's assignments: the custom role through grp-platform-oncall here, Reader inherited from the subscription</figcaption></figure></li>
+  </ol>
+<pre><span class="c"># create from the file (bash; in PowerShell quote it: '@webapp-operator.json')</span>
+az role definition create --role-definition @webapp-operator.json
+
+<span class="c"># assign to a group by object ID (skips a directory lookup; works for pipelines too)</span>
+az role assignment create --assignee-object-id <span class="p">&lt;group-object-id&gt;</span> --assignee-principal-type Group \
+  --role "Web App Operator (platform)" --scope /subscriptions/<span class="p">&lt;sub-id&gt;</span>/resourceGroups/rg-platform-dev
+
+<span class="c"># change it: edit the same file (the role is found by its Name), then update</span>
+az role definition update --role-definition @webapp-operator.json
+
+<span class="c"># what does Alex really have here? inherited assignments and group memberships included</span>
+az role assignment list --assignee alex@yourtenant.onmicrosoft.com --all --include-inherited --include-groups -o table
+
+<span class="c"># delete: remove its assignments first</span>
+az role definition delete --name "Web App Operator (platform)"</pre>
+</section>
+
+<section>
+  <div class="tnum">21–23 MIN <span class="mode">CONCEPT</span></div>
+  <h2>The group rule, and why the deployment identity breaks it</h2>
+  <p>For people, the rule from Course 2 stands: <b>never assign a role to a user; assign it to a group and put the user in the
+    group</b>. Offboarding becomes one membership removal, audits read a few group names instead of hundreds of rows, and you stay far from
+    the limits: <b>5,000 role assignments per subscription</b> (assignments at management group scope and eligible PIM assignments don't
+    count) and <b>500 per management group</b>. Both are fixed; support can't raise them.</p>
+  <table class="data">
+    <tr><th>Principal</th><th>Assign the role to</th><th>Why</th></tr>
+    <tr><td>People</td><td>a group, e.g. <code>grp-platform-dev-contributors</code></td><td>Membership is the one lever; a direct grant outlives the person's job.</td></tr>
+    <tr><td>A pipeline's deployment identity</td><td>the identity itself: narrow role, narrow scope</td><td>See below.</td></tr>
+    <tr><td>An app's managed identity</td><td>the identity itself, on the resource it calls</td><td>Data roles such as Key Vault Secrets User on one vault.</td></tr>
+    <tr><td>Platform automation (subscription vending)</td><td>the identity itself, high scope, reviewed</td><td>Few of them, each one justified.</td></tr>
+  </table>
+  <p>A deployment identity (like <code>id-platform-deploy</code> in Azure in Practice Course 12) is the deliberate exception:</p>
+  <ul>
+    <li><b>It belongs to exactly one pipeline.</b> There is no membership to manage, so a group adds nothing.</li>
+    <li><b>A shared group is an open door.</b> Put a machine identity in a group, and the next person added to that group silently inherits
+      deployment rights that were sized for a machine.</li>
+    <li><b>Managed identities and groups are slow together.</b> Microsoft documents that a change to a managed identity's group membership
+      can take several hours to take effect, because its tokens are cached for around 24 hours.</li>
+    <li><b>Workload identities can't use PIM.</b> Their access is standing, so keep it small: Website Contributor on the app and AcrPush on
+      the registry, not Contributor on the subscription.</li>
+  </ul>
+  <div class="callout"><span class="lbl">In Bicep, name role assignments deterministically</span> Use
+    <code>guid(scope, principalId, roleDefinitionId)</code> as the assignment's name. If you recreate a managed identity it gets a new
+    principal ID, and a fixed name would fail with <code>RoleAssignmentUpdateNotPermitted</code>.</div>
+</section>
+
+<section>
+  <div class="tnum">23–27 MIN <span class="mode">INTERACTIVE</span></div>
+  <h2>Resource providers: what happens when a subscription never registered one</h2>
+  <p>ARM is a router. What it routes to are <b>resource providers</b>: <code>Microsoft.Web</code> for App Service, <code>Microsoft.App</code>
+    for Container Apps, <code>Microsoft.KeyVault</code>, and a few hundred more. A subscription must be <b>registered</b> for a provider
+    before it can create that provider's resource types. Registration is per subscription, free, creates no resources and gives no person
+    any permission. Some providers are registered by default, the portal usually registers one when you create its first resource, and a
+    Bicep or ARM deployment tries to register the providers its template declares. Click <b>Next</b> to see what happens when that last part
+    can't work.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 296" role="img" aria-label="A deployment into a subscription where Microsoft.App is not registered: RBAC passes, auto-registration needs subscription-level rights, the deployment fails, an admin registers the provider, and the retry succeeds">
+      <g data-on="1 3 4 7"><g class="d-plain"><rect x="10" y="20" width="166" height="74"/></g>
+        <text class="t" x="93" y="46" text-anchor="middle">id-platform-deploy</text>
+        <text class="s" x="93" y="63" text-anchor="middle">pipeline identity</text>
+        <text class="s" x="93" y="79" text-anchor="middle">Contributor on the RG only</text></g>
+      <g data-on="5 6"><g class="d-plain"><rect x="10" y="200" width="166" height="74"/></g>
+        <text class="t" x="93" y="226" text-anchor="middle">Platform admin</text>
+        <text class="s" x="93" y="243" text-anchor="middle">or the vending pipeline</text>
+        <text class="s" x="93" y="259" text-anchor="middle">rights on the subscription</text></g>
+      <rect class="zone" x="196" y="10" width="300" height="276"/>
+      <text class="zt" x="208" y="26">AZURE RESOURCE MANAGER</text>
+      <g data-on="1 7"><g class="d-plain"><rect x="210" y="36" width="272" height="58"/></g>
+        <text class="t" x="346" y="60" text-anchor="middle">RBAC check</text>
+        <text class="s" x="346" y="77" text-anchor="middle">containerApps/write on the RG: allowed</text></g>
+      <g data-on="2 5 6 7"><g class="d-surf"><rect x="210" y="110" width="272" height="72"/></g>
+        <text class="t" x="346" y="134" text-anchor="middle">Subscription registrations</text>
+        <text class="lbl" x="226" y="154">Microsoft.Web</text><text class="lbl" x="466" y="154" text-anchor="end">Registered</text>
+        <text class="lbl" x="226" y="171">Microsoft.App</text>
+        <text class="lbl alt" x="466" y="171" text-anchor="end" data-on="1 2 3 4">NotRegistered</text>
+        <text class="lbl alt" x="466" y="171" text-anchor="end" data-on="5">Registering…</text>
+        <text class="lbl alt" x="466" y="171" text-anchor="end" data-on="6 7">Registered</text></g>
+      <g data-on="3"><g class="d-warn"><rect x="210" y="198" width="272" height="74"/></g>
+        <text class="t" x="346" y="222" text-anchor="middle">Auto-register attempt</text>
+        <text class="s" x="346" y="239" text-anchor="middle">needs Microsoft.App/register/action</text>
+        <text class="s" x="346" y="255" text-anchor="middle">at the subscription, not the RG</text></g>
+      <g data-on="4"><g class="d-bad"><rect x="514" y="20" width="196" height="74"/></g>
+        <text class="t" x="612" y="46" text-anchor="middle">Deployment fails</text>
+        <text class="s" x="612" y="63" text-anchor="middle">MissingSubscriptionRegistration</text>
+        <text class="s" x="612" y="79" text-anchor="middle">namespace 'Microsoft.App'</text></g>
+      <g data-on="6 7"><g class="d-plain"><rect x="514" y="110" width="196" height="72"/></g>
+        <text class="t" x="612" y="134" text-anchor="middle">Microsoft.App</text>
+        <text class="s" x="612" y="151" text-anchor="middle">resource provider</text>
+        <text class="s" x="612" y="167" text-anchor="middle">enabled region by region</text></g>
+      <g data-on="7"><g class="d-good"><rect x="514" y="198" width="196" height="74"/></g>
+        <text class="t" x="612" y="224" text-anchor="middle">ca-platform-dev</text>
+        <text class="s" x="612" y="241" text-anchor="middle">Container App created</text>
+        <text class="s" x="612" y="257" text-anchor="middle">in eastus</text></g>
+      <path class="arrow acc flow" d="M176 57 C 192 57, 192 65, 207 65" marker-end="url(#aha)" data-on="1 7"/>
+      <path class="arrow acc" d="M346 94 V107" marker-end="url(#aha)" data-on="2 7"/>
+      <path class="arrow acc" d="M346 182 V195" marker-end="url(#aha)" data-on="3"/>
+      <path class="arrow bad" d="M482 235 C 502 235, 500 57, 511 57" marker-end="url(#ahb)" data-on="4"/>
+      <path class="arrow acc flow" d="M176 237 C 192 237, 192 150, 207 150" marker-end="url(#aha)" data-on="5"/>
+      <path class="arrow good" d="M482 146 H511" marker-end="url(#ahg)" data-on="6 7"/>
+      <path class="arrow good flow" d="M612 182 V195" marker-end="url(#ahg)" data-on="7"/>
+    </svg>
+    <ol class="steps">
+      <li><b>The deployment starts.</b> The pipeline signs in as <code>id-platform-deploy</code> and runs
+        <code>az deployment group create</code> for a template that declares a Container App. ARM checks RBAC first: Contributor on
+        <code>rg-platform-dev</code> includes <code>Microsoft.App/containerApps/write</code>, so the request may go on.</li>
+      <li><b>ARM looks at the subscription's registrations.</b> Every resource type belongs to a provider namespace, here
+        <code>Microsoft.App</code>. This subscription is new and nobody has used Container Apps in it, so <code>Microsoft.App</code> is
+        <b>NotRegistered</b>. <code>Microsoft.Web</code> is Registered because the portal registered it when someone created a web app.</li>
+      <li><b>Azure tries to register it for you.</b> Because the provider is declared in the template, the deployment attempts
+        auto-registration. But registering is an operation on the <em>subscription</em>: it needs <code>Microsoft.App/register/action</code>
+        at the subscription or above. A role on one resource group doesn't reach that far.</li>
+      <li><b>The deployment fails.</b> Typically with <code>MissingSubscriptionRegistration</code> and the namespace in the message.
+        Nothing is created. It reads like a permissions problem, but no role on the resource group can fix it.</li>
+      <li><b>Someone with subscription rights registers it.</b> A platform admin, or the vending pipeline, runs
+        <code>az provider register -n Microsoft.App</code>. The state becomes <b>Registering</b>. It's free, creates nothing, and grants no
+        one any permission.</li>
+      <li><b>Registration completes region by region.</b> The provider is enabled per region, and you can create resources in a region as
+        soon as that region is done, even while others are still registering. <code>--wait</code> blocks until the whole registration
+        finishes.</li>
+      <li><b>Re-run, and it works.</b> Same template, same identity: <code>ca-platform-dev</code> is created. The lasting fix is to add
+        <code>Microsoft.App</code> to the subscription's baseline provider list, so the next subscription doesn't repeat this.</li>
+    </ol>
+  </div>
+  <ul>
+    <li><b>Who can register:</b> anyone holding <code>&lt;namespace&gt;/register/action</code> at the subscription. Contributor and Owner
+      include it through <code>*</code>; narrow built-ins and custom roles usually don't.</li>
+    <li><b>Supporting providers:</b> a resource can need a provider your template never mentions. VM auto-shutdown, for example, needs
+      <code>Microsoft.DevTestLab</code>; monitoring and security add-ons often need their own. Those you register yourself.</li>
+    <li><b>Preview features:</b> after <code>az feature register</code> shows Registered, run <code>az provider register</code> for that
+      namespace again to propagate it. Some previews need approval and stay Pending until then.</li>
+    <li><b>New regions:</b> re-register a provider to pick up regions added since it was first registered.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="tnum">27–30 MIN <span class="mode">CLI</span></div>
+  <h2>Register or not: the trade, and doing it at scale</h2>
+  <table class="data">
+    <tr><th>Strategy</th><th>Good</th><th>Costs you</th></tr>
+    <tr><td><b>A. Rely on auto-registration</b></td><td>Nothing to maintain. Fine for small estates and for anyone deploying with rights on the whole subscription.</td><td>Fails exactly when the deployer is least-privilege. Never covers supporting providers outside the template. Registration is asynchronous, so a first attempt can fail where a retry minutes later works, which looks like flaky infrastructure.</td></tr>
+    <tr><td><b>B. Pre-register a known list at vending</b> (recommended)</td><td>The first deployment works. Deployment identities stay narrow, because a higher-privileged vending identity did the registering. The list lives in git: reviewable, and it documents what the subscription is for.</td><td>Someone maintains the list. A new service in a template means a new line, or you're back to A.</td></tr>
+    <tr><td><b>C. Register everything</b></td><td>Never think about it again.</td><td>Microsoft advises against it: register a provider only when you're ready to use it, to keep least privilege. Registering can also add Microsoft apps you won't recognise to your Entra tenant. Hundreds of providers of noise in every inventory, and hard to undo: you can't unregister a provider while resources of its types exist.</td></tr>
+  </table>
+  <div class="callout"><span class="lbl">What registration is not</span> It isn't a permission for people, a cost, or a network path. And
+    leaving a provider unregistered is a weak way to stop a service being used, because anyone with Contributor on the subscription can
+    register it. If a service is off-limits, assign the built-in policy <b>Not allowed resource types</b> (Course 14).</div>
+  <p>In the portal: <span class="path"><b>Subscriptions</b><b>sub-platform-dev</b><b>Settings</b><b>Resource providers</b></span>, select a
+    provider, then <b>Register</b> (or <b>Re-register</b> to pick up new regions).</p>
+  <figure class="shot" data-src="screenshots/04-resource-providers.png"><figcaption><span class="path"><b>Subscriptions</b><b>sub-platform-dev</b><b>Settings</b><b>Resource providers</b></span> the list filtered to Microsoft.App with status NotRegistered, and Register in the command bar</figcaption></figure>
+<pre><span class="c"># what's registered, and one provider's state</span>
+az provider list --query "[?registrationState=='Registered'].namespace" -o tsv
+az provider show -n Microsoft.App --query registrationState -o tsv
+az provider register -n Microsoft.App --wait        <span class="c"># --wait blocks until it's done</span>
+
+<span class="c"># NoRegisteredProviderFound? check where (and in which API versions) the type exists</span>
+az provider show -n Microsoft.Web --query "resourceTypes[?resourceType=='sites'].locations | [0]" -o tsv
+
+<span class="c"># a preview feature: register it, then register the provider again to propagate it</span>
+az feature register --namespace Microsoft.Compute --name <span class="p">&lt;FeatureName&gt;</span>
+az feature show --namespace Microsoft.Compute --name <span class="p">&lt;FeatureName&gt;</span> --query properties.state -o tsv
+az provider register -n Microsoft.Compute</pre>
+  <p>The vending baseline is a plain file in the landing-zone repo, applied by an identity with rights on the new subscription:</p>
+<pre><span class="c"># baseline-providers.txt</span>
+Microsoft.Web                   <span class="c"># App Service, Functions</span>
+Microsoft.App                   <span class="c"># Container Apps</span>
+Microsoft.ContainerRegistry     <span class="c"># images</span>
+Microsoft.Storage               <span class="c"># blobs, queues</span>
+Microsoft.KeyVault              <span class="c"># secrets, certificates</span>
+Microsoft.Network               <span class="c"># VNets, private endpoints</span>
+Microsoft.Sql                   <span class="c"># Azure SQL</span>
+Microsoft.DBforPostgreSQL       <span class="c"># PostgreSQL flexible server</span>
+Microsoft.OperationalInsights   <span class="c"># Log Analytics</span>
+Microsoft.Insights              <span class="c"># App Insights, alerts, diagnostic settings</span>
+Microsoft.ManagedIdentity       <span class="c"># user-assigned identities</span>
+Microsoft.Quota                 <span class="c"># the quota API behind az quota</span></pre>
+<pre><span class="c"># bash: register the list on a new subscription</span>
+az account set --subscription <span class="p">&lt;new-sub-id&gt;</span>
+grep -v '^#' baseline-providers.txt | awk 'NF{print $1}' | while read -r ns; do
+  az provider register --namespace "$ns" --wait
+done
+
+<span class="c"># drift check: expected but not registered (compared case-insensitively)</span>
+comm -23 &lt;(grep -v '^#' baseline-providers.txt | awk 'NF{print tolower($1)}' | sort) \
+         &lt;(az provider list --query "[?registrationState=='Registered'].namespace" -o tsv | tr 'A-Z' 'a-z' | sort)</pre>
+<pre><span class="c"># PowerShell: the same two jobs</span>
+$baseline = Get-Content baseline-providers.txt | Where-Object { $_ -match '^\s*Microsoft\.' } | ForEach-Object { ($_ -split '\s+')[0] }
+foreach ($ns in $baseline) { az provider register --namespace $ns --wait }
+$registered = az provider list --query "[?registrationState=='Registered'].namespace" -o tsv
+$baseline | Where-Object { $_ -notin $registered }     <span class="c"># -notin ignores case</span></pre>
+  <div class="callout good"><span class="lbl">Make the failure teach you</span> When a deployment does fail on registration, the error names
+    the namespace, say <code>Microsoft.DocumentDB</code>. That's your signal that a template started using a service the baseline hasn't
+    caught up with. Add it to the file rather than registering it by hand, or the next subscription repeats the failure.</div>
+</section>
+
+<section>
+  <div class="tnum">30–35 MIN <span class="mode">INTERACTIVE</span></div>
+  <h2>A quota increase, from error to approval</h2>
+  <p>A <b>quota</b> is a counted allowance per subscription, usually per region: vCPUs, public IP addresses, network interfaces. Every
+    subscription starts with defaults; many quotas are adjustable, and asking costs nothing. A quota is a budget, not a reservation: it
+    doesn't hold any hardware for you. Click <b>Next</b> to follow one request.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 310" role="img" aria-label="A 16 vCPU request checked against the total regional and VM-family quotas, refused, raised through My quotas and an automated review, then passed to a separate capacity check">
+      <g data-on="1 2 6"><g class="d-plain"><rect x="10" y="20" width="170" height="74"/></g>
+        <text class="t" x="95" y="46" text-anchor="middle">Scale set request</text>
+        <text class="s" x="95" y="63" text-anchor="middle">4 × Standard_D4s_v5</text>
+        <text class="s" x="95" y="79" text-anchor="middle">16 vCPU · eastus</text></g>
+      <rect class="zone" x="200" y="12" width="300" height="110"/>
+      <text class="zt" x="212" y="28">VCPU QUOTA · EASTUS</text>
+      <text class="lbl" x="214" y="47">Total regional vCPUs</text>
+      <text class="lbl alt" x="486" y="47" text-anchor="end" data-on="1 3 4">8 of 30</text>
+      <text class="lbl alt" x="486" y="47" text-anchor="end" data-on="2">8 + 16 ≤ 30 ✓</text>
+      <text class="lbl alt" x="486" y="47" text-anchor="end" data-on="5">8 of 52</text>
+      <text class="lbl alt" x="486" y="47" text-anchor="end" data-on="6 7">24 of 52</text>
+      <g class="d-plain"><rect x="214" y="53" width="272" height="14"/></g>
+      <g class="d-accent alt" data-on="1 2 3 4"><rect x="214" y="53" width="73" height="14"/></g>
+      <g class="d-warn alt" data-on="2"><rect x="287" y="53" width="145" height="14"/></g>
+      <g class="d-accent alt" data-on="5"><rect x="214" y="53" width="42" height="14"/></g>
+      <g class="d-accent alt" data-on="6 7"><rect x="214" y="53" width="126" height="14"/></g>
+      <text class="lbl" x="214" y="89">Standard DSv5 Family vCPUs</text>
+      <text class="lbl alt" x="486" y="89" text-anchor="end" data-on="1 3 4">8 of 10</text>
+      <text class="lbl alt" x="486" y="89" text-anchor="end" data-on="2">8 + 16 &gt; 10 ✗</text>
+      <text class="lbl alt" x="486" y="89" text-anchor="end" data-on="5">8 of 32</text>
+      <text class="lbl alt" x="486" y="89" text-anchor="end" data-on="6 7">24 of 32</text>
+      <g class="d-plain"><rect x="214" y="95" width="272" height="14"/></g>
+      <g class="d-accent alt" data-on="1 2 3 4"><rect x="214" y="95" width="218" height="14"/></g>
+      <g class="d-bad alt" data-on="2"><rect x="432" y="95" width="54" height="14"/></g>
+      <g class="d-accent alt" data-on="5"><rect x="214" y="95" width="68" height="14"/></g>
+      <g class="d-accent alt" data-on="6 7"><rect x="214" y="95" width="204" height="14"/></g>
+      <g data-on="3"><g class="d-bad"><rect x="520" y="20" width="190" height="58"/></g>
+        <text class="t" x="615" y="44" text-anchor="middle">OperationNotAllowed</text>
+        <text class="s" x="615" y="61" text-anchor="middle">DSv5 family: 8 + 16 &gt; 10</text></g>
+      <g data-on="4"><g class="d-accent"><rect x="520" y="96" width="190" height="74"/></g>
+        <text class="t" x="615" y="122" text-anchor="middle">Quotas › My quotas</text>
+        <text class="s" x="615" y="139" text-anchor="middle">Standard DSv5 Family vCPUs</text>
+        <text class="s" x="615" y="155" text-anchor="middle">New Quota Request → 32</text></g>
+      <g data-on="5"><g class="d-plain"><rect x="520" y="186" width="190" height="74"/></g>
+        <text class="t" x="615" y="212" text-anchor="middle">Automated review</text>
+        <text class="s" x="615" y="229" text-anchor="middle">usage, availability, capacity</text>
+        <text class="s" x="615" y="245" text-anchor="middle">minutes · else: support ticket</text></g>
+      <g data-on="6 7"><g class="d-surf"><rect x="200" y="226" width="300" height="74"/></g>
+        <text class="t" x="350" y="252" text-anchor="middle">Capacity: find the hardware</text>
+        <text class="s" x="350" y="269" text-anchor="middle">quota passed; free hosts are a separate check</text>
+        <text class="s" x="350" y="285" text-anchor="middle">none free now → AllocationFailed</text></g>
+      <g data-on="7"><g class="d-good"><rect x="10" y="226" width="170" height="74"/></g>
+        <text class="t" x="95" y="252" text-anchor="middle">vmss-platform-dev</text>
+        <text class="s" x="95" y="269" text-anchor="middle">4 instances running</text>
+        <text class="s" x="95" y="285" text-anchor="middle">16 vCPU in eastus</text></g>
+      <path class="arrow acc flow" d="M180 57 H197" marker-end="url(#aha)" data-on="1 2 6"/>
+      <path class="arrow bad" d="M500 100 C 510 100, 508 49, 517 49" marker-end="url(#ahb)" data-on="3"/>
+      <path class="arrow acc" d="M615 78 V93" marker-end="url(#aha)" data-on="4"/>
+      <path class="arrow acc" d="M615 170 V183" marker-end="url(#aha)" data-on="5"/>
+      <path class="arrow good" d="M520 223 C 494 223, 480 160, 480 125" marker-end="url(#ahg)" data-on="5"/>
+      <path class="arrow acc flow" d="M350 122 V223" marker-end="url(#aha)" data-on="6 7"/>
+      <path class="arrow good" d="M200 263 H183" marker-end="url(#ahg)" data-on="7"/>
+    </svg>
+    <ol class="steps">
+      <li><b>A deployment asks for compute.</b> A scale set wants 4 × <code>Standard_D4s_v5</code> in eastus: 16 vCPUs. Before any hardware
+        is involved, the Compute provider checks this subscription's quota for that region.</li>
+      <li><b>Two quotas, and both must fit.</b> Standard vCPU quota is enforced per subscription and per region, at two tiers: the total
+        regional vCPUs, and the VM family (here Standard DSv5). Total: 8 used + 16 fits in 30. Family: 8 used + 16 doesn't fit in 10.</li>
+      <li><b>The request is refused.</b> You get <code>OperationNotAllowed</code> (some tools surface it as <code>QuotaExceeded</code>)
+        naming the quota, the limit, current usage and what you asked for. Nothing is created and no hardware is looked at.
+        <code>az vm list-usage -l eastus -o table</code> shows the same numbers.</li>
+      <li><b>Ask for more.</b> <b>Quotas</b> → <b>Compute</b> → <b>My quotas</b> → select Standard DSv5 Family vCPUs in East US →
+        <b>New Quota Request</b> → <b>Enter a new limit</b>: 32, room to grow rather than just this deployment. The CLI equivalent is
+        <code>az quota update</code>. You need Contributor-level access on the subscription (or the Quota Request Operator role).</li>
+      <li><b>An automated review decides.</b> Microsoft checks current usage, service availability and capacity; the answer usually comes
+        within minutes. Approved: the family limit becomes 32, and Azure raises the region's total vCPU limit with it. Not approved: the
+        result links to a support request with the details filled in.</li>
+      <li><b>Retry: the quota check passes.</b> 24 of 32 family vCPUs, 24 of 52 in total. That's the budget settled. Now the platform has to
+        find physical hosts for four VMs.</li>
+      <li><b>Capacity is its own gate.</b> If eastus, or the zone you pinned, has no free hardware of that size right now, you get
+        <code>AllocationFailed</code> or <code>ZonalAllocationFailed</code> even with quota to spare. Retry later, pick another size, zone or
+        region, or use an on-demand capacity reservation to guarantee it. Here it fits: <code>vmss-platform-dev</code> is running.</li>
+    </ol>
+  </div>
+  <ol class="portal">
+    <li><p>Search <b>Quotas</b> → <b>Overview</b> → <b>Compute</b>. <b>My quotas</b> lists every quota with usage; filter by region and
+      provider. Select one or more, then <b>New Quota Request</b> → <b>Enter a new limit</b> or <b>Adjust the usage %</b> → <b>Submit</b>.
+      The same page can create usage alerts per quota.</p>
+      <figure class="shot" data-src="screenshots/05-quotas-my-quotas.png"><figcaption><span class="path"><b>Quotas</b><b>Compute</b><b>My quotas</b></span> filtered to East US, Standard DSv5 Family vCPUs selected, with the usage bar and New Quota Request</figcaption></figure>
+      <figure class="shot" data-src="screenshots/06-new-quota-request.png"><figcaption><span class="path"><b>My quotas</b><b>New Quota Request</b><b>Enter a new limit</b></span> the request pane with the new limit 32 and Submit</figcaption></figure></li>
+    <li><p>Per subscription: <span class="path"><b>Subscriptions</b><b>sub-platform-dev</b><b>Settings</b><b>Usage + quotas</b></span>.
+      When you pick a VM size that doesn't fit, the create screen shows it under <b>Insufficient quota - family limit</b> with a
+      <b>Request quota</b> link.</p></li>
+  </ol>
+<pre><span class="c"># compute quota in a region: current vs limit</span>
+az vm list-usage --location eastus -o table
+
+<span class="c"># only what's in use (bash; in PowerShell wrap the query in single quotes instead)</span>
+az vm list-usage --location eastus \
+  --query "[?currentValue &gt; \`0\`].{name:localName, used:currentValue, limit:limit}" -o table
+
+<span class="c"># network quota has its own ceilings (public IPs, NICs, load balancers)</span>
+az network list-usages --location eastus -o table
+
+<span class="c"># the quota API (az quota extension; the subscription needs Microsoft.Quota registered)</span>
+az quota show --resource-name standardDSv5Family \
+  --scope /subscriptions/<span class="p">&lt;sub-id&gt;</span>/providers/Microsoft.Compute/locations/eastus
+az quota update --resource-name standardDSv5Family \
+  --scope /subscriptions/<span class="p">&lt;sub-id&gt;</span>/providers/Microsoft.Compute/locations/eastus \
+  --limit-object value=32 --resource-type dedicated
+az quota request status list --scope /subscriptions/<span class="p">&lt;sub-id&gt;</span>/providers/Microsoft.Compute/locations/eastus -o table
+
+<span class="c"># "SkuNotAvailable"? see which sizes this subscription may use where</span>
+az vm list-skus --location eastus --size Standard_D --all -o table   <span class="c"># Restrictions: NotAvailableForSubscription</span></pre>
+  <div class="callout warn"><span class="lbl">Quota is per region and per VM family</span> 200 vCPUs of D-series in East US says nothing
+    about E-series in West Europe. A disaster-recovery plan that assumes quota in the failover region discovers otherwise during the
+    failover. Request quota in your DR region before you need it, and test it with a real deployment.</div>
+  <p>On Enterprise Agreement and Microsoft Customer Agreement billing, <b>Quota Groups</b> (created under a management group) let you move
+    unused vCPU quota between subscriptions and request quota for the group as a whole. They cover IaaS compute only, and a subscription
+    can be in one group at a time.</p>
+</section>
+
+<section>
+  <div class="tnum">35–37 MIN <span class="mode">CONCEPT</span></div>
+  <h2>Limits that bite</h2>
+  <p>Unlike adjustable quotas, these are service limits. Treat them as design constraints: check the current figure on Microsoft Learn
+    before you build around one, because Microsoft raises them from time to time.</p>
+  <table class="data">
+    <tr><th>Limit</th><th>Today</th><th>What it forces</th></tr>
+    <tr><td>Role assignments per subscription</td><td>5,000 (fixed)</td><td>Assign to groups. Per-user assignment reaches this in a real organisation.</td></tr>
+    <tr><td>Role assignments per management group</td><td>500 (fixed)</td><td>Few, broad, group-based assignments up there.</td></tr>
+    <tr><td>Custom roles per tenant</td><td>5,000</td><td>Reuse roles; don't make one per resource.</td></tr>
+    <tr><td>Resource groups per subscription</td><td>980</td><td>Rarely hit, but caps a "one resource group per customer" SaaS design.</td></tr>
+    <tr><td>Resources of one type per resource group</td><td>800 (some types exempt)</td><td>Split large fleets across groups.</td></tr>
+    <tr><td>Deployment history per resource group, subscription or management group</td><td>800</td><td>Old entries are deleted automatically as you near it; deleting history never deletes resources.</td></tr>
+    <tr><td>Tags per resource, resource group or subscription</td><td>50 (name 512 chars, value 256)</td><td>Plenty, unless tags are being used as a database.</td></tr>
+    <tr><td>Management locks per scope</td><td>20</td><td>Lock deliberately, not everything.</td></tr>
+    <tr><td>Policy assignments per scope</td><td>200</td><td>Group policies into initiatives (Course 14).</td></tr>
+    <tr><td>Management group depth</td><td>6 levels below the root</td><td>Keep the tree shallow anyway.</td></tr>
+    <tr><td>Storage account name</td><td>3–24 lowercase letters and digits, globally unique</td><td>Why naming conventions drop the dashes for storage.</td></tr>
+    <tr><td>Key Vault soft delete</td><td>always on; retention 7–90 days (default 90)</td><td>A deleted vault's name stays taken until the retention ends or it's purged.</td></tr>
+  </table>
+  <p>Free trial subscriptions aren't eligible for limit increases; upgrade to pay-as-you-go first.</p>
+  <div class="callout bad"><span class="lbl">The Key Vault one catches everybody</span> Delete <code>kv-platform-dev</code>, recreate it
+    with the same name, and it fails: the name is held by the soft-deleted vault. Without purge protection you can purge it
+    (<code>az keyvault purge</code>); with purge protection you can't, and you wait out the retention period or pick a new name. Decide
+    deliberately before enabling purge protection in a short-lived environment.</div>
+</section>
+
+<section>
+  <div class="tnum">37–38 MIN <span class="mode">VERIFY</span></div>
+  <h2>Pitfalls, and how to recognise them</h2>
+  <table class="data">
+    <tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr>
+    <tr><td><code>MissingSubscriptionRegistration</code> for a pipeline that is Contributor</td><td>Its role is on a resource group; registering needs <code>register/action</code> at the subscription</td><td>Register at vending, with an identity that has subscription rights.</td></tr>
+    <tr><td><code>NoRegisteredProviderFound</code>, but the provider is Registered</td><td>That type isn't offered in that region or <code>apiVersion</code></td><td><code>az provider show -n … --query "resourceTypes[?resourceType=='…'].locations"</code>; fix the template.</td></tr>
+    <tr><td>Preview feature shows Registered, nothing changed</td><td>The provider wasn't registered again afterwards</td><td><code>az provider register -n &lt;namespace&gt;</code>.</td></tr>
+    <tr><td>Quota approved, deployment fails with <code>AllocationFailed</code></td><td>Capacity, not quota</td><td>Another size, zone or region; a capacity reservation for must-have capacity.</td></tr>
+    <tr><td>Access removed from a group, the person still has it</td><td>Another assignment: direct, another group, or inherited from above</td><td><b>Check access</b> lists them all at that scope.</td></tr>
+    <tr><td>"Identity not found" rows in Access control (IAM)</td><td>The principal was deleted; its assignment wasn't. It still counts toward 5,000</td><td>Remove the assignment, and remove assignments <em>before</em> deleting principals.</td></tr>
+    <tr><td>Just granted, still 403</td><td>Changes take up to about 10 minutes; group memberships travel in your token</td><td>Wait, then <code>az logout</code> / <code>az login</code> (or sign out of the portal).</td></tr>
+    <tr><td>Moved a resource, its access vanished</td><td>Role assignments on a resource don't move with it</td><td>Recreate them after the move.</td></tr>
+    <tr><td>A custom role doesn't appear in Add role assignment</td><td>Still propagating, or this scope isn't in its <code>AssignableScopes</code></td><td>Wait a few minutes; check the role's scopes.</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="tnum">CHECK YOURSELF <span class="mode">QUIZ</span></div>
+  <h2>Four questions</h2>
+  <div class="quiz">
+    <p class="q">A custom role has <code>Actions: Microsoft.Web/*</code> and <code>NotActions: Microsoft.Web/sites/delete</code>. Sam has
+      it on <code>rg-platform-dev</code> and also has Website Contributor there. Can Sam delete <code>app-platform-dev</code>?</p>
+    <div class="opts">
+      <button>No: NotActions blocks the delete whatever else Sam holds</button>
+      <button data-ok>Yes: NotActions only trims its own role, and Website Contributor grants the delete</button>
+      <button>Only after a 10-minute propagation delay</button>
+    </div>
+    <p class="why">Assignments add up. NotActions subtracts inside one definition; only a deny assignment blocks across roles.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">The pipeline identity is Contributor on <code>rg-platform-dev</code>. Its first Container Apps deployment into a new
+      subscription fails with <code>MissingSubscriptionRegistration</code>. Why didn't Contributor register the provider?</p>
+    <div class="opts">
+      <button>Contributor's NotActions exclude provider registration</button>
+      <button>Container Apps can only be registered by Microsoft support</button>
+      <button data-ok>Registering is a subscription-level action, and the role only applies to one resource group</button>
+    </div>
+    <p class="why">Contributor contains <code>*</code>, so <code>Microsoft.App/register/action</code> is in the role, but only at the
+      scope where it's assigned. Register at vending, or with an identity that has rights on the subscription.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">You raised the DSv5 family quota to 32. The next deployment fails with <code>ZonalAllocationFailed</code>. What now?</p>
+    <div class="opts">
+      <button data-ok>Treat it as capacity: retry later, or try another size, zone or region (or reserve capacity)</button>
+      <button>Request a bigger quota; 32 wasn't enough</button>
+      <button>Register Microsoft.Compute again</button>
+    </div>
+    <p class="why">Quota is a budget, not hardware. An allocation failure with quota to spare means no free hosts of that size there
+      right now.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">A team lead needs to give pipeline identities AcrPull and nothing else. What do you assign?</p>
+    <div class="opts">
+      <button>User Access Administrator on the resource group</button>
+      <button data-ok>Role Based Access Control Administrator with a condition: only AcrPull, only to service principals</button>
+      <button>Owner, removed again after the work is done</button>
+    </div>
+    <p class="why">User Access Administrator and Owner can assign any role, including Owner to themselves. A conditioned Role Based Access
+      Control Administrator can't step outside the condition.</p>
+  </div>
+  <p class="score" id="quizScore"></p>
+</section>
+
+<section>
+  <div class="tnum">RECAP</div>
+  <h2>Recap &amp; try it yourself</h2>
+  <ul>
+    <li>A role is Actions − NotActions (control plane) and DataActions − NotDataActions (data plane); assignments add up, and NotActions is
+      never a deny.</li>
+    <li>Owner and User Access Administrator are equally dangerous; delegate with a conditioned Role Based Access Control Administrator, and
+      prefer narrow built-ins to Contributor.</li>
+    <li>Custom roles: at least one scope, one management group at most, no data actions at management group scope, and you maintain them.</li>
+    <li>People get roles through groups; a deployment identity gets one narrow role directly.</li>
+    <li>Registration is per subscription and needs subscription-level rights: put a baseline list in vending.</li>
+    <li>Quota (a budget you can raise) and capacity (hardware right now) are different gates with different errors.</li>
+  </ul>
+  <div class="callout try"><span class="lbl">Try it yourself</span> In your sandbox subscription, run
+    <code>az provider list --query "[?registrationState=='NotRegistered'].namespace" -o tsv</code> to see how many providers
+    this subscription has never needed, then register <code>Microsoft.App</code> with <code>--wait</code> and watch it go from Registering to Registered. Open <b>Quotas</b> →
+    <b>Compute</b> and find your Total Regional vCPUs for eastus. Finally create the Web App Operator role on a resource group and confirm
+    with <b>Check access</b> that it can restart but not read app settings.</div>
+</section>
+<nav class="pn"><a class="pv" href="../Course 10 - Guests and partners/index.html"><span>&larr; Course 10</span>Guests &amp; partners (B2B)</a><a class="nx" href="../Course 12 - Routing, peering and hybrid/index.html"><span>Course 12 &rarr;</span>Routing, peering &amp; hybrid networks</a></nav>
+<footer class="foot"><div class="own">&copy; 2026 Miryasha Asgharpour. Shared under CC BY-NC 4.0: share and adapt it with credit, not for money.</div><div>Azure portal labels and <code>az</code> flags change over time. Facts here were checked against Microsoft Learn in October 2026; confirm exact names in the current docs before relying on them.</div></footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement;
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+  /* theme */
+  var tb=document.getElementById('themeBtn');
+  if(tb)tb.addEventListener('click',function(){
+    var c=root.getAttribute('data-theme');
+    var dark=c?c==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme',dark?'light':'dark');
+  });
+
+  /* Node.js / .NET switch */
+  if(document.querySelector('.only-node,.only-dotnet')){
+    var sw=document.getElementById('stackSwitch');if(sw)sw.hidden=false;
+    document.querySelectorAll('.codetabs').forEach(function(ct){
+      var h=document.createElement('div');h.className='tabhead';h.setAttribute('role','group');h.setAttribute('aria-label','Code stack');
+      h.innerHTML='<button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button>';
+      ct.insertBefore(h,ct.firstChild);
+    });
+    var setStack=function(s){
+      root.setAttribute('data-stack',s);store('aip-stack',s);
+      document.querySelectorAll('[data-set-stack]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-set-stack')===s?'true':'false')});
+    };
+    document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-set-stack]');if(b)setStack(b.getAttribute('data-set-stack'))});
+    setStack(store('aip-stack')==='dotnet'?'dotnet':'node');
+  }
+
+  /* wide tables scroll on small screens */
+  document.querySelectorAll('table').forEach(function(t){
+    if(t.parentNode.classList&&t.parentNode.classList.contains('tw'))return;
+    var w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t);
+  });
+
+  /* copy buttons on code */
+  document.querySelectorAll('pre').forEach(function(p){
+    var w=document.createElement('div');w.className='codewrap';p.parentNode.insertBefore(w,p);w.appendChild(p);
+    var b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copy';
+    b.addEventListener('click',function(){
+      var t=p.innerText,done=function(m){b.textContent=m;setTimeout(function(){b.textContent='Copy'},1600)};
+      var fallback=function(){var r=document.createRange();r.selectNodeContents(p);var s=getSelection();s.removeAllRanges();s.addRange(r);done('Selected: Ctrl+C')};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done('Copied')},fallback);else fallback();
+    });
+    w.appendChild(b);
+  });
+
+  /* quizzes */
+  var quizzes=document.querySelectorAll('.quiz');
+  function score(){
+    var s=document.getElementById('quizScore');if(!s)return;
+    var ok=0,done=0;quizzes.forEach(function(q){if(q.dataset.result){done++;if(q.dataset.result==='ok')ok++}});
+    s.textContent=done?ok+' of '+quizzes.length+' correct'+(done<quizzes.length?' · '+(quizzes.length-done)+' to go':''):quizzes.length+' questions · click an answer';
+  }
+  quizzes.forEach(function(q){
+    var opts=q.querySelectorAll('.opts button');
+    opts.forEach(function(b){b.type='button';b.addEventListener('click',function(){
+      opts.forEach(function(x){x.classList.remove('right','wrong')});
+      var ok=b.hasAttribute('data-ok');b.classList.add(ok?'right':'wrong');
+      var r=q.querySelector('[data-ok]');if(r)r.classList.add('right');
+      q.classList.add('done');q.dataset.result=ok?'ok':'no';score();
+    })});
+  });
+  score();
+
+  /* step-by-step diagrams */
+  document.querySelectorAll('.stepper').forEach(function(st){
+    var items=st.querySelectorAll('ol.steps > li'),n=items.length,i=0,timer=null;if(!n)return;
+    st.classList.add('js');st.tabIndex=0;
+    var ol=st.querySelector('ol.steps');
+    var ctl=document.createElement('div');ctl.className='ctl';
+    ctl.innerHTML='<button type="button" class="btn" data-a="prev">◀ Back</button><span class="cnt"></span><button type="button" class="btn primary" data-a="next">Next ▶</button><button type="button" class="btn" data-a="play">▶ Play</button><button type="button" class="btn" data-a="reset">Start over</button>';
+    var narr=document.createElement('div');narr.className='narr';narr.setAttribute('aria-live','polite');
+    ol.parentNode.insertBefore(ctl,ol);ol.parentNode.insertBefore(narr,ol);
+    function show(k){
+      i=Math.max(0,Math.min(n-1,k));
+      narr.innerHTML='<span class="sn">'+(i+1)+'</span>'+items[i].innerHTML;
+      ctl.querySelector('.cnt').textContent='Step '+(i+1)+' of '+n;
+      ctl.querySelector('[data-a=prev]').disabled=i===0;ctl.querySelector('[data-a=next]').disabled=i===n-1;
+      st.querySelectorAll('[data-on]').forEach(function(el){
+        var on=el.getAttribute('data-on').split(/[\s,]+/).indexOf(String(i+1))>=0;
+        el.classList.toggle('on',on);el.classList.toggle('off',!on);
+      });
+    }
+    function stop(){clearInterval(timer);timer=null;ctl.querySelector('[data-a=play]').textContent='▶ Play'}
+    ctl.addEventListener('click',function(e){
+      var a=e.target.closest('[data-a]');if(!a)return;a=a.getAttribute('data-a');
+      if(a==='next'){stop();show(i+1)}else if(a==='prev'){stop();show(i-1)}else if(a==='reset'){stop();show(0)}
+      else if(a==='play'){if(timer){stop();return}if(i>=n-1)show(0);ctl.querySelector('[data-a=play]').textContent='❚❚ Pause';timer=setInterval(function(){if(i>=n-1){stop();return}show(i+1)},3200)}
+    });
+    st.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){stop();show(i+1);e.preventDefault()}if(e.key==='ArrowLeft'){stop();show(i-1);e.preventDefault()}});
+    show(0);
+  });
+
+  /* checklists that remember (this browser only) */
+  document.querySelectorAll('ul.checklist').forEach(function(cl){
+    var key='aip-check:'+location.pathname+':'+(cl.getAttribute('data-key')||'');
+    var saved={};try{saved=JSON.parse(store(key)||'{}')||{}}catch(e){saved={}}
+    var boxes=cl.querySelectorAll('input[type=checkbox]');
+    var bar=document.createElement('div');bar.className='progress';bar.innerHTML='<div class="fill"></div><span></span>';
+    var rs=document.createElement('button');rs.type='button';rs.className='btn';rs.textContent='Clear all ticks';rs.style.alignSelf='flex-start';
+    cl.parentNode.insertBefore(bar,cl);cl.parentNode.insertBefore(rs,cl.nextSibling);
+    function upd(){var c=0;boxes.forEach(function(b){if(b.checked)c++});bar.querySelector('.fill').style.width=(boxes.length?100*c/boxes.length:0)+'%';bar.querySelector('span').textContent=c+' of '+boxes.length+' done'}
+    boxes.forEach(function(b,ix){b.checked=!!saved[ix];b.addEventListener('change',function(){saved[ix]=b.checked;store(key,JSON.stringify(saved));upd()})});
+    rs.addEventListener('click',function(){saved={};boxes.forEach(function(b){b.checked=false});store(key,'{}');upd()});
+    upd();
+  });
+
+  /* image zoom */
+  function lightbox(src){
+    var d=document.createElement('div');d.className='lb';var im=document.createElement('img');im.src=src;im.alt='';d.appendChild(im);
+    var close=function(){d.remove();document.removeEventListener('keydown',esc)};
+    var esc=function(e){if(e.key==='Escape')close()};
+    d.addEventListener('click',close);document.addEventListener('keydown',esc);document.body.appendChild(d);
+  }
+
+  /* screenshot slots: shows screenshots/<file> when present; otherwise a slot you can paste (Ctrl+V) or drop an image into */
+  var DB=null,armed=null;
+  function db(){return new Promise(function(res,rej){if(DB)return res(DB);try{var r=indexedDB.open('aip-shots',1);r.onupgradeneeded=function(){r.result.createObjectStore('s')};r.onsuccess=function(){DB=r.result;res(DB)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
+  function idb(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var tx=d.transaction('s',mode),rq=fn(tx.objectStore('s'));tx.oncomplete=function(){res(rq&&rq.result)};tx.onerror=function(){rej(tx.error)}})})}
+  function saveBlob(blob,name){
+    if(!blob)return;
+    if(window.showSaveFilePicker){window.showSaveFilePicker({suggestedName:name,types:[{description:'Image',accept:{'image/png':['.png']}}]}).then(function(h){return h.createWritable()}).then(function(w){return w.write(blob).then(function(){return w.close()})}).catch(function(){});return}
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  }
+  function arm(f){if(armed&&armed!==f)armed.classList.remove('armed');armed=f;f.classList.add('armed')}
+  document.querySelectorAll('figure.shot').forEach(function(f){
+    var src=f.getAttribute('data-src'),name=src.split('/').pop(),key=location.pathname+'|'+src;
+    var cap=f.querySelector('figcaption');
+    var box=document.createElement('div');box.className='shot-box';
+    var img=document.createElement('img');img.alt=cap?cap.textContent.replace(/\s+/g,' ').trim():name;
+    var ph=document.createElement('div');ph.className='shot-ph';ph.tabIndex=0;ph.setAttribute('role','button');
+    ph.setAttribute('aria-label','Screenshot slot '+name+': click, then paste an image');
+    ph.innerHTML='<span class="ph-i" aria-hidden="true"></span><span class="ph-t">Screenshot</span><code class="ph-f"></code><span class="ph-h">Click here, then press Ctrl+V to paste, or drop an image file</span>';
+    ph.querySelector('.ph-f').textContent=src;
+    var tools=document.createElement('div');tools.className='shot-tools';
+    tools.innerHTML='<button type="button" class="btn" data-t="save"></button><button type="button" class="btn" data-t="del">Remove</button><span class="note">Pasted image is kept in this browser only. Save it into the screenshots folder to keep it with the page.</span>';
+    tools.querySelector('[data-t=save]').textContent='Save as '+name;
+    box.appendChild(img);box.appendChild(ph);f.insertBefore(box,f.firstChild);f.appendChild(tools);
+    f.classList.add('loading');
+    function showBlob(blob){f._blob=blob;img.onerror=null;img.src=URL.createObjectURL(blob);f.classList.remove('missing','loading','armed');f.classList.add('has','pasted')}
+    f._accept=function(blob){showBlob(blob);idb('readwrite',function(s){return s.put(blob,key)}).catch(function(){})};
+    img.onload=function(){f.classList.remove('loading','missing');f.classList.add('has')};
+    img.onerror=function(){
+      f.classList.remove('loading');f.classList.add('missing');
+      idb('readonly',function(s){return s.get(key)}).then(function(b){if(b)showBlob(b)}).catch(function(){});
+    };
+    img.addEventListener('click',function(){lightbox(img.src)});
+    ph.addEventListener('click',function(){arm(f)});ph.addEventListener('focus',function(){arm(f)});
+    ph.addEventListener('dragover',function(e){e.preventDefault();arm(f)});
+    ph.addEventListener('drop',function(e){e.preventDefault();var fl=e.dataTransfer&&e.dataTransfer.files[0];if(fl&&/^image\//.test(fl.type))f._accept(fl)});
+    tools.addEventListener('click',function(e){
+      var t=e.target.closest('[data-t]');if(!t)return;
+      if(t.getAttribute('data-t')==='save')saveBlob(f._blob,name);
+      else{idb('readwrite',function(s){return s.delete(key)}).catch(function(){});f._blob=null;img.removeAttribute('src');f.classList.remove('has','pasted');f.classList.add('missing')}
+    });
+    img.src=src;
+  });
+  document.addEventListener('paste',function(e){
+    if(!armed||!armed.classList.contains('missing'))return;
+    var items=(e.clipboardData&&e.clipboardData.items)||[];
+    for(var k=0;k<items.length;k++){if(items[k].type.indexOf('image/')===0){var b=items[k].getAsFile();if(b){e.preventDefault();armed._accept(b);armed=null}return}}
+  });
+  document.addEventListener('click',function(e){if(armed&&!e.target.closest('figure.shot')){armed.classList.remove('armed');armed=null}});
+})();
+</script>
+</body>
+</html>

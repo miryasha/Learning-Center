@@ -1,0 +1,42 @@
+# Builds and tests every pull request and every push to main and develop, on a clean Windows machine.
+# A red check blocks the merge (set "require status checks" in the branch ruleset).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore
+
+      # Fails if any file is not formatted as .editorconfig says. To fix: run `dotnet format` and commit the result.
+      - name: Check formatting
+        run: dotnet format --verify-no-changes --no-restore
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+      # The UI tests need a signed-in desktop; run them locally before a release (see README).
+      - name: Test
+        run: dotnet test --configuration Release --no-build --filter "Category!=UI" --logger trx --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: test-results
+          path: TestResults

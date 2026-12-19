@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    End-to-end tests: start the real InventoryDesk.App.exe and drive it through Windows UI Automation, like a user.
+    They need a Windows desktop session, so CI skips them (dotnet test filter Category!=UI); run them locally before a release.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <!-- WindowPicture.cs calls two Windows functions; the code .NET generates for those calls needs this. Tests only. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Build the app first, but do not use its code: the test only sees the .exe, from the outside. -->
+    <ProjectReference Include="..\..\src\InventoryDesk.App\InventoryDesk.App.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Where the built .exe is, baked into the test assembly. INVENTORYDESK_APP_EXE overrides it (for a published build). -->
+    <AssemblyMetadata Include="AppExePath" Value="$(MSBuildThisFileDirectory)..\..\src\InventoryDesk.App\bin\$(Configuration)\net10.0-windows\InventoryDesk.App.exe" />
+    <!-- The sample file the README walkthrough imports: the UI test imports the same one, so the walkthrough stays true. -->
+    <AssemblyMetadata Include="SampleCsvPath" Value="$(MSBuildThisFileDirectory)..\..\docs\guide\sample-products.csv" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FlaUI.UIA3" Version="5.0.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+</Project>

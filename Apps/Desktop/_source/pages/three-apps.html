@@ -1,0 +1,604 @@
+<style>
+  #app-small .tree,#app-medium .tree,#app-large .tree{grid-template-columns:minmax(17rem,28rem) minmax(0,1fr);max-width:62rem}
+  #app-small .tree>ul.ft,#app-medium .tree>ul.ft,#app-large .tree>ul.ft{overflow-x:auto}
+  #app-small .tree li>.nm,#app-medium .tree li>.nm,#app-large .tree li>.nm{white-space:nowrap}
+  @media (max-width:760px){#app-small .tree,#app-medium .tree,#app-large .tree{grid-template-columns:1fr}}
+</style>
+
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>How an app's structure grows, and what makes it grow</h2>
+  <p>Structure follows size. A one-person tool and a system used by a hundred staff should not look the same, but they follow the same rules. Press <b>Next</b> to watch one app grow, and see what triggers each step.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 300" role="img" aria-label="Small: one project; medium: App, Core, Data, Tests; large: desktop shell and modules plus a Web API">
+      <text class="zt" x="0" y="16">SMALL &#183; TIMELOG</text><text class="zt" x="270" y="16">MEDIUM &#183; INVENTORYDESK</text><text class="zt" x="540" y="16">LARGE &#183; CLINICSUITE</text>
+      <rect class="zone" x="0" y="24" width="220" height="268"/><rect class="zone" x="270" y="24" width="220" height="268"/><rect class="zone" x="540" y="24" width="240" height="268"/>
+      <g data-on="1 2 5">
+        <g class="d-in"><rect x="20" y="50" width="180" height="56"/></g><text class="t" x="110" y="74" text-anchor="middle">TimeLog</text><text class="s" x="110" y="92" text-anchor="middle">one WPF project</text>
+        <g class="d-off"><rect x="20" y="122" width="180" height="40"/></g><text class="t" x="110" y="147" text-anchor="middle">TimeLog.Tests</text>
+        <text class="s" x="110" y="196" text-anchor="middle">1 developer &#183; a few screens</text><text class="s" x="110" y="212" text-anchor="middle">one user's SQLite file</text>
+        <text class="s" x="110" y="246" text-anchor="middle">folders by type:</text><text class="m" x="110" y="262" text-anchor="middle">Views/ ViewModels/ Services/</text>
+      </g>
+      <g data-on="2 3 4 5">
+        <g class="d-in"><rect x="290" y="40" width="180" height="40"/></g><text class="t" x="380" y="57" text-anchor="middle">InventoryDesk.App</text><text class="s" x="380" y="72" text-anchor="middle">WPF + MVVM</text>
+        <g class="d-calc"><rect x="290" y="88" width="180" height="40"/></g><text class="t" x="380" y="105" text-anchor="middle">InventoryDesk.Core</text><text class="s" x="380" y="120" text-anchor="middle">rules + interfaces</text>
+        <g class="d-set"><rect x="290" y="136" width="180" height="40"/></g><text class="t" x="380" y="153" text-anchor="middle">InventoryDesk.Data</text><text class="s" x="380" y="168" text-anchor="middle">EF Core + migrations</text>
+        <g class="d-off"><rect x="290" y="184" width="180" height="40"/></g><text class="t" x="380" y="201" text-anchor="middle">InventoryDesk.Tests</text><text class="s" x="380" y="216" text-anchor="middle">xUnit</text>
+      </g>
+      <g data-on="3"><text class="s" x="380" y="250" text-anchor="middle">feature folders inside each:</text><text class="m" x="380" y="266" text-anchor="middle">Products/ Stock/ Suppliers/</text></g>
+      <g data-on="4 5">
+        <text class="zt" x="552" y="44">DESKTOP</text>
+        <g class="d-in"><rect x="552" y="50" width="104" height="34"/></g><text class="t" x="604" y="72" text-anchor="middle">Shell</text>
+        <g class="d-in"><rect x="664" y="50" width="104" height="34"/></g><text class="t" x="716" y="72" text-anchor="middle">Modules &#215;3</text>
+        <g class="d-in"><rect x="552" y="90" width="216" height="28"/></g><text class="t" x="660" y="109" text-anchor="middle">ApiClient</text>
+        <path class="arrow acc" d="M660,118 L660,152" marker-end="url(#aha)"/><text class="s" x="668" y="140">HTTPS</text>
+        <text class="zt" x="552" y="150">SERVER</text>
+        <g class="d-calc"><rect x="552" y="158" width="104" height="44"/></g><text class="t" x="604" y="177" text-anchor="middle">Api</text><text class="s" x="604" y="193" text-anchor="middle">Controllers</text>
+        <g class="d-calc"><rect x="664" y="158" width="104" height="44"/></g><text class="t" x="716" y="185" text-anchor="middle">Domain</text>
+        <g class="d-set"><rect x="552" y="210" width="216" height="30"/></g><text class="t" x="660" y="230" text-anchor="middle">Data &#183; SQL Server</text>
+        <text class="s" x="660" y="268" text-anchor="middle">tests per module &#183; shared contracts</text>
+      </g>
+      <path data-on="2" class="arrow acc" d="M220,150 L266,150" marker-end="url(#aha)"/>
+      <path data-on="4" class="arrow acc" d="M490,150 L536,150" marker-end="url(#aha)"/>
+      <g data-on="5" style="fill:none;stroke:var(--accent);stroke-width:3">
+        <rect x="16" y="46" width="188" height="64"/><rect x="286" y="36" width="188" height="48"/><rect x="660" y="46" width="112" height="42"/><rect x="548" y="154" width="112" height="52"/>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>Small: TimeLog.</b> One WPF project and one test project. One developer, a few screens, one user's data in a SQLite file. Folders by type (<code>Views/</code>, <code>ViewModels/</code>, <code>Services/</code>, <code>Data/</code>) are enough, and nothing more is needed.</li>
+      <li><b>The first split.</b> A second developer joins, the rules keep growing, or a business starts depending on the app. Now split into <b>App, Core, Data and Tests</b> so the compiler guards the dependency rule. Because the folders already had those names, the split is mostly moving files.</li>
+      <li><b>Feature folders.</b> At twenty screens, a <code>ViewModels/</code> folder with forty files is a haystack. Inside each project, group by feature: <code>Products/</code>, <code>Stock/</code>, <code>Suppliers/</code>. A new feature is one new folder per project.</li>
+      <li><b>Large: ClinicSuite.</b> Several teams, hundreds of users across sites, sensitive data, a web portal too. The desktop becomes a <b>Shell</b> hosting <b>modules</b>, and it talks to a <b>Web API</b> through an API client. The rules and the database move to the server.</li>
+      <li><b>Where the controllers are.</b> In the small and medium apps the <b>ViewModel</b> is each screen's controller. In the large app the ViewModels still are, and the server adds real <b>ASP.NET Core Controllers</b>, with the same Controller &rarr; Service &rarr; Repository split you already know.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>Desktop / UI</span><span><i class="l-calc"></i>Rules</span><span><i class="l-set"></i>Data access</span><span><i class="l-off"></i>Tests</span></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule why"><span class="k">Why</span>Structure is for the next person: they should guess where a file lives before they search for it.</div>
+    <div class="rule do"><span class="k">Do</span>Start as small as the app really is, with folder names you can later turn into projects.</div>
+    <div class="rule do"><span class="k">Do</span>Split when a trigger arrives (a second developer, a business depending on it, shared data), not before.</div>
+    <div class="rule tip"><span class="k">Tip</span>Group by feature inside App and Core. Group by type only while the app is small.</div>
+    <div class="rule never"><span class="k">Never</span>At any size, a ViewModel never reaches a <code>DbContext</code>. Screens ask services; services ask data.</div>
+    <div class="rule do"><span class="k">Do</span>Tests mirror the code: <code>Products/ProductService.cs</code> is tested in <code>Products/ProductServiceTests.cs</code>.</div>
+    <div class="rule tip"><span class="k">Tip</span>Put settings every project shares (nullable, warnings as errors) in one <code>Directory.Build.props</code> at the root.</div>
+    <div class="rule why"><span class="k">Why</span>In a large app the real Controllers live on the server; the desktop's ViewModels reach them through an API client.</div>
+  </div>
+</section>
+
+<section id="compare">
+  <div class="tnum">Side by side</div>
+  <h2>The three apps at a glance</h2>
+  <table class="data">
+    <tr><th></th><th>TimeLog (small)</th><th>InventoryDesk (medium)</th><th>ClinicSuite (large)</th></tr>
+    <tr><td>What it is</td><td>A personal time tracker</td><td>A stock app for a small business</td><td>A clinic system: patients, appointments, billing</td></tr>
+    <tr><td>Users</td><td>1, on their own PC</td><td>2 to 15 staff</td><td>Hundreds, across several clinics</td></tr>
+    <tr><td>Developers</td><td>1</td><td>1 to 4</td><td>Several teams</td></tr>
+    <tr><td>Projects</td><td>App + Tests</td><td>App, Core, Data, Tests</td><td>Shell, 3 modules, Shared.UI, ApiClient, Contracts; Api, Domain, Data; tests per module</td></tr>
+    <tr><td>Folders</td><td>By type</td><td>By feature in App and Core</td><td>By module, then by feature</td></tr>
+    <tr><td>Database</td><td>SQLite in <code>%LocalAppData%</code></td><td>SQLite on one PC, or SQL Server on the office network</td><td>SQL Server, reached only by the API</td></tr>
+    <tr><td>Plays "controller"</td><td><span class="ly vm">ViewModels</span></td><td><span class="ly vm">ViewModels</span></td><td><span class="ly vm">ViewModels</span> on the desktop; <span class="ly s">Controllers</span> on the server</td></tr>
+    <tr><td>Business rules</td><td><code>Services/</code> in the one project</td><td>InventoryDesk.Core</td><td>On the server: Domain + the API's services</td></tr>
+    <tr><td>Migrations</td><td>EF Core, applied at startup</td><td>EF Core: at startup (SQLite) or in a deploy step (SQL Server)</td><td>In the server's release pipeline</td></tr>
+    <tr><td>Docs</td><td>README</td><td>README, CHANGELOG, decision records</td><td>The same, plus an architecture overview and runbooks</td></tr>
+    <tr><td>CI</td><td>Build and test on push</td><td>Build and test every pull request</td><td>Separate desktop and server pipelines</td></tr>
+  </table>
+</section>
+
+<section id="app-small">
+  <div class="tnum">Example 1 &middot; small</div>
+  <h2>TimeLog: one project, folders by type</h2>
+  <p>A personal time tracker: start a timer on a project, stop it, see a weekly report. One developer, one user, one SQLite file. Click any folder or file.</p>
+  <div class="tree">
+    <ul class="ft">
+      <li><span class="nm">TimeLog/<span class="lay">repo</span></span><div class="nt"><p>The repository: what you clone from GitHub. Everything needed to build the app is inside it, and nothing that the build produces.</p></div>
+        <ul>
+          <li><span class="nm">TimeLog.slnx</span><div class="nt"><p>The solution: lists the two projects so Visual Studio opens them together. The .NET 10 SDK creates <code>TimeLog.slnx</code> by default, a simpler XML format; older tools create <code>TimeLog.sln</code>.</p></div></li>
+          <li><span class="nm">README.md<span class="lay">docs</span></span><div class="nt"><p>What the app is, how to build and run it, and where it keeps its data. The first file anyone opens (module {{link:documentation|14}}).</p></div></li>
+          <li><span class="nm">.gitignore</span><div class="nt"><p>Created by <code>dotnet new gitignore</code>. Keeps <code>bin/</code>, <code>obj/</code> and <code>.vs/</code> out of Git: build output is made, not stored. Add a line <code>*.db*</code> so a database, its WAL files and its backups are never committed: they hold real data.</p></div></li>
+          <li><span class="nm">.editorconfig</span><div class="nt"><p>The code style every editor and <code>dotnet format</code> follow: indentation, naming, <code>var</code> use (module {{link:clean-code|03}}).</p></div></li>
+          <li><span class="nm">TimeLog/<span class="lay">wpf app</span></span><div class="nt"><p>The one app project. Small enough that folders are the only separation needed. The folder names match the projects of the medium app, so a later split is a move, not a rewrite.</p></div>
+            <ul>
+              <li><span class="nm">TimeLog.csproj</span><div class="nt"><p>Targets <code>net10.0-windows</code> with <code>UseWPF</code>. Package references: CommunityToolkit.Mvvm, EF Core for SQLite (and EF Core Design, for migrations), Microsoft.Extensions.Hosting, Serilog, and Velopack for installing and updating (module {{link:release|15}}).</p></div></li>
+              <li><span class="nm">Program.cs</span><div class="nt"><p>Only because the app ships with Velopack: its own <code>Main</code> runs <code>VelopackApp.Build().Run()</code> first, then starts the WPF app. Without Velopack there is no Program.cs; WPF writes <code>Main</code> for you.</p></div></li>
+              <li><span class="nm">App.xaml</span><div class="nt"><p>Application-wide resources (colors, styles). No <code>StartupUri</code>: the window is created by the host in <code>App.xaml.cs</code>.</p></div></li>
+              <li><span class="nm">App.xaml.cs<span class="lay">startup</span></span><div class="nt"><p>The <b>composition root</b>: builds the Generic Host, registers services, ViewModels and windows, applies database migrations, sets up crash logging, shows <code>MainWindow</code>. See module {{link:desktop-essentials|10}}.</p></div></li>
+              <li><span class="nm">appsettings.json<span class="lay">config</span></span><div class="nt"><p>Settings shipped with the app, the same for every user, read-only: for example the minutes to round entries to. Per-user settings live in <code>%LocalAppData%</code> instead.</p></div></li>
+              <li><span class="nm">Models/<span class="lay">model</span></span><div class="nt"><p>The data the app works with: plain C# classes with no screen and no database code.</p></div>
+                <ul>
+                  <li><span class="nm">TimeEntry.cs</span><div class="nt"><p>One block of time: project, start, end, note.</p><pre class="code" data-lang="cs">public class TimeEntry
+{
+    public int Id { get; set; }
+    public int ProjectId { get; set; }
+    public DateTime StartUtc { get; set; }
+    public DateTime? EndUtc { get; set; }   // null while the timer runs
+    public string Note { get; set; } = "";
+}</pre></div></li>
+                  <li><span class="nm">Project.cs</span><div class="nt"><p>Something you track time against: name, color, archived flag.</p></div></li>
+                </ul></li>
+              <li><span class="nm">ViewModels/<span class="lay">controller</span></span><div class="nt"><p><b>The controllers of the screens.</b> Each holds one screen's state and the commands its buttons run, and asks a service to do the work. No WPF types, so each can be tested without a window.</p></div>
+                <ul>
+                  <li><span class="nm">MainViewModel.cs</span><div class="nt"><p>The shell: which page is showing, the menu commands. Hosts the others through navigation.</p></div></li>
+                  <li><span class="nm">TimerViewModel.cs</span><div class="nt"><p>The timer screen: selected project, elapsed time, <code>StartCommand</code>, <code>StopCommand</code>. It decides <i>when</i> Start is allowed; <code>TimeEntryService</code> decides the rules.</p></div></li>
+                  <li><span class="nm">ReportViewModel.cs</span><div class="nt"><p>The weekly report: the chosen week, the totals per project, an export command.</p></div></li>
+                </ul></li>
+              <li><span class="nm">Views/<span class="lay">view</span></span><div class="nt"><p>XAML only: layout, controls, bindings. Code-behind holds nothing but <code>InitializeComponent</code> and the occasional purely visual tweak.</p></div>
+                <ul>
+                  <li><span class="nm">MainWindow.xaml</span><div class="nt"><p>The one window. A <code>ContentControl</code> shows whichever page ViewModel is current.</p></div></li>
+                  <li><span class="nm">TimerView.xaml</span><div class="nt"><p>A <code>UserControl</code> drawn for <code>TimerViewModel</code> through a <code>DataTemplate</code>.</p></div></li>
+                  <li><span class="nm">ReportView.xaml</span><div class="nt"><p>The report page: a week picker and a grid of totals.</p></div></li>
+                </ul></li>
+              <li><span class="nm">Themes/<span class="lay">look</span></span><div class="nt"><p><code>Light.xaml</code> and <code>Dark.xaml</code>: the same brush names with different colors, swapped while the app runs. Views use <code>DynamicResource</code> so they follow the swap (module {{link:ui-technology|06}}).</p></div></li>
+              <li><span class="nm">Services/<span class="lay">rules</span></span><div class="nt"><p>The business rules. In an app this small, services read and write through the EF Core context factory directly: no repository layer, because there is one developer and few queries (see {{link:mvvm#dec-vm-service|the decision in module 07}}). When the app splits, repositories appear in the Data project.</p></div>
+                <ul>
+                  <li><span class="nm">TimeEntryService.cs</span><div class="nt"><p>Rules: only one timer runs at a time; entries never overlap; times round to the configured minutes. Breaking a rule throws <code>BusinessRuleException</code>.</p></div></li>
+                  <li><span class="nm">ReportService.cs</span><div class="nt"><p>Totals per project per week. Pure calculation: easy to test.</p></div></li>
+                  <li><span class="nm">IClock.cs</span><div class="nt"><p>"What time is it?" behind an interface, so tests can freeze time instead of waiting for it.</p><pre class="code" data-lang="cs">public interface IClock
+{
+    DateTime UtcNow { get; }
+}</pre><p>.NET also ships <code>TimeProvider</code> for the same job; either works.</p></div></li>
+                </ul></li>
+              <li><span class="nm">Data/<span class="lay">data</span></span><div class="nt"><p>Everything about storage: the EF Core context, its migrations, and where the database file lives.</p></div>
+                <ul>
+                  <li><span class="nm">TimeLogDbContext.cs</span><div class="nt"><p>The EF Core context: <code>DbSet&lt;TimeEntry&gt;</code>, <code>DbSet&lt;Project&gt;</code>, and their configuration.</p></div></li>
+                  <li><span class="nm">Migrations/</span><div class="nt"><p>Generated by <code>dotnet ef migrations add</code>. Applied at startup, because each user has their own SQLite file (module {{link:migrations|12}}).</p></div></li>
+                  <li><span class="nm">AppPaths.cs</span><div class="nt"><p>One place that knows the folders: <code>%LocalAppData%\Contoso\TimeLog\timelog.db</code>, <code>…\logs\</code> and <code>…\usersettings.json</code> (company, then product, as in module {{link:desktop-essentials|10}}). Never next to the exe, and never in the install folder <code>%LocalAppData%\TimeLog\</code>, which the installer owns and an uninstall deletes.</p></div></li>
+                </ul></li>
+            </ul></li>
+          <li><span class="nm">TimeLog.Tests/<span class="lay">tests</span></span><div class="nt"><p>The xUnit project. It targets <code>net10.0-windows</code> because it references the WPF project.</p></div>
+            <ul>
+              <li><span class="nm">TimeEntryServiceTests.cs</span><div class="nt"><p>Proves the rules: a second timer is refused, overlapping entries are refused, times are rounded. Uses SQLite in memory and a fake clock.</p></div></li>
+              <li><span class="nm">TimerViewModelTests.cs</span><div class="nt"><p>Proves the screen: Start is disabled until a project is chosen; Stop ends the running entry.</p></div></li>
+              <li><span class="nm">FakeClock.cs</span><div class="nt"><p>An <code>IClock</code> whose time the test sets: "it is now 09:00", "move on 25 minutes".</p></div></li>
+            </ul></li>
+        </ul></li>
+    </ul>
+    <div class="ftnote"><p><b>TimeLog</b>: one WPF project, folders by type, plus a test project. Click a folder or file to see what goes in it, and why.</p></div>
+  </div>
+  <div class="callout key"><span class="lbl">Where the controller is</span><p><code>ViewModels/</code>. <code>TimerViewModel</code> decides what Start and Stop do on this screen and asks <code>TimeEntryService</code> to do the work. There is no controller class anywhere else.</p></div>
+  <div class="callout good"><span class="lbl">Open the real one</span><p>This tree exists as a working app: {{root:Examples/TimeLog|Examples/TimeLog}}. Its {{root:Examples/TimeLog/README.md|README}} lists what to install first, how to run it, and a short tour with exactly what you should see at each step; its tests do the same steps, so the tour stays true. It has a few files the tree above leaves out (a projects screen, themes, the installer), each explained there.</p></div>
+</section>
+
+<section id="app-medium">
+  <div class="tnum">Example 2 &middot; medium</div>
+  <h2>InventoryDesk: App, Core, Data and Tests, by feature</h2>
+  <p>A stock app for a small business: products, stock received and issued, suppliers, low-stock warnings. A few staff use it; one to four developers build it. This is the shape most business desktop apps should have.</p>
+  <div class="tree">
+    <ul class="ft">
+      <li><span class="nm">InventoryDesk/<span class="lay">repo</span></span><div class="nt"><p>The repository root: the solution, the shared build settings, the docs and the CI workflow. Code lives under <code>src/</code>, tests under <code>tests/</code>.</p></div>
+        <ul>
+          <li><span class="nm">InventoryDesk.slnx</span><div class="nt"><p>Lists the five projects (three code, two test). Open this in Visual Studio.</p></div></li>
+          <li><span class="nm">Directory.Build.props<span class="lay">config</span></span><div class="nt"><p>Settings every project under this folder inherits: nullable reference types on, warnings as errors, the analyzers' level, the code style checked in every build, the company name and the version. One place instead of five copies.</p><pre class="code" data-lang="xml">&lt;Project&gt;
+  &lt;PropertyGroup&gt;
+    &lt;Nullable&gt;enable&lt;/Nullable&gt;
+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
+    &lt;TreatWarningsAsErrors&gt;true&lt;/TreatWarningsAsErrors&gt;
+    &lt;AnalysisLevel&gt;latest-recommended&lt;/AnalysisLevel&gt;
+    &lt;EnforceCodeStyleInBuild&gt;true&lt;/EnforceCodeStyleInBuild&gt;
+    &lt;Company&gt;Contoso&lt;/Company&gt;
+    &lt;Version&gt;1.0.0&lt;/Version&gt;
+  &lt;/PropertyGroup&gt;
+&lt;/Project&gt;</pre></div></li>
+          <li><span class="nm">global.json<span class="lay">config</span></span><div class="nt"><p>Which .NET SDK builds this repo, so every PC and CI use the same one (module {{link:start-here|01}}).</p></div></li>
+          <li><span class="nm">dotnet-tools.json<span class="lay">config</span></span><div class="nt"><p>The command-line tools the repo needs, with their versions: <code>dotnet-ef</code> for migrations. <code>dotnet tool restore</code> installs them.</p></div></li>
+          <li><span class="nm">.editorconfig</span><div class="nt"><p>The code style for every project, enforced in the editor and in CI.</p></div></li>
+          <li><span class="nm">.gitignore</span><div class="nt"><p>Keeps build output and personal editor files out of Git.</p></div></li>
+          <li><span class="nm">.gitattributes</span><div class="nt"><p>One line ending (CRLF) for C# and XAML files on every PC, so a pull request never shows a whole file as changed.</p></div></li>
+          <li><span class="nm">README.md<span class="lay">docs</span></span><div class="nt"><p>What it is, what to install first, how to build, run and test it, what you should see, where data and logs live, how to release. A new developer's first hour.</p></div></li>
+          <li><span class="nm">AGENTS.md<span class="lay">docs</span></span><div class="nt"><p>The same instructions, written for an AI assistant working in this repo: the commands, where code goes, the rules it must not break.</p></div></li>
+          <li><span class="nm">CHANGELOG.md<span class="lay">docs</span></span><div class="nt"><p>What changed in each release, under Added, Changed, Fixed. Release notes are written from it (module {{link:documentation|14}}).</p></div></li>
+          <li><span class="nm">docs/<span class="lay">docs</span></span><div class="nt"><p>Longer documentation that belongs next to the code, reviewed in the same pull requests.</p></div>
+            <ul>
+              <li><span class="nm">adr/</span><div class="nt"><p><b>Architecture decision records</b>: one short page per big decision, numbered, never deleted. When someone asks "why SQLite?", the answer is here.</p></div>
+                <ul>
+                  <li><span class="nm">0001-wpf-and-mvvm.md</span></li>
+                  <li><span class="nm">0002-sqlite-first-sql-server-later.md</span></li>
+                  <li><span class="nm">0003-feature-folders.md</span></li>
+                </ul></li>
+              <li><span class="nm">guide/</span><div class="nt"><p>The <b>user guide</b>: one short how-to page per task a user does (add a product, receive stock, import a CSV, back up and restore), with the screenshots from the UI tests (module {{link:documentation|14}}).</p></div></li>
+            </ul></li>
+          <li><span class="nm">.github/</span><div class="nt"><p>GitHub's own files: the workflows and the pull request template.</p></div>
+            <ul>
+              <li><span class="nm">workflows/ci.yml</span><div class="nt"><p>Checks the format, builds and runs the tests (all but the UI tests) on every pull request, on <code>windows-latest</code>. A red check blocks the merge (module {{link:release|15}}).</p></div></li>
+              <li><span class="nm">workflows/release.yml</span><div class="nt"><p>Runs when you push a version tag such as <code>v1.1.0</code>: tests, publishes a self-contained build, zips it and creates the GitHub release with notes from the CHANGELOG.</p></div></li>
+              <li><span class="nm">pull_request_template.md</span><div class="nt"><p>The checklist every pull request description starts with: what changed, how it was tested, docs and CHANGELOG updated.</p></div></li>
+            </ul></li>
+          <li><span class="nm">src/</span><div class="nt"><p>The three code projects. Arrows point inward: App &rarr; Core &larr; Data (module {{link:architecture|08}}).</p></div>
+            <ul>
+              <li><span class="nm">InventoryDesk.App/<span class="lay">wpf app</span></span><div class="nt"><p>The WPF project: windows, Views and ViewModels, organized <b>by feature</b>. References Core (to call services) and Data (only for registration at startup).</p></div>
+                <ul>
+                  <li><span class="nm">InventoryDesk.App.csproj</span><div class="nt"><p><code>net10.0-windows</code>, <code>UseWPF</code>, the MVVM toolkit, the Generic Host, Serilog.</p></div></li>
+                  <li><span class="nm">App.xaml.cs<span class="lay">startup</span></span><div class="nt"><p>The composition root and the <b>only</b> file that mentions the Data project: <code>services.AddInventoryData(...)</code>. Also one copy per data folder, the crash handlers, the daily backup and the database upgrade before the window opens.</p></div></li>
+                  <li><span class="nm">appsettings.json<span class="lay">config</span></span><div class="nt"><p>Shipped settings: how many backups and log files to keep. Read through <code>InventoryOptions.cs</code>. Never a password.</p></div></li>
+                  <li><span class="nm">Shell/</span><div class="nt"><p>The main window and <code>ShellViewModel</code>: the menu and the page currently shown.</p></div></li>
+                  <li><span class="nm">Navigation/</span><div class="nt"><p><code>INavigationService</code> and its implementation. ViewModels ask it to change page; they never create Views (module {{link:mvvm#task-navigate|07}}).</p></div></li>
+                  <li><span class="nm">Products/<span class="lay">feature</span></span><div class="nt"><p>Everything on screen about products, together. Changing the product screens touches this folder (and <code>Core/Products/</code>) and nothing else.</p></div>
+                    <ul>
+                      <li><span class="nm">ProductListView.xaml</span><div class="nt"><p>The list of products: a grid, a search box, buttons bound to commands.</p></div></li>
+                      <li><span class="nm">ProductListViewModel.cs<span class="lay">controller</span></span><div class="nt"><p>The list screen's controller: the search text, the rows, the selected product, <code>LoadCommand</code>, <code>NewCommand</code>.</p></div></li>
+                      <li><span class="nm">ProductEditorView.xaml</span></li>
+                      <li><span class="nm">ProductEditorViewModel.cs<span class="lay">controller</span></span><div class="nt"><p>The editor's controller: the fields, validation for fast feedback, <code>SaveCommand</code> calling <code>IProductService</code>.</p></div></li>
+                      <li><span class="nm">ProductImportView.xaml + ProductImportViewModel.cs</span><div class="nt"><p>Import products from a CSV file: pick the file, see which lines were added and which were refused, and why.</p></div></li>
+                    </ul></li>
+                  <li><span class="nm">Stock/<span class="lay">feature</span></span><div class="nt"><p>Receive and issue stock for one product, with its history: <code>StockMovementView.xaml</code>, <code>StockMovementViewModel.cs</code>. The low-stock list is not a screen of its own: it is the <b>Low stock only</b> filter on the product list.</p></div></li>
+                  <li><span class="nm">Backups/<span class="lay">feature</span></span><div class="nt"><p>The list of backups and <b>Restore</b>: <code>RestoreView.xaml</code>, <code>RestoreViewModel.cs</code> (module {{link:backups|13}}).</p></div></li>
+                  <li><span class="nm">Suppliers/<span class="lay">practice</span></span><div class="nt"><p><b>Not in the example yet: your exercise.</b> Build the supplier screens the same way as Products: a View, a ViewModel, and a service in <code>Core/Suppliers/</code>. The course uses Suppliers as its example of "a new feature" in modules {{link:architecture|08}}, {{link:migrations|12}} and {{link:release|15}}.</p></div></li>
+                  <li><span class="nm">Converters/</span><div class="nt"><p>Small classes that change how a value <i>looks</i>: <code>UtcToLocalTimeConverter</code> shows times stored in UTC in the user's time zone; <code>BackupReasonConverter</code> turns <code>before-restore</code> into words. Looks only; never rules.</p></div></li>
+                  <li><span class="nm">Resources/</span><div class="nt"><p>Shared look: <code>Styles.xaml</code> (colors, button and grid styles), merged in <code>App.xaml</code>.</p></div></li>
+                  <li><span class="nm">Services/<span class="lay">ui only</span></span><div class="nt"><p>Services that exist <b>because</b> this is a WPF app: <code>IDialogService</code> + <code>DialogService</code> (message boxes), <code>IFileDialogService</code> + <code>FileDialogService</code> (open and save dialogs), <code>UserSettingsStore</code> (what the user left on, such as the low-stock filter) and <code>AppPaths</code> (where data, logs and backups live: <code>%LocalAppData%\Contoso\InventoryDesk</code>). ViewModels use the interfaces, so tests can fake them. Business rules never go here; they go in Core.</p></div></li>
+                </ul></li>
+              <li><span class="nm">InventoryDesk.Core/<span class="lay">rules</span></span><div class="nt"><p>What the business is about. A class library targeting plain <code>net10.0</code>, with <b>no</b> WPF and <b>no</b> EF Core. Organized by feature; each feature folder holds its entities, its rules and the interfaces it needs.</p></div>
+                <ul>
+                  <li><span class="nm">Products/<span class="lay">feature</span></span><div class="nt"><p>The product feature's domain, rules and needs.</p></div>
+                    <ul>
+                      <li><span class="nm">Product.cs<span class="lay">entity</span></span><div class="nt"><p>The entity: <code>Sku</code>, <code>Name</code>, <code>Quantity</code> (on hand), <code>ReorderLevel</code>. Plain C#.</p></div></li>
+                      <li><span class="nm">IProductService.cs</span><div class="nt"><p>What screens may change: <code>FindAsync</code> and <code>SaveAsync</code> (create or edit). Every product rule sits behind it.</p></div></li>
+                      <li><span class="nm">ProductService.cs<span class="lay">rules</span></span><div class="nt"><p>The rules: a name and a SKU are required, SKUs are stored trimmed and upper-case and must be unique, quantities are never negative. Throws <code>BusinessRuleException</code> when a rule is broken.</p></div></li>
+                      <li><span class="nm">IProductRepository.cs<span class="lay">interface</span></span><div class="nt"><p>Declared here because Core needs it; implemented in Data. This is the dependency rule in one file.</p></div></li>
+                      <li><span class="nm">IProductQueries.cs + ProductRow.cs</span><div class="nt"><p>The read side: <code>ListAsync(search, lowStockOnly)</code> returns flat <code>ProductRow</code>s for the grid, read straight from the database (the CQRS split of module {{link:architecture#cqrs-lite|08}}).</p></div></li>
+                      <li><span class="nm">ProductImportService.cs</span><div class="nt"><p>The CSV import's rules: each line goes through the same <code>ProductService</code> rules; the <code>ImportResult</code> lists what was added and what was refused.</p></div></li>
+                    </ul></li>
+                  <li><span class="nm">Stock/<span class="lay">feature</span></span><div class="nt"><p><code>StockMovement.cs</code>, <code>IStockService.cs</code>, <code>StockService.cs</code>, <code>IStockRepository.cs</code>. Rules: you cannot issue more than is on hand; every receipt and issue is kept as a movement, so the history explains the quantity.</p></div></li>
+                  <li><span class="nm">Backups/</span><div class="nt"><p><code>IBackupService.cs</code> (back up now, back up if a day has passed, list, restore), <code>BackupFile.cs</code>, <code>BackupReasons.cs</code>. Implemented in Data, because a backup is a storage job.</p></div></li>
+                  <li><span class="nm">Common/</span><div class="nt"><p>The few things every feature shares: <code>BusinessRuleException</code> (a rule was broken; its message is safe to show the user) and <code>IClock</code>. Keep this folder small; if it grows, a feature is hiding in it.</p></div></li>
+                </ul></li>
+              <li><span class="nm">InventoryDesk.Data/<span class="lay">data</span></span><div class="nt"><p>Storage, with EF Core. References Core and implements its interfaces. Small enough to organize by kind of file; each kind has one file per feature.</p></div>
+                <ul>
+                  <li><span class="nm">AppDbContext.cs</span><div class="nt"><p>The EF Core context: one <code>DbSet</code> per entity, and <code>ApplyConfigurationsFromAssembly</code> to pick up the configurations.</p></div></li>
+                  <li><span class="nm">Configurations/</span><div class="nt"><p>How each entity maps to tables: <code>ProductConfiguration.cs</code> says the SKU is required, at most 32 characters, and unique (an index); <code>StockMovementConfiguration.cs</code> does the same for movements. Keeps the entities in Core free of database attributes.</p><pre class="code" data-lang="cs">public sealed class ProductConfiguration : IEntityTypeConfiguration&lt;Product&gt;
+{
+    public void Configure(EntityTypeBuilder&lt;Product&gt; b)
+    {
+        b.Property(p =&gt; p.Sku).IsRequired().HasMaxLength(32);
+        b.HasIndex(p =&gt; p.Sku).IsUnique();
+    }
+}</pre></div></li>
+                  <li><span class="nm">Repositories/</span><div class="nt"><p><code>ProductRepository.cs</code>, <code>StockRepository.cs</code>, <code>ProductQueries.cs</code>: Core's interfaces implemented with a short-lived <code>DbContext</code> per call.</p></div></li>
+                  <li><span class="nm">Migrations/</span><div class="nt"><p>Generated by EF Core, one per schema change, never edited after they are shared: <code>…_InitialCreate.cs</code>, <code>…_AddStockMovements.cs</code>, and the model snapshot (module {{link:migrations|12}}).</p></div></li>
+                  <li><span class="nm">DatabaseUpgrader.cs</span><div class="nt"><p>Runs at start-up: backs the file up, then applies the waiting migrations. If that fails, the app says where the backup is and closes (module {{link:migrations|12}}).</p></div></li>
+                  <li><span class="nm">BackupService.cs + DatabaseOptions.cs</span><div class="nt"><p>Backups of the SQLite file: a consistent copy while the app runs, keep the newest ten, check a copy before restoring it (module {{link:backups|13}}).</p></div></li>
+                  <li><span class="nm">DesignTimeDbContextFactory.cs</span><div class="nt"><p>Lets <code>dotnet ef</code> build the context without starting the app, to add a migration.</p></div></li>
+                  <li><span class="nm">DependencyInjection.cs</span><div class="nt"><p>One extension method, <code>AddInventoryData(sp =&gt; new DatabaseOptions(...))</code>, that registers the context factory, every repository, the backups and the upgrader. App calls it once.</p></div></li>
+                </ul></li>
+            </ul></li>
+          <li><span class="nm">tests/</span><div class="nt"><p>Tests live apart from the code, so nothing ships them by accident.</p></div>
+            <ul>
+              <li><span class="nm">InventoryDesk.Tests/<span class="lay">tests</span></span><div class="nt"><p>The fast tests, with folders that mirror the code. Targets <code>net10.0-windows</code> because it also tests the App project's ViewModels. Split it into Core.Tests and App.Tests later if Core tests must run without Windows.</p></div>
+                <ul>
+                  <li><span class="nm">Products/</span><div class="nt"><p><code>ProductServiceTests.cs</code> (rules, with a fake repository), <code>ProductEditorViewModelTests.cs</code> and <code>ProductListViewModelTests.cs</code> (the screens, with fakes), the CSV import's tests.</p></div></li>
+                  <li><span class="nm">Stock/</span><div class="nt"><p><code>StockServiceTests.cs</code>: issuing more than on hand is refused. <code>StockMovementViewModelTests.cs</code>.</p></div></li>
+                  <li><span class="nm">Data/</span><div class="nt"><p>Real queries against a real SQLite database: the unique SKU index, the migrations, the upgrader, backups and restore.</p></div></li>
+                  <li><span class="nm">Fakes/</span><div class="nt"><p>Hand-written fakes shared by the tests: <code>FakeProductRepository</code>, <code>FakeDialogService</code>, <code>FakeClock</code> and more.</p></div></li>
+                  <li><span class="nm">ArchitectureTests.cs</span><div class="nt"><p>Fails if Core ever references WPF, EF Core or Data ({{link:architecture#task-arch-test|module 08}}).</p></div></li>
+                  <li><span class="nm">CompositionTests.cs</span><div class="nt"><p>Builds the real dependency-injection container and asks it for every screen: a missing registration fails here, not on a user's first click.</p></div></li>
+                </ul></li>
+              <li><span class="nm">InventoryDesk.UiTests/<span class="lay">tests</span></span><div class="nt"><p>The slow, end-to-end tests: start the real <code>InventoryDesk.App.exe</code> with an empty data folder and drive it like a user, through Windows UI Automation (FlaUI). They need a signed-in desktop, so CI skips them with <code>--filter "Category!=UI"</code>; run them on your PC before a release (module {{link:testing|05}}).</p></div></li>
+            </ul></li>
+        </ul></li>
+    </ul>
+    <div class="ftnote"><p><b>InventoryDesk</b>: three code projects and two test projects; App and Core organized by feature. Click a folder or file to see what goes in it, and why.</p></div>
+  </div>
+  <div class="callout key"><span class="lbl">Where the controller is</span><p>Each screen's ViewModel, inside its feature folder: <code>App/Products/ProductEditorViewModel.cs</code> is the editor's controller. It calls <code>IProductService</code> from Core; Core calls <code>IProductRepository</code>, which Data implements.</p></div>
+  <div class="callout good"><span class="lbl">Open the real one</span><p>This tree exists as a working app: {{root:Examples/InventoryDesk|Examples/InventoryDesk}}. Build it, run it, and open the same folders you just clicked through. The arrows App &rarr; Core &larr; Data are not just a picture there: <code>ArchitectureTests.cs</code> fails the build if one is broken. Its {{root:Examples/InventoryDesk/README.md|README}} follows one click on <b>Save</b> from the button to the database.</p></div>
+</section>
+
+<section id="app-large">
+  <div class="tnum">Example 3 &middot; large</div>
+  <h2>ClinicSuite: a desktop shell with modules, and a Web API with real Controllers</h2>
+  <p>A clinic system used by hundreds of staff across several clinics: patients, appointments, billing. Several teams own different parts. The data is sensitive and shared, so the desktop never touches the database: it calls a Web API. This is where real <b>Controllers</b> appear again.</p>
+  <svg class="diagram" viewBox="0 0 780 180" role="img" aria-label="ViewModel calls the API client, which calls the server Controller over HTTPS, then Service, Repository, SQL Server">
+    <text class="zt" x="0" y="14">DESKTOP (MODULES.PATIENTS + APICLIENT)</text>
+    <g class="d-in"><rect x="0" y="22" width="180" height="56"/></g><text class="t" x="90" y="45" text-anchor="middle">ViewModel</text><text class="m" x="90" y="63" text-anchor="middle">PatientSearchViewModel</text>
+    <g class="d-in"><rect x="230" y="22" width="180" height="56"/></g><text class="t" x="320" y="45" text-anchor="middle">API client</text><text class="m" x="320" y="63" text-anchor="middle">PatientsApi</text>
+    <path class="arrow acc" d="M180,50 L226,50" marker-end="url(#aha)"/>
+    <text class="s" x="440" y="44">On the desktop, the ViewModel is the screen's controller.</text>
+    <text class="s" x="440" y="60">On the server, a real Controller answers HTTP.</text>
+    <path class="arrow acc" d="M320,78 L320,96 L90,96 L90,114" marker-end="url(#aha)"/>
+    <text class="s" x="205" y="91" text-anchor="middle">HTTPS + the user's Windows sign-in</text>
+    <text class="zt" x="200" y="112">SERVER (CLINICSUITE.API)</text>
+    <g class="d-calc"><rect x="0" y="118" width="180" height="56"/></g><text class="t" x="90" y="141" text-anchor="middle">Controller</text><text class="m" x="90" y="159" text-anchor="middle">PatientsController</text>
+    <g class="d-calc"><rect x="200" y="118" width="180" height="56"/></g><text class="t" x="290" y="141" text-anchor="middle">Service</text><text class="m" x="290" y="159" text-anchor="middle">PatientsService</text>
+    <g class="d-set"><rect x="400" y="118" width="180" height="56"/></g><text class="t" x="490" y="141" text-anchor="middle">Repository</text><text class="m" x="490" y="159" text-anchor="middle">PatientsRepository</text>
+    <g class="d-tot"><rect x="600" y="118" width="180" height="56"/></g><text class="t" x="690" y="150" text-anchor="middle">SQL Server</text>
+    <path class="arrow" d="M180,146 L196,146" marker-end="url(#ah)"/><path class="arrow" d="M380,146 L396,146" marker-end="url(#ah)"/><path class="arrow" d="M580,146 L596,146" marker-end="url(#ah)"/>
+  </svg>
+  <div class="tree">
+    <ul class="ft">
+      <li><span class="nm">ClinicSuite/<span class="lay">repo</span></span><div class="nt"><p>One repository for the desktop, the server and the contracts between them, so a change to both sides lands in one pull request.</p></div>
+        <ul>
+          <li><span class="nm">ClinicSuite.slnx</span><div class="nt"><p>Lists all sixteen projects, in Desktop, Server, Shared and tests folders.</p></div></li>
+          <li><span class="nm">Directory.Build.props<span class="lay">config</span></span><div class="nt"><p>Shared build settings for every project, as in InventoryDesk.</p></div></li>
+          <li><span class="nm">Directory.Packages.props<span class="lay">config</span></span><div class="nt"><p><b>Central package management</b>: every NuGet package's version, once, for all sixteen projects. No more "Billing uses EF Core version X, Patients uses Y".</p></div></li>
+          <li><span class="nm">global.json, dotnet-tools.json, .editorconfig<span class="lay">config</span></span><div class="nt"><p>The SDK, the tools (<code>dotnet-ef</code>) and the code style, as in InventoryDesk.</p></div></li>
+          <li><span class="nm">README.md, CHANGELOG.md, AGENTS.md<span class="lay">docs</span></span><div class="nt"><p>The README starts with what to install first (the .NET SDK and SQL Server LocalDB), then how to create the database, start the API and the desktop, and what you should see.</p></div></li>
+          <li><span class="nm">docs/<span class="lay">docs</span></span><div class="nt"><p><code>architecture.md</code> (the picture of client, API and database, and who owns which part), <code>adr/</code> (decision records: modules and an API, Windows sign-in, SQL Server with EF Core and Dapper), <code>runbooks/</code> (how to restore the database, how to roll out or roll back a release) and <code>screenshots/</code>.</p></div></li>
+          <li><span class="nm">.github/</span><div class="nt"><p><code>workflows/desktop-ci.yml</code> (Windows) and <code>api-ci.yml</code> (Linux, with SQL Server in a container), each run only when its part changes; <code>release.yml</code>; and <code>CODEOWNERS</code>: the Scheduling team is asked to review any change under the Scheduling folders, automatically.</p></div></li>
+          <li><span class="nm">src/</span>
+            <ul>
+              <li><span class="nm">Desktop/<span class="lay">client</span></span><div class="nt"><p>The WPF client: a shell that hosts modules. It holds screen logic only. The business rules are on the server.</p></div>
+                <ul>
+                  <li><span class="nm">ClinicSuite.Shell/<span class="lay">wpf exe</span></span><div class="nt"><p>The one executable: <code>App.xaml.cs</code> (the host; registers each module), <code>MainWindow.xaml</code>, <code>ShellViewModel.cs</code> (the menu built from the modules, who is signed in, "the server is down, Retry"), <code>Navigation/</code>, and <code>appsettings.json</code> with the API's address. No connection string, no secret.</p></div></li>
+                  <li><span class="nm">ClinicSuite.Modules.Patients/<span class="lay">module</span></span><div class="nt"><p>A WPF class library owned by the Patients team. Its screens, organized by feature. It references Shared.UI, ApiClient and Contracts, never another module.</p></div>
+                    <ul>
+                      <li><span class="nm">PatientsModule.cs</span><div class="nt"><p>The module's entry point: implements <code>IClinicModule</code> (its menu title, its first page, its Views, and <code>Register</code> for its ViewModels). The Shell only knows this class.</p></div></li>
+                      <li><span class="nm">Search/</span><div class="nt"><p><code>PatientSearchView.xaml</code> and <code>PatientSearchViewModel.cs</code>, the search screen's controller: query text, results, <code>SearchCommand</code> calling <code>IPatientsApi</code>.</p></div></li>
+                      <li><span class="nm">Register/</span><div class="nt"><p><code>PatientRegistrationView.xaml</code> and <code>PatientRegistrationViewModel.cs</code>: a new patient's form, checked on screen for fast feedback, then by the server's rules (a duplicate is refused there).</p></div></li>
+                      <li><span class="nm">Chart/</span><div class="nt"><p><code>PatientChartView.xaml</code> and <code>PatientChartViewModel.cs</code>: one patient's details, contact changes, and their appointments.</p></div></li>
+                    </ul></li>
+                  <li><span class="nm">ClinicSuite.Modules.Scheduling/<span class="lay">module</span></span><div class="nt"><p><code>SchedulingModule.cs</code>, <code>Calendar/</code>, <code>Booking/</code>. To open a patient's chart it asks the Shell's navigation with a patient ID; it never references the Patients module.</p></div></li>
+                  <li><span class="nm">ClinicSuite.Modules.Billing/<span class="lay">module</span></span><div class="nt"><p><code>BillingModule.cs</code>, <code>Invoices/</code>, <code>Payments/</code>.</p></div></li>
+                  <li><span class="nm">ClinicSuite.Shared.UI/<span class="lay">shared</span></span><div class="nt"><p>What every module shares on screen: <code>Styles/</code>, <code>Controls/</code>, <code>Converters/</code>, <code>Dialogs/</code> (<code>IDialogService</code>), <code>Navigation/</code> (the route names every module may ask for), <code>Messages/</code>, and <code>IClinicModule.cs</code>, the contract every module implements.</p></div></li>
+                  <li><span class="nm">ClinicSuite.ApiClient/<span class="lay">client</span></span><div class="nt"><p>Typed <code>HttpClient</code> classes, one per area: <code>PatientsApi.cs</code>, <code>SchedulingApi.cs</code>, <code>BillingApi.cs</code>, <code>SessionApi.cs</code>. Each request carries the user's <b>Windows sign-in</b>, so nobody types or stores a password. A refusal from the server arrives as an <code>ApiException</code> with the server's own words. Modules depend on the interfaces, so their tests use fakes.</p></div></li>
+                </ul></li>
+              <li><span class="nm">Shared/</span>
+                <ul>
+                  <li><span class="nm">ClinicSuite.Contracts/<span class="lay">contracts</span></span><div class="nt"><p>The shapes that travel over HTTP: <code>PatientDto</code>, <code>CreatePatientRequest</code>, <code>AppointmentDto</code>. Both the desktop and the server reference it, so the two sides cannot drift apart. Records only: no logic, no EF Core, no WPF.</p></div></li>
+                </ul></li>
+              <li><span class="nm">Server/<span class="lay">server</span></span><div class="nt"><p>The ASP.NET Core Web API and everything behind it. The only place that knows the database. On a real server the connection string comes from the server's settings at run time; the only one in Git is the developer's LocalDB, which signs in with Windows and holds no password.</p></div>
+                <ul>
+                  <li><span class="nm">ClinicSuite.Api/<span class="lay">web api</span></span><div class="nt"><p><code>Program.cs</code> (Windows sign-in, the <code>ClinicStaff</code> policy, error answers as ProblemDetails, routing), <code>Common/</code> (the audit log, the current user, a check at start-up that the database is up to date) and one folder per feature, each with the Controller &rarr; Service &rarr; Repository split.</p></div>
+                    <ul>
+                      <li><span class="nm">Features/Patients/<span class="lay">feature</span></span><div class="nt"><p>Everything about patients on the server, together.</p></div>
+                        <ul>
+                          <li><span class="nm">PatientsController.cs<span class="lay">controller</span></span><div class="nt"><p><b>A real Controller.</b> It owns the HTTP side: routes, who may call (<code>[Authorize]</code>), status codes. It passes the work to the service.</p><pre class="code" data-lang="cs">[ApiController]
+[Route("api/patients")]
+[Authorize(Policy = Policies.ClinicStaff)]
+public sealed class PatientsController(IPatientsService patients) : ControllerBase
+{
+    [HttpGet("{id:int}")]
+    public async Task&lt;ActionResult&lt;PatientDto&gt;&gt; Get(int id, CancellationToken ct)
+    {
+        var patient = await patients.FindAsync(id, ct);
+        return patient is null ? NotFound() : patient;
+    }
+}</pre></div></li>
+                          <li><span class="nm">PatientsService.cs<span class="lay">rules</span></span><div class="nt"><p>The rules, the same job as a service on the desktop: duplicate checks, audit entries. A broken rule throws <code>BusinessRuleException</code>, which the API answers with <b>409 Conflict</b> and the rule's message.</p></div></li>
+                          <li><span class="nm">PatientsRepository.cs<span class="lay">data</span></span><div class="nt"><p>EF Core queries for patients.</p></div></li>
+                          <li><span class="nm">PatientsFeature.cs</span><div class="nt"><p>One method, <code>AddPatientsFeature()</code>, that registers the feature's service and repository. <code>Program.cs</code> calls one per feature.</p></div></li>
+                        </ul></li>
+                      <li><span class="nm">Features/Scheduling/<span class="lay">feature</span></span><div class="nt"><p><code>AppointmentsController.cs</code>, <code>AppointmentsService.cs</code> (no double-booking of a room or a doctor, checked inside one serializable transaction), <code>AppointmentsRepository.cs</code>, and <code>ReferenceDataController.cs</code> for the doctors and rooms.</p></div></li>
+                      <li><span class="nm">Features/Billing/<span class="lay">feature</span></span><div class="nt"><p><code>InvoicesController.cs</code>, <code>BillingService.cs</code>, and <code>BillingRepository.cs</code>, which reads the invoice list with <b>Dapper</b> and plain SQL (a fast read side) while every change goes through EF Core.</p></div></li>
+                      <li><span class="nm">Features/Session/</span><div class="nt"><p><code>MeController.cs</code>: "who am I?", so the desktop can show who is signed in.</p></div></li>
+                    </ul></li>
+                  <li><span class="nm">ClinicSuite.Domain/<span class="lay">entities</span></span><div class="nt"><p>The entities and the rules that belong to them: an <code>Appointment</code> always ends after it starts; an <code>Invoice</code> cannot be paid twice. No EF Core, no ASP.NET.</p></div></li>
+                  <li><span class="nm">ClinicSuite.Data/<span class="lay">data</span></span><div class="nt"><p><code>ClinicDbContext</code>, <code>Configurations/</code>, <code>Migrations/</code>, and <code>DesignTimeClinicDbContextFactory</code> so the migration tools work without starting the API. Migrations run in the release pipeline, never from a user's PC (module {{link:migrations|12}}).</p></div></li>
+                </ul></li>
+            </ul></li>
+          <li><span class="nm">tests/<span class="lay">tests</span></span><div class="nt"><p>One test project per module or server project, so each team runs its own tests quickly.</p></div>
+            <ul>
+              <li><span class="nm">ClinicSuite.Modules.Patients.Tests/</span><div class="nt"><p>ViewModel tests with a hand-written fake <code>IPatientsApi</code>.</p></div></li>
+              <li><span class="nm">ClinicSuite.Modules.Scheduling.Tests/</span><div class="nt"><p>The calendar and booking screens, with fakes and a fake clock (<code>FakeTimeProvider</code>), so "today" is the same on every run.</p></div></li>
+              <li><span class="nm">ClinicSuite.Modules.Billing.Tests/</span><div class="nt"><p>The same kind of tests written with NSubstitute instead of hand-written fakes, so you can compare the two styles (module {{link:testing|05}}).</p></div></li>
+              <li><span class="nm">ClinicSuite.Shell.Tests/</span><div class="nt"><p>Every module registers and every route opens a page; and two end-to-end UI tests that start the real API and the real desktop and click through a visit: register, book, complete, bill, pay.</p></div></li>
+              <li><span class="nm">ClinicSuite.Domain.Tests/</span><div class="nt"><p>The entities' rules, in milliseconds, and an architecture test that keeps Domain free of EF Core and ASP.NET.</p></div></li>
+              <li><span class="nm">ClinicSuite.Api.Tests/</span><div class="nt"><p>Integration tests through the real HTTP pipeline with <code>WebApplicationFactory</code> and a real SQL Server test database: routes, authorization, rules and migrations together.</p></div></li>
+            </ul></li>
+        </ul></li>
+    </ul>
+    <div class="ftnote"><p><b>ClinicSuite</b>: a desktop shell with modules, a Web API, and shared contracts: ten code projects and six test projects. Click a folder or file to see what goes in it, and why.</p></div>
+  </div>
+  <div class="callout key"><span class="lbl">Where the controllers are</span><p>Two places, with two different jobs. On the desktop, <code>PatientSearchViewModel</code> is the <b>screen's</b> controller: state and commands. On the server, <code>PatientsController</code> is the <b>HTTP</b> controller: routes, permissions, status codes. Both hand the real work to a service. If you know one, you know the other.</p></div>
+  <div class="callout good"><span class="lbl">Open the real one</span><p>This tree exists as a working system: {{root:Examples/ClinicSuite|Examples/ClinicSuite}}. It needs one thing the other two do not: <b>SQL Server LocalDB</b>, a free, small SQL Server for developers (its {{root:Examples/ClinicSuite/README.md|README}} says how to install it and check it). Then you create the database with one command, start the API in one terminal and the desktop in another, and register, book and bill a patient. The README's "Follow one click" traces <b>Book</b> from the button, through the API client and the Controller, to the database and back.</p></div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How to</div>
+  <h2>Create, grow and extend these structures</h2>
+  <div class="tasks">
+
+    <details class="task" id="task-scaffold-small"><summary><span class="tk">How to</span><h3>Scaffold the small app (TimeLog)</h3></summary>
+      <ol><li>From an empty folder, in a terminal:</li></ol>
+      <pre class="code term" data-lang="sh">mkdir TimeLog
+cd TimeLog
+git init
+dotnet new gitignore
+dotnet new editorconfig
+dotnet new sln -n TimeLog
+dotnet new wpf -n TimeLog
+dotnet new xunit -n TimeLog.Tests
+dotnet sln add TimeLog/TimeLog.csproj TimeLog.Tests/TimeLog.Tests.csproj
+dotnet add TimeLog/TimeLog.csproj package CommunityToolkit.Mvvm
+dotnet add TimeLog/TimeLog.csproj package Microsoft.Extensions.Hosting --version 10.0.*
+dotnet add TimeLog/TimeLog.csproj package Microsoft.EntityFrameworkCore.Sqlite --version 10.0.*</pre>
+      <ol start="2"><li>In <code>TimeLog.Tests.csproj</code>, change <code>TargetFramework</code> to <code>net10.0-windows</code> (a test project must target Windows to reference a WPF project), then run <code>dotnet add TimeLog.Tests/TimeLog.Tests.csproj reference TimeLog/TimeLog.csproj</code>.</li>
+        <li>Create the folders <code>Models</code>, <code>ViewModels</code>, <code>Views</code>, <code>Services</code> and <code>Data</code> in the app project, and move <code>MainWindow.xaml</code> into <code>Views</code>.</li></ol>
+      <div class="res"><b>Result:</b> <code>dotnet build</code> and <code>dotnet test</code> both pass, and the tree matches TimeLog above.</div>
+      <div class="note">If you move <code>MainWindow</code>, update its <code>x:Class</code> namespace and remove <code>StartupUri</code> from <code>App.xaml</code>: the host creates the window (module {{link:desktop-essentials|10}}).</div>
+    </details>
+
+    <details class="task" id="task-scaffold-medium"><summary><span class="tk">How to</span><h3>Scaffold the medium app (InventoryDesk)</h3></summary>
+      <pre class="code term" data-lang="sh">mkdir InventoryDesk
+cd InventoryDesk
+git init
+dotnet new gitignore
+dotnet new editorconfig
+dotnet new sln -n InventoryDesk
+
+dotnet new wpf      -n InventoryDesk.App   -o src/InventoryDesk.App
+dotnet new classlib -n InventoryDesk.Core  -o src/InventoryDesk.Core
+dotnet new classlib -n InventoryDesk.Data  -o src/InventoryDesk.Data
+dotnet new xunit    -n InventoryDesk.Tests -o tests/InventoryDesk.Tests
+
+dotnet sln add src/InventoryDesk.App/InventoryDesk.App.csproj src/InventoryDesk.Core/InventoryDesk.Core.csproj src/InventoryDesk.Data/InventoryDesk.Data.csproj tests/InventoryDesk.Tests/InventoryDesk.Tests.csproj
+
+dotnet add src/InventoryDesk.Data/InventoryDesk.Data.csproj package Microsoft.EntityFrameworkCore.Sqlite --version 10.0.*
+dotnet add src/InventoryDesk.App/InventoryDesk.App.csproj package CommunityToolkit.Mvvm
+dotnet add src/InventoryDesk.App/InventoryDesk.App.csproj package Microsoft.Extensions.Hosting --version 10.0.*</pre>
+      <ol>
+        <li>Set the test project to <code>net10.0-windows</code>, add <code>Directory.Build.props</code> at the root (see the tree above) and delete the template's <code>Class1.cs</code> files.</li>
+        <li>Add the project references exactly as in {{link:architecture#task-references|module 08}}: App &rarr; Core + Data, Data &rarr; Core, Tests &rarr; all three.</li>
+      </ol>
+      <div class="res"><b>Result:</b> the solution builds, the dependency rule is enforced by the compiler, and every new feature has an obvious home.</div>
+    </details>
+
+    <details class="task" id="task-new-feature"><summary><span class="tk">How to</span><h3>Add a new feature to InventoryDesk</h3></summary>
+      <ol>
+        <li><b>Core:</b> create <code>Core/Customers/</code> with <code>Customer.cs</code>, <code>ICustomerRepository.cs</code>, <code>ICustomerService.cs</code>, <code>CustomerService.cs</code>.</li>
+        <li><b>Data:</b> add <code>Configurations/CustomerConfiguration.cs</code>, <code>Repositories/CustomerRepository.cs</code>, a <code>DbSet&lt;Customer&gt;</code>, register the repository in <code>DependencyInjection.cs</code>, then run <code>dotnet ef migrations add AddCustomers --project src/InventoryDesk.Data --startup-project src/InventoryDesk.App</code>.</li>
+        <li><b>App:</b> create <code>App/Customers/</code> with the View and ViewModel; register them and add a <code>DataTemplate</code> and a menu entry.</li>
+        <li><b>Tests:</b> <code>tests/InventoryDesk.Tests/Customers/CustomerServiceTests.cs</code> first, then the ViewModel test.</li>
+        <li><b>Docs:</b> one line in <code>CHANGELOG.md</code> under <i>Unreleased &rsaquo; Added</i>.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="App.xaml.cs (inside the host setup)">builder.Services.AddSingleton&lt;ICustomerService, CustomerService&gt;();
+builder.Services.AddTransient&lt;CustomerListViewModel&gt;();
+builder.Services.AddTransient&lt;CustomerListView&gt;();</pre>
+      <div class="res"><b>Result:</b> one pull request, one new folder per project, no existing feature touched. A reviewer sees the whole feature at a glance.</div>
+    </details>
+
+    <details class="task" id="task-grow-small"><summary><span class="tk">How to</span><h3>Grow the small app into the medium layout</h3></summary>
+      <ol>
+        <li>Create <code>TimeLog.Core</code> and <code>TimeLog.Data</code> class libraries and set the references (App &rarr; Core + Data, Data &rarr; Core).</li>
+        <li>Move <code>Models/</code> and <code>Services/</code> into Core, regrouped by feature (<code>Entries/</code>, <code>Projects/</code>, <code>Reports/</code>).</li>
+        <li>Where a service used the <code>DbContext</code> directly, add an interface in Core (<code>ITimeEntryRepository</code>) and an implementation in Data.</li>
+        <li>Move <code>Data/</code> (the context and its <code>Migrations/</code>) into the Data project. Keep the migration files as they are: their IDs are what users' databases remember.</li>
+        <li>Run the tests after each step, and commit after each step.</li>
+      </ol>
+      <div class="res"><b>Result:</b> the same app, the same database, a structure that a second developer can work in. Users notice nothing.</div>
+      <div class="note">Do it in small pull requests (models first, then services, then data), never as one giant change.</div>
+    </details>
+
+    <details class="task" id="task-add-module"><summary><span class="tk">How to</span><h3>Add a module to the large app (ClinicSuite)</h3></summary>
+      <ol><li>Every module implements one small contract from Shared.UI: its menu title, the page it opens first, where its Views are, and what it registers. The Shell loops over the list of modules at startup.</li></ol>
+      <pre class="code" data-lang="cs" data-file="ClinicSuite.Shared.UI/IClinicModule.cs">public interface IClinicModule
+{
+    string Title { get; }                        // the menu entry
+    string StartRoute { get; }                   // the page the menu entry opens
+    Uri Views { get; }                           // the module's DataTemplates (ViewModel to View)
+    void Register(IServiceCollection services);  // its ViewModels and routes
+}</pre>
+      <pre class="code" data-lang="cs" data-file="ClinicSuite.Modules.Patients/PatientsModule.cs">public sealed class PatientsModule : IClinicModule
+{
+    public string Title =&gt; "Patients";
+
+    public string StartRoute =&gt; Routes.PatientSearch;
+
+    public Uri Views =&gt; new("pack://application:,,,/ClinicSuite.Modules.Patients;component/PatientsViews.xaml", UriKind.Absolute);
+
+    public void Register(IServiceCollection services)
+    {
+        services.AddTransient&lt;PatientSearchViewModel&gt;();
+        services.AddTransient&lt;PatientRegistrationViewModel&gt;();
+        services.AddTransient&lt;PatientChartViewModel&gt;();
+        services.AddSingleton(new PageRoute(Routes.PatientSearch, typeof(PatientSearchViewModel)));
+        services.AddSingleton(new PageRoute(Routes.PatientRegistration, typeof(PatientRegistrationViewModel)));
+        services.AddSingleton(new PageRoute(Routes.PatientChart, typeof(PatientChartViewModel)));
+    }
+}</pre>
+      <pre class="code" data-lang="cs" data-file="ClinicSuite.Shell/App.xaml.cs">public static IClinicModule[] Modules() =&gt; [new PatientsModule(), new SchedulingModule(), new BillingModule()];
+
+// in BuildHost: the Shell only knows IClinicModule
+var modules = Modules();
+builder.Services.AddSingleton&lt;IReadOnlyList&lt;IClinicModule&gt;&gt;(modules);   // the menu is built from this
+foreach (var module in modules)
+    module.Register(builder.Services);
+
+// in OnStartup: each module's Views join the application's resources
+foreach (var module in _host.Services.GetRequiredService&lt;IReadOnlyList&lt;IClinicModule&gt;&gt;())
+    Resources.MergedDictionaries.Add(new ResourceDictionary { Source = module.Views });</pre>
+      <div class="res"><b>Result:</b> a new module is a new project plus one entry in <code>Modules()</code>. Teams change their own module without touching anyone else's. <code>CompositionTests</code> in <code>ClinicSuite.Shell.Tests</code> fails if a route has no page or a page cannot be built.</div>
+      <div class="note">Routes are plain strings in <code>Shared.UI/Navigation/Routes.cs</code>, so Scheduling can open <code>Routes.PatientChart</code> with a patient ID without referencing the Patients module.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Where does this file go in InventoryDesk?</h2>
+  <p>Fourteen files from the medium app. Put each one in the right place. The explanation appears after each answer.</p>
+  <div class="sorter" id="sort-three-apps">
+    <div class="sh"><span>Pick the right place</span></div>
+    <div class="bins">
+      <button type="button" data-bin="app">InventoryDesk.App</button>
+      <button type="button" data-bin="core">InventoryDesk.Core</button>
+      <button type="button" data-bin="data">InventoryDesk.Data</button>
+      <button type="button" data-bin="tests">InventoryDesk.Tests</button>
+      <button type="button" data-bin="root">Repository root (docs, config)</button>
+    </div>
+    <ol class="items">
+      <li data-bin="app"><code>ProductEditorViewModel.cs</code>: the editor screen's fields and its Save command.<div class="why">A ViewModel is a screen's controller, so it lives in the WPF project, in its feature folder: <code>App/Products/</code>.</div></li>
+      <li data-bin="core"><code>ProductService.cs</code>: SKUs must be unique and upper-case.<div class="why">A business rule. It goes in Core, where every screen and every test reaches it, with no WPF and no database.</div></li>
+      <li data-bin="core"><code>IProductRepository.cs</code>: the interface for finding and saving products.<div class="why">Core declares what it needs; Data implements it. If the interface lived in Data, Core would have to reference Data and the arrow would point outward.</div></li>
+      <li data-bin="data"><code>ProductRepository.cs</code>: the EF Core queries that implement that interface.<div class="why">Data access with EF Core lives in Data, in <code>Repositories/</code>.</div></li>
+      <li data-bin="data"><code>ProductConfiguration.cs</code>: the SKU is required, 32 characters at most, and unique.<div class="why">How an entity maps to tables is EF Core configuration, so it lives in <code>Data/Configurations/</code>. The entity in Core stays plain C#.</div></li>
+      <li data-bin="data"><code>20261218232701_AddStockMovements.cs</code>: a generated migration.<div class="why">Migrations live with the <code>DbContext</code>, in <code>Data/Migrations/</code>.</div></li>
+      <li data-bin="app"><code>UtcToLocalTimeConverter.cs</code>: shows a time stored in UTC in the user's time zone.<div class="why">A converter changes how a value looks on screen. That is a View concern, so it goes in <code>App/Converters/</code>. (Storing times in UTC is a data decision, made in Core and Data.)</div></li>
+      <li data-bin="core"><code>BusinessRuleException.cs</code>: thrown when a rule is broken; its message is safe to show users.<div class="why">Services in Core throw it, so it lives in <code>Core/Common/</code>. App catches it and shows the message.</div></li>
+      <li data-bin="tests"><code>ProductServiceTests.cs</code>: proves duplicate SKUs are refused.<div class="why">Tests live in the test project, in a folder that mirrors the code: <code>tests/InventoryDesk.Tests/Products/</code>.</div></li>
+      <li data-bin="root"><code>Directory.Build.props</code>: nullable on and warnings as errors for every project.<div class="why">It applies to every project below its folder, so it sits at the repository root.</div></li>
+      <li data-bin="root"><code>0003-feature-folders.md</code>: why the team groups by feature.<div class="why">A decision record. It goes in <code>docs/adr/</code> at the root, next to the code and reviewed with it.</div></li>
+      <li data-bin="app"><code>DialogService.cs</code>: shows message boxes, such as "Restore this backup?".<div class="why">It calls WPF, so it lives in the App project (<code>App/Services/</code>). ViewModels use its interface, so tests can fake it.</div></li>
+      <li data-bin="data"><code>AppDbContext.cs</code>: the EF Core context.<div class="why">The heart of the Data project. Nothing outside Data, except the startup registration, knows it exists.</div></li>
+      <li data-bin="core"><code>StockMovement.cs</code>: the entity for stock received or issued.<div class="why">An entity: what the business is about. Core, in <code>Core/Stock/</code>.</div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>One decision about folders</h2>
+  <div class="choice2" id="dec-folders">
+    <p class="cq">Inside a project, folders by feature or by type?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>By feature: Products/, Stock/, Suppliers/</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>The app has more than a handful of screens, or will</li><li>Several people work on different features at once</li><li>You want a change to one feature to touch one folder per project</li></ul>
+      </div>
+      <div class="opt2"><h4>By type: Views/, ViewModels/, Services/</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>The app is small: under about ten screens, one developer (like TimeLog)</li><li>Each folder stays short enough to read at a glance</li><li>You accept switching to features when the folders get long</li></ul>
+      </div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> when a folder no longer fits on one screen, group by feature.</p>
+  </div><!--/choice2-->
+</section>
+
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="naming" class="deep">
+  <details>
+  <summary><div class="tnum">Names</div><h2>Naming projects, namespaces and files</h2></summary>
+  <table class="data">
+    <tr><th>Thing</th><th>Convention</th><th>Example</th></tr>
+    <tr><td>Project</td><td><code>Product.Part</code> (or <code>Company.Product.Part</code>)</td><td><code>InventoryDesk.Core</code></td></tr>
+    <tr><td>Namespace</td><td>Project name + folder path</td><td><code>InventoryDesk.Core.Products</code></td></tr>
+    <tr><td>File</td><td>One public type per file, file named after the type</td><td><code>ProductService.cs</code></td></tr>
+    <tr><td>Interface</td><td><code>I</code> + what it does</td><td><code>IProductRepository</code></td></tr>
+    <tr><td>View / ViewModel</td><td>Same stem, so each is easy to find from the other</td><td><code>ProductEditorView</code> / <code>ProductEditorViewModel</code></td></tr>
+    <tr><td>Test class</td><td>The class under test + <code>Tests</code></td><td><code>ProductServiceTests</code></td></tr>
+  </table>
+  <p>Use file-scoped namespaces (<code>namespace InventoryDesk.Core.Products;</code>) and let the folder decide the namespace. When the two disagree, the next person searches in the wrong place.</p>
+  </details>
+</section>
+
+<section id="one-repo" class="deep">
+  <details>
+  <summary><div class="tnum">Repositories</div><h2>One Git repository or several?</h2></summary>
+  <p>Keep the desktop app, its server and their shared contracts in <b>one</b> repository until you have a strong reason not to. One pull request can then change a DTO, the API and the screen together, and CI builds them together. Separate repositories make sense when different organizations own the parts, or when one part is a public library with its own release cycle. With one repository, use path filters in CI so a desktop-only change does not rebuild the server, and <code>CODEOWNERS</code> so the right team reviews each folder.</p>
+  </details>
+</section>
+
+<section id="central-packages" class="deep">
+  <details>
+  <summary><div class="tnum">Many projects</div><h2>One version of each package: central package management</h2></summary>
+  <p>With many projects, package versions drift: Billing on one EF Core version, Patients on another. Central package management puts every version in one file at the root, and the projects list packages without versions.</p>
+  <pre class="code" data-lang="xml" data-file="Directory.Packages.props">&lt;Project&gt;
+  &lt;PropertyGroup&gt;
+    &lt;ManagePackageVersionsCentrally&gt;true&lt;/ManagePackageVersionsCentrally&gt;
+  &lt;/PropertyGroup&gt;
+  &lt;ItemGroup&gt;
+    &lt;PackageVersion Include="CommunityToolkit.Mvvm" Version="…" /&gt;
+    &lt;PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="…" /&gt;
+  &lt;/ItemGroup&gt;
+&lt;/Project&gt;</pre>
+  <pre class="code" data-lang="xml" data-file="any .csproj">&lt;ItemGroup&gt;
+  &lt;PackageReference Include="CommunityToolkit.Mvvm" /&gt;   &lt;!-- no version here --&gt;
+&lt;/ItemGroup&gt;</pre>
+  <p>Worth it from about five projects. An update is then one line, reviewed once.</p>
+  </details>
+</section>

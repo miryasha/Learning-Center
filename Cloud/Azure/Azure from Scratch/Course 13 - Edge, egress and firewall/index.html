@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scratch · Course 13 · Edge, egress &amp; firewall</title>
+<meta name="description" content="Load balancer health probes, Application Gateway and WAF rollouts, Front Door, SNAT exhaustion and NAT gateway, Azure Firewall rule order and forced tunnelling, DDoS, Private Link, and a troubleshooting order with Network Watcher and flow logs.">
+<meta name="author" content="Miryasha Asgharpour">
+<meta name="copyright" content="Miryasha Asgharpour">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+  :root{--ground:#F4F7F9;--surface:#FFFFFF;--surface-2:#EDF2F5;--ink:#101A20;--ink-2:#3D515D;--ink-3:#6B808C;--rule:#D3DEE4;--rule-soft:#E4ECF0;--warn:#9A5B00;--warn-soft:#F8EBD5;--bad:#A33427;--bad-soft:#F8E3E0;--good:#1F6B45;--good-soft:#DEEEE4;--accent:#0E7C86;--accent-soft:#DCEFF0;--on-accent:#FFFFFF;--f-display:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--f-body:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;--wide:var(--page-wide,54rem);}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;--rule:#2A3B44;--rule-soft:#1E2C33;--warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;--accent:#46B8C0;--accent-soft:#12333A;--on-accent:#06191D;}}
+  :root[data-theme="dark"]{--ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;--rule:#2A3B44;--rule-soft:#1E2C33;--warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;--accent:#46B8C0;--accent-soft:#12333A;--on-accent:#06191D;}
+  :root{--page-wide:54rem}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .page{max-width:var(--wide);margin:0 auto;padding:3rem 1.5rem 6rem;display:flex;flex-direction:column;gap:2.4rem}
+  a{color:var(--accent);text-underline-offset:2px}
+  p,ul,ol{max-width:42rem}
+  .back{font-family:var(--f-display);font-size:.8rem;color:var(--ink-3);text-decoration:none}
+  .eyebrow{font-family:var(--f-display);font-size:.6875rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  h1{font-family:var(--f-display);font-size:clamp(1.9rem,5vw,2.6rem);font-weight:600;letter-spacing:-.025em;line-height:1.08;margin:.4rem 0 0}
+  .standfirst{font-size:1.15rem;color:var(--ink-2);max-width:40rem;margin:.9rem 0 0}
+  header.hd{display:flex;flex-direction:column;gap:.2rem}
+  .tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.8rem}
+  .tag{font-family:var(--f-display);font-size:.68rem;font-weight:500;letter-spacing:.04em;border:1px solid var(--rule);border-radius:999px;padding:.12rem .55rem;color:var(--ink-2);background:var(--surface)}
+  .tag.lv{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin:0}
+  .spec div{background:var(--surface);padding:.7rem .85rem}
+  .spec dt{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .spec dd{margin:.2rem 0 0;font-family:var(--f-mono);font-size:.8rem;color:var(--ink)}
+  h2{font-family:var(--f-display);font-size:1.4rem;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.2}
+  h3{font-family:var(--f-display);font-size:1.02rem;font-weight:600;margin:.5rem 0 0}
+  section{display:flex;flex-direction:column;gap:.9rem;border-top:1px solid var(--rule);padding-top:1.3rem}
+  .tnum{font-family:var(--f-mono);font-size:.75rem;color:var(--accent);letter-spacing:.04em}
+  .tnum .mode{display:inline-block;margin-left:.5rem;font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;border:1px solid currentColor;border-radius:3px;padding:.05rem .35rem;vertical-align:1px}
+  .tw{overflow-x:auto;max-width:100%}
+  .runsheet,table.data,table.fields{border-collapse:collapse;width:100%;font-family:var(--f-display);font-size:.9rem}
+  .runsheet th,.runsheet td,table.data th,table.data td,table.fields th,table.fields td{border-bottom:1px solid var(--rule);padding:.5rem .6rem;text-align:left;vertical-align:top}
+  .runsheet th,table.data th,table.fields th{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+  .runsheet td:first-child{font-family:var(--f-mono);color:var(--accent);white-space:nowrap}
+  table.fields td:first-child{font-weight:600;white-space:nowrap}
+  table.fields td:nth-child(2){font-family:var(--f-mono);font-size:.82rem}
+  code{font-family:var(--f-mono);font-size:.86em;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .3em}
+  .codewrap{position:relative;max-width:none}
+  pre{font-family:var(--f-mono);font-size:.8rem;line-height:1.55;background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:4px;padding:1rem 1.1rem;overflow:auto;max-width:none;margin:0}
+  pre .c{color:var(--ink-3)} pre .p{color:var(--accent)} pre .k{color:var(--accent);font-weight:600} pre .str{color:var(--good)}
+  .copy{position:absolute;top:.45rem;right:.45rem;font-family:var(--f-display);font-size:.68rem;border:1px solid var(--rule);background:var(--surface-2);color:var(--ink-2);border-radius:4px;padding:.15rem .5rem;cursor:pointer;opacity:.75}
+  .copy:hover{opacity:1;border-color:var(--accent)}
+  .callout{border:1px solid var(--rule);border-left:3px solid var(--ink-3);background:var(--surface);border-radius:4px;padding:.9rem 1.1rem;max-width:42rem}
+  .callout.good{border-left-color:var(--good);background:var(--good-soft)}
+  .callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .callout.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+  .callout.try{border-left-color:var(--accent);background:var(--accent-soft)}
+  .callout .lbl{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:.3rem}
+  .callout p{margin:.3rem 0 0}
+  details{border:1px solid var(--rule);border-radius:6px;background:var(--surface);padding:.6rem .9rem;max-width:44rem}
+  details summary{font-family:var(--f-display);font-weight:600;font-size:.92rem;cursor:pointer}
+  details[open] summary{margin-bottom:.5rem}
+  .path{display:inline-flex;flex-wrap:wrap;align-items:center;row-gap:.3rem;font-family:var(--f-display);font-size:.8rem;line-height:1.3}
+  .path b{font-weight:500;background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;padding:.08rem .45rem;position:relative}
+  .path b+b{margin-left:1.05rem}
+  .path b+b::before{content:"\203A";position:absolute;left:-.8rem;top:.02rem;color:var(--ink-3);font-weight:600}
+  ol.portal{display:flex;flex-direction:column;gap:1rem;padding-left:1.4rem;max-width:44rem}
+  ol.portal>li::marker{font-family:var(--f-mono);color:var(--accent);font-weight:500}
+  ol.portal>li>p:first-child{margin-top:0}
+  .twocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem}
+  .card{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.4rem}
+  .card h3{margin:0}
+  .card p{margin:0;font-size:.95rem;color:var(--ink-2)}
+  svg.diagram{width:100%;max-width:46rem;height:auto;display:block;margin:.2rem 0;overflow:visible}
+  .diagram text{fill:var(--ink);font-family:var(--f-display)} .diagram .t{font-size:12.5px;font-weight:600} .diagram .s{font-size:10px;fill:var(--ink-3)} .diagram .mono{font-family:var(--f-mono);font-size:10px;fill:var(--ink-3)}
+  .diagram .zt{font-size:9.5px;font-weight:600;letter-spacing:.1em;fill:var(--ink-3)}
+  .diagram .lbl{font-family:var(--f-mono);font-size:9.5px;fill:var(--ink-2)}
+  .diagram rect{rx:8} .d-accent rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5} .d-plain rect{fill:var(--surface);stroke:var(--rule);stroke-width:1.5}
+  .d-warn rect{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5} .d-good rect{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5} .d-surf rect{fill:var(--surface-2);stroke:var(--rule);stroke-width:1.5}
+  .d-bad rect{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+  .diagram rect.zone{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:5 4}
+  .diagram rect.zone.acc{stroke:var(--accent)}
+  .diagram .arrow{stroke:var(--ink-3);stroke-width:1.5;fill:none}
+  .diagram .arrow.acc{stroke:var(--accent)} .diagram .arrow.good{stroke:var(--good)} .diagram .arrow.bad{stroke:var(--bad)}
+  .diagram .flow{stroke-dasharray:6 5;animation:flow 1.1s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-22}}
+  .diagram .x{stroke:var(--bad);stroke-width:2.5;fill:none;stroke-linecap:round}
+  .stepper{display:flex;flex-direction:column;gap:.7rem;max-width:46rem}
+  .stepper [data-on]{transition:opacity .3s}
+  .stepper.js [data-on].off{opacity:.14}
+  .stepper.js .alt.off{opacity:0}
+  .stepper.js ol.steps{display:none}
+  .stepper .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;font-family:var(--f-display);font-size:.8rem;color:var(--ink-3)}
+  .stepper .cnt{min-width:6.5rem;text-align:center;font-family:var(--f-mono);font-size:.75rem}
+  .stepper .narr{border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--surface);border-radius:4px;padding:.75rem 1rem;min-height:3.6rem;font-size:.98rem}
+  .stepper .narr .sn{display:inline-block;font-family:var(--f-mono);font-size:.72rem;color:var(--on-accent);background:var(--accent);border-radius:999px;min-width:1.4rem;text-align:center;padding:.05rem .4rem;margin-right:.5rem;vertical-align:1px}
+  .btn{font-family:var(--f-display);font-size:.78rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.35rem .7rem;cursor:pointer;line-height:1.3}
+  .btn:hover{border-color:var(--accent)} .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .quiz{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;max-width:44rem;display:flex;flex-direction:column;gap:.6rem}
+  .quiz .q{font-family:var(--f-display);font-weight:600;margin:0;font-size:.98rem}
+  .quiz .opts{display:flex;flex-direction:column;gap:.4rem}
+  .quiz .opts button{text-align:left;font-family:var(--f-body);font-size:.95rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.5rem .75rem;cursor:pointer;line-height:1.4}
+  .quiz .opts button:hover{border-color:var(--accent)}
+  .quiz .opts button.right{border-color:var(--good);background:var(--good-soft)}
+  .quiz .opts button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .quiz .opts button.right::after{content:"  \2713";color:var(--good);font-weight:600}
+  .quiz .opts button.wrong::after{content:"  \2717";color:var(--bad);font-weight:600}
+  .quiz .why{display:none;margin:0;color:var(--ink-2);font-size:.95rem;border-top:1px dashed var(--rule);padding-top:.5rem}
+  .quiz.done .why{display:block}
+  .score{font-family:var(--f-mono);font-size:.8rem;color:var(--ink-3);margin:0}
+  .progress{position:relative;height:1.4rem;border:1px solid var(--rule);border-radius:999px;background:var(--surface);overflow:hidden;max-width:44rem}
+  .progress .fill{position:absolute;inset:0 auto 0 0;background:var(--good-soft);border-right:2px solid var(--good);transition:width .3s}
+  .progress span{position:relative;font-family:var(--f-mono);font-size:.72rem;color:var(--ink-2);padding-left:.7rem;line-height:1.35rem}
+  ul.checklist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.3rem;max-width:46rem}
+  ul.checklist li{border:1px solid var(--rule-soft);border-radius:6px;background:var(--surface);padding:.45rem .7rem}
+  ul.checklist label{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer;font-size:.95rem}
+  ul.checklist input{margin-top:.3rem;accent-color:var(--good);width:1rem;height:1rem;flex:none}
+  ul.checklist li:has(input:checked){background:var(--good-soft);border-color:var(--good)}
+  ul.checklist .cat{font-family:var(--f-display);font-size:.62rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-right:.35rem}
+  .widget{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.7rem;max-width:46rem;font-family:var(--f-display);font-size:.9rem}
+  .widget label{font-size:.8rem;color:var(--ink-2)}
+  .widget input[type=range]{accent-color:var(--accent);width:100%}
+  .widget select,.widget input[type=text],.widget input[type=number]{font-family:var(--f-mono);font-size:.85rem;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:.3rem .5rem}
+  .widget .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+  .widget .out{font-family:var(--f-mono);font-size:.82rem;background:var(--surface-2);border-radius:4px;padding:.6rem .75rem;white-space:pre-wrap}
+  .pill{display:inline-block;font-family:var(--f-mono);font-size:.72rem;border-radius:999px;padding:.08rem .5rem;border:1px solid var(--rule)}
+  .pill.ok{color:var(--good);border-color:var(--good);background:var(--good-soft)}
+  .pill.no{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+  .pill.mid{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+  figure.shot{margin:.2rem 0;max-width:46rem;display:flex;flex-direction:column;gap:.45rem}
+  figure.shot figcaption{font-family:var(--f-display);font-size:.82rem;color:var(--ink-2);line-height:1.9}
+  figure.shot figcaption .path{margin-right:.45rem;vertical-align:1px}
+  .shot-box{position:relative;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .shot-box img{display:none;width:100%;height:auto;cursor:zoom-in}
+  figure.shot.has .shot-box img{display:block}
+  .shot-ph{display:none}
+  figure.shot.loading .shot-box{min-height:4rem}
+  figure.shot.missing .shot-box{border:0;background:transparent}
+  figure.shot.missing .shot-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:10.5rem;padding:1rem;text-align:center;border:2px dashed var(--rule);border-radius:6px;background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--surface-2) 14px 28px);cursor:copy;font-family:var(--f-display)}
+  .shot-ph:focus{outline:none}
+  figure.shot.armed .shot-ph{border-color:var(--accent);background:var(--accent-soft)}
+  .shot-ph .ph-i{width:2.1rem;height:1.6rem;border:2px solid var(--ink-3);border-radius:5px;position:relative}
+  .shot-ph .ph-i::after{content:"";position:absolute;left:50%;top:50%;width:.6rem;height:.6rem;margin:-.3rem 0 0 -.3rem;border:2px solid var(--ink-3);border-radius:50%}
+  .shot-ph .ph-t{font-weight:600;font-size:.85rem;color:var(--ink-2)}
+  .shot-ph .ph-f{font-size:.72rem}
+  .shot-ph .ph-h{font-size:.72rem;color:var(--ink-3);opacity:0;transition:opacity .2s}
+  figure.shot.missing .shot-ph:hover .ph-h,figure.shot.armed .shot-ph .ph-h{opacity:1}
+  .shot-tools{display:none;gap:.4rem;flex-wrap:wrap;align-items:center}
+  figure.shot.pasted .shot-tools{display:flex}
+  .shot-tools .note{font-family:var(--f-display);font-size:.72rem;color:var(--warn)}
+  .lb{position:fixed;inset:0;background:rgba(5,10,14,.86);display:flex;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:1rem}
+  .lb img{max-width:96vw;max-height:94vh;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .topbar{position:fixed;top:1rem;right:1rem;display:flex;gap:.45rem;z-index:30;align-items:center}
+  .themebtn{font-family:var(--f-display);font-size:.75rem;background:var(--surface);color:var(--ink-2);border:1px solid var(--rule);border-radius:6px;padding:.4rem .7rem;cursor:pointer}
+  .stackswitch{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .stackswitch button,.tabhead button{font-family:var(--f-display);font-size:.75rem;border:0;background:transparent;color:var(--ink-2);padding:.4rem .65rem;cursor:pointer}
+  .stackswitch button[aria-pressed="true"],.tabhead button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+  .codetabs{display:flex;flex-direction:column;gap:.45rem;max-width:none}
+  .tabhead{display:inline-flex;align-self:flex-start;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .tabhead button{font-size:.7rem;padding:.25rem .6rem}
+  .codetabs>.only-node,.codetabs>.only-dotnet{display:flex;flex-direction:column;gap:.6rem}
+  html[data-stack="node"] .only-dotnet,html[data-stack="dotnet"] .only-node{display:none!important}
+  .stacknote{font-family:var(--f-display);font-size:.78rem;color:var(--ink-3)}
+  nav.pn{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:1.1rem;font-family:var(--f-display);font-size:.88rem}
+  nav.pn a{text-decoration:none;display:flex;flex-direction:column;gap:.1rem;max-width:48%}
+  nav.pn a span{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  nav.pn a.nx{text-align:right;margin-left:auto}
+  .foot{color:var(--ink-3);font-size:.8rem;font-family:var(--f-display);border-top:1px solid var(--rule);padding-top:1rem;display:flex;flex-direction:column;gap:.35rem}
+  .foot .own{color:var(--ink-2)}
+  .kbd{font-family:var(--f-mono);font-size:.78em;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:.02em .35em;background:var(--surface)}
+  @media (max-width:640px){
+    .topbar{position:static;justify-content:flex-end;padding:.75rem 1rem 0}
+    .page{padding-top:1.2rem;padding-left:1rem;padding-right:1rem}
+    nav.pn a{max-width:100%}
+  }
+  @media (prefers-reduced-motion:reduce){.diagram .flow{animation:none}}
+  @media print{
+    .topbar,.copy,.stepper .ctl,.shot-tools,.tabhead{display:none!important}
+    .stepper.js ol.steps{display:block} .stepper.js [data-on].off{opacity:1} .stepper .narr{display:none}
+    pre,section,svg,figure,.quiz,.callout{break-inside:avoid}
+    .quiz .why{display:block}
+    figure.shot.missing .shot-ph{min-height:5rem}
+  }
+  .part{display:flex;align-items:baseline;gap:1rem;border-top:2px solid var(--ink);padding-top:.7rem;margin-top:.6rem;flex-wrap:wrap}
+  .part-n{font-family:var(--f-mono);font-size:.75rem;color:var(--accent);letter-spacing:.1em}
+  .part-t{font-family:var(--f-display);font-size:1.125rem;font-weight:600}
+  .part-d{font-family:var(--f-display);font-size:.82rem;color:var(--ink-3)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem}
+  a.card{text-decoration:none;color:inherit}
+  a.card:hover{border-color:var(--accent)}
+  .card .no{font-family:var(--f-mono);font-size:.75rem;color:var(--accent)}
+  .card .ct{font-family:var(--f-display);font-weight:600;font-size:1.03rem;line-height:1.25}
+  .card .cd{font-size:.93rem;color:var(--ink-2)}
+  .card .meta{margin-top:auto;display:flex;gap:.3rem;flex-wrap:wrap;padding-top:.35rem}
+  .lane{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font-family:var(--f-display);font-size:.82rem}
+  .lane span{border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:.25rem .7rem}
+  .lane i{font-style:normal;color:var(--ink-3)}
+  ol.route{display:flex;flex-wrap:wrap;gap:.35rem;list-style:none;padding:0;margin:.3rem 0 0;max-width:none}
+  ol.route li{font-family:var(--f-display);font-size:.78rem}
+  ol.route li a{display:inline-block;text-decoration:none;border:1px solid var(--rule);border-radius:4px;padding:.15rem .5rem;background:var(--surface);color:var(--ink)}
+  ol.route li a:hover{border-color:var(--accent)}
+  ol.route li a b{font-weight:600;margin-right:.3rem}
+  .sb{display:inline-block;width:.6rem;height:.6rem;border-radius:2px;margin-right:.35rem;vertical-align:0}
+  .sb-scratch{background:#0E7C86}.sb-web{background:#1457B8}.sb-mobile{background:#6A3FB5}.sb-aip{background:#A62B6B}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="stackswitch" id="stackSwitch" hidden role="group" aria-label="Code stack"><button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button></div><button class="themebtn" id="themeBtn" type="button">&#9680; Theme</button></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--ink-3)"/></marker>
+  <marker id="aha" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--accent)"/></marker>
+  <marker id="ahg" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--good)"/></marker>
+  <marker id="ahb" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--bad)"/></marker>
+</defs></svg>
+<div class="page">
+<header class="hd">
+  <a class="back" href="../index.html">&larr; Azure from Scratch</a>
+  <div class="eyebrow">Part XIII · Network edge · Course 13</div>
+  <h1>Edge, egress &amp; firewall</h1>
+  <p class="standfirst">Course 3 picked a front door; this course opens each one up. How a load balancer decides a backend is
+    healthy, how to switch on a WAF without blocking your own users, why outbound calls run out of ports, how Azure Firewall
+    evaluates its rules, how to publish a service privately, and where to look, in what order, when it still can't connect.</p>
+  <div class="tags"><span class="tag lv">Concept</span><span class="tag lv">Portal</span><span class="tag lv">CLI</span><span class="tag lv">Interactive</span><span class="tag">Load Balancer</span><span class="tag">WAF</span><span class="tag">Azure Firewall</span><span class="tag">NAT gateway</span><span class="tag">Network Watcher</span></div>
+</header>
+
+<dl class="spec">
+  <div><dt>Duration</dt><dd>40 min</dd></div>
+  <div><dt>Audience</dt><dd>devs + ops</dd></div>
+  <div><dt>Prereq</dt><dd>Course 3 · Course 12</dd></div>
+  <div><dt>You'll use</dt><dd>portal + az network</dd></div>
+  <div><dt>Outcome</dt><dd>an edge you can debug</dd></div>
+</dl>
+
+<section>
+  <div class="tnum">AGENDA</div>
+  <h2>Forty minutes, blocked out</h2>
+  <table class="runsheet">
+    <tr><th>Time</th><th>Block</th><th>Goal</th></tr>
+    <tr><td>0–3</td><td>The front doors, in depth</td><td>What each one does when a backend fails.</td></tr>
+    <tr><td>3–8</td><td>Load Balancer and health probes (interactive)</td><td>How a probe takes a backend out, and the NSG that takes them all out.</td></tr>
+    <tr><td>8–14</td><td>Application Gateway and WAF (interactive)</td><td>Detection to prevention without an outage.</td></tr>
+    <tr><td>14–17</td><td>Front Door and the inbound pattern</td><td>Lock the origin so the WAF can't be walked around.</td></tr>
+    <tr><td>17–21</td><td>Egress and SNAT exhaustion</td><td>Why outbound fails under load; NAT gateway.</td></tr>
+    <tr><td>21–27</td><td>Azure Firewall and forced tunnelling (interactive)</td><td>Rule order, the fail-open trap, a rollout that doesn't break things.</td></tr>
+    <tr><td>27–29</td><td>DDoS Protection</td><td>What's free, what the paid tiers add.</td></tr>
+    <tr><td>29–32</td><td>Private Link, both directions</td><td>Endpoint behaviours; publishing your own service.</td></tr>
+    <tr><td>32–35</td><td>Build it: portal + CLI</td><td>NAT gateway, WAF policy, firewall rules, diagnostics.</td></tr>
+    <tr><td>35–40</td><td>Debug order, failure catalogue, quiz</td><td>Find the cause in minutes, then check yourself.</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="tnum">0–3 MIN <span class="mode">CONCEPT</span></div>
+  <h2>The four front doors, in depth</h2>
+  <p>Course 3 sorted the four by layer (4 or 7) and scope (regional or global). What matters in an incident is what each one sees
+    and what it does when a backend fails.</p>
+  <table class="data">
+    <tr><th>Front door</th><th>Where TLS ends</th><th>Health checks</th><th>When a backend fails</th><th>WAF</th></tr>
+    <tr><td><b>Load Balancer</b> (Standard, L4, regional)</td><td>It doesn't; packets pass through</td><td>Probes from <code>168.63.129.16</code></td><td>No new flows to it; existing TCP flows continue</td><td>No</td></tr>
+    <tr><td><b>Application Gateway v2</b> (L7, regional, in your VNet)</td><td>At the gateway (it can re-encrypt to the backend)</td><td>Probes per backend setting</td><td>Removed from the pool; with none healthy, clients get 502</td><td>WAF_v2 + WAF policy</td></tr>
+    <tr><td><b>Front Door</b> Standard / Premium (L7, global edge)</td><td>At the edge location nearest the user</td><td>Origin probes from the edge</td><td>Traffic shifts to the next origin by priority and weight</td><td>WAF policy; managed rules need Premium</td></tr>
+    <tr><td><b>Traffic Manager</b> (DNS, global)</td><td>It's not in the path at all</td><td>Endpoint monitoring</td><td>Stops handing out that endpoint; clients keep cached answers until the TTL expires</td><td>No</td></tr>
+  </table>
+  <p>Traffic Manager is the odd one out: it answers a DNS query and leaves the conversation, so it can't fail over a connection in
+    flight or inspect anything. It's right for non-HTTP protocols and for steering whole endpoints, wrong if you wanted a proxy. A
+    common production shape is Front Door globally for TLS, WAF and caching; Application Gateway regionally where a second inspection
+    point or private backend routing is needed; an internal Load Balancer behind them for VM-based instances.</p>
+</section>
+
+<section>
+  <div class="tnum">3–8 MIN <span class="mode">INTERACTIVE</span></div>
+  <h2>Load Balancer: health probes decide everything</h2>
+  <p>Load Balancer is layer 4, fast, and blind: no TLS, no HTTP routing, no inspection. A public one takes internet traffic to backends;
+    an internal one spreads traffic inside the VNet and is what sits behind an NVA pair or a Private Link service.</p>
+  <ul>
+    <li><b>Standard only.</b> Basic Load Balancer was retired on 30 September 2025. Existing ones still run but are unsupported and have no
+      SLA; new ones can't be created. Upgrade with Microsoft's migration script.</li>
+    <li><b>Secure by default.</b> A Standard public load balancer and Standard public IPs are closed to inbound traffic until an NSG allows
+      it, which surprises people coming from Basic. Backends of an <em>internal</em> Standard load balancer get no internet access from
+      it; give them an explicit outbound path (a NAT gateway, below).</li>
+  </ul>
+  <p>Click <b>Next</b> to watch a probe take one backend out, and then all of them.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 300" role="img" aria-label="How Azure Load Balancer health probes take backends in and out of rotation">
+      <g data-on="1 3 5 6"><g class="d-surf"><rect x="150" y="10" width="180" height="56"/></g>
+        <text class="t" x="240" y="34" text-anchor="middle">Health probe</text>
+        <text class="s" x="240" y="51" text-anchor="middle">from 168.63.129.16</text></g>
+      <g class="d-plain"><rect x="10" y="118" width="110" height="56"/></g>
+      <text class="t" x="65" y="142" text-anchor="middle">Client</text><text class="s" x="65" y="159" text-anchor="middle">new connection</text>
+      <g class="d-accent"><rect x="150" y="104" width="180" height="84"/></g>
+      <text class="t" x="240" y="128" text-anchor="middle">Standard LB</text>
+      <text class="s" x="240" y="145" text-anchor="middle">frontend 10.0.18.10</text>
+      <text class="s" x="240" y="162" text-anchor="middle">rule TCP 443 → pool</text>
+      <text class="s" x="240" y="179" text-anchor="middle">new flows: healthy only</text>
+
+      <rect class="zone" x="370" y="8" width="340" height="206"/>
+      <text class="zt" x="382" y="24">BACKEND POOL · SNET-APP</text>
+      <g class="d-good"><rect x="540" y="34" width="160" height="50"/></g>
+      <g class="d-bad alt" data-on="6 7"><rect x="540" y="34" width="160" height="50"/></g>
+      <text class="t" x="620" y="55" text-anchor="middle">vm-app-1</text>
+      <text class="s alt" x="620" y="72" text-anchor="middle" data-on="1 2 3 4 5">/healthz → 200</text>
+      <text class="s alt" x="620" y="72" text-anchor="middle" data-on="6">no probe arrives</text>
+      <text class="s alt" x="620" y="72" text-anchor="middle" data-on="7">/healthz → 503</text>
+      <g class="d-good"><rect x="540" y="96" width="160" height="50"/></g>
+      <g class="d-bad alt" data-on="3 4 6 7"><rect x="540" y="96" width="160" height="50"/></g>
+      <text class="t" x="620" y="117" text-anchor="middle">vm-app-2</text>
+      <text class="s alt" x="620" y="134" text-anchor="middle" data-on="1 2 5">/healthz → 200</text>
+      <text class="s alt" x="620" y="134" text-anchor="middle" data-on="3 4 7">/healthz → 503</text>
+      <text class="s alt" x="620" y="134" text-anchor="middle" data-on="6">no probe arrives</text>
+      <g class="d-good"><rect x="540" y="158" width="160" height="50"/></g>
+      <g class="d-bad alt" data-on="6 7"><rect x="540" y="158" width="160" height="50"/></g>
+      <text class="t" x="620" y="179" text-anchor="middle">vm-app-3</text>
+      <text class="s alt" x="620" y="196" text-anchor="middle" data-on="1 2 3 4 5">/healthz → 200</text>
+      <text class="s alt" x="620" y="196" text-anchor="middle" data-on="6">no probe arrives</text>
+      <text class="s alt" x="620" y="196" text-anchor="middle" data-on="7">/healthz → 503</text>
+
+      <g class="d-plain"><rect x="370" y="230" width="340" height="60"/></g>
+      <g class="d-bad alt" data-on="6"><rect x="370" y="230" width="340" height="60"/></g>
+      <text class="t" x="540" y="254" text-anchor="middle">NSG on snet-app</text>
+      <text class="s alt" x="540" y="271" text-anchor="middle" data-on="1 2 3 4 5 7">65001 AllowAzureLoadBalancerInBound lets probes in</text>
+      <text class="s alt" x="540" y="271" text-anchor="middle" data-on="6">custom deny-all at 4000 also blocks 168.63.129.16</text>
+      <g data-on="7"><g class="d-warn"><rect x="150" y="230" width="180" height="60"/></g>
+        <text class="t" x="240" y="254" text-anchor="middle">Shared database</text>
+        <text class="s" x="240" y="271" text-anchor="middle">slow → every /healthz 503</text></g>
+
+      <path class="arrow" style="stroke-dasharray:4 4" d="M330 26 C 430 26, 450 52, 538 52" marker-end="url(#ah)" data-on="1 3 5 6"/>
+      <path class="arrow" style="stroke-dasharray:4 4" d="M330 38 C 440 38, 450 114, 538 114" marker-end="url(#ah)" data-on="1 3 5 6"/>
+      <path class="arrow" style="stroke-dasharray:4 4" d="M330 50 C 430 50, 440 176, 538 176" marker-end="url(#ah)" data-on="1 3 5 6"/>
+      <path class="x alt" d="M518 44 L530 56 M530 44 L518 56" data-on="6"/>
+      <path class="x alt" d="M518 106 L530 118 M530 106 L518 118" data-on="6"/>
+      <path class="x alt" d="M518 168 L530 180 M530 168 L518 180" data-on="6"/>
+      <path class="arrow acc flow alt" d="M120 146 H148" marker-end="url(#aha)" data-on="2 4 5"/>
+      <path class="arrow bad alt" d="M120 146 H148" marker-end="url(#ahb)" data-on="6 7"/>
+      <path class="arrow acc flow alt" d="M330 132 C 440 132, 450 66, 538 66" marker-end="url(#aha)" data-on="2 4 5"/>
+      <path class="arrow acc flow alt" d="M330 146 C 440 146, 450 128, 538 128" marker-end="url(#aha)" data-on="2 5"/>
+      <path class="arrow acc alt" style="stroke-dasharray:2 4" d="M330 146 C 440 146, 450 128, 538 128" marker-end="url(#aha)" data-on="4"/>
+      <path class="arrow acc flow alt" d="M330 160 C 440 160, 450 190, 538 190" marker-end="url(#aha)" data-on="2 4 5"/>
+      <text class="lbl alt" x="540" y="225" text-anchor="middle" data-on="4">existing TCP flows to vm-app-2 continue</text>
+      <text class="lbl alt" x="240" y="208" text-anchor="middle" data-on="6 7">no healthy backend: no new flows</text>
+    </svg>
+    <ol class="steps">
+      <li><b>The probe asks every backend.</b> Every interval (5 seconds by default in the portal, 15 from the CLI or templates), the
+        platform sends an HTTP GET for <code>/healthz</code> to each instance. The source is always <code>168.63.129.16</code>, which
+        NSGs know as the <code>AzureLoadBalancer</code> service tag.</li>
+      <li><b>New flows go to healthy instances only.</b> An HTTP probe counts as healthy when it gets a <b>200</b> within the timeout (30
+        seconds at most). The load balancer hashes each new connection onto one of the healthy instances.</li>
+      <li><b>One instance starts failing.</b> <code>vm-app-2</code> loses a dependency and its health endpoint returns 503. Any non-200
+        answer marks an HTTP probe down at once; the <b>threshold</b> (consecutive failures) only matters for timeouts and TCP probes.</li>
+      <li><b>It drains, it isn't cut.</b> New connections skip <code>vm-app-2</code>, but on a Standard load balancer its established TCP
+        connections carry on until they close or idle out. Failing the probe on purpose is how you drain an instance for maintenance.</li>
+      <li><b>It comes back on its own.</b> The next 200 marks it healthy again and it rejoins the rotation. If the probe flaps, the load
+        balancer deliberately waits longer before trusting it.</li>
+      <li><b>The trap: an NSG that blocks the prober.</b> Someone adds "deny all inbound" at priority 4000, above the default
+        <code>AllowAzureLoadBalancerInBound</code> (65001). Probes stop arriving, every instance is marked down, and with no healthy backend
+        no new flow is accepted. The app is fine and its logs are clean, so it looks like anything but an NSG.</li>
+      <li><b>The other trap: a probe that's too honest.</b> If <code>/healthz</code> checks the shared database, one slow database marks
+        every instance down at the same moment and empties the pool. Probe what the instance itself controls (is the process up, can it
+        serve?) and report dependency health separately.</li>
+    </ol>
+  </div>
+  <div class="callout warn"><span class="lbl">Probe a path that means something</span> A probe hitting <code>/</code> on a static page stays
+    green while the database is unreachable. A probe that checks every dependency cascades. Aim between the two, and never block
+    <code>168.63.129.16</code>: Microsoft lists blocking the probe IP as an unsupported configuration.</div>
+</section>
+
+<section>
+  <div class="tnum">8–14 MIN <span class="mode">INTERACTIVE</span></div>
+  <h2>Application Gateway and WAF, without breaking the app</h2>
+  <p>Application Gateway is a reverse proxy inside your VNet: it ends TLS, routes by host name and path, rewrites headers, and reaches
+    private backends directly. Only <b>v2</b> remains (v1 was retired on 28 April 2026). It needs a dedicated subnet that nothing else
+    shares; Microsoft recommends a <b>/24</b> because each instance takes an address and autoscaling and upgrades need room. Its NSG
+    must allow <code>GatewayManager</code> on ports 65200–65535 and the load balancer probe, and forcing its <code>0.0.0.0/0</code> through a
+    firewall isn't supported for a standard (non-isolated) deployment. Its pricing has a fixed part per gateway, so it's a poor fit for
+    very small workloads.</p>
+  <p>The WAF lives in a <b>WAF policy</b>, which you can attach to the whole gateway, to one listener (per site) or to one path rule (per
+    URI). Use a policy: the older in-gateway "WAF configuration" on WAF_v2 is being retired (15 March 2027). How it decides:</p>
+  <ul>
+    <li><b>Custom rules first</b> (allow, block, log, rate limit, geo-match), in priority order; then the <b>managed rule set</b>: the
+      Microsoft Default Rule Set 2.1 (the CLI's default) or OWASP CRS 3.2.</li>
+    <li><b>Anomaly scoring.</b> Managed rules don't block one by one. Each match adds to a score: Critical 5, Error 4, Warning 3, Notice 2.
+      At <b>5</b> or more the request is blocked in Prevention mode; in Detection mode it's only logged.</li>
+    <li><b>Exclusions</b> remove one part of the request (a header, cookie, query or body argument, by key or value; operators Equals,
+      Starts with, Ends with, Contains, Equals any) from evaluation, either globally or for specific rules. Per-rule exclusions need CRS
+      3.2 or later (or DRS).</li>
+  </ul>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 306" role="img" aria-label="Rolling out a WAF policy from detection to prevention">
+      <g class="d-plain"><rect x="10" y="118" width="120" height="56"/></g>
+      <text class="t" x="70" y="142" text-anchor="middle">Users</text><text class="s" x="70" y="159" text-anchor="middle">real traffic</text>
+      <g class="d-accent"><rect x="166" y="98" width="210" height="96"/></g>
+      <text class="t" x="271" y="122" text-anchor="middle">agw-orders-prd</text>
+      <text class="s" x="271" y="139" text-anchor="middle">WAF policy · managed rules</text>
+      <text class="s alt" x="271" y="156" text-anchor="middle" data-on="1 2 3 4">mode: Detection</text>
+      <text class="s alt" x="271" y="156" text-anchor="middle" data-on="5 6">mode: Prevention</text>
+      <text class="s" x="271" y="173" text-anchor="middle">block at anomaly score 5</text>
+      <g class="d-good"><rect x="430" y="118" width="140" height="56"/></g>
+      <text class="t" x="500" y="142" text-anchor="middle">app-orders-api</text><text class="s" x="500" y="159" text-anchor="middle">the real app</text>
+      <g data-on="5"><g class="d-bad"><rect x="430" y="20" width="140" height="56"/></g>
+        <text class="t" x="500" y="44" text-anchor="middle">403 Forbidden</text><text class="s" x="500" y="61" text-anchor="middle">attack, score ≥ 5</text></g>
+      <g data-on="6"><g class="d-bad"><rect x="620" y="118" width="90" height="56"/></g>
+        <text class="t" x="665" y="142" text-anchor="middle">Attacker</text><text class="s" x="665" y="159" text-anchor="middle">goes direct</text></g>
+      <g class="d-surf"><rect x="166" y="226" width="210" height="70"/></g>
+      <g class="d-accent alt" data-on="2 4"><rect x="166" y="226" width="210" height="70"/></g>
+      <text class="t" x="271" y="250" text-anchor="middle">Firewall log</text>
+      <text class="s alt" x="271" y="267" text-anchor="middle" data-on="1 2 3">Detected · rule 942430</text>
+      <text class="s alt" x="271" y="267" text-anchor="middle" data-on="4">only real attacks match</text>
+      <text class="s alt" x="271" y="267" text-anchor="middle" data-on="5 6">Blocked · watch the 403s</text>
+      <text class="s" x="271" y="284" text-anchor="middle">ApplicationGatewayFirewallLog</text>
+      <g data-on="3 4 5 6"><g class="d-warn"><rect x="430" y="226" width="280" height="70"/></g>
+        <text class="t" x="570" y="250" text-anchor="middle">Per-rule exclusion</text>
+        <text class="s" x="570" y="267" text-anchor="middle">rule 942430 only</text>
+        <text class="s" x="570" y="284" text-anchor="middle">RequestArgValues = comment</text></g>
+      <path class="arrow acc flow" d="M130 146 H164" marker-end="url(#aha)"/>
+      <path class="arrow good flow" d="M376 146 H428" marker-end="url(#ahg)"/>
+      <path class="arrow bad" d="M376 112 C 400 112, 404 48, 428 48" marker-end="url(#ahb)" data-on="5"/>
+      <path class="arrow" d="M271 194 V224" marker-end="url(#ah)" data-on="1 2 4 5"/>
+      <path class="arrow acc" d="M376 261 H428" marker-end="url(#aha)" data-on="3"/>
+      <path class="arrow bad alt" d="M620 146 H572" marker-end="url(#ahb)" data-on="6"/>
+      <path class="x alt" d="M590 140 L602 152 M602 140 L590 152" data-on="6"/>
+      <text class="lbl alt" x="500" y="192" text-anchor="middle" data-on="6">accepts only snet-agw</text>
+    </svg>
+    <ol class="steps">
+      <li><b>Start in Detection.</b> Associate the WAF policy with the gateway in <b>Detection</b> mode and turn on the gateway's
+        diagnostic logs (the firewall log category is <code>ApplicationGatewayFirewallLog</code>). Every request still reaches the app; rule
+        matches are only recorded, as "Detected" when the score would have blocked.</li>
+      <li><b>Leave it under real traffic, long enough.</b> Days, ideally a full business cycle: month-end jobs, uploads, the admin screens
+        nobody tests. Then read the log for matches on legitimate requests. The usual suspects are rich-text editors, free-text fields,
+        JSON bodies, file uploads and long tokens in cookies or headers.</li>
+      <li><b>Write the narrowest exclusion.</b> Here rule 942430 (SQL special characters) fires on the order <code>comment</code> field, so
+        the exclusion covers that rule only, for <code>RequestArgValues</code> equal to <code>comment</code>. Never disable the whole SQL
+        injection group, and fix the app when the request really is odd.</li>
+      <li><b>Read the logs again.</b> Repeat until what still matches is scanners and genuine attacks. Remember the arithmetic: one
+        Critical match is 5 points, enough to block on its own.</li>
+      <li><b>Switch to Prevention, and keep watching.</b> Requests scoring 5 or more now get a 403 and are logged as "Blocked". Watch the
+        403 rate and the log for a few days. Going back to Detection is one setting if something important breaks.</li>
+      <li><b>Close the side door.</b> A WAF you can go around is decoration. If the app still answers on its public address, an attacker
+        skips the gateway entirely. Let the backend accept traffic only from the gateway subnet (NSG or access restrictions), or give it a
+        private endpoint and turn public access off. This is the most common gap in otherwise good setups.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="tnum">14–17 MIN <span class="mode">CONCEPT</span></div>
+  <h2>Front Door and the inbound pattern</h2>
+  <p>Front Door is a global anycast edge: users connect to the nearest of many edge locations, TLS ends there, and the request crosses
+    Microsoft's backbone to your origin, usually faster than the public internet despite the extra hop. Front Door (classic) retires on
+    31 March 2027 and can no longer be created; use Standard or Premium.</p>
+  <table class="data">
+    <tr><th>Feature</th><th>Standard</th><th>Premium</th></tr>
+    <tr><td>Custom domains, managed TLS, caching, rules engine</td><td>yes</td><td>yes</td></tr>
+    <tr><td>WAF custom rules (incl. rate limiting, geo filtering)</td><td>yes</td><td>yes</td></tr>
+    <tr><td>WAF managed rule set, bot protection</td><td>no</td><td>yes</td></tr>
+    <tr><td>Private Link to origins</td><td>no</td><td>yes</td></tr>
+  </table>
+  <p><b>Private Link origins are the reason to buy Premium.</b> Front Door reaches an origin that has no public endpoint at all, which
+    removes the bypass problem instead of mitigating it. Without them, lock the origin with <b>both</b> checks: inbound only from the
+    <code>AzureFrontDoor.Backend</code> service tag, <b>and</b> the <code>X-Azure-FDID</code> header equal to your profile's ID. The tag alone
+    lets anyone's Front Door profile reach you. (App Service access restrictions support both: Practice Course 8.)</p>
+  <svg class="diagram" viewBox="0 0 720 196" role="img" aria-label="Inbound flow: Front Door Premium to App Service over Private Link, App Service to SQL over VNet integration and private endpoint">
+    <g class="d-plain"><rect x="10" y="56" width="100" height="60"/></g>
+    <text class="t" x="60" y="80" text-anchor="middle">User</text><text class="s" x="60" y="97" text-anchor="middle">browser / app</text>
+    <g class="d-accent"><rect x="140" y="46" width="160" height="80"/></g>
+    <text class="t" x="220" y="70" text-anchor="middle">Front Door Premium</text>
+    <text class="s" x="220" y="87" text-anchor="middle">edge TLS + WAF</text>
+    <text class="s" x="220" y="104" text-anchor="middle">the only public entry</text>
+    <g class="d-good"><rect x="350" y="46" width="170" height="80"/></g>
+    <text class="t" x="435" y="70" text-anchor="middle">App Service</text>
+    <text class="s" x="435" y="87" text-anchor="middle">private endpoint</text>
+    <text class="s" x="435" y="104" text-anchor="middle">public access off</text>
+    <g class="d-good"><rect x="570" y="46" width="140" height="80"/></g>
+    <text class="t" x="640" y="70" text-anchor="middle">Azure SQL</text>
+    <text class="s" x="640" y="87" text-anchor="middle">private endpoint</text>
+    <text class="s" x="640" y="104" text-anchor="middle">public access off</text>
+    <path class="arrow acc flow" d="M110 86 H138" marker-end="url(#aha)"/>
+    <path class="arrow good flow" d="M300 86 H348" marker-end="url(#ahg)"/>
+    <path class="arrow good flow" d="M520 86 H568" marker-end="url(#ahg)"/>
+    <text class="lbl" x="124" y="146" text-anchor="middle">TLS</text>
+    <text class="lbl" x="325" y="146" text-anchor="middle">Private Link</text>
+    <text class="lbl" x="545" y="146" text-anchor="middle">VNet integration → PE</text>
+    <text class="mono" x="10" y="184">After the edge every hop is a private address on the backbone; nothing behind it has a public door.</text>
+  </svg>
+  <table class="data">
+    <tr><th>Edge choice</th><th>When</th></tr>
+    <tr><td>Front Door Premium</td><td>Global or multi-region, CDN and WAF at the edge, Private Link origins.</td></tr>
+    <tr><td>Application Gateway WAF_v2</td><td>One region, inside your VNet, reaching private backends directly.</td></tr>
+    <tr><td>Both</td><td>Front Door globally, Application Gateway regionally. Common and defensible, but two WAFs to tune.</td></tr>
+    <tr><td>Load Balancer</td><td>Layer 4 only: non-HTTP protocols or VM backends. No TLS termination, no inspection.</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="tnum">17–21 MIN <span class="mode">CONCEPT</span></div>
+  <h2>Egress: SNAT exhaustion and NAT gateway</h2>
+  <p>Outbound gets far less attention than inbound and causes as many incidents. Every outbound connection to a public address needs a
+    source port on a public IP (source NAT), and ports are finite. Azure picks the outbound path in this order:
+    <b>a route to a firewall or gateway</b> → <b>NAT gateway</b> → <b>a public IP on the VM</b> → <b>load balancer outbound rules</b> →
+    default outbound access, which new VNets no longer get (Course 12).</p>
+  <svg class="diagram" viewBox="0 0 720 210" role="img" aria-label="Load balancer outbound rules pre-allocate SNAT ports per instance; NAT gateway allocates them on demand">
+    <text class="zt" x="10" y="16">LOAD BALANCER OUTBOUND RULES · PORTS PRE-ALLOCATED PER INSTANCE</text>
+    <g class="d-surf"><rect x="10" y="26" width="150" height="58"/></g>
+    <text class="t" x="85" y="50" text-anchor="middle">20 instances</text><text class="s" x="85" y="67" text-anchor="middle">chatty outbound app</text>
+    <g class="d-warn"><rect x="200" y="26" width="270" height="58"/></g>
+    <text class="t" x="335" y="50" text-anchor="middle">Fixed share per instance</text><text class="s" x="335" y="67" text-anchor="middle">64,000 ÷ 20 = 3,200 ports each, idle or not</text>
+    <g class="d-bad"><rect x="510" y="26" width="200" height="58"/></g>
+    <text class="t" x="610" y="50" text-anchor="middle">SNAT exhaustion</text><text class="s" x="610" y="67" text-anchor="middle">intermittent timeouts</text>
+    <path class="arrow" d="M160 55 H198" marker-end="url(#ah)"/><path class="arrow bad" d="M470 55 H508" marker-end="url(#ahb)"/>
+    <text class="zt" x="10" y="116">NAT GATEWAY · PORTS ALLOCATED ON DEMAND</text>
+    <g class="d-surf"><rect x="10" y="126" width="150" height="58"/></g>
+    <text class="t" x="85" y="150" text-anchor="middle">20 instances</text><text class="s" x="85" y="167" text-anchor="middle">same application</text>
+    <g class="d-good"><rect x="200" y="126" width="270" height="58"/></g>
+    <text class="t" x="335" y="150" text-anchor="middle">Shared pool, on demand</text><text class="s" x="335" y="167" text-anchor="middle">64,512 ports per public IP, up to 16 IPs</text>
+    <g class="d-good"><rect x="510" y="126" width="200" height="58"/></g>
+    <text class="t" x="610" y="150" text-anchor="middle">Internet</text><text class="s" x="610" y="167" text-anchor="middle">stable, allowlistable IPs</text>
+    <path class="arrow" d="M160 155 H198" marker-end="url(#ah)"/><path class="arrow good" d="M470 155 H508" marker-end="url(#ahg)"/>
+    <text class="mono" x="10" y="204">Ports are also held for a cool-down after a connection closes, so short-lived connections burn them fastest.</text>
+  </svg>
+  <p><b>How it looks:</b> some calls succeed, some time out, worse under load, fine at night, usually towards one busy destination. Teams
+    chase the app, the database and the partner API. <b>Where to look:</b> the load balancer's <i>SNAT Connection Count</i> metric split by
+    connection state (failed) and <i>Used SNAT Ports</i>; the NAT gateway's own SNAT and dropped-packet metrics; for a Web App,
+    <span class="path"><b>Diagnose and solve problems</b></span> → <b>SNAT Port Exhaustion</b>.</p>
+  <ul>
+    <li><b>Fix the plumbing:</b> attach a NAT gateway to the subnet. It takes minutes, needs no route, and takes precedence over load
+      balancer outbound rules and VM public IPs for new connections. A Standard NAT gateway sits in one zone; the newer StandardV2 is
+      zone-redundant (it needs StandardV2 public IPs). TCP idle timeout defaults to 4 minutes, adjustable up to 120.</li>
+    <li><b>Fix the app too:</b> connection pooling and HTTP keep-alive turn thousands of short connections into a few long ones. Code that
+      opens a new connection per request exhausts any pool eventually.</li>
+    <li><b>Take Azure traffic off SNAT:</b> calls to private endpoints use private addresses and need no SNAT port at all.</li>
+  </ul>
+  <table class="data">
+    <tr><th>You need</th><th>Use</th></tr>
+    <tr><td>A stable, allowlistable outbound IP and lots of ports, no filtering</td><td>NAT gateway on the subnet</td></tr>
+    <tr><td>To control and log what leaves, by name</td><td>Azure Firewall via a <code>0.0.0.0/0</code> route (attach a NAT gateway to <code>AzureFirewallSubnet</code> if the firewall itself runs short of ports)</td></tr>
+    <tr><td>Inbound and outbound through the same public load balancer</td><td>Load balancer outbound rules, with ports sized deliberately</td></tr>
+    <tr><td>One VM with its own address</td><td>An instance-level public IP</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="tnum">21–27 MIN <span class="mode">INTERACTIVE</span></div>
+  <h2>Azure Firewall: rule order, and a rollout without an outage</h2>
+  <p>Azure Firewall is a managed, stateful, autoscaling firewall in the hub's <code>AzureFirewallSubnet</code>. NSGs filter on addresses and
+    ports; the firewall also filters on <b>names</b>, which is what makes egress control meaningful ("this subnet may reach
+    <code>*.ubuntu.com</code> and nothing else"). Basic suits small environments; Standard adds DNS proxy (and with it FQDNs in network rules),
+    threat intelligence that can deny, and web categories; Premium adds TLS inspection, IDPS and URL filtering.</p>
+  <table class="data">
+    <tr><th>Rule type</th><th>Matches on</th><th>Use for</th></tr>
+    <tr><td><b>DNAT</b></td><td>The firewall's public IP and port, translated to an internal address</td><td>Publishing a non-HTTP service inbound (HTTP belongs behind a WAF)</td></tr>
+    <tr><td><b>Network</b></td><td>IP, port, protocol, service tags, IP groups, FQDNs (with DNS proxy)</td><td>Non-HTTP traffic: NTP, SQL, SMB, spoke to spoke</td></tr>
+    <tr><td><b>Application</b></td><td>FQDNs and wildcards (HTTP Host header, HTTPS SNI), FQDN tags, web categories</td><td>Web egress by name</td></tr>
+  </table>
+  <p>Rules live in a <b>Firewall Policy</b>: rule collection groups (priority 100 = first, 65,000 = last) contain rule collections, which
+    contain rules of one type. The firewall makes three passes, <b>DNAT, then Network, then Application</b>, whatever the priorities say;
+    within each pass it goes by group priority, then collection priority, and a parent policy's groups always come before a child's.
+    The first match ends evaluation. Click <b>Next</b> to follow one outbound call through a forced-tunnelled firewall.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 320" role="img" aria-label="An outbound HTTPS call through Azure Firewall with forced tunnelling: the order rules are evaluated in">
+      <rect class="zone" x="10" y="20" width="160" height="120"/>
+      <text class="zt" x="20" y="36">SPOKE</text>
+      <g class="d-accent"><rect x="20" y="48" width="140" height="74"/></g>
+      <text class="t" x="90" y="72" text-anchor="middle">vm-app-01</text>
+      <text class="s" x="90" y="89" text-anchor="middle">GET https://</text>
+      <text class="s" x="90" y="106" text-anchor="middle">pkgs.example.org</text>
+      <text class="lbl" x="90" y="158" text-anchor="middle">0.0.0.0/0 → 10.0.0.4</text>
+      <g data-on="4"><g class="d-bad"><rect x="10" y="184" width="160" height="88"/></g>
+        <text class="t" x="90" y="208" text-anchor="middle">The trap</text>
+        <text class="s" x="90" y="225" text-anchor="middle">allow * TCP 443 as a</text>
+        <text class="s" x="90" y="242" text-anchor="middle">network rule matches</text>
+        <text class="s" x="90" y="259" text-anchor="middle">first: app rules skipped</text></g>
+
+      <rect class="zone acc" x="186" y="8" width="370" height="296"/>
+      <text class="zt" x="198" y="24">AZURE FIREWALL · 10.0.0.4</text>
+      <g class="d-surf"><rect x="200" y="36" width="342" height="34"/></g>
+      <g class="d-accent alt" data-on="2"><rect x="200" y="36" width="342" height="34"/></g>
+      <text class="t" x="212" y="58">1 · Threat intelligence</text>
+      <text class="lbl" x="532" y="57" text-anchor="end" data-on="2 3 4 5 6 7">not on the list → next</text>
+      <g class="d-surf"><rect x="200" y="78" width="342" height="34"/></g>
+      <g class="d-accent alt" data-on="3"><rect x="200" y="78" width="342" height="34"/></g>
+      <text class="t" x="212" y="100">2 · DNAT rules</text>
+      <text class="lbl" x="532" y="99" text-anchor="end" data-on="3 4 5 6 7">inbound only → next</text>
+      <g class="d-surf"><rect x="200" y="120" width="342" height="34"/></g>
+      <g class="d-accent alt" data-on="4"><rect x="200" y="120" width="342" height="34"/></g>
+      <text class="t" x="212" y="142">3 · Network rules</text>
+      <text class="lbl" x="532" y="141" text-anchor="end" data-on="4 5 6 7">no match → next</text>
+      <g class="d-surf"><rect x="200" y="162" width="342" height="34"/></g>
+      <g class="d-accent alt" data-on="5"><rect x="200" y="162" width="342" height="34"/></g>
+      <text class="t" x="212" y="184">4 · Application rules</text>
+      <text class="lbl" x="532" y="183" text-anchor="end" data-on="5 6 7">SNI match → Allow</text>
+      <g class="d-surf"><rect x="200" y="204" width="342" height="34"/></g>
+      <text class="t" x="212" y="226">5 · Infrastructure, then deny</text>
+      <text class="lbl" x="532" y="225" text-anchor="end" data-on="5 6 7">not reached</text>
+      <g class="d-surf"><rect x="200" y="246" width="342" height="34"/></g>
+      <g class="d-accent alt" data-on="6 7"><rect x="200" y="246" width="342" height="34"/></g>
+      <text class="t" x="212" y="268">SNAT + next hop</text>
+      <text class="lbl" x="532" y="267" text-anchor="end" data-on="6 7">SNAT to a firewall IP</text>
+      <text class="lbl" x="371" y="296" text-anchor="middle" data-on="1">DNS proxy: firewall and client resolve the same IPs</text>
+
+      <g data-on="6"><g class="d-surf"><rect x="576" y="20" width="134" height="74"/></g>
+        <text class="t" x="643" y="44" text-anchor="middle">Management NIC</text>
+        <text class="s" x="643" y="61" text-anchor="middle">own /26 + public IP</text>
+        <text class="s" x="643" y="78" text-anchor="middle">platform use only</text></g>
+      <g data-on="6 7"><g class="d-plain"><rect x="576" y="140" width="134" height="74"/></g>
+        <text class="t" x="643" y="164" text-anchor="middle">On-premises</text>
+        <text class="s" x="643" y="181" text-anchor="middle">edge firewall</text>
+        <text class="s" x="643" y="198" text-anchor="middle">inspects again</text></g>
+      <g data-on="6 7"><g class="d-plain"><rect x="576" y="240" width="134" height="56"/></g>
+        <text class="t" x="643" y="264" text-anchor="middle">Internet</text>
+        <text class="s" x="643" y="281" text-anchor="middle">pkgs.example.org</text></g>
+
+      <path class="arrow acc flow" d="M160 70 C 180 70, 180 53, 198 53" marker-end="url(#aha)" data-on="1 2"/>
+      <path class="arrow good flow alt" d="M542 263 C 560 263, 556 177, 574 177" marker-end="url(#ahg)" data-on="6"/>
+      <path class="arrow good flow alt" d="M643 214 V238" marker-end="url(#ahg)" data-on="6"/>
+      <path class="arrow" style="stroke-dasharray:4 4" d="M556 57 H574" data-on="6"/>
+      <path class="arrow acc alt" d="M663 240 V216" marker-end="url(#aha)" data-on="7"/>
+      <path class="arrow acc alt" d="M576 197 C 560 197, 562 273, 545 273" marker-end="url(#aha)" data-on="7"/>
+      <path class="arrow acc alt" d="M198 63 C 180 63, 180 100, 162 100" marker-end="url(#aha)" data-on="7"/>
+    </svg>
+    <ol class="steps">
+      <li><b>The call reaches the firewall.</b> The spoke's route table sends <code>0.0.0.0/0</code> to the firewall's private IP (Course
+        12). With <b>DNS proxy</b> on and the VNet's DNS pointed at the firewall, the client and the firewall resolve
+        <code>pkgs.example.org</code> to the same addresses, which FQDN filtering depends on.</li>
+      <li><b>Threat intelligence goes first.</b> If the destination is a known-malicious IP or domain, the firewall alerts or denies (per the
+        policy's mode) before any of your rules are read.</li>
+      <li><b>DNAT rules: not for this flow.</b> They only translate traffic arriving at the firewall's public IP. The pass order is fixed:
+        DNAT, network, application, whatever priorities you set.</li>
+      <li><b>Network rules: nothing matches, which is good.</b> If someone had added "allow any → * TCP 443" as a <em>network</em> rule, it
+        would match here and stop evaluation: your carefully written FQDN rules would never run. That's the most common Azure Firewall
+        mistake, and it fails open.</li>
+      <li><b>Application rules: the name matches.</b> For HTTPS without TLS inspection the firewall matches the SNI against
+        <code>*.example.org</code> in an Allow collection. Had nothing matched, the built-in infrastructure collection (a few Azure platform
+        names) would be checked, then everything else denied and logged.</li>
+      <li><b>Forced tunnelling sends it on-premises.</b> Policy says all egress is inspected on-premises, so <code>AzureFirewallSubnet</code>'s
+        default route points to the gateway. The firewall SNATs the flow to one of its private IPs (which hides the VM from the on-premises
+        firewall unless you change the "private ranges" setting) and the edge firewall sends it out. The firewall's own platform traffic
+        uses the separate management NIC and public IP.</li>
+      <li><b>The reply comes back the same way.</b> The firewall is stateful: the response is matched to the open flow and returned to the
+        VM without any inbound rule. Note what this design costs: every outbound call hairpins through the office, and on-premises bandwidth
+        becomes the ceiling for every cloud workload.</li>
+    </ol>
+  </div>
+  <div class="callout bad"><span class="lbl">The rule that fails open</span> A broad network rule makes your application rules unreachable.
+    Allow <code>0.0.0.0/0:443</code> as a network rule and every HTTPS flow matches it and stops; the FQDN filtering you wrote is never
+    evaluated. Keep web egress in application rules and keep network rules narrow.</div>
+  <h3>Rolling it out without an outage</h3>
+  <p>Pointing <code>0.0.0.0/0</code> at a firewall breaks things nobody listed: package feeds, container registries, OS updates, certificate
+    revocation checks, Windows activation, and the agents that report to Azure Monitor and Defender. Guessing the allow list produces an
+    outage on cutover night. Instead:</p>
+  <ol>
+    <li>Turn on the firewall's diagnostic logs (resource-specific tables in Log Analytics) before any route changes.</li>
+    <li>Start with a permissive, logging rule set for one subnet at a time and route it through the firewall.</li>
+    <li>Build allow rules from what the logs actually show, using FQDN tags and service tags where they exist.</li>
+    <li>Tighten to deny-by-default. Changing a rule to deny drops existing sessions immediately, so do it in a change window.</li>
+  </ol>
+  <div class="callout"><span class="lbl">Forced tunnelling is a design decision</span> Azure Firewall supports it only with the
+    <b>management NIC</b> enabled (its own <code>AzureFirewallManagementSubnet</code>, /26, with a public IP the platform uses). Plan it when
+    you create the firewall. DNAT from the internet doesn't work through a force-tunnelled path (asymmetric routing), and an Application
+    Gateway v2 subnet can't be force-tunnelled at all in a standard deployment. Choose it because a written policy requires it, not by
+    default. Premium's TLS inspection needs an intermediate CA your workloads trust, and it breaks apps that pin certificates.</div>
+</section>
+
+<section>
+  <div class="tnum">27–29 MIN <span class="mode">CONCEPT</span></div>
+  <h2>DDoS Protection: what's free and what isn't</h2>
+  <table class="data">
+    <tr><th></th><th>Infrastructure protection</th><th>DDoS IP Protection</th><th>DDoS Network Protection</th></tr>
+    <tr><td><b>Cost</b></td><td>Free, always on</td><td>Per protected public IP</td><td>A plan billed per 100 protected IPs; one plan can cover VNets across subscriptions in the tenant</td></tr>
+    <tr><td><b>Tuned to your traffic, metrics, alerts, mitigation reports</b></td><td>No (protects Azure's platform as a whole)</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td><b>DDoS Rapid Response support</b></td><td>No</td><td>No</td><td>Yes</td></tr>
+    <tr><td><b>Cost protection</b> (credits for scale-out an attack causes)</td><td>No</td><td>No</td><td>Yes</td></tr>
+    <tr><td><b>WAF discount</b></td><td>No</td><td>No</td><td>Yes</td></tr>
+  </table>
+  <p>Network Protection is economical once you protect several public IPs and expensive for one; IP Protection is the per-IP option for
+    small estates. Cost protection is often the bigger financial argument: autoscaling during an attack is real money. Both paid tiers
+    are layer 3/4; application-layer floods are the WAF's job (rate-limit custom rules on Front Door or Application Gateway). A public IP
+    attached to a NAT gateway can't be protected, and Virtual WAN hubs aren't supported.</p>
+</section>
+
+<section>
+  <div class="tnum">29–32 MIN <span class="mode">CONCEPT</span></div>
+  <h2>Private Link, both directions</h2>
+  <p>Course 3 made a storage account private; Course 12 made its name resolve from everywhere. Three more things matter at scale.</p>
+  <h3>Private endpoint versus service endpoint, the full picture</h3>
+  <table class="data">
+    <tr><th></th><th>Private endpoint</th><th>Service endpoint</th></tr>
+    <tr><td>From peered VNets and on-premises</td><td>Yes: it's a private IP like any other</td><td>No: only the subnets you enabled it on</td></tr>
+    <tr><td>Granularity</td><td>One resource, even in another tenant</td><td>The whole service, filtered by the resource's firewall</td></tr>
+    <tr><td>Exfiltration risk</td><td>Low: the path reaches exactly one resource</td><td>Higher: the optimised route reaches every account of that service, including an attacker's (service endpoint policies can narrow it for Storage)</td></tr>
+    <tr><td>Cost and effort</td><td>Per endpoint per hour plus data; DNS work</td><td>Free; no DNS work</td></tr>
+  </table>
+  <p>The exfiltration row is why compliance reviews land on private endpoints despite the cost and the DNS work.</p>
+  <h3>Private endpoint behaviours that surprise people</h3>
+  <ul>
+    <li><b>One endpoint per sub-resource.</b> A storage account using blob and file needs two endpoints and two zones. The classic incident:
+      blob is private, file was forgotten, public access is disabled, and the file share breaks while blob keeps working.</li>
+    <li><b>NSGs and route tables ignore endpoints by default.</b> Network policies for private endpoints are off on a subnet until you enable
+      them (NSGs, route tables, or both). With the NSG policy on, write rules with the endpoint's private IP as the destination.</li>
+    <li><b>A <code>0.0.0.0/0</code> route doesn't catch endpoint traffic.</b> Each endpoint adds a /32 route, which beats any default route.
+      To inspect it in a firewall, enable the route-table policy on the endpoint subnet and add a route for that subnet or VNet range
+      (the VNet's range or a narrower one; 0.0.0.0/0 is too broad to count); plan for a symmetric return path.</li>
+    <li><b>Approval is a workflow.</b> A connection to a resource you can't approve (another subscription or tenant) sits in <b>Pending</b>
+      until the owner approves it. A deployment that "succeeded" but can't connect is often just unapproved.</li>
+    <li><b>Records follow the zone group.</b> Deleting an endpoint removes its DNS record only if a DNS zone group manages it; hand-made
+      records go stale and later point at a recycled address.</li>
+    <li><b>Flow logs see endpoint traffic at the source only:</b> log the client VM's subnet, not the endpoint.</li>
+  </ul>
+  <h3>Publishing your own service: Private Link service</h3>
+  <p>The same mechanism in reverse. Put your service behind a <b>Standard internal load balancer</b> (backend pool by NIC) and expose that
+    frontend as a <b>Private Link service</b>. Consumers in another business unit, tenant or customer create a private endpoint in
+    <em>their</em> VNet using your service's alias, and reach you with no peering, no routes and no address coordination. It works even
+    when both sides use the same RFC 1918 ranges, because Private Link translates addresses.</p>
+  <ul>
+    <li><b>Source addresses:</b> your app sees a NAT IP from your Private Link service subnet (Microsoft suggests at least eight available).
+      Turn on TCP Proxy v2 if you need the consumer's real source and endpoint ID, and make the backend parse the header first.</li>
+    <li><b>Visibility and approval:</b> visibility controls who can find and request the service (RBAC only, listed subscriptions, or anyone
+      with the alias); the auto-approval list approves listed subscriptions; everyone else waits for manual approval.</li>
+    <li><b>Limits:</b> IPv4, TCP and UDP only, and an idle timeout of about 5 minutes, so clients need TCP keep-alives shorter than that.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="tnum">32–34 MIN <span class="mode">IN THE PORTAL</span></div>
+  <h2>Build the edge and egress pieces</h2>
+  <ol class="portal">
+    <li><p>Fix egress for a subnet: <span class="path"><b>NAT gateways</b><b>+ Create</b></span>, add a Standard public IP on the outbound IP
+      tab and pick <code>vnet-orders-prd</code> / <code>snet-app</code> on the subnet tab. Afterwards, check
+      <span class="path"><b>nat-orders-prd</b><b>Settings</b><b>Subnets</b></span>.</p>
+      <figure class="shot" data-src="screenshots/01-nat-gateway-subnet.png"><figcaption><span class="path"><b>nat-orders-prd</b><b>Settings</b><b>Subnets</b></span> the NAT gateway associated with snet-app, outbound public IP listed</figcaption></figure></li>
+    <li><p>WAF mode: <span class="path"><b>Web Application Firewall policies (WAF)</b><b>waf-orders-prd</b><b>Settings</b><b>Policy settings</b></span>.
+      Start at <b>Detection</b>; check the body inspection and file upload limits against what your app accepts.</p>
+      <figure class="shot" data-src="screenshots/02-waf-policy-settings.png"><figcaption><span class="path"><b>waf-orders-prd</b><b>Settings</b><b>Policy settings</b></span> mode Detection, request body inspection and size limits</figcaption></figure></li>
+    <li><p>Narrow exclusion: <span class="path"><b>waf-orders-prd</b><b>Settings</b><b>Managed rules</b><b>Add exclusions</b></span>. <b>Applies to</b>:
+      the rule set version, then <b>Add rules</b> and pick only the rule that misfires; match variable, operator and selector last.</p>
+      <figure class="shot" data-src="screenshots/03-waf-exclusion.png"><figcaption><span class="path"><b>Managed rules</b><b>Add exclusions</b></span> a per-rule exclusion: one rule, RequestArgValues equals comment</figcaption></figure></li>
+    <li><p>Firewall rules: <span class="path"><b>Firewall Policies</b><b>fwp-hub-prd</b><b>Settings</b><b>Rule collections</b><b>+ Add</b></span>,
+      type <b>Application</b>, action Allow, a rule for <code>*.example.org</code> on Https:443 from <code>10.0.16.0/20</code>. Turn on DNS proxy under
+      <span class="path"><b>Settings</b><b>DNS</b></span> before using FQDNs in network rules.</p>
+      <figure class="shot" data-src="screenshots/04-firewall-rule-collections.png"><figcaption><span class="path"><b>fwp-hub-prd</b><b>Settings</b><b>Rule collections</b></span> rule collection groups and collections with their priorities and types</figcaption></figure></li>
+    <li><p>Ask the network, not your memory: <span class="path"><b>Network Watcher</b><b>Network diagnostic tools</b><b>Next hop</b></span> (where does
+      this packet go?) and <b>IP flow verify</b> (which NSG rule decides?).</p>
+      <figure class="shot" data-src="screenshots/05-network-watcher-next-hop.png"><figcaption><span class="path"><b>Network Watcher</b><b>Network diagnostic tools</b><b>Next hop</b></span> next hop type VirtualAppliance 10.0.0.4 and the route that chose it</figcaption></figure></li>
+    <li><p>Evidence for later: <span class="path"><b>Network Watcher</b><b>Logs</b><b>Flow logs</b><b>+ Create</b></span>, flow log type
+      <b>Virtual network</b>, target <code>vnet-orders-prd</code>, a storage account and retention; on the Analytics tab, Traffic analytics into
+      your Log Analytics workspace.</p>
+      <figure class="shot" data-src="screenshots/06-vnet-flow-log.png"><figcaption><span class="path"><b>Network Watcher</b><b>Logs</b><b>Flow logs</b><b>Create</b></span> a virtual network flow log with storage, retention and traffic analytics</figcaption></figure></li>
+  </ol>
+</section>
+
+<section>
+  <div class="tnum">34–35 MIN <span class="mode">CLI</span></div>
+  <h2>The same thing from the CLI</h2>
+<pre><span class="c"># egress: a NAT gateway on the app subnet</span>
+az network public-ip create -g <span class="p">rg-orders-prd</span> -n pip-nat-orders-prd --sku Standard
+az network nat gateway create -g <span class="p">rg-orders-prd</span> -n nat-orders-prd --public-ip-addresses pip-nat-orders-prd --idle-timeout 10
+az network vnet subnet update -g <span class="p">rg-orders-prd</span> --vnet-name vnet-orders-prd -n snet-app --nat-gateway nat-orders-prd
+
+<span class="c"># a health probe that means something (HTTP needs a 200)</span>
+az network lb probe create -g <span class="p">rg-orders-prd</span> --lb-name lbi-orders-prd -n hp-healthz \
+  --protocol Http --port 8080 --path /healthz --interval 5
+
+<span class="c"># WAF policy: detection first (omit --type/--version for the default DRS 2.1; rule group names differ per rule set)</span>
+az network application-gateway waf-policy create -g <span class="p">rg-orders-prd</span> -n waf-orders-prd --type OWASP --version 3.2
+az network application-gateway waf-policy policy-setting update -g <span class="p">rg-orders-prd</span> --policy-name waf-orders-prd \
+  --mode Detection --state Enabled
+az network application-gateway waf-policy managed-rule exclusion rule-set add -g <span class="p">rg-orders-prd</span> --policy-name waf-orders-prd \
+  --type OWASP --version 3.2 --group-name REQUEST-942-APPLICATION-ATTACK-SQLI --rule-ids 942430 \
+  --match-variable RequestArgValues --match-operator Equals --selector comment
+<span class="c"># ...weeks later, after the logs are clean</span>
+az network application-gateway waf-policy policy-setting update -g <span class="p">rg-orders-prd</span> --policy-name waf-orders-prd \
+  --mode Prevention --state Enabled
+
+<span class="c"># Azure Firewall policy (azure-firewall CLI extension; installs on first use)</span>
+az network firewall policy create -g <span class="p">rg-hub-prd</span> -n fwp-hub-prd --sku Standard --enable-dns-proxy true --threat-intel-mode Alert
+az network firewall policy rule-collection-group create -g <span class="p">rg-hub-prd</span> --policy-name fwp-hub-prd -n rcg-spokes --priority 300
+az network firewall policy rule-collection-group collection add-filter-collection -g <span class="p">rg-hub-prd</span> --policy-name fwp-hub-prd \
+  --rcg-name rcg-spokes -n allow-ntp --collection-priority 300 --action Allow --rule-type NetworkRule --rule-name ntp \
+  --source-addresses 10.0.16.0/20 --destination-addresses "*" --destination-ports 123 --ip-protocols UDP
+az network firewall policy rule-collection-group collection add-filter-collection -g <span class="p">rg-hub-prd</span> --policy-name fwp-hub-prd \
+  --rcg-name rcg-spokes -n allow-packages --collection-priority 400 --action Allow --rule-type ApplicationRule --rule-name pkgs \
+  --source-addresses 10.0.16.0/20 --protocols Https=443 --target-fqdns "*.example.org"
+
+<span class="c"># publish your own service privately (visibility + auto-approval, not a "manual" flag)</span>
+az network private-link-service create -g <span class="p">rg-orders-prd</span> -n pls-orders-api --vnet-name vnet-orders-prd --subnet snet-pls \
+  --lb-name lbi-orders-prd --lb-frontend-ip-configs fe-orders --visibility <span class="p">$PARTNER_SUB_ID</span> --auto-approval <span class="p">$PARTNER_SUB_ID</span>
+
+<span class="c"># diagnostics and evidence</span>
+az network nic list-effective-nsg -g <span class="p">rg-orders-prd</span> -n nic-vm-app-01 -o json
+az network watcher test-ip-flow -g <span class="p">rg-orders-prd</span> --vm vm-app-01 --direction Inbound --protocol TCP \
+  --local 10.0.16.4:443 --remote 10.0.32.7:*
+az network watcher show-next-hop -g <span class="p">rg-orders-prd</span> --vm vm-app-01 --source-ip 10.0.16.4 --dest-ip 10.0.32.7
+az network watcher test-connectivity -g <span class="p">rg-orders-prd</span> --source-resource vm-app-01 --dest-address pkgs.example.org --dest-port 443
+az network watcher flow-log create -l eastus -g <span class="p">rg-orders-prd</span> -n fl-vnet-orders-prd --vnet vnet-orders-prd \
+  --storage-account <span class="p">stflowlogsprd</span> --traffic-analytics true --workspace <span class="p">log-platform-prd</span> --interval 10</pre>
+  <p class="stacknote">The <code>az network firewall policy …</code> commands come from the <code>azure-firewall</code> extension, and some
+    sub-commands are marked preview; <code>test-connectivity</code> is also preview. Check <code>-h</code> on your CLI version.</p>
+</section>
+
+<section>
+  <div class="tnum">35–38 MIN <span class="mode">VERIFY</span></div>
+  <h2>A troubleshooting order, and the failure catalogue</h2>
+  <p>"It can't connect" has five common causes. Check them in this order: each step is cheap and rules out a whole class. The instinct is to
+    start at step five, because the application is what visibly failed, which is why teams spend afternoons in app logs for a problem
+    <code>nslookup</code> would have shown in seconds.</p>
+  <table class="data">
+    <tr><th>#</th><th>Question</th><th>Tool</th><th>Tells you</th></tr>
+    <tr><td>1</td><td>Does the name resolve to the address you expect, <em>from the client</em>?</td><td><code>nslookup</code> / <code>getent hosts</code></td><td>A public IP where you expected a private one ends the search (Course 12).</td></tr>
+    <tr><td>2</td><td>Is there a route, and where does it point?</td><td>Next hop, effective routes</td><td>A route to a retired appliance, or next hop None, drops packets silently.</td></tr>
+    <tr><td>3</td><td>Do the NSGs allow it, both ways, both layers?</td><td>IP flow verify, effective security rules</td><td>The exact rule that decides. Outbound on the source counts too.</td></tr>
+    <tr><td>4</td><td>Is the service's own firewall blocking it?</td><td>The resource's Networking blade; the firewall's logs</td><td>PaaS allow-lists, public access off, Azure Firewall denies.</td></tr>
+    <tr><td>5</td><td>Is anything actually listening and healthy?</td><td>Probe status, connection troubleshoot, app logs</td><td>Only now is it plausibly the application.</td></tr>
+  </table>
+  <h3>Network Watcher and flow logs</h3>
+  <table class="data">
+    <tr><th>Tool</th><th>Answers</th></tr>
+    <tr><td>IP flow verify</td><td>"Would this specific packet be allowed?", naming the rule that decides.</td></tr>
+    <tr><td>Next hop</td><td>"Where does traffic to this address actually go?" Instantly reveals a forgotten route.</td></tr>
+    <tr><td>Effective security rules</td><td>The merged NSG rules on a NIC, defaults included.</td></tr>
+    <tr><td>Connection troubleshoot</td><td>A real test connection with the hops and the point where it fails.</td></tr>
+    <tr><td>Connection monitor</td><td>Continuous synthetic checks with alerts; catches the intermittent faults a one-off test misses.</td></tr>
+    <tr><td>Packet capture</td><td>A real capture on the VM when nothing else explains it.</td></tr>
+  </table>
+  <p><b>VNet flow logs</b> record every flow (source, destination, port, allowed or denied) and can be enabled on a whole VNet, a subnet or a
+    NIC, so subnets created later are covered too. <b>NSG flow logs are retiring</b>: no new ones can be created, and they stop on 30
+    September 2027, so migrate. <b>Traffic analytics</b> turns flow logs into topology, top talkers and blocked flows in Log Analytics; it is
+    billed per GB processed, so set retention deliberately. Turn flow logs on <em>before</em> you tighten rules: they turn "what will this deny
+    rule break?" from a guess into a query.</p>
+  <table class="data">
+    <tr><th>Symptom</th><th>Usually</th></tr>
+    <tr><td>Some requests time out under load, fine at night</td><td>SNAT port exhaustion</td></tr>
+    <tr><td>Whole backend pool unhealthy right after an NSG change</td><td>A deny rule blocking <code>168.63.129.16</code>, so probes never arrive</td></tr>
+    <tr><td>Every instance drops out at once when one dependency is slow</td><td>A health endpoint that checks shared dependencies</td></tr>
+    <tr><td>FQDN rules never match; everything on 443 gets out</td><td>A broad network rule matched first and stopped evaluation</td></tr>
+    <tr><td>Things break the night <code>0.0.0.0/0</code> moves to the firewall</td><td>Unlisted dependencies: package feeds, registries, CRL checks, agents</td></tr>
+    <tr><td>WAF blocks legitimate uploads or forms</td><td>A rule-set false positive; write a per-rule exclusion, not a disabled group</td></tr>
+    <tr><td>Origin attacked despite the WAF</td><td>The backend is still publicly reachable beside the gateway or Front Door</td></tr>
+    <tr><td>Blob works, file share broken after going private</td><td>One private endpoint per sub-resource is required</td></tr>
+    <tr><td>Firewall never sees private endpoint traffic</td><td>The endpoint's /32 route beats <code>0.0.0.0/0</code>; route-table policy not enabled</td></tr>
+    <tr><td>Private endpoint "created" but can't connect</td><td>Connection still Pending approval</td></tr>
+    <tr><td>Connection refused only from some VMs</td><td>A NIC-level NSG in addition to the subnet one</td></tr>
+    <tr><td>New subnet's VMs have no internet</td><td>Private subnets by default; add a NAT gateway or firewall route</td></tr>
+    <tr><td>Routing and DNS symptoms (works from Azure but not the office, spoke-to-spoke fails…)</td><td>See Course 12's pitfalls table</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="tnum">38 MIN <span class="mode">CONCEPT</span></div>
+  <h2>Reference pattern: a three-tier app</h2>
+<pre>vnet-orders-prd   10.0.16.0/20  (a spoke, peered to the hub)
+├── snet-agw      10.0.16.0/24  Application Gateway WAF_v2 (dedicated)
+├── snet-app      10.0.17.0/24  App Service VNet integration (delegated to Microsoft.Web/serverFarms)
+├── snet-pep      10.0.18.0/24  private endpoints: the app (inbound), SQL, Storage, Key Vault
+└── snet-mgmt     10.0.19.0/24  build agents; admins arrive through Bastion in the hub</pre>
+  <p>Inbound: users → Application Gateway WAF_v2 (its frontend is the only public IP; add Front Door Premium in front for global reach) →
+    the app's private endpoint in <code>snet-pep</code>, with the app's public access off. Outbound: the app's VNet integration in
+    <code>snet-app</code> → SQL, Storage and Key Vault private endpoints; internet-bound calls through the hub firewall or a NAT gateway.
+    Remember the two App Service features point opposite ways: <b>VNet integration</b> is outbound only, a <b>private endpoint</b> is inbound
+    only, and a fully private app needs both (Practice Course 8).</p>
+</section>
+
+<section>
+  <div class="tnum">CHECK YOURSELF <span class="mode">QUIZ</span></div>
+  <h2>Four questions</h2>
+  <div class="quiz">
+    <p class="q">A firewall policy has a network rule "allow 10.0.16.0/20 → * TCP 443" at priority 200 and an application rule collection that
+      allows only <code>*.github.com</code>. A VM calls <code>https://example.com</code>. What happens?</p>
+    <div class="opts">
+      <button>Denied: example.com isn't in the application rules</button>
+      <button data-ok>Allowed: the network rule matches first and stops evaluation, so the application rules never run</button>
+      <button>Allowed only if threat intelligence is off</button>
+    </div>
+    <p class="why">Network rules are always evaluated before application rules, whatever the priorities, and the first match wins.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">Right after someone adds an NSG rule "deny all inbound" at priority 4000 on the backend subnet, every instance behind a
+      Standard load balancer shows unhealthy and the app logs are clean. Why?</p>
+    <div class="opts">
+      <button>The load balancer needs a restart after NSG changes</button>
+      <button>Priority 4000 is reserved for platform rules</button>
+      <button data-ok>The rule sits above <code>AllowAzureLoadBalancerInBound</code> (65001) and blocks probes from <code>168.63.129.16</code></button>
+    </div>
+    <p class="why">No probe answers means no healthy backend, so no new flows. Allow the <code>AzureLoadBalancer</code> tag above your deny.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">Calls from 30 App Service instances to a partner API time out intermittently during peak hours and never at night. The
+      partner sees nothing wrong. First thing to check?</p>
+    <div class="opts">
+      <button data-ok>SNAT port exhaustion: the SNAT Port Exhaustion detector or SNAT metrics; fix with a NAT gateway and connection pooling</button>
+      <button>The partner's TLS certificate</button>
+      <button>The App Service plan's CPU</button>
+    </div>
+    <p class="why">Intermittent, load-dependent outbound failures to one destination are the signature of running out of source ports.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">After switching the WAF to Prevention, the order form's comment field is blocked by rule 942430. Best fix?</p>
+    <div class="opts">
+      <button>Disable the SQL injection rule group</button>
+      <button data-ok>A per-rule exclusion: rule 942430 only, for that argument's value</button>
+      <button>Go back to Detection mode permanently</button>
+    </div>
+    <p class="why">Keep the exclusion as narrow as the false positive: one rule, one request attribute. Everything else stays inspected.</p>
+  </div>
+  <p class="score" id="quizScore"></p>
+</section>
+
+<section>
+  <div class="tnum">RECAP</div>
+  <h2>Recap &amp; try it yourself</h2>
+  <ul>
+    <li>Health probes decide what gets traffic. Never block <code>168.63.129.16</code>; probe what the instance controls.</li>
+    <li>WAF: Detection, read the logs, narrow per-rule exclusions, then Prevention, and lock the backend so nobody can go around it.</li>
+    <li>Outbound needs SNAT ports; NAT gateway plus connection pooling fixes exhaustion. New VNets need an explicit outbound path.</li>
+    <li>Azure Firewall evaluates DNAT, then network, then application rules; a broad network rule fails open. Roll out from logs.</li>
+    <li>Debug in order: DNS, route, NSG, the service's firewall, then the app. VNet flow logs replace NSG flow logs.</li>
+  </ul>
+  <div class="callout try"><span class="lbl">Try it yourself</span> Behind a Standard load balancer in a sandbox, add an NSG rule that denies
+    all inbound at priority 4000 and watch the backend health drop to zero. Then run <b>IP flow verify</b> from <code>168.63.129.16</code> to
+    find the rule by name, and fix it by allowing the <code>AzureLoadBalancer</code> tag above it.</div>
+</section>
+<nav class="pn"><a class="pv" href="../Course 12 - Routing, peering and hybrid/index.html"><span>&larr; Course 12</span>Routing, peering &amp; hybrid networks</a><a class="nx" href="../Course 14 - Landing zones at scale/index.html"><span>Course 14 &rarr;</span>Landing zones at scale</a></nav>
+<footer class="foot"><div class="own">&copy; 2026 Miryasha Asgharpour. Shared under CC BY-NC 4.0: share and adapt it with credit, not for money.</div><div>Azure portal labels and <code>az</code> flags change over time. Facts here were checked against Microsoft Learn in October 2026; confirm exact names in the current docs before relying on them.</div></footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement;
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+  /* theme */
+  var tb=document.getElementById('themeBtn');
+  if(tb)tb.addEventListener('click',function(){
+    var c=root.getAttribute('data-theme');
+    var dark=c?c==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme',dark?'light':'dark');
+  });
+
+  /* Node.js / .NET switch */
+  if(document.querySelector('.only-node,.only-dotnet')){
+    var sw=document.getElementById('stackSwitch');if(sw)sw.hidden=false;
+    document.querySelectorAll('.codetabs').forEach(function(ct){
+      var h=document.createElement('div');h.className='tabhead';h.setAttribute('role','group');h.setAttribute('aria-label','Code stack');
+      h.innerHTML='<button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button>';
+      ct.insertBefore(h,ct.firstChild);
+    });
+    var setStack=function(s){
+      root.setAttribute('data-stack',s);store('aip-stack',s);
+      document.querySelectorAll('[data-set-stack]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-set-stack')===s?'true':'false')});
+    };
+    document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-set-stack]');if(b)setStack(b.getAttribute('data-set-stack'))});
+    setStack(store('aip-stack')==='dotnet'?'dotnet':'node');
+  }
+
+  /* wide tables scroll on small screens */
+  document.querySelectorAll('table').forEach(function(t){
+    if(t.parentNode.classList&&t.parentNode.classList.contains('tw'))return;
+    var w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t);
+  });
+
+  /* copy buttons on code */
+  document.querySelectorAll('pre').forEach(function(p){
+    var w=document.createElement('div');w.className='codewrap';p.parentNode.insertBefore(w,p);w.appendChild(p);
+    var b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copy';
+    b.addEventListener('click',function(){
+      var t=p.innerText,done=function(m){b.textContent=m;setTimeout(function(){b.textContent='Copy'},1600)};
+      var fallback=function(){var r=document.createRange();r.selectNodeContents(p);var s=getSelection();s.removeAllRanges();s.addRange(r);done('Selected: Ctrl+C')};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done('Copied')},fallback);else fallback();
+    });
+    w.appendChild(b);
+  });
+
+  /* quizzes */
+  var quizzes=document.querySelectorAll('.quiz');
+  function score(){
+    var s=document.getElementById('quizScore');if(!s)return;
+    var ok=0,done=0;quizzes.forEach(function(q){if(q.dataset.result){done++;if(q.dataset.result==='ok')ok++}});
+    s.textContent=done?ok+' of '+quizzes.length+' correct'+(done<quizzes.length?' · '+(quizzes.length-done)+' to go':''):quizzes.length+' questions · click an answer';
+  }
+  quizzes.forEach(function(q){
+    var opts=q.querySelectorAll('.opts button');
+    opts.forEach(function(b){b.type='button';b.addEventListener('click',function(){
+      opts.forEach(function(x){x.classList.remove('right','wrong')});
+      var ok=b.hasAttribute('data-ok');b.classList.add(ok?'right':'wrong');
+      var r=q.querySelector('[data-ok]');if(r)r.classList.add('right');
+      q.classList.add('done');q.dataset.result=ok?'ok':'no';score();
+    })});
+  });
+  score();
+
+  /* step-by-step diagrams */
+  document.querySelectorAll('.stepper').forEach(function(st){
+    var items=st.querySelectorAll('ol.steps > li'),n=items.length,i=0,timer=null;if(!n)return;
+    st.classList.add('js');st.tabIndex=0;
+    var ol=st.querySelector('ol.steps');
+    var ctl=document.createElement('div');ctl.className='ctl';
+    ctl.innerHTML='<button type="button" class="btn" data-a="prev">◀ Back</button><span class="cnt"></span><button type="button" class="btn primary" data-a="next">Next ▶</button><button type="button" class="btn" data-a="play">▶ Play</button><button type="button" class="btn" data-a="reset">Start over</button>';
+    var narr=document.createElement('div');narr.className='narr';narr.setAttribute('aria-live','polite');
+    ol.parentNode.insertBefore(ctl,ol);ol.parentNode.insertBefore(narr,ol);
+    function show(k){
+      i=Math.max(0,Math.min(n-1,k));
+      narr.innerHTML='<span class="sn">'+(i+1)+'</span>'+items[i].innerHTML;
+      ctl.querySelector('.cnt').textContent='Step '+(i+1)+' of '+n;
+      ctl.querySelector('[data-a=prev]').disabled=i===0;ctl.querySelector('[data-a=next]').disabled=i===n-1;
+      st.querySelectorAll('[data-on]').forEach(function(el){
+        var on=el.getAttribute('data-on').split(/[\s,]+/).indexOf(String(i+1))>=0;
+        el.classList.toggle('on',on);el.classList.toggle('off',!on);
+      });
+    }
+    function stop(){clearInterval(timer);timer=null;ctl.querySelector('[data-a=play]').textContent='▶ Play'}
+    ctl.addEventListener('click',function(e){
+      var a=e.target.closest('[data-a]');if(!a)return;a=a.getAttribute('data-a');
+      if(a==='next'){stop();show(i+1)}else if(a==='prev'){stop();show(i-1)}else if(a==='reset'){stop();show(0)}
+      else if(a==='play'){if(timer){stop();return}if(i>=n-1)show(0);ctl.querySelector('[data-a=play]').textContent='❚❚ Pause';timer=setInterval(function(){if(i>=n-1){stop();return}show(i+1)},3200)}
+    });
+    st.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){stop();show(i+1);e.preventDefault()}if(e.key==='ArrowLeft'){stop();show(i-1);e.preventDefault()}});
+    show(0);
+  });
+
+  /* checklists that remember (this browser only) */
+  document.querySelectorAll('ul.checklist').forEach(function(cl){
+    var key='aip-check:'+location.pathname+':'+(cl.getAttribute('data-key')||'');
+    var saved={};try{saved=JSON.parse(store(key)||'{}')||{}}catch(e){saved={}}
+    var boxes=cl.querySelectorAll('input[type=checkbox]');
+    var bar=document.createElement('div');bar.className='progress';bar.innerHTML='<div class="fill"></div><span></span>';
+    var rs=document.createElement('button');rs.type='button';rs.className='btn';rs.textContent='Clear all ticks';rs.style.alignSelf='flex-start';
+    cl.parentNode.insertBefore(bar,cl);cl.parentNode.insertBefore(rs,cl.nextSibling);
+    function upd(){var c=0;boxes.forEach(function(b){if(b.checked)c++});bar.querySelector('.fill').style.width=(boxes.length?100*c/boxes.length:0)+'%';bar.querySelector('span').textContent=c+' of '+boxes.length+' done'}
+    boxes.forEach(function(b,ix){b.checked=!!saved[ix];b.addEventListener('change',function(){saved[ix]=b.checked;store(key,JSON.stringify(saved));upd()})});
+    rs.addEventListener('click',function(){saved={};boxes.forEach(function(b){b.checked=false});store(key,'{}');upd()});
+    upd();
+  });
+
+  /* image zoom */
+  function lightbox(src){
+    var d=document.createElement('div');d.className='lb';var im=document.createElement('img');im.src=src;im.alt='';d.appendChild(im);
+    var close=function(){d.remove();document.removeEventListener('keydown',esc)};
+    var esc=function(e){if(e.key==='Escape')close()};
+    d.addEventListener('click',close);document.addEventListener('keydown',esc);document.body.appendChild(d);
+  }
+
+  /* screenshot slots: shows screenshots/<file> when present; otherwise a slot you can paste (Ctrl+V) or drop an image into */
+  var DB=null,armed=null;
+  function db(){return new Promise(function(res,rej){if(DB)return res(DB);try{var r=indexedDB.open('aip-shots',1);r.onupgradeneeded=function(){r.result.createObjectStore('s')};r.onsuccess=function(){DB=r.result;res(DB)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
+  function idb(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var tx=d.transaction('s',mode),rq=fn(tx.objectStore('s'));tx.oncomplete=function(){res(rq&&rq.result)};tx.onerror=function(){rej(tx.error)}})})}
+  function saveBlob(blob,name){
+    if(!blob)return;
+    if(window.showSaveFilePicker){window.showSaveFilePicker({suggestedName:name,types:[{description:'Image',accept:{'image/png':['.png']}}]}).then(function(h){return h.createWritable()}).then(function(w){return w.write(blob).then(function(){return w.close()})}).catch(function(){});return}
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  }
+  function arm(f){if(armed&&armed!==f)armed.classList.remove('armed');armed=f;f.classList.add('armed')}
+  document.querySelectorAll('figure.shot').forEach(function(f){
+    var src=f.getAttribute('data-src'),name=src.split('/').pop(),key=location.pathname+'|'+src;
+    var cap=f.querySelector('figcaption');
+    var box=document.createElement('div');box.className='shot-box';
+    var img=document.createElement('img');img.alt=cap?cap.textContent.replace(/\s+/g,' ').trim():name;
+    var ph=document.createElement('div');ph.className='shot-ph';ph.tabIndex=0;ph.setAttribute('role','button');
+    ph.setAttribute('aria-label','Screenshot slot '+name+': click, then paste an image');
+    ph.innerHTML='<span class="ph-i" aria-hidden="true"></span><span class="ph-t">Screenshot</span><code class="ph-f"></code><span class="ph-h">Click here, then press Ctrl+V to paste, or drop an image file</span>';
+    ph.querySelector('.ph-f').textContent=src;
+    var tools=document.createElement('div');tools.className='shot-tools';
+    tools.innerHTML='<button type="button" class="btn" data-t="save"></button><button type="button" class="btn" data-t="del">Remove</button><span class="note">Pasted image is kept in this browser only. Save it into the screenshots folder to keep it with the page.</span>';
+    tools.querySelector('[data-t=save]').textContent='Save as '+name;
+    box.appendChild(img);box.appendChild(ph);f.insertBefore(box,f.firstChild);f.appendChild(tools);
+    f.classList.add('loading');
+    function showBlob(blob){f._blob=blob;img.onerror=null;img.src=URL.createObjectURL(blob);f.classList.remove('missing','loading','armed');f.classList.add('has','pasted')}
+    f._accept=function(blob){showBlob(blob);idb('readwrite',function(s){return s.put(blob,key)}).catch(function(){})};
+    img.onload=function(){f.classList.remove('loading','missing');f.classList.add('has')};
+    img.onerror=function(){
+      f.classList.remove('loading');f.classList.add('missing');
+      idb('readonly',function(s){return s.get(key)}).then(function(b){if(b)showBlob(b)}).catch(function(){});
+    };
+    img.addEventListener('click',function(){lightbox(img.src)});
+    ph.addEventListener('click',function(){arm(f)});ph.addEventListener('focus',function(){arm(f)});
+    ph.addEventListener('dragover',function(e){e.preventDefault();arm(f)});
+    ph.addEventListener('drop',function(e){e.preventDefault();var fl=e.dataTransfer&&e.dataTransfer.files[0];if(fl&&/^image\//.test(fl.type))f._accept(fl)});
+    tools.addEventListener('click',function(e){
+      var t=e.target.closest('[data-t]');if(!t)return;
+      if(t.getAttribute('data-t')==='save')saveBlob(f._blob,name);
+      else{idb('readwrite',function(s){return s.delete(key)}).catch(function(){});f._blob=null;img.removeAttribute('src');f.classList.remove('has','pasted');f.classList.add('missing')}
+    });
+    img.src=src;
+  });
+  document.addEventListener('paste',function(e){
+    if(!armed||!armed.classList.contains('missing'))return;
+    var items=(e.clipboardData&&e.clipboardData.items)||[];
+    for(var k=0;k<items.length;k++){if(items[k].type.indexOf('image/')===0){var b=items[k].getAsFile();if(b){e.preventDefault();armed._accept(b);armed=null}return}}
+  });
+  document.addEventListener('click',function(e){if(armed&&!e.target.closest('figure.shot')){armed.classList.remove('armed');armed=null}});
+})();
+</script>
+</body>
+</html>

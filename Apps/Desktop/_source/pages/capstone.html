@@ -1,0 +1,708 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>Nine milestones, one real app, everything from the course</h2>
+  <p>You build a cut-down <b>InventoryDesk</b>: a stock app with a product list, a product editor and a low-stock filter. Each milestone is one feature branch and one pull request, and each uses what one or two modules taught. Press <b>Next</b> to see the route.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 760 262" role="img" aria-label="Nine capstone milestones from repository to release 1.0.0">
+      <g data-on="1 10"><g class="d-in"><rect x="0" y="30" width="236" height="62"/></g><text class="t" x="118" y="55" text-anchor="middle">1 · Repository and solution</text><text class="s" x="118" y="74" text-anchor="middle">Git, branches, four projects · 01 02 09</text></g>
+      <g data-on="2 10"><g class="d-set"><rect x="262" y="30" width="236" height="62"/></g><text class="t" x="380" y="55" text-anchor="middle">2 · Model and database</text><text class="s" x="380" y="74" text-anchor="middle">Product, DbContext, migration · 11 12</text></g>
+      <g data-on="3 10"><g class="d-calc"><rect x="524" y="30" width="236" height="62"/></g><text class="t" x="642" y="55" text-anchor="middle">3 · Rules and tests</text><text class="s" x="642" y="74" text-anchor="middle">ProductService, xUnit · 03 04 05</text></g>
+      <path data-on="2 10" class="arrow acc" d="M236,61 L258,61" marker-end="url(#aha)"/>
+      <path data-on="3 10" class="arrow acc" d="M498,61 L520,61" marker-end="url(#aha)"/>
+      <path data-on="4 10" class="arrow acc" d="M642,92 L642,108" marker-end="url(#aha)"/>
+      <g data-on="4 10"><g class="d-in"><rect x="524" y="112" width="236" height="62"/></g><text class="t" x="642" y="137" text-anchor="middle">4 · Screens</text><text class="s" x="642" y="156" text-anchor="middle">ViewModels and Views · 06 07</text></g>
+      <g data-on="5 10"><g class="d-warn"><rect x="262" y="112" width="236" height="62"/></g><text class="t" x="380" y="137" text-anchor="middle">5 · Startup, logs, crashes</text><text class="s" x="380" y="156" text-anchor="middle">Generic Host, Serilog · 10</text></g>
+      <g data-on="6 10"><g class="d-set"><rect x="0" y="112" width="236" height="62"/></g><text class="t" x="118" y="137" text-anchor="middle">6 · Safe upgrades</text><text class="s" x="118" y="156" text-anchor="middle">backup, then migrate · 12 13</text></g>
+      <path data-on="5 10" class="arrow acc" d="M524,143 L502,143" marker-end="url(#aha)"/>
+      <path data-on="6 10" class="arrow acc" d="M262,143 L240,143" marker-end="url(#aha)"/>
+      <path data-on="7 10" class="arrow acc" d="M118,174 L118,190" marker-end="url(#aha)"/>
+      <g data-on="7 10"><g class="d-tot"><rect x="0" y="194" width="236" height="62"/></g><text class="t" x="118" y="219" text-anchor="middle">7 · Documentation</text><text class="s" x="118" y="238" text-anchor="middle">README, ADRs, CHANGELOG · 14</text></g>
+      <g data-on="8 10"><g class="d-tot"><rect x="262" y="194" width="236" height="62"/></g><text class="t" x="380" y="219" text-anchor="middle">8 · Continuous integration</text><text class="s" x="380" y="238" text-anchor="middle">ci.yml, branch rules · 15</text></g>
+      <g data-on="9 10"><g class="d-tot"><rect x="524" y="194" width="236" height="62"/></g><text class="t" x="642" y="219" text-anchor="middle">9 · Release 1.0.0</text><text class="s" x="642" y="238" text-anchor="middle">tag, publish, package · 15</text></g>
+      <path data-on="8 10" class="arrow acc" d="M236,225 L258,225" marker-end="url(#aha)"/>
+      <path data-on="9 10" class="arrow acc" d="M498,225 L520,225" marker-end="url(#aha)"/>
+      <text class="zt" x="0" y="18">THE NUMBERS ARE THE MODULES THAT TEACH EACH MILESTONE</text>
+    </svg>
+    <ol class="steps">
+      <li><b>Repository and solution.</b> A GitHub repository with <code>main</code> and <code>develop</code>, and a solution with four projects: App, Core, Data and Tests. Shared build settings in one file.</li>
+      <li><b>Model and database.</b> The <code>Product</code> entity, an EF Core <code>DbContext</code> for SQLite, a repository, and the first migration.</li>
+      <li><b>Rules and tests.</b> <code>ProductService</code> enforces the rules (name required, quantity never negative, SKU unique), and unit tests prove each one.</li>
+      <li><b>Screens.</b> A product list with search and a low-stock filter, and a product editor, built with MVVM. Low-stock rows stand out.</li>
+      <li><b>Startup, logs, crashes.</b> The app starts through the Generic Host, keeps its files in <code>%LocalAppData%\Contoso\InventoryDesk\</code>, logs to rolling files and catches every crash.</li>
+      <li><b>Safe upgrades.</b> Before applying a migration, the app backs up the database file. You prove it by adding a second migration.</li>
+      <li><b>Documentation.</b> README, two ADRs, a CHANGELOG and XML comments on the service interface.</li>
+      <li><b>Continuous integration.</b> GitHub Actions builds and tests every pull request; branch rules block red merges.</li>
+      <li><b>Release 1.0.0.</b> A release pull request into <code>main</code>, a <code>v1.0.0</code> tag, a published and packaged app, and a GitHub Release with notes.</li>
+      <li><b>All nine.</b> Each milestone is small enough for a day or two. Together they are the same path every professional desktop app follows, just shorter.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>The app</span><span><i class="l-calc"></i>Rules</span><span><i class="l-set"></i>Data</span><span><i class="l-tot"></i>Around the code</span></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>How to work through it</h2>
+  <div class="rules">
+    <div class="rule why"><span class="k">Why</span>Reading about practices is not the same as having them. This project turns every module into a habit.</div>
+    <div class="rule do"><span class="k">Do</span>One branch and one pull request per milestone, cut from <code>develop</code>. Small commits inside it.</div>
+    <div class="rule do"><span class="k">Do</span>Before asking for review, tick the self-review checklist below. Then ask a senior to review with the same list.</div>
+    <div class="rule never"><span class="k">Never</span>Never paste code from the course pages. Type it, and understand each line before you commit it.</div>
+    <div class="rule watch"><span class="k">Watch out</span>Run all the tests before every push. A red CI build means you are not done, even if it runs on your PC.</div>
+    <div class="rule tip"><span class="k">Tip</span>Stuck for more than 30 minutes? Write down what you tried, then ask. That note is half the answer.</div>
+    <div class="rule do"><span class="k">Do</span>Keep the CHANGELOG as you go. By milestone 9 your release notes are already written.</div>
+  </div>
+</section>
+
+<section id="what-you-build">
+  <div class="tnum">The brief</div>
+  <h2>What you build</h2>
+  <p>Two screens, one table, a handful of rules. Small enough to finish, real enough to need everything.</p>
+  <svg class="diagram" viewBox="0 0 760 262" role="img" aria-label="Wireframes of the product list and the product editor">
+    <g class="d-calc"><rect x="0" y="10" width="440" height="244"/></g>
+    <text class="t" x="16" y="32">Products</text>
+    <g class="d-off"><rect x="16" y="44" width="190" height="26"/></g><text class="s" x="26" y="61">Search name or SKU</text>
+    <g class="d-off"><rect x="222" y="51" width="12" height="12"/></g><text class="s" x="240" y="61">Low stock only</text>
+    <g class="d-in"><rect x="334" y="44" width="92" height="26"/></g><text class="t" x="380" y="61" text-anchor="middle">New product</text>
+    <text class="zt" x="24" y="90">SKU</text><text class="zt" x="120" y="90">NAME</text><text class="zt" x="300" y="90">QTY</text><text class="zt" x="350" y="90">REORDER</text>
+    <g class="d-off"><rect x="16" y="98" width="410" height="24"/></g><text class="m" x="24" y="114">AB-100</text><text class="s" x="120" y="114">Hex bolt M8</text><text class="m" x="300" y="114">240</text><text class="m" x="350" y="114">50</text>
+    <g class="d-warn"><rect x="16" y="126" width="410" height="24"/></g><text class="m" x="24" y="142">AB-220</text><text class="s" x="120" y="142">Washer 8 mm (low)</text><text class="m" x="300" y="142">12</text><text class="m" x="350" y="142">40</text>
+    <g class="d-off"><rect x="16" y="154" width="410" height="24"/></g><text class="m" x="24" y="170">CD-031</text><text class="s" x="120" y="170">Cable tie 200 mm</text><text class="m" x="300" y="170">900</text><text class="m" x="350" y="170">200</text>
+    <g class="d-warn"><rect x="16" y="182" width="410" height="24"/></g><text class="m" x="24" y="198">EF-007</text><text class="s" x="120" y="198">Fuse 10 A (low)</text><text class="m" x="300" y="198">5</text><text class="m" x="350" y="198">5</text>
+    <g class="d-in"><rect x="16" y="218" width="70" height="26"/></g><text class="t" x="51" y="235" text-anchor="middle">Edit</text>
+    <path class="arrow acc" d="M440,132 L466,132" marker-end="url(#aha)"/>
+    <g class="d-calc"><rect x="470" y="10" width="290" height="244"/></g>
+    <text class="t" x="486" y="32">Product</text>
+    <text class="s" x="486" y="56">Name</text><g class="d-off"><rect x="580" y="42" width="164" height="22"/></g><text class="s" x="588" y="57">Washer 8 mm</text>
+    <text class="s" x="486" y="86">SKU</text><g class="d-off"><rect x="580" y="72" width="164" height="22"/></g><text class="m" x="588" y="87">AB-100</text>
+    <text class="s" x="486" y="116">Quantity</text><g class="d-off"><rect x="580" y="102" width="164" height="22"/></g><text class="m" x="588" y="117">12</text>
+    <text class="s" x="486" y="146">Reorder level</text><g class="d-off"><rect x="580" y="132" width="164" height="22"/></g><text class="m" x="588" y="147">40</text>
+    <text class="s" x="486" y="180" style="fill:var(--bad)">SKU AB-100 is already used.</text>
+    <g class="d-in"><rect x="580" y="210" width="76" height="28"/></g><text class="t" x="618" y="228" text-anchor="middle">Save</text>
+    <g class="d-off"><rect x="668" y="210" width="76" height="28"/></g><text class="t" x="706" y="228" text-anchor="middle">Cancel</text>
+  </svg>
+  <table class="data">
+    <tr><th>Part</th><th>What it must do</th></tr>
+    <tr><td>Product</td><td><code>Id</code>, <code>Name</code> (required, up to 100 characters), <code>Sku</code> (required, unique, stored trimmed and upper case), <code>Quantity</code> and <code>ReorderLevel</code> (whole numbers, never negative). It is <b>low stock</b> when quantity is at or below the reorder level.</td></tr>
+    <tr><td>Product list</td><td>Shows all products; search by name or SKU; a <span class="ui">Low stock only</span> filter; low-stock rows highlighted; <span class="ui">New product</span> and <span class="ui">Edit</span> open the editor.</td></tr>
+    <tr><td>Product editor</td><td>Edits one product; <span class="ui">Save</span> is disabled while the name is blank; a broken rule shows its message on the screen and saves nothing; <span class="ui">Cancel</span> goes back to the list.</td></tr>
+    <tr><td>Storage</td><td>SQLite file <code>%LocalAppData%\Contoso\InventoryDesk\inventory.db</code> (company, then product); logs in <code>…\logs\</code>; backups in <code>…\backups\</code>.</td></tr>
+  </table>
+  <div class="callout info"><span class="lbl">A finished version exists</span><p>{{root:Examples/InventoryDesk|Examples/InventoryDesk}} is a complete InventoryDesk built the same way, with more than this brief asks (stock movements, <b>Back up now</b>, end-to-end UI tests). <b>Do not open its code until your milestone is done.</b> Then compare: the differences are the lesson. If you are stuck for more than an hour, read only the one file you are stuck on.</p><p>The hints below use the example's folders (feature folders such as <code>Core/Products/</code>, module 08), so you can find the matching file. Where a hint is simpler than the finished file, it says "your first version", and a note says what InventoryDesk does instead.</p></div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How to</div>
+  <h2>Work each milestone like a professional</h2>
+  <div class="tasks">
+
+    <details class="task" id="task-start-milestone"><summary><span class="tk">How to</span><h3>Start a milestone</h3></summary>
+      <ol>
+        <li>Get the latest <code>develop</code> and cut the milestone's branch from it:</li>
+      </ol>
+      <pre class="code term" data-lang="sh">git checkout develop
+git pull
+git checkout -b feat/product-rules</pre>
+      <ol start="2">
+        <li>Read the milestone's goal and "Done when" list below. If anything is unclear, ask now, not after two days of work.</li>
+        <li>Re-read the module it links to, especially its rules cards.</li>
+      </ol>
+      <div class="res"><b>Result:</b> a clean branch, and a clear picture of what "finished" means.</div>
+    </details>
+
+    <details class="task" id="task-finish-milestone"><summary><span class="tk">How to</span><h3>Finish a milestone with a pull request</h3></summary>
+      <ol>
+        <li>Run the tests and build with zero warnings: <code>dotnet build</code>, <code>dotnet test</code>.</li>
+        <li>Add your CHANGELOG line under <b>Unreleased</b> if users will notice the change.</li>
+        <li>Push and open a pull request into <code>develop</code>. Fill in the template.</li>
+        <li>Read your own diff on GitHub with the self-review checklist below. Fix what you find, then ask for review.</li>
+        <li>Answer every review comment (fix it, or explain why not). When the check is green and the review approves, squash-merge and delete the branch.</li>
+      </ol>
+      <pre class="code term" data-lang="sh">git push -u origin feat/product-rules</pre>
+      <div class="res"><b>Result:</b> one milestone, one reviewed and tested change on <code>develop</code>.</div>
+    </details>
+
+    <details class="task" id="task-self-review"><summary><span class="tk">How to</span><h3>Review your own pull request first</h3></summary>
+      <ol>
+        <li>Open the <span class="ui">Files changed</span> tab of your pull request. Reading the diff there, not in your editor, shows it the way the reviewer sees it.</li>
+        <li>Go top to bottom with the self-review checklist (below). Leave a comment on anything you want the reviewer to look at closely.</li>
+        <li>If the diff is too big to review in about 20 minutes, split it into two pull requests.</li>
+      </ol>
+      <div class="res"><b>Result:</b> the reviewer spends their time on design, not on typos and leftover debug lines.</div>
+    </details>
+
+    <details class="task" id="task-unstuck"><summary><span class="tk">How to</span><h3>Get unstuck</h3></summary>
+      <ol>
+        <li>Read the whole error message, including the inner exception and the first line of your own code in the stack trace.</li>
+        <li>Make it small: reproduce the problem in a unit test or a tiny new project.</li>
+        <li>Search the official docs (learn.microsoft.com) and the library's own docs before random answers.</li>
+        <li>Still stuck after 30 minutes? Ask, with: what you expected, what happened, the error, and what you already tried.</li>
+      </ol>
+      <div class="res"><b>Result:</b> you either solve it on your own or ask a question a senior can answer in two minutes.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="practice">
+  <div class="tnum">Practice</div>
+  <h2>The milestones</h2>
+  <p>Do them in order. Each one says what to build, how to know you are done, and where it was taught. Hints are folded: try first.</p>
+
+  <div class="exercise" id="m1">
+    <span class="h">Milestone 1 &middot; on main, then develop</span>
+    <h3>Repository and solution</h3>
+    <p><b>Goal:</b> a GitHub repository and a solution with four projects that reference each other the right way.</p>
+    <ol>
+      <li>Create an empty repository on GitHub, and a local folder with <code>git init -b main</code>.</li>
+      <li>Add a .NET <code>.gitignore</code>, a solution, and four projects: <code>InventoryDesk.App</code> (WPF), <code>InventoryDesk.Core</code> and <code>InventoryDesk.Data</code> (class libraries), <code>InventoryDesk.Tests</code> (xUnit).</li>
+      <li>References point inward: App → Core and Data; Data → Core; Tests → Core and App. Core references nothing.</li>
+      <li>Add <code>Directory.Build.props</code> at the root with nullable on and warnings as errors.</li>
+      <li>Commit, push <code>main</code>, then create and push <code>develop</code>. Make <code>develop</code> the default branch on GitHub.</li>
+    </ol>
+    <p><b>Done when:</b> <code>dotnet build</code> succeeds with zero warnings, and GitHub shows both branches.</p>
+    <p><b>Learn it in:</b> {{link:start-here}}, {{link:git-github}}, {{link:three-apps#app-medium|the medium example app}}.</p>
+    <details><summary>Show a hint</summary>
+      <pre class="code term" data-lang="sh">git init -b main
+dotnet new gitignore
+dotnet new sln -n InventoryDesk
+dotnet new wpf     -n InventoryDesk.App   -o src/InventoryDesk.App
+dotnet new classlib -n InventoryDesk.Core -o src/InventoryDesk.Core
+dotnet new classlib -n InventoryDesk.Data -o src/InventoryDesk.Data
+dotnet new xunit   -n InventoryDesk.Tests -o tests/InventoryDesk.Tests
+
+dotnet sln add src/InventoryDesk.App/InventoryDesk.App.csproj src/InventoryDesk.Core/InventoryDesk.Core.csproj src/InventoryDesk.Data/InventoryDesk.Data.csproj tests/InventoryDesk.Tests/InventoryDesk.Tests.csproj
+
+dotnet add src/InventoryDesk.App/InventoryDesk.App.csproj reference src/InventoryDesk.Core/InventoryDesk.Core.csproj src/InventoryDesk.Data/InventoryDesk.Data.csproj
+dotnet add src/InventoryDesk.Data/InventoryDesk.Data.csproj reference src/InventoryDesk.Core/InventoryDesk.Core.csproj
+
+# first: open tests/InventoryDesk.Tests/InventoryDesk.Tests.csproj and change net10.0 to net10.0-windows, then
+dotnet add tests/InventoryDesk.Tests/InventoryDesk.Tests.csproj reference src/InventoryDesk.Core/InventoryDesk.Core.csproj src/InventoryDesk.App/InventoryDesk.App.csproj</pre>
+      <pre class="code" data-lang="xml" data-file="Directory.Build.props">&lt;Project&gt;
+  &lt;PropertyGroup&gt;
+    &lt;Nullable&gt;enable&lt;/Nullable&gt;
+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
+    &lt;TreatWarningsAsErrors&gt;true&lt;/TreatWarningsAsErrors&gt;
+  &lt;/PropertyGroup&gt;
+&lt;/Project&gt;</pre>
+      <p>The test project references the WPF project (to test ViewModels), so its <code>TargetFramework</code> must be <code>net10.0-windows</code>, like the App's, <b>before</b> you add that reference. In the other order, <code>dotnet add reference</code> refuses ("incompatible targeted frameworks") and adds nothing.</p>
+    </details>
+  </div>
+
+  <div class="exercise" id="m2">
+    <span class="h">Milestone 2 &middot; feat/product-model</span>
+    <h3>Model and database</h3>
+    <p><b>Goal:</b> the <code>Product</code> entity, a SQLite database through EF Core, a repository, and the first migration.</p>
+    <ol>
+      <li>In Core, in a <code>Products/</code> feature folder: <code>Product.cs</code> and the <code>IProductRepository</code> interface.</li>
+      <li>In Data: add the EF Core SQLite and Design packages; write <code>AppDbContext</code> (unique index on <code>Sku</code>, lengths on <code>Name</code> and <code>Sku</code>) and <code>Repositories/ProductRepository.cs</code>, which creates a short-lived context from <code>IDbContextFactory</code> for every call.</li>
+      <li>Add a design-time factory so the EF tools can build the context, then create the <code>InitialCreate</code> migration.</li>
+    </ol>
+    <p><b>Done when:</b> the migration exists in Data, and <code>dotnet ef migrations script</code> shows a <code>Products</code> table with a unique index on <code>Sku</code>.</p>
+    <p><b>Learn it in:</b> {{link:databases}}, {{link:migrations}}.</p>
+    <details><summary>Show a hint</summary>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Core/Products/Product.cs">namespace InventoryDesk.Core.Products;
+
+public sealed class Product
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    public string Sku { get; set; } = "";
+    public int Quantity { get; set; }
+    public int ReorderLevel { get; set; }
+
+    public bool IsLowStock =&gt; IsLow(Quantity, ReorderLevel);   // not stored: EF ignores get-only properties
+
+    // The low-stock rule, in one place: on hand at or below the reorder level.
+    public static bool IsLow(int quantity, int reorderLevel) =&gt; quantity &lt;= reorderLevel;
+}</pre>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Data/AppDbContext.cs">public sealed class AppDbContext(DbContextOptions&lt;AppDbContext&gt; options) : DbContext(options)
+{
+    public DbSet&lt;Product&gt; Products =&gt; Set&lt;Product&gt;();
+    // ... (InventoryDesk also has StockMovements)
+
+    // Each entity's mapping lives in its own class under Configurations/
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+        =&gt; modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+}</pre>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Data/Configurations/ProductConfiguration.cs">public sealed class ProductConfiguration : IEntityTypeConfiguration&lt;Product&gt;
+{
+    public void Configure(EntityTypeBuilder&lt;Product&gt; builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        builder.Property(p =&gt; p.Name).IsRequired().HasMaxLength(ProductService.NameMaxLength);   // 100
+        builder.Property(p =&gt; p.Sku).IsRequired().HasMaxLength(ProductService.SkuMaxLength);     // 32
+
+        // The service checks for duplicates to give a friendly message; this index is the guarantee.
+        builder.HasIndex(p =&gt; p.Sku).IsUnique();
+    }
+}</pre>
+      <p>The two length constants come with <code>ProductService</code> in milestone 3. Until then, write 100 and 32.</p>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Data/DesignTimeDbContextFactory.cs">// Lets "dotnet ef" create the context at design time (not used when the app runs)
+public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory&lt;AppDbContext&gt;
+{
+    public AppDbContext CreateDbContext(string[] args)
+        =&gt; new(new DbContextOptionsBuilder&lt;AppDbContext&gt;().UseSqlite("Data Source=design-time.db").Options);
+}</pre>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Data/Repositories/ProductRepository.cs (your first version)">public sealed class ProductRepository(IDbContextFactory&lt;AppDbContext&gt; factory) : IProductRepository
+{
+    public async Task&lt;bool&gt; SkuExistsAsync(string sku, int exceptId, CancellationToken ct = default)
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        return await db.Products.AnyAsync(p =&gt; p.Sku == sku &amp;&amp; p.Id != exceptId, ct);
+    }
+
+    public async Task&lt;IReadOnlyList&lt;Product&gt;&gt; ListAsync(string? search, bool lowStockOnly, CancellationToken ct = default)
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        var query = db.Products.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(search))
+            query = query.Where(p =&gt; p.Name.Contains(search) || p.Sku.Contains(search));
+        if (lowStockOnly)
+            query = query.Where(p =&gt; p.Quantity &lt;= p.ReorderLevel);   // use columns, not IsLowStock
+        return await query.OrderBy(p =&gt; p.Name).ToListAsync(ct);
+    }
+
+    // FindAsync, AddAsync and UpdateDetailsAsync follow the same pattern.
+}</pre>
+      <div class="note">The finished InventoryDesk splits this class in two. {{root:Examples/InventoryDesk/src/InventoryDesk.Data/Repositories/ProductRepository.cs|ProductRepository.cs}} keeps <code>FindAsync</code>, <code>SkuExistsAsync</code>, <code>AddAsync</code> and <code>UpdateDetailsAsync</code>. The list query lives in {{root:Examples/InventoryDesk/src/InventoryDesk.Data/Repositories/ProductQueries.cs|ProductQueries.cs}}: it returns <code>ProductRow</code> records (the grid's column is <code>OnHand</code>), and it searches with <code>EF.Functions.Like</code>, which ignores case in SQLite. <code>Contains</code> does not ignore case there, so "bolt" does not find "Bolt".</div>
+      <pre class="code term" data-lang="sh">dotnet add src/InventoryDesk.Data package Microsoft.EntityFrameworkCore.Sqlite --version 10.0.*
+dotnet add src/InventoryDesk.Data package Microsoft.EntityFrameworkCore.Design --version 10.0.*
+dotnet add src/InventoryDesk.App package Microsoft.EntityFrameworkCore.Design --version 10.0.*   # the startup project needs it too
+dotnet new tool-manifest
+dotnet tool install dotnet-ef --version 10.0.*
+dotnet ef migrations add InitialCreate --project src/InventoryDesk.Data --startup-project src/InventoryDesk.App</pre>
+    </details>
+  </div>
+
+  <div class="exercise" id="m3">
+    <span class="h">Milestone 3 &middot; feat/product-rules</span>
+    <h3>Rules and tests</h3>
+    <p><b>Goal:</b> every product rule lives in one service, and a unit test proves each one.</p>
+    <ol>
+      <li>In Core: <code>Common/BusinessRuleException.cs</code> (a message safe to show users), and <code>IProductService</code> and <code>ProductService</code> in <code>Products/</code>.</li>
+      <li>Rules: name required; quantity and reorder level never negative; SKU required, trimmed, upper case and unique.</li>
+      <li>In Tests: a <code>FakeProductRepository</code> that keeps products in a list (InventoryDesk keeps its fakes in <code>Fakes/</code>), and one test per rule, plus the low-stock boundary (quantity equal to reorder level is low).</li>
+    </ol>
+    <p><b>Done when:</b> <code>dotnet test</code> is green with at least six tests, each named for the behavior it proves.</p>
+    <p><b>Learn it in:</b> {{link:clean-code}}, {{link:solid-di}}, {{link:testing}}.</p>
+    <details><summary>Show a hint</summary>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Core/Common/BusinessRuleException.cs">namespace InventoryDesk.Core.Common;
+
+// A business rule was broken. The message is written for the user and is safe to show on screen.
+public sealed class BusinessRuleException : Exception
+{
+    public BusinessRuleException(string message) : base(message) { }
+
+    // ... and the two other standard exception constructors (module 03 shows them)
+}</pre>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Core/Products/ProductService.cs">using InventoryDesk.Core.Common;
+
+namespace InventoryDesk.Core.Products;
+
+public sealed class ProductService(IProductRepository products) : IProductService
+{
+    public const int NameMaxLength = 100;
+    public const int SkuMaxLength = 32;
+
+    public async Task&lt;Product&gt; SaveAsync(Product product, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(product);
+
+        product.Name = product.Name.Trim();
+        if (product.Name.Length == 0)
+            throw new BusinessRuleException("Name is required.");
+        // ... and at most NameMaxLength characters
+
+        if (product.Quantity &lt; 0 || product.ReorderLevel &lt; 0)
+            throw new BusinessRuleException("Quantity and reorder level cannot be negative.");
+
+        product.Sku = product.Sku.Trim().ToUpperInvariant();
+        if (product.Sku.Length == 0)
+            throw new BusinessRuleException("SKU is required.");
+        // ... and at most SkuMaxLength characters
+        if (await products.SkuExistsAsync(product.Sku, exceptId: product.Id, ct))
+            throw new BusinessRuleException($"SKU {product.Sku} is already used.");
+
+        if (product.Id == 0)
+            return await products.AddAsync(product, ct);
+
+        if (!await products.UpdateDetailsAsync(product, ct))
+            throw new BusinessRuleException("This product no longer exists. Reload the list.");
+        return product;
+    }
+
+    // ... FindAsync
+}</pre>
+      <pre class="code" data-lang="cs" data-file="tests/InventoryDesk.Tests/Products/ProductServiceTests.cs">public class ProductServiceTests
+{
+    private readonly FakeProductRepository _repository = new();
+    private readonly ProductService _service;
+
+    public ProductServiceTests() =&gt; _service = new ProductService(_repository);
+
+    [Theory]
+    [InlineData(-1, 0)]
+    [InlineData(0, -1)]
+    public async Task Save_rejects_a_negative_quantity_or_reorder_level(int quantity, int reorderLevel)
+    {
+        var product = new Product { Name = "Bolt", Sku = "B-1", Quantity = quantity, ReorderLevel = reorderLevel };
+
+        await Assert.ThrowsAsync&lt;BusinessRuleException&gt;(() =&gt; _service.SaveAsync(product));
+    }
+
+    [Fact]
+    public async Task Save_rejects_a_duplicate_sku_whatever_the_case()
+    {
+        await _service.SaveAsync(new Product { Name = "Bolt", Sku = "ab-100" });
+
+        var ex = await Assert.ThrowsAsync&lt;BusinessRuleException&gt;(
+            () =&gt; _service.SaveAsync(new Product { Name = "Nut", Sku = "AB-100" }));
+
+        Assert.Equal("SKU AB-100 is already used.", ex.Message);
+        Assert.Single(_repository.All);   // nothing was saved
+    }
+
+    [Theory]
+    [InlineData(5, 5, true)]
+    [InlineData(4, 5, true)]
+    [InlineData(6, 5, false)]
+    public void Low_stock_means_quantity_at_or_below_the_reorder_level(int quantity, int reorderLevel, bool expected)
+        =&gt; Assert.Equal(expected, new Product { Quantity = quantity, ReorderLevel = reorderLevel }.IsLowStock);
+
+    // ... InventoryDesk has seven more: a blank name, a name too long, a blank SKU, the SKU trimmed and upper case, ...
+}</pre>
+      <div class="note">Editing never changes the quantity in InventoryDesk: <code>UpdateDetailsAsync</code> saves only the name, SKU and reorder level, because stock changes only through stock movements. In your cut-down version without stock movements, saving the quantity in the editor is fine.</div>
+    </details>
+  </div>
+
+  <div class="exercise" id="m4">
+    <span class="h">Milestone 4 &middot; feat/product-screens</span>
+    <h3>Screens</h3>
+    <p><b>Goal:</b> the two screens from the brief, built with MVVM, with no logic in code-behind.</p>
+    <ol>
+      <li>Add CommunityToolkit.Mvvm to the App. Write <code>ProductListViewModel</code> (<code>Products</code>, <code>SearchText</code>, <code>LowStockOnly</code>, <code>LoadCommand</code>, <code>NewCommand</code>, <code>EditCommand</code>) and <code>ProductEditorViewModel</code> (the four fields, <code>Error</code>, <code>SaveCommand</code>, <code>CancelCommand</code>).</li>
+      <li>The editor catches <code>BusinessRuleException</code> and shows its message in <code>Error</code>; <code>SaveCommand</code> is disabled while the name is blank.</li>
+      <li>Navigate between the two with a shell and an <code>INavigationService</code>, as in {{link:mvvm#task-navigate|the MVVM module}}.</li>
+      <li>Highlight low-stock rows with a <code>DataTrigger</code>. Write tests for both ViewModels with a fake service.</li>
+    </ol>
+    <p><b>Done when:</b> you can add, edit, search and filter products; a duplicate SKU shows its message and saves nothing; the ViewModel tests pass.</p>
+    <p><b>Learn it in:</b> {{link:ui-technology}}, {{link:mvvm}}.</p>
+    <details><summary>Show a hint</summary>
+      <pre class="code" data-lang="cs">// Re-query when the search text or the filter changes: the toolkit calls these for you.
+partial void OnSearchTextChanged(string value) =&gt; LoadCommand.Execute(null);
+partial void OnLowStockOnlyChanged(bool value) =&gt; LoadCommand.Execute(null);</pre>
+      <pre class="code" data-lang="xml">&lt;DataGrid ItemsSource="{Binding Products}" SelectedItem="{Binding Selected}"
+          AutoGenerateColumns="False" IsReadOnly="True"&gt;
+    &lt;DataGrid.RowStyle&gt;
+        &lt;Style TargetType="DataGridRow"&gt;
+            &lt;Style.Triggers&gt;
+                &lt;DataTrigger Binding="{Binding IsLowStock}" Value="True"&gt;
+                    &lt;Setter Property="Background" Value="#FFF4E0" /&gt;
+                &lt;/DataTrigger&gt;
+            &lt;/Style.Triggers&gt;
+        &lt;/Style&gt;
+    &lt;/DataGrid.RowStyle&gt;
+    &lt;DataGrid.Columns&gt;
+        &lt;DataGridTextColumn Header="SKU"     Binding="{Binding Sku}" /&gt;
+        &lt;DataGridTextColumn Header="Name"    Binding="{Binding Name}" Width="*" /&gt;
+        &lt;DataGridTextColumn Header="Qty"     Binding="{Binding Quantity}" /&gt;
+        &lt;DataGridTextColumn Header="Reorder" Binding="{Binding ReorderLevel}" /&gt;
+    &lt;/DataGrid.Columns&gt;
+&lt;/DataGrid&gt;</pre>
+      <p>To open the editor on the selected product, one simple way: let <code>NavigateTo&lt;T&gt;()</code> return the ViewModel it created, then call <code>await editor.LoadAsync(Selected.Id)</code> on it.</p>
+    </details>
+  </div>
+
+  <div class="exercise" id="m5">
+    <span class="h">Milestone 5 &middot; feat/startup-logging</span>
+    <h3>Startup, logs and crashes</h3>
+    <p><b>Goal:</b> the app starts through the Generic Host, keeps its files in the right folder, logs to files and never crashes silently.</p>
+    <ol>
+      <li>Remove <code>StartupUri</code> from <code>App.xaml</code>; build the host in <code>App.xaml.cs</code> and register everything there.</li>
+      <li>Database, logs and backups under <code>%LocalAppData%\Contoso\InventoryDesk\</code> (your company's name, then the app's). Log with Serilog to a daily rolling file; log the app version at start.</li>
+      <li>Hook the three global handlers: UI thread, other threads, unobserved tasks. Log the error; on the UI thread show a friendly message.</li>
+    </ol>
+    <p><b>Done when:</b> a log file appears in <code>%LocalAppData%\Contoso\InventoryDesk\logs\</code>, and a test exception thrown from a temporary button is logged and shown as a friendly message instead of closing the app.</p>
+    <p><b>Learn it in:</b> {{link:desktop-essentials}}.</p>
+    <details><summary>Show a hint</summary>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.App/App.xaml.cs (your first version)">public partial class App : Application
+{
+    private IHost? _host;
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        var folder = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Contoso", "InventoryDesk");
+        Directory.CreateDirectory(folder);
+
+        var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
+        {
+            Args = e.Args,
+            ContentRootPath = AppContext.BaseDirectory
+        });
+
+        // packages: Serilog.Extensions.Hosting and Serilog.Sinks.File (as in module 10)
+        builder.Services.AddSerilog(log =&gt; log
+            .MinimumLevel.Information()
+            .WriteTo.File(Path.Combine(folder, "logs", "inventorydesk-.log"),
+                          rollingInterval: RollingInterval.Day, retainedFileCountLimit: 14));
+
+        var dbPath = Path.Combine(folder, "inventory.db");
+        builder.Services.AddDbContextFactory&lt;AppDbContext&gt;(o =&gt; o.UseSqlite($"Data Source={dbPath}"));
+        builder.Services.AddSingleton&lt;IProductRepository, ProductRepository&gt;();
+        builder.Services.AddSingleton&lt;IProductService, ProductService&gt;();
+        // ViewModels and windows: Transient. ShellViewModel and NavigationService: Singleton.
+
+        _host = builder.Build();
+        var logger = _host.Services.GetRequiredService&lt;ILogger&lt;App&gt;&gt;();
+        HookCrashHandlers(logger);
+
+        _host.Start();
+        // Milestone 6: back up and migrate here, before the first window opens.
+        _host.Services.GetRequiredService&lt;MainWindow&gt;().Show();
+    }
+
+    private void HookCrashHandlers(ILogger&lt;App&gt; logger)
+    {
+        DispatcherUnhandledException += (_, e) =&gt;
+        {
+            logger.LogError(e.Exception, "Unhandled exception on the UI thread");
+            MessageBox.Show("Something went wrong. The details are in the log.", "InventoryDesk");
+            e.Handled = true;
+        };
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =&gt;
+            logger.LogCritical(e.ExceptionObject as Exception, "Unhandled exception; the app will close");
+        TaskScheduler.UnobservedTaskException += (_, e) =&gt;
+        {
+            logger.LogError(e.Exception, "Unobserved task exception");
+            e.SetObserved();
+        };
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _host?.Dispose();   // disposes the services and closes the log file cleanly
+        base.OnExit(e);
+    }
+}</pre>
+      <div class="note">InventoryDesk's real {{root:Examples/InventoryDesk/src/InventoryDesk.App/App.xaml.cs|App.xaml.cs}} does the same, with more. <code>AppPaths.Resolve(e.Args)</code> finds the folder (a test can pass <code>--data-dir</code>). A <code>Mutex</code> lets only one copy run. The registrations are in <code>BuildHost</code>, and the Data ones are a single <code>AddInventoryData(...)</code> call (module 08). Then it upgrades the database before the window opens (milestone 6).</div>
+    </details>
+  </div>
+
+  <div class="exercise" id="m6">
+    <span class="h">Milestone 6 &middot; feat/safe-upgrade</span>
+    <h3>Safe upgrades: back up, then migrate</h3>
+    <p><b>Goal:</b> when a new version brings migrations, the app copies the database first, then applies them.</p>
+    <ol>
+      <li>At startup, ask EF Core for pending migrations. If there are any and the database file exists, back it up to <code>backups\inventory-yyyyMMdd-HHmmss.db</code> with SQLite's online backup, and keep only the newest ten.</li>
+      <li>Then apply the migrations. If that fails, log it, tell the user where the backup is, and stop.</li>
+      <li>Prove it: add a second migration (for example a <code>Location</code> column), start the app, and find both the new column and a backup file.</li>
+    </ol>
+    <p><b>Done when:</b> starting the app after adding a migration creates exactly one backup and applies the migration; starting it again creates no new backup.</p>
+    <p><b>Learn it in:</b> {{link:migrations}}, {{link:backups}}.</p>
+    <details><summary>Show a hint</summary>
+      <pre class="code" data-lang="cs">private static async Task UpgradeDatabaseAsync(IServiceProvider services, string dbPath, ILogger&lt;App&gt; logger)
+{
+    var factory = services.GetRequiredService&lt;IDbContextFactory&lt;AppDbContext&gt;&gt;();
+    await using var db = await factory.CreateDbContextAsync();
+
+    var pending = (await db.Database.GetPendingMigrationsAsync()).ToList();
+    if (pending.Count == 0) return;
+
+    if (File.Exists(dbPath))
+        logger.LogInformation("Backed up to {Backup} before {Count} migration(s)", BackupDatabase(dbPath), pending.Count);
+
+    await db.Database.MigrateAsync();   // never EnsureCreated() in an app that uses migrations
+}
+
+private static string BackupDatabase(string dbPath)
+{
+    var folder = Path.Combine(Path.GetDirectoryName(dbPath)!, "backups");
+    Directory.CreateDirectory(folder);
+    var target = Path.Combine(folder, $"inventory-{DateTime.Now:yyyyMMdd-HHmmss}.db");
+
+    using (var source = new SqliteConnection($"Data Source={dbPath};Pooling=False"))
+    using (var copy = new SqliteConnection($"Data Source={target};Pooling=False"))
+    {
+        source.Open();
+        copy.Open();
+        source.BackupDatabase(copy);   // safe while the app has the file open
+    }
+
+    foreach (var old in Directory.GetFiles(folder, "inventory-*.db").OrderDescending().Skip(10))
+        File.Delete(old);
+    return target;
+}</pre>
+      <div class="note">InventoryDesk splits this in two. {{root:Examples/InventoryDesk/src/InventoryDesk.Data/DatabaseUpgrader.cs|DatabaseUpgrader.cs}} checks for pending migrations, asks for a backup, then migrates, and returns an <code>UpgradeResult</code>. {{root:Examples/InventoryDesk/src/InventoryDesk.Data/BackupService.cs|BackupService.cs}} makes the copy and deletes old ones. Its file names use UTC time and say why the copy was made: <code>inventory-YYYYMMDD-HHMMSS-before-migration.db</code>.</div>
+    </details>
+  </div>
+
+  <div class="exercise" id="m7">
+    <span class="h">Milestone 7 &middot; feat/first-docs</span>
+    <h3>Documentation</h3>
+    <p><b>Goal:</b> a new developer can run the project from the README, and the two big decisions are recorded.</p>
+    <ol>
+      <li><code>README.md</code> with the sections from {{link:documentation#task-readme|the documentation module}}.</li>
+      <li><code>docs/adr/0001-wpf-and-mvvm.md</code> and <code>docs/adr/0002-sqlite-first-sql-server-later.md</code>.</li>
+      <li><code>CHANGELOG.md</code> with everything so far under <b>Unreleased</b>.</li>
+      <li>XML comments on <code>IProductService</code> and <code>IProductRepository</code>.</li>
+    </ol>
+    <p><b>Done when:</b> a classmate (or you, in a new Windows user account) clones the repository and runs the app using only the README.</p>
+    <p><b>Learn it in:</b> {{link:documentation}}.</p>
+    <details><summary>Show a hint</summary>
+      <p>ADR 0002's context in one line: "Each user keeps their own stock list on their own PC; no data is shared." Its consequence: "If people ever need to share data, we move to SQL Server (a new ADR)." That is the whole decision, and it will matter the day someone asks for sharing. After you write yours, compare it with InventoryDesk's {{root:Examples/InventoryDesk/docs/adr/0002-sqlite-first-sql-server-later.md|ADR 0002}}.</p>
+    </details>
+  </div>
+
+  <div class="exercise" id="m8">
+    <span class="h">Milestone 8 &middot; feat/ci</span>
+    <h3>Continuous integration</h3>
+    <p><b>Goal:</b> no code reaches <code>develop</code> or <code>main</code> without building and passing its tests on a clean machine.</p>
+    <ol>
+      <li>Add <code>.github/workflows/ci.yml</code> from {{link:release#task-ci|the release module}}.</li>
+      <li>Add a ruleset for <code>main</code> and <code>develop</code>: pull request required, one approval, the CI check required, no force pushes.</li>
+      <li>Add <code>.github/pull_request_template.md</code>.</li>
+    </ol>
+    <p><b>Done when:</b> your pull request shows a green check, and a throwaway pull request with a broken test cannot be merged.</p>
+    <p><b>Learn it in:</b> {{link:release}}, {{link:git-github}}.</p>
+    <details><summary>Show a hint</summary>
+      <p>The status check only appears in the ruleset's list after the workflow has run once. Merge the workflow first, then add the rule.</p>
+    </details>
+  </div>
+
+  <div class="exercise" id="m9">
+    <span class="h">Milestone 9 &middot; develop → main</span>
+    <h3>Release 1.0.0</h3>
+    <p><b>Goal:</b> a tagged, published, packaged version 1.0.0 that someone else can install.</p>
+    <ol>
+      <li>Rename the CHANGELOG's <b>Unreleased</b> to <b>[1.0.0] - today</b>.</li>
+      <li>Open a release pull request from <code>develop</code> into <code>main</code>; merge it; tag <code>v1.0.0</code> and push the tag.</li>
+      <li>Publish self-contained for <code>win-x64</code>, package it (Velopack, or simply a zip for this first release), and create a GitHub Release with the notes and the file attached.</li>
+      <li>Show the version in the window title.</li>
+    </ol>
+    <p><b>Done when:</b> on a PC (or Windows account) that never built the code, you download 1.0.0 from GitHub, run it, and the title says 1.0.0.</p>
+    <p><b>Learn it in:</b> {{link:release}}.</p>
+    <details><summary>Show a hint</summary>
+      <pre class="code term" data-lang="sh">git checkout main
+git pull
+git tag -a v1.0.0 -m "Release 1.0.0"
+git push origin v1.0.0
+dotnet publish src/InventoryDesk.App --configuration Release --runtime win-x64 --self-contained true --output publish
+Compress-Archive -Path publish/* -DestinationPath InventoryDesk-v1.0.0-win-x64.zip
+gh release create v1.0.0 InventoryDesk-v1.0.0-win-x64.zip --title "InventoryDesk v1.0.0" --notes-file release-notes.md</pre>
+      <p>The last three lines are what InventoryDesk's <code>.github/workflows/release.yml</code> does for you on GitHub when you push a <code>v</code> tag. Run them by hand once, so you know what the workflow does, and then let the workflow do them.</p>
+    </details>
+  </div>
+</section>
+
+<section id="checklists">
+  <div class="tnum">Keep these</div>
+  <h2>The three checklists a senior reviews you against</h2>
+  <p>Ticks are saved in this browser. Use them for the capstone, then for every pull request and release you make.</p>
+
+  <h3>Definition of done: any pull request</h3>
+  <ul class="checklist" id="cl-dod">
+    <li>It does what the issue asked, and I tried it by hand in the running app.</li>
+    <li>Unit tests cover the new rules and ViewModel behavior, and every test passes.</li>
+    <li>The build has zero warnings.</li>
+    <li>No logic in code-behind, no WPF types in ViewModels, no SQL outside the data layer.</li>
+    <li>The UI stays responsive: no <code>.Result</code>, <code>.Wait()</code> or long work on the UI thread.</li>
+    <li>A schema change has a migration, and I read the generated migration.</li>
+    <li>CHANGELOG.md has a line under Unreleased (if users will notice).</li>
+    <li>README, ADRs, user guide or XML comments are updated where affected.</li>
+    <li>No secrets, personal data, commented-out code or leftover debug output.</li>
+    <li>The pull request says what changed, why, and how it was tested, and links the issue.</li>
+    <li>CI is green.</li>
+  </ul>
+
+  <h3>Self-review: read your own diff before asking anyone</h3>
+  <ul class="checklist" id="cl-review">
+    <li>Names say what things are: no <code>data2</code>, <code>temp</code>, <code>mgr</code>, <code>DoStuff</code>.</li>
+    <li>Each method does one thing and fits on a screen; guard clauses instead of deep nesting.</li>
+    <li>No magic numbers or strings: named constants or settings.</li>
+    <li>No exception is swallowed; only expected exceptions are caught.</li>
+    <li>Everything disposable is disposed (<code>using</code> / <code>await using</code>).</li>
+    <li>Async all the way; methods that return a <code>Task</code> end in <code>Async</code>.</li>
+    <li>Dependencies arrive through constructors; no <code>new</code> on services.</li>
+    <li>Every file is in the right project and folder.</li>
+    <li>No unrelated changes (reformatted files, renames elsewhere).</li>
+    <li>The pull request is small enough to review in about 20 minutes.</li>
+  </ul>
+
+  <h3>Before a release</h3>
+  <ul class="checklist" id="cl-release">
+    <li><code>develop</code> is green and holds everything planned for this version.</li>
+    <li>The version number follows semantic versioning, based on the CHANGELOG.</li>
+    <li>CHANGELOG: Unreleased renamed to the version and date.</li>
+    <li>The release pull request (develop into main) is reviewed and merged.</li>
+    <li>The tag is pushed and the release workflow is green.</li>
+    <li>The installer is signed, and installed and started on a clean PC.</li>
+    <li>Upgrade tested from the previous version with realistic data: backup made, migration applied, data intact.</li>
+    <li>Release notes are published with the GitHub Release.</li>
+    <li>The previous version's installer is still available.</li>
+    <li>Support and users know what changed.</li>
+  </ul>
+</section>
+
+
+<section id="next">
+  <div class="tnum">After the course</div>
+  <h2>What to learn next</h2>
+  <p>You now have the habits. First, {{link:ai-on-top}} puts an AI assistant on top of them, so you can go faster without losing control. Then these topics take you from a developer who follows the practices to one who sets them.</p>
+  <div class="twocol">
+    <div class="card"><h3>Performance and profiling</h3><p>Measure before you optimize: the Visual Studio profiler, <code>dotnet-counters</code>, memory leaks from events, and virtualization in big grids.</p></div>
+    <div class="card"><h3>EF Core in depth</h3><p>Change tracking, loading related data, concurrency tokens for shared data, raw SQL when you need it, and reading the SQL EF writes.</p></div>
+    <div class="card"><h3>ASP.NET Core Web API</h3><p>The server side of the large example app: real Controllers, authentication, and the same Service and Repository layers you already know.</p></div>
+    <div class="card"><h3>Azure basics</h3><p>Azure SQL, App Service, Key Vault for secrets, and Microsoft Entra ID for signing users in from a desktop app.</p></div>
+    <div class="card"><h3>WinUI 3 and the Windows App SDK</h3><p>The other UI option from module 06: the same MVVM skills, with the newest Windows controls and look.</p></div>
+    <div class="card"><h3>Design patterns</h3><p>Strategy, Factory, Decorator, Observer, Command: you have already used several of them. Learn their names and when each helps.</p></div>
+    <div class="card"><h3>Domain-Driven Design basics</h3><p>Entities, value objects, aggregates and a shared language with the business, for apps whose rules are the hard part.</p></div>
+    <div class="card"><h3>Security for desktop apps</h3><p>Least privilege, safe update channels, protecting local data, handling input from files, and keeping dependencies patched.</p></div>
+  </div>
+</section>
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="stretch" class="deep">
+  <details>
+  <summary><div class="tnum">Go further</div><h2>Stretch goals</h2></summary>
+  <ul>
+    <li><b>Export to CSV</b> with a save-file dialog behind an <code>IFileDialogService</code>, so the ViewModel stays testable.</li>
+    <li><b>Stock movements:</b> a second table recording every quantity change (who, when, how many). Another migration, another backup.</li>
+    <li><b>Search as you type</b> without a query per key press: wait 300 ms after the last key, cancelling the previous search with a <code>CancellationToken</code>.</li>
+    <li><b>Dark theme</b> through resource dictionaries, switched at runtime.</li>
+    <li><b>Auto-update</b> with Velopack, from your GitHub Releases.</li>
+    <li><b>Shared data:</b> write ADR 0003 for moving to SQL Server, and do it. Note that EF Core migrations are generated for one database provider, so the SQL Server version needs its own migrations.</li>
+  </ul>
+  </details>
+</section>
+
+<section id="reviewer" class="deep">
+  <details>
+  <summary><div class="tnum">Code review</div><h2>How a senior reads your pull request</h2></summary>
+  <ol class="steps-plain">
+    <li><b>The description.</b> What and why. If it is unclear, the review stops here.</li>
+    <li><b>The tests.</b> They say what the change claims to do. Missing tests for a new rule is the most common comment.</li>
+    <li><b>The structure.</b> Is each piece in the right layer and folder? Logic in code-behind, SQL in a ViewModel, or a service calling a View are design problems, not details.</li>
+    <li><b>The details.</b> Names, method size, exceptions, async, disposal: the self-review checklist.</li>
+    <li><b>Around the code.</b> Migration, CHANGELOG, docs, no secrets.</li>
+  </ol>
+  <p>Comments are about the code, never about you. "Could this move to the service?" is a question to answer or discuss, not a verdict. Reply to every comment, and say what you changed.</p>
+  </details>
+</section>
+
+<section id="ready" class="deep">
+  <details>
+  <summary><div class="tnum">For the reviewer</div><h2>Is it ready? What a reviewer looks for</h2></summary>
+  <table class="data">
+    <tr><th>Area</th><th>Ready</th><th>Not yet</th></tr>
+    <tr><td>Structure</td><td>Four projects, references point inward, files where module 09 puts them</td><td>Logic in code-behind, Core referencing WPF or EF Core</td></tr>
+    <tr><td>Rules and tests</td><td>Every rule in the service, a named test for each, all green</td><td>Rules split between screens; tests that only check "not null"</td></tr>
+    <tr><td>Data</td><td>Migrations (no EnsureCreated), short-lived contexts, backup before migrate</td><td>One context kept for the app's lifetime; schema changed by hand</td></tr>
+    <tr><td>Desktop</td><td>Responsive UI, files in LocalAppData, logs, crash handlers</td><td>Frozen window while loading; crashes without a log</td></tr>
+    <tr><td>Team work</td><td>One PR per milestone, clear messages, CI green, docs and CHANGELOG current</td><td>One huge commit; red build merged; no README</td></tr>
+  </table>
+  </details>
+</section>

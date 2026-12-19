@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scratch · Course 12 · Routing, peering &amp; hybrid networks</title>
+<meta name="description" content="Address planning at scale, how Azure picks a route, peering and hub-and-spoke, Virtual WAN, VPN and ExpressRoute, and DNS that resolves from every VNet and from the office.">
+<meta name="author" content="Miryasha Asgharpour">
+<meta name="copyright" content="Miryasha Asgharpour">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+  :root{--ground:#F4F7F9;--surface:#FFFFFF;--surface-2:#EDF2F5;--ink:#101A20;--ink-2:#3D515D;--ink-3:#6B808C;--rule:#D3DEE4;--rule-soft:#E4ECF0;--warn:#9A5B00;--warn-soft:#F8EBD5;--bad:#A33427;--bad-soft:#F8E3E0;--good:#1F6B45;--good-soft:#DEEEE4;--accent:#0E7C86;--accent-soft:#DCEFF0;--on-accent:#FFFFFF;--f-display:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--f-body:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;--wide:var(--page-wide,54rem);}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;--rule:#2A3B44;--rule-soft:#1E2C33;--warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;--accent:#46B8C0;--accent-soft:#12333A;--on-accent:#06191D;}}
+  :root[data-theme="dark"]{--ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;--rule:#2A3B44;--rule-soft:#1E2C33;--warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;--accent:#46B8C0;--accent-soft:#12333A;--on-accent:#06191D;}
+  :root{--page-wide:54rem}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .page{max-width:var(--wide);margin:0 auto;padding:3rem 1.5rem 6rem;display:flex;flex-direction:column;gap:2.4rem}
+  a{color:var(--accent);text-underline-offset:2px}
+  p,ul,ol{max-width:42rem}
+  .back{font-family:var(--f-display);font-size:.8rem;color:var(--ink-3);text-decoration:none}
+  .eyebrow{font-family:var(--f-display);font-size:.6875rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  h1{font-family:var(--f-display);font-size:clamp(1.9rem,5vw,2.6rem);font-weight:600;letter-spacing:-.025em;line-height:1.08;margin:.4rem 0 0}
+  .standfirst{font-size:1.15rem;color:var(--ink-2);max-width:40rem;margin:.9rem 0 0}
+  header.hd{display:flex;flex-direction:column;gap:.2rem}
+  .tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.8rem}
+  .tag{font-family:var(--f-display);font-size:.68rem;font-weight:500;letter-spacing:.04em;border:1px solid var(--rule);border-radius:999px;padding:.12rem .55rem;color:var(--ink-2);background:var(--surface)}
+  .tag.lv{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin:0}
+  .spec div{background:var(--surface);padding:.7rem .85rem}
+  .spec dt{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .spec dd{margin:.2rem 0 0;font-family:var(--f-mono);font-size:.8rem;color:var(--ink)}
+  h2{font-family:var(--f-display);font-size:1.4rem;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.2}
+  h3{font-family:var(--f-display);font-size:1.02rem;font-weight:600;margin:.5rem 0 0}
+  section{display:flex;flex-direction:column;gap:.9rem;border-top:1px solid var(--rule);padding-top:1.3rem}
+  .tnum{font-family:var(--f-mono);font-size:.75rem;color:var(--accent);letter-spacing:.04em}
+  .tnum .mode{display:inline-block;margin-left:.5rem;font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;border:1px solid currentColor;border-radius:3px;padding:.05rem .35rem;vertical-align:1px}
+  .tw{overflow-x:auto;max-width:100%}
+  .runsheet,table.data,table.fields{border-collapse:collapse;width:100%;font-family:var(--f-display);font-size:.9rem}
+  .runsheet th,.runsheet td,table.data th,table.data td,table.fields th,table.fields td{border-bottom:1px solid var(--rule);padding:.5rem .6rem;text-align:left;vertical-align:top}
+  .runsheet th,table.data th,table.fields th{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+  .runsheet td:first-child{font-family:var(--f-mono);color:var(--accent);white-space:nowrap}
+  table.fields td:first-child{font-weight:600;white-space:nowrap}
+  table.fields td:nth-child(2){font-family:var(--f-mono);font-size:.82rem}
+  code{font-family:var(--f-mono);font-size:.86em;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .3em}
+  .codewrap{position:relative;max-width:none}
+  pre{font-family:var(--f-mono);font-size:.8rem;line-height:1.55;background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:4px;padding:1rem 1.1rem;overflow:auto;max-width:none;margin:0}
+  pre .c{color:var(--ink-3)} pre .p{color:var(--accent)} pre .k{color:var(--accent);font-weight:600} pre .str{color:var(--good)}
+  .copy{position:absolute;top:.45rem;right:.45rem;font-family:var(--f-display);font-size:.68rem;border:1px solid var(--rule);background:var(--surface-2);color:var(--ink-2);border-radius:4px;padding:.15rem .5rem;cursor:pointer;opacity:.75}
+  .copy:hover{opacity:1;border-color:var(--accent)}
+  .callout{border:1px solid var(--rule);border-left:3px solid var(--ink-3);background:var(--surface);border-radius:4px;padding:.9rem 1.1rem;max-width:42rem}
+  .callout.good{border-left-color:var(--good);background:var(--good-soft)}
+  .callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .callout.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+  .callout.try{border-left-color:var(--accent);background:var(--accent-soft)}
+  .callout .lbl{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:.3rem}
+  .callout p{margin:.3rem 0 0}
+  details{border:1px solid var(--rule);border-radius:6px;background:var(--surface);padding:.6rem .9rem;max-width:44rem}
+  details summary{font-family:var(--f-display);font-weight:600;font-size:.92rem;cursor:pointer}
+  details[open] summary{margin-bottom:.5rem}
+  .path{display:inline-flex;flex-wrap:wrap;align-items:center;row-gap:.3rem;font-family:var(--f-display);font-size:.8rem;line-height:1.3}
+  .path b{font-weight:500;background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;padding:.08rem .45rem;position:relative}
+  .path b+b{margin-left:1.05rem}
+  .path b+b::before{content:"\203A";position:absolute;left:-.8rem;top:.02rem;color:var(--ink-3);font-weight:600}
+  ol.portal{display:flex;flex-direction:column;gap:1rem;padding-left:1.4rem;max-width:44rem}
+  ol.portal>li::marker{font-family:var(--f-mono);color:var(--accent);font-weight:500}
+  ol.portal>li>p:first-child{margin-top:0}
+  .twocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem}
+  .card{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.4rem}
+  .card h3{margin:0}
+  .card p{margin:0;font-size:.95rem;color:var(--ink-2)}
+  svg.diagram{width:100%;max-width:46rem;height:auto;display:block;margin:.2rem 0;overflow:visible}
+  .diagram text{fill:var(--ink);font-family:var(--f-display)} .diagram .t{font-size:12.5px;font-weight:600} .diagram .s{font-size:10px;fill:var(--ink-3)} .diagram .mono{font-family:var(--f-mono);font-size:10px;fill:var(--ink-3)}
+  .diagram .zt{font-size:9.5px;font-weight:600;letter-spacing:.1em;fill:var(--ink-3)}
+  .diagram .lbl{font-family:var(--f-mono);font-size:9.5px;fill:var(--ink-2)}
+  .diagram rect{rx:8} .d-accent rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5} .d-plain rect{fill:var(--surface);stroke:var(--rule);stroke-width:1.5}
+  .d-warn rect{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5} .d-good rect{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5} .d-surf rect{fill:var(--surface-2);stroke:var(--rule);stroke-width:1.5}
+  .d-bad rect{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+  .diagram rect.zone{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:5 4}
+  .diagram rect.zone.acc{stroke:var(--accent)}
+  .diagram .arrow{stroke:var(--ink-3);stroke-width:1.5;fill:none}
+  .diagram .arrow.acc{stroke:var(--accent)} .diagram .arrow.good{stroke:var(--good)} .diagram .arrow.bad{stroke:var(--bad)}
+  .diagram .flow{stroke-dasharray:6 5;animation:flow 1.1s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-22}}
+  .diagram .x{stroke:var(--bad);stroke-width:2.5;fill:none;stroke-linecap:round}
+  .stepper{display:flex;flex-direction:column;gap:.7rem;max-width:46rem}
+  .stepper [data-on]{transition:opacity .3s}
+  .stepper.js [data-on].off{opacity:.14}
+  .stepper.js .alt.off{opacity:0}
+  .stepper.js ol.steps{display:none}
+  .stepper .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;font-family:var(--f-display);font-size:.8rem;color:var(--ink-3)}
+  .stepper .cnt{min-width:6.5rem;text-align:center;font-family:var(--f-mono);font-size:.75rem}
+  .stepper .narr{border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--surface);border-radius:4px;padding:.75rem 1rem;min-height:3.6rem;font-size:.98rem}
+  .stepper .narr .sn{display:inline-block;font-family:var(--f-mono);font-size:.72rem;color:var(--on-accent);background:var(--accent);border-radius:999px;min-width:1.4rem;text-align:center;padding:.05rem .4rem;margin-right:.5rem;vertical-align:1px}
+  .btn{font-family:var(--f-display);font-size:.78rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.35rem .7rem;cursor:pointer;line-height:1.3}
+  .btn:hover{border-color:var(--accent)} .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .quiz{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;max-width:44rem;display:flex;flex-direction:column;gap:.6rem}
+  .quiz .q{font-family:var(--f-display);font-weight:600;margin:0;font-size:.98rem}
+  .quiz .opts{display:flex;flex-direction:column;gap:.4rem}
+  .quiz .opts button{text-align:left;font-family:var(--f-body);font-size:.95rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.5rem .75rem;cursor:pointer;line-height:1.4}
+  .quiz .opts button:hover{border-color:var(--accent)}
+  .quiz .opts button.right{border-color:var(--good);background:var(--good-soft)}
+  .quiz .opts button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .quiz .opts button.right::after{content:"  \2713";color:var(--good);font-weight:600}
+  .quiz .opts button.wrong::after{content:"  \2717";color:var(--bad);font-weight:600}
+  .quiz .why{display:none;margin:0;color:var(--ink-2);font-size:.95rem;border-top:1px dashed var(--rule);padding-top:.5rem}
+  .quiz.done .why{display:block}
+  .score{font-family:var(--f-mono);font-size:.8rem;color:var(--ink-3);margin:0}
+  .progress{position:relative;height:1.4rem;border:1px solid var(--rule);border-radius:999px;background:var(--surface);overflow:hidden;max-width:44rem}
+  .progress .fill{position:absolute;inset:0 auto 0 0;background:var(--good-soft);border-right:2px solid var(--good);transition:width .3s}
+  .progress span{position:relative;font-family:var(--f-mono);font-size:.72rem;color:var(--ink-2);padding-left:.7rem;line-height:1.35rem}
+  ul.checklist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.3rem;max-width:46rem}
+  ul.checklist li{border:1px solid var(--rule-soft);border-radius:6px;background:var(--surface);padding:.45rem .7rem}
+  ul.checklist label{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer;font-size:.95rem}
+  ul.checklist input{margin-top:.3rem;accent-color:var(--good);width:1rem;height:1rem;flex:none}
+  ul.checklist li:has(input:checked){background:var(--good-soft);border-color:var(--good)}
+  ul.checklist .cat{font-family:var(--f-display);font-size:.62rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-right:.35rem}
+  .widget{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.7rem;max-width:46rem;font-family:var(--f-display);font-size:.9rem}
+  .widget label{font-size:.8rem;color:var(--ink-2)}
+  .widget input[type=range]{accent-color:var(--accent);width:100%}
+  .widget select,.widget input[type=text],.widget input[type=number]{font-family:var(--f-mono);font-size:.85rem;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:.3rem .5rem}
+  .widget .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+  .widget .out{font-family:var(--f-mono);font-size:.82rem;background:var(--surface-2);border-radius:4px;padding:.6rem .75rem;white-space:pre-wrap}
+  .pill{display:inline-block;font-family:var(--f-mono);font-size:.72rem;border-radius:999px;padding:.08rem .5rem;border:1px solid var(--rule)}
+  .pill.ok{color:var(--good);border-color:var(--good);background:var(--good-soft)}
+  .pill.no{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+  .pill.mid{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+  figure.shot{margin:.2rem 0;max-width:46rem;display:flex;flex-direction:column;gap:.45rem}
+  figure.shot figcaption{font-family:var(--f-display);font-size:.82rem;color:var(--ink-2);line-height:1.9}
+  figure.shot figcaption .path{margin-right:.45rem;vertical-align:1px}
+  .shot-box{position:relative;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .shot-box img{display:none;width:100%;height:auto;cursor:zoom-in}
+  figure.shot.has .shot-box img{display:block}
+  .shot-ph{display:none}
+  figure.shot.loading .shot-box{min-height:4rem}
+  figure.shot.missing .shot-box{border:0;background:transparent}
+  figure.shot.missing .shot-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:10.5rem;padding:1rem;text-align:center;border:2px dashed var(--rule);border-radius:6px;background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--surface-2) 14px 28px);cursor:copy;font-family:var(--f-display)}
+  .shot-ph:focus{outline:none}
+  figure.shot.armed .shot-ph{border-color:var(--accent);background:var(--accent-soft)}
+  .shot-ph .ph-i{width:2.1rem;height:1.6rem;border:2px solid var(--ink-3);border-radius:5px;position:relative}
+  .shot-ph .ph-i::after{content:"";position:absolute;left:50%;top:50%;width:.6rem;height:.6rem;margin:-.3rem 0 0 -.3rem;border:2px solid var(--ink-3);border-radius:50%}
+  .shot-ph .ph-t{font-weight:600;font-size:.85rem;color:var(--ink-2)}
+  .shot-ph .ph-f{font-size:.72rem}
+  .shot-ph .ph-h{font-size:.72rem;color:var(--ink-3);opacity:0;transition:opacity .2s}
+  figure.shot.missing .shot-ph:hover .ph-h,figure.shot.armed .shot-ph .ph-h{opacity:1}
+  .shot-tools{display:none;gap:.4rem;flex-wrap:wrap;align-items:center}
+  figure.shot.pasted .shot-tools{display:flex}
+  .shot-tools .note{font-family:var(--f-display);font-size:.72rem;color:var(--warn)}
+  .lb{position:fixed;inset:0;background:rgba(5,10,14,.86);display:flex;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:1rem}
+  .lb img{max-width:96vw;max-height:94vh;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .topbar{position:fixed;top:1rem;right:1rem;display:flex;gap:.45rem;z-index:30;align-items:center}
+  .themebtn{font-family:var(--f-display);font-size:.75rem;background:var(--surface);color:var(--ink-2);border:1px solid var(--rule);border-radius:6px;padding:.4rem .7rem;cursor:pointer}
+  .stackswitch{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .stackswitch button,.tabhead button{font-family:var(--f-display);font-size:.75rem;border:0;background:transparent;color:var(--ink-2);padding:.4rem .65rem;cursor:pointer}
+  .stackswitch button[aria-pressed="true"],.tabhead button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+  .codetabs{display:flex;flex-direction:column;gap:.45rem;max-width:none}
+  .tabhead{display:inline-flex;align-self:flex-start;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .tabhead button{font-size:.7rem;padding:.25rem .6rem}
+  .codetabs>.only-node,.codetabs>.only-dotnet{display:flex;flex-direction:column;gap:.6rem}
+  html[data-stack="node"] .only-dotnet,html[data-stack="dotnet"] .only-node{display:none!important}
+  .stacknote{font-family:var(--f-display);font-size:.78rem;color:var(--ink-3)}
+  nav.pn{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:1.1rem;font-family:var(--f-display);font-size:.88rem}
+  nav.pn a{text-decoration:none;display:flex;flex-direction:column;gap:.1rem;max-width:48%}
+  nav.pn a span{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  nav.pn a.nx{text-align:right;margin-left:auto}
+  .foot{color:var(--ink-3);font-size:.8rem;font-family:var(--f-display);border-top:1px solid var(--rule);padding-top:1rem;display:flex;flex-direction:column;gap:.35rem}
+  .foot .own{color:var(--ink-2)}
+  .kbd{font-family:var(--f-mono);font-size:.78em;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:.02em .35em;background:var(--surface)}
+  @media (max-width:640px){
+    .topbar{position:static;justify-content:flex-end;padding:.75rem 1rem 0}
+    .page{padding-top:1.2rem;padding-left:1rem;padding-right:1rem}
+    nav.pn a{max-width:100%}
+  }
+  @media (prefers-reduced-motion:reduce){.diagram .flow{animation:none}}
+  @media print{
+    .topbar,.copy,.stepper .ctl,.shot-tools,.tabhead{display:none!important}
+    .stepper.js ol.steps{display:block} .stepper.js [data-on].off{opacity:1} .stepper .narr{display:none}
+    pre,section,svg,figure,.quiz,.callout{break-inside:avoid}
+    .quiz .why{display:block}
+    figure.shot.missing .shot-ph{min-height:5rem}
+  }
+  .part{display:flex;align-items:baseline;gap:1rem;border-top:2px solid var(--ink);padding-top:.7rem;margin-top:.6rem;flex-wrap:wrap}
+  .part-n{font-family:var(--f-mono);font-size:.75rem;color:var(--accent);letter-spacing:.1em}
+  .part-t{font-family:var(--f-display);font-size:1.125rem;font-weight:600}
+  .part-d{font-family:var(--f-display);font-size:.82rem;color:var(--ink-3)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem}
+  a.card{text-decoration:none;color:inherit}
+  a.card:hover{border-color:var(--accent)}
+  .card .no{font-family:var(--f-mono);font-size:.75rem;color:var(--accent)}
+  .card .ct{font-family:var(--f-display);font-weight:600;font-size:1.03rem;line-height:1.25}
+  .card .cd{font-size:.93rem;color:var(--ink-2)}
+  .card .meta{margin-top:auto;display:flex;gap:.3rem;flex-wrap:wrap;padding-top:.35rem}
+  .lane{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font-family:var(--f-display);font-size:.82rem}
+  .lane span{border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:.25rem .7rem}
+  .lane i{font-style:normal;color:var(--ink-3)}
+  ol.route{display:flex;flex-wrap:wrap;gap:.35rem;list-style:none;padding:0;margin:.3rem 0 0;max-width:none}
+  ol.route li{font-family:var(--f-display);font-size:.78rem}
+  ol.route li a{display:inline-block;text-decoration:none;border:1px solid var(--rule);border-radius:4px;padding:.15rem .5rem;background:var(--surface);color:var(--ink)}
+  ol.route li a:hover{border-color:var(--accent)}
+  ol.route li a b{font-weight:600;margin-right:.3rem}
+  .sb{display:inline-block;width:.6rem;height:.6rem;border-radius:2px;margin-right:.35rem;vertical-align:0}
+  .sb-scratch{background:#0E7C86}.sb-web{background:#1457B8}.sb-mobile{background:#6A3FB5}.sb-aip{background:#A62B6B}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="stackswitch" id="stackSwitch" hidden role="group" aria-label="Code stack"><button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button></div><button class="themebtn" id="themeBtn" type="button">&#9680; Theme</button></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--ink-3)"/></marker>
+  <marker id="aha" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--accent)"/></marker>
+  <marker id="ahg" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--good)"/></marker>
+  <marker id="ahb" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--bad)"/></marker>
+</defs></svg>
+<div class="page">
+<header class="hd">
+  <a class="back" href="../index.html">&larr; Azure from Scratch</a>
+  <div class="eyebrow">Part XII · Hybrid networking · Course 12</div>
+  <h1>Routing, peering &amp; hybrid networks</h1>
+  <p class="standfirst">Course 3 gave you one VNet. Real estates have dozens, plus an office network at the far end of a VPN or an
+    ExpressRoute circuit. This course covers what decides where a packet goes: the address plan you can't undo, the routes Azure
+    merges for every network card, peering and the hub-and-spoke shape built on it, the two ways to reach on-premises, and the DNS
+    that has to answer correctly from all of them.</p>
+  <div class="tags"><span class="tag lv">Concept</span><span class="tag lv">Portal</span><span class="tag lv">CLI</span><span class="tag lv">Interactive</span><span class="tag">Routing</span><span class="tag">Peering</span><span class="tag">Hub and spoke</span><span class="tag">ExpressRoute</span><span class="tag">Private DNS</span></div>
+</header>
+
+<dl class="spec">
+  <div><dt>Duration</dt><dd>40 min</dd></div>
+  <div><dt>Audience</dt><dd>devs + ops</dd></div>
+  <div><dt>Prereq</dt><dd>Course 3 · Practice 8</dd></div>
+  <div><dt>You'll use</dt><dd>portal + az network</dd></div>
+  <div><dt>Outcome</dt><dd>a hub, a spoke, DNS that resolves</dd></div>
+</dl>
+
+<section>
+  <div class="tnum">AGENDA</div>
+  <h2>Forty minutes, blocked out</h2>
+  <table class="runsheet">
+    <tr><th>Time</th><th>Block</th><th>Goal</th></tr>
+    <tr><td>0–5</td><td>Address planning at scale</td><td>Allocate top-down, once; check a plan for overlaps.</td></tr>
+    <tr><td>5–9</td><td>Subnets Azure names for you</td><td>Special subnets, what attaches, what can't be resized.</td></tr>
+    <tr><td>9–16</td><td>How Azure picks a route (interactive)</td><td>System, BGP and user routes; why the firewall gets skipped.</td></tr>
+    <tr><td>16–19</td><td>NSGs at scale</td><td>Two layers, service tags, application security groups.</td></tr>
+    <tr><td>19–24</td><td>Peering and hub-and-spoke</td><td>Non-transitive by design; the four peering switches.</td></tr>
+    <tr><td>24–30</td><td>Virtual WAN, VPN and ExpressRoute</td><td>The managed hub, and the two roads to on-premises.</td></tr>
+    <tr><td>30–35</td><td>DNS from everywhere (interactive)</td><td>Private zones, custom DNS, DNS Private Resolver.</td></tr>
+    <tr><td>35–40</td><td>Build it, pitfalls, quiz</td><td>Portal + CLI, then check yourself.</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="tnum">0–5 MIN <span class="mode">INTERACTIVE</span></div>
+  <h2>Address planning: the one decision you can't undo</h2>
+  <p>Almost everything in Azure networking can be changed later. Overlapping address space can't: two VNets whose ranges overlap
+    can never be peered, and a VPN or ExpressRoute connection can't route between overlapping networks either. The bill arrives
+    years later, during a merger, a partner integration, or the day someone connects the office network, and the fix is
+    renumbering live systems. So allocate once, top-down, and write it down.</p>
+  <table class="data">
+    <tr><th>Level</th><th>Example</th><th>Gives you</th></tr>
+    <tr><td>Enterprise reserve</td><td><code>10.0.0.0/8</code></td><td>The corporate plan, owned by whoever owns the on-premises network.</td></tr>
+    <tr><td>Azure, all regions</td><td><code>10.0.0.0/12</code></td><td>About a million addresses (10.0.0.0 – 10.15.255.255), carved out of that plan.</td></tr>
+    <tr><td>Per region</td><td><code>10.0.0.0/16</code> East US, <code>10.1.0.0/16</code> West Europe</td><td>256 × /24 per region.</td></tr>
+    <tr><td>Hub in that region</td><td><code>10.0.0.0/20</code></td><td>16 × /24 for firewall, gateway, Bastion, DNS resolver.</td></tr>
+    <tr><td>One spoke per workload + environment</td><td><code>10.0.16.0/20</code>, <code>10.0.32.0/20</code> …</td><td>16 × /24 of subnets each.</td></tr>
+  </table>
+  <p>Leave gaps on purpose. A plan where every block is handed out consecutively has no room for the workload that needs a bigger
+    allocation next year, and renumbering a live spoke means recreating everything with a network card in it.</p>
+  <table class="data">
+    <tr><th>Range</th><th>Why it's special</th></tr>
+    <tr><td><code>168.63.129.16</code></td><td>Azure's platform address: DNS for every VNet, load balancer health probes, VM agent heartbeats. Never block it.</td></tr>
+    <tr><td><code>169.254.169.254</code></td><td>Instance Metadata Service. This is where a VM fetches its managed identity tokens.</td></tr>
+    <tr><td><code>224.0.0.0/4</code>, <code>255.255.255.255/32</code>, <code>127.0.0.0/8</code>, <code>169.254.0.0/16</code>, <code>168.63.129.16/32</code></td><td>Azure won't accept these in a VNet's address space. Multicast and broadcast aren't supported at all, so clustering software that relies on them won't work.</td></tr>
+    <tr><td><code>172.17.0.0/16</code></td><td>Docker's default bridge network. Containers on a host in that range can't reach those addresses. Avoid it.</td></tr>
+    <tr><td><code>192.168.0.0/16</code></td><td>Used by almost every home and branch router. Point-to-site VPN users at home collide with it.</td></tr>
+    <tr><td>First four + last address of every subnet</td><td>Reserved by Azure (network, gateway, two for DNS, broadcast). A /29 gives 3 usable addresses, not 8.</td></tr>
+  </table>
+  <p>Microsoft recommends the RFC 1918 private ranges and <code>100.64.0.0/10</code> (RFC 6598). Other ranges "might work but have
+    undesirable side effects". Paste your own plan below to check it: one VNet or on-premises range per line.</p>
+  <div class="widget" id="s12-plan">
+    <label for="s12-in">Name and CIDR, one per line (VNets and on-premises ranges that must never overlap)</label>
+    <textarea id="s12-in" rows="7" spellcheck="false" style="font-family:var(--f-mono);font-size:.85rem;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:.45rem .55rem;width:100%;box-sizing:border-box">vnet-hub-prd      10.0.0.0/20
+vnet-orders-prd   10.0.16.0/20
+vnet-orders-dev   10.0.32.0/20
+vnet-shared-prd   10.0.48.0/20
+on-premises       192.168.0.0/16
+vnet-legacy       10.0.40.0/22</textarea>
+    <div class="out" id="s12-out"></div>
+  </div>
+  <script>
+  (function(){
+    var el=document.getElementById('s12-in'),out=document.getElementById('s12-out');
+    function ip(s){var p=s.split('.');if(p.length!==4)return null;var n=0;for(var i=0;i<4;i++){if(!/^\d{1,3}$/.test(p[i])||+p[i]>255)return null;n=n*256+(+p[i])}return n}
+    function txt(n){return[(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join('.')}
+    function parse(c){var m=/^([\d.]+)\/(\d{1,2})$/.exec(c);if(!m)return null;var a=ip(m[1]),b=+m[2];if(a===null||b>32)return null;
+      var size=Math.pow(2,32-b),start=a-(a%size);return{a:a,bits:b,start:start,end:start+size-1,size:size,host:a!==start}}
+    function inR(n,r){return n>=r.start&&n<=r.end}
+    function over(x,y){return x.start<=y.end&&y.start<=x.end}
+    var docker=parse('172.17.0.0/16'),home=parse('192.168.0.0/16'),cgn=parse('100.64.0.0/10'),
+        priv=[parse('10.0.0.0/8'),parse('172.16.0.0/12'),home,cgn],
+        bad=[['168.63.129.16/32','Azure platform address'],['169.254.0.0/16','link-local'],['127.0.0.0/8','loopback'],['224.0.0.0/4','multicast']].map(function(b){return[parse(b[0]),b[1]]});
+    function run(){
+      var rows=[],lines=[],msgs=[];
+      el.value.split(/\n/).forEach(function(l){l=l.trim();if(!l)return;var t=l.split(/\s+/),c=t.pop(),n=t.join(' ')||c,r=parse(c);
+        if(!r){msgs.push('✗ "'+l+'": not a valid IPv4 CIDR such as 10.0.16.0/20');return}r.name=n;r.cidr=c;rows.push(r)});
+      rows.forEach(function(r){
+        lines.push(r.name+'  '+r.cidr+'  '+r.size.toLocaleString()+' addresses ('+txt(r.start)+' – '+txt(r.end)+')');
+        if(r.host)msgs.push('✗ '+r.name+': '+r.cidr+' has host bits set; the network address is '+txt(r.start)+'/'+r.bits);
+        bad.forEach(function(b){if(over(r,b[0]))msgs.push('✗ '+r.name+' includes '+b[1]+' space, which Azure won\'t accept in a VNet')});
+        if(over(r,docker))msgs.push('! '+r.name+' overlaps 172.17.0.0/16, Docker\'s default bridge network');
+        if(inR(r.start,home)&&inR(r.end,home))msgs.push('! '+r.name+' sits in 192.168.0.0/16: home routers and point-to-site VPN clients often use it');
+        if(!priv.some(function(p){return inR(r.start,p)&&inR(r.end,p)}))msgs.push('! '+r.name+' is outside RFC 1918 / 100.64.0.0/10');
+      });
+      for(var i=0;i<rows.length;i++)for(var j=i+1;j<rows.length;j++)if(over(rows[i],rows[j]))
+        msgs.push('✗ '+rows[i].name+' and '+rows[j].name+' overlap: they can never be peered or routed to each other');
+      if(rows.length&&!msgs.some(function(m){return m[0]==='✗'}))msgs.push('✓ No overlaps. Every range here can be peered or routed to every other.');
+      out.textContent=lines.concat(msgs.length?['']:[],msgs).join('\n');
+    }
+    el.addEventListener('input',run);run();
+  })();
+  </script>
+  <h3>What eats addresses fastest</h3>
+  <table class="data">
+    <tr><th>Consumer</th><th>Addresses</th><th>Plan for</th></tr>
+    <tr><td>App Service VNet integration</td><td>One per plan instance, double while scaling or upgrading</td><td>A /26 per integration subnet (Practice Course 8).</td></tr>
+    <tr><td>Private endpoints</td><td>At least one each</td><td>A dedicated, generous subnet per spoke; estates grow more endpoints than expected.</td></tr>
+    <tr><td>Application Gateway v2</td><td>One per instance, autoscaling</td><td>A dedicated subnet; Microsoft recommends a /24.</td></tr>
+    <tr><td>AKS with Azure CNI (pods in the node subnet)</td><td>One per node <em>plus</em> max-pods per node, reserved up front</td><td>nodes × (max pods + 1), plus surge nodes during upgrades.</td></tr>
+    <tr><td>AKS with Azure CNI Overlay</td><td>One per node; pods use a separate overlay range</td><td>The usual choice for new clusters: VNet-native nodes without the address burn.</td></tr>
+  </table>
+  <div class="callout warn"><span class="lbl">Do the AKS arithmetic</span> With Azure CNI and the default 30 pods per node, a 50-node
+    cluster reserves 50 × 31 = 1,550 addresses before any upgrade surge. That needs a <b>/21</b> (2,043 usable), not a /22 (1,019).
+    The subnet can't be resized once the cluster is in it, so a wrong guess means rebuilding the cluster. Kubenet, the old
+    low-address option, retires on 31 March 2028; new clusters should use Azure CNI Overlay.</div>
+</section>
+
+<section>
+  <div class="tnum">5–9 MIN <span class="mode">CONCEPT</span></div>
+  <h2>Subnets: the names Azure dictates, and what attaches</h2>
+  <p>A VNet is an address space in one region and one subscription. The <b>subnet</b>, not the VNet, is where policy attaches. Some
+    services demand a dedicated subnet with an exact name, and the deployment fails, sometimes with an unhelpful message, if the name
+    or size is wrong.</p>
+  <table class="data">
+    <tr><th>Exact name</th><th>Used by</th><th>Minimum</th><th>Special rules</th></tr>
+    <tr><td><code>GatewaySubnet</code></td><td>VPN and ExpressRoute gateways</td><td>/27 (/29 only for the Basic VPN SKU)</td><td>No NSG. A route table is allowed, but never with 0.0.0.0/0, and gateway route propagation must stay on. Go bigger for VPN + ExpressRoute coexistence.</td></tr>
+    <tr><td><code>AzureFirewallSubnet</code></td><td>Azure Firewall</td><td>/26</td><td>Subnet-level NSGs are disabled by the service; the firewall protects itself.</td></tr>
+    <tr><td><code>AzureFirewallManagementSubnet</code></td><td>Firewall management NIC (needed for forced tunnelling)</td><td>/26</td><td>Has its own public IP, used only by the platform (Course 13).</td></tr>
+    <tr><td><code>AzureBastionSubnet</code></td><td>Azure Bastion</td><td>/26</td><td>An NSG is allowed but must carry Bastion's required rules.</td></tr>
+    <tr><td><code>RouteServerSubnet</code></td><td>Azure Route Server</td><td>/26</td><td>Dedicated to the Route Server.</td></tr>
+  </table>
+  <h3>What attaches to a subnet</h3>
+  <table class="data">
+    <tr><th>Attachment</th><th>What it does</th><th>Watch out for</th></tr>
+    <tr><td>Network security group</td><td>Stateful allow/deny on source, destination, port, protocol.</td><td>The default rules allow everything inside the VNet and peered VNets. Subnets don't isolate each other until you write rules.</td></tr>
+    <tr><td>Route table</td><td>User-defined routes that override system routes. This is how egress is forced through a firewall.</td><td>One route table per subnet; it must be in the same region and subscription.</td></tr>
+    <tr><td>NAT gateway</td><td>Explicit, scalable outbound internet with fixed public IPs (Course 13).</td><td>One NAT gateway per subnet.</td></tr>
+    <tr><td>Delegation</td><td>Hands the subnet to one service: App Service integration, Container Apps, SQL Managed Instance, PostgreSQL flexible server, DNS Private Resolver…</td><td>A delegated subnet hosts nothing else. Budget one per delegated service per spoke.</td></tr>
+    <tr><td>Service endpoints</td><td>Route traffic to a PaaS service's public IPs over the backbone, with the subnet as identity.</td><td>Enabling them switches routes on every NIC; open TCP connections can drop.</td></tr>
+    <tr><td>Private endpoint network policy</td><td>Whether NSGs and route tables apply to private endpoints in the subnet.</td><td>Off by default (Course 13 shows why it matters).</td></tr>
+    <tr><td>Default outbound access</td><td>Whether VMs get an implicit, Microsoft-owned outbound IP.</td><td>New VNets are private by default now (see below).</td></tr>
+  </table>
+  <div class="callout warn"><span class="lbl">Resizing is for empty subnets</span> Microsoft Learn is explicit: you can change a subnet's
+    range only if no resources are deployed in it; otherwise move or delete them first. The <b>VNet's</b> address space is more
+    flexible: you can add or change ranges even while it's peered, then <b>Sync</b> each peering so the other side learns the new
+    range. So when a subnet is too small, the practical fix is usually a new, bigger subnet next to it.</div>
+  <div class="callout"><span class="lbl">New VNets are private by default</span> For API versions released after 31 March 2026, and in
+    the portal already, new subnets are created with default outbound access <b>off</b>. VMs in them can't reach the internet, or
+    even Windows activation, until you add an explicit path: a NAT gateway, a firewall route, a load balancer outbound rule or a public
+    IP. Existing VNets aren't changed. Older templates that pin an older API version still get the old behaviour.</div>
+</section>
+
+<section>
+  <div class="tnum">9–16 MIN <span class="mode">INTERACTIVE</span></div>
+  <h2>How Azure picks a route</h2>
+  <p>There are no routers to log into. Every network card has an <b>effective route table</b>, merged from three sources, and the
+    Azure host looks it up for every packet that leaves the VM.</p>
+  <table class="data">
+    <tr><th>Source</th><th>Where it comes from</th><th>Examples</th></tr>
+    <tr><td><b>System (Default)</b></td><td>Azure, always present</td><td>The VNet's ranges → Virtual network; peered VNets → VNet peering; 0.0.0.0/0 → Internet; unused RFC 1918 ranges → None.</td></tr>
+    <tr><td><b>BGP</b></td><td>A VPN or ExpressRoute gateway, in this VNet or the hub's (via "use remote gateway")</td><td>On-premises prefixes, e.g. 192.168.0.0/16 → Virtual network gateway.</td></tr>
+    <tr><td><b>User (UDR)</b></td><td>A route table on the subnet</td><td>0.0.0.0/0 → Virtual appliance 10.0.0.4 (the hub firewall).</td></tr>
+  </table>
+  <p>The rule: <b>longest prefix match first</b>. Only when two routes have exactly the same prefix does the source decide: user route,
+    then BGP, then system. One exception: system routes for the VNet itself, peerings and service endpoints win even against a
+    <em>more specific</em> BGP route. Click <b>Next</b> to see why "0.0.0.0/0 to the firewall" doesn't mean everything is inspected.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 344" role="img" aria-label="A packet from a spoke VM to on-premises and the routes that compete for it">
+      <rect class="zone" x="10" y="24" width="180" height="150"/>
+      <text class="zt" x="20" y="40">SPOKE · 10.0.16.0/20</text>
+      <g class="d-accent"><rect x="24" y="56" width="152" height="74"/></g>
+      <text class="t" x="100" y="80" text-anchor="middle">vm-app-01</text>
+      <text class="s" x="100" y="97" text-anchor="middle">10.0.16.4</text>
+      <text class="s" x="100" y="114" text-anchor="middle">to 192.168.10.5</text>
+      <text class="lbl" x="100" y="158" text-anchor="middle">route table rt-orders-prd</text>
+
+      <g class="d-plain"><rect x="210" y="24" width="290" height="176"/></g>
+      <text class="t" x="355" y="46" text-anchor="middle">Effective routes · vm-app-01 NIC</text>
+      <text class="lbl" x="222" y="66">SOURCE</text><text class="lbl" x="272" y="66">PREFIX</text><text class="lbl" x="374" y="66">NEXT HOP</text>
+      <g class="d-surf alt" data-on="2"><rect x="216" y="73" width="278" height="21"/></g>
+      <g class="d-surf alt" data-on="2"><rect x="216" y="95" width="278" height="21"/></g>
+      <g class="d-surf alt" data-on="2"><rect x="216" y="117" width="278" height="21"/></g>
+      <g class="d-warn alt" data-on="3"><rect x="216" y="95" width="278" height="21"/></g>
+      <g class="d-good alt" data-on="5 6 7"><rect x="216" y="139" width="278" height="21"/></g>
+      <text class="mono" x="222" y="88">User</text><text class="mono" x="272" y="88">0.0.0.0/0</text><text class="mono" x="374" y="88">10.0.0.4 (firewall)</text>
+      <text class="mono" x="222" y="110">BGP</text><text class="mono" x="272" y="110">192.168.0.0/16</text>
+      <text class="mono alt" x="374" y="110" data-on="1 2 3">gateway</text>
+      <text class="mono alt" x="374" y="110" data-on="4 5 6 7">gateway (Invalid)</text>
+      <text class="mono" x="222" y="132">Default</text><text class="mono" x="272" y="132">0.0.0.0/0</text><text class="mono" x="374" y="132">Internet (Invalid)</text>
+      <g data-on="4 5 6 7"><text class="mono" x="222" y="154">User</text><text class="mono" x="272" y="154">192.168.0.0/16</text><text class="mono" x="374" y="154">10.0.0.4 (firewall)</text></g>
+      <text class="lbl alt" x="355" y="184" text-anchor="middle" data-on="4">or: Propagate gateway routes = No</text>
+
+      <rect class="zone acc" x="520" y="24" width="190" height="210"/>
+      <text class="zt" x="530" y="40">HUB · 10.0.0.0/20</text>
+      <g data-on="5 6 7"><g class="d-surf"><rect x="534" y="52" width="162" height="56"/></g>
+        <text class="t" x="615" y="76" text-anchor="middle">Azure Firewall</text><text class="s" x="615" y="93" text-anchor="middle">10.0.0.4</text></g>
+      <g data-on="3 5 6 7"><g class="d-surf"><rect x="534" y="160" width="162" height="56"/></g>
+        <text class="t" x="615" y="184" text-anchor="middle">VPN / ER gateway</text><text class="s" x="615" y="201" text-anchor="middle">GatewaySubnet</text></g>
+      <g class="d-plain"><rect x="534" y="270" width="162" height="56"/></g>
+      <text class="t" x="615" y="294" text-anchor="middle">On-premises</text><text class="s" x="615" y="311" text-anchor="middle">192.168.0.0/16</text>
+
+      <g data-on="6 7"><g class="d-warn"><rect x="210" y="226" width="290" height="56"/></g>
+        <text class="t" x="355" y="250" text-anchor="middle">Route table on GatewaySubnet</text>
+        <text class="mono" x="355" y="268" text-anchor="middle">10.0.16.0/20 → 10.0.0.4</text></g>
+
+      <path class="arrow acc" d="M176 93 H208" marker-end="url(#aha)" data-on="1 2"/>
+      <path class="arrow bad flow alt" d="M500 106 C 518 106, 514 182, 532 182" marker-end="url(#ahb)" data-on="3"/>
+      <path class="arrow bad flow alt" d="M600 216 V268" marker-end="url(#ahb)" data-on="3"/>
+      <path class="arrow good flow alt" d="M500 150 C 518 150, 514 84, 532 84" marker-end="url(#ahg)" data-on="5"/>
+      <path class="arrow good flow alt" d="M615 108 V158" marker-end="url(#ahg)" data-on="5"/>
+      <path class="arrow good flow alt" d="M600 216 V268" marker-end="url(#ahg)" data-on="5"/>
+      <path class="arrow acc alt" d="M640 270 V218" marker-end="url(#aha)" data-on="6"/>
+      <path class="arrow acc alt" d="M640 160 V110" marker-end="url(#aha)" data-on="6"/>
+      <path class="arrow" style="stroke-dasharray:4 4" d="M500 254 C 518 254, 516 206, 532 206" marker-end="url(#ah)" data-on="6 7"/>
+      <text class="mono" x="10" y="338" data-on="7">az network nic show-effective-route-table -n nic-vm-app-01 -g rg-orders-prd</text>
+    </svg>
+    <ol class="steps">
+      <li><b>A packet leaves the VM.</b> <code>vm-app-01</code> in the spoke opens a connection to a file server on-premises,
+        <code>192.168.10.5</code>. There's no router hop: the Azure host checks the NIC's effective routes and sends the packet straight to
+        the chosen next hop.</li>
+      <li><b>Three routes match.</b> The spoke's route table sends <code>0.0.0.0/0</code> to the hub firewall. The hub's gateway learned
+        <code>192.168.0.0/16</code> over BGP and, because the peering uses the remote gateway, that route lands in the spoke too. The
+        system route <code>0.0.0.0/0 → Internet</code> is already marked Invalid: a user route with the same prefix replaced it.</li>
+      <li><b>Longest prefix wins, so the firewall is skipped.</b> <code>/16</code> is more specific than <code>/0</code>, so the BGP route
+        wins and the packet goes straight to the gateway. Nothing errors, nothing is logged by the firewall, and everyone believes
+        on-premises traffic is inspected. The same thing happens to traffic for the hub's own range, which arrives as a peering route.</li>
+      <li><b>Fix it in the spoke's route table.</b> Either add <code>192.168.0.0/16 → 10.0.0.4</code> (same prefix, so the user route beats
+        BGP and the BGP route turns Invalid), or set <b>Propagate gateway routes</b> to No so BGP routes never reach the spoke. The second is
+        sturdier: if on-premises later advertises a more specific <code>192.168.10.0/24</code>, it would beat your /16 user route.</li>
+      <li><b>Now the firewall sees it.</b> The user route wins and the next hop is the firewall's private IP, <code>10.0.0.4</code>. The
+        firewall applies its rules (Course 13) and forwards the packet to the gateway using the hub's own routes. For a VM-based appliance
+        instead of Azure Firewall, its NIC also needs <b>IP forwarding</b> enabled, or Azure drops the packets.</li>
+      <li><b>The reply needs a route too.</b> The answer enters the hub through the gateway. Without help, the hub's peering route for
+        <code>10.0.16.0/20</code> sends it straight to the VM, around the firewall. The firewall saw only half the conversation, so it drops
+        the next packet: asymmetric routing. A route table on <code>GatewaySubnet</code> with <code>10.0.16.0/20 → 10.0.0.4</code> brings
+        the reply back through the firewall. Never put <code>0.0.0.0/0</code> on that subnet.</li>
+      <li><b>Prove it, don't argue it.</b> The effective routes list shows every route with its source and state (Active or Invalid). Network
+        Watcher's <b>Next hop</b> answers the question for one destination. A next hop of <b>None</b> means the packet is dropped
+        silently, for example spoke-to-spoke traffic with no route at all hits the default <code>10.0.0.0/8 → None</code>.</li>
+    </ol>
+  </div>
+  <table class="data">
+    <tr><th>Next hop type</th><th>CLI name</th><th>Meaning</th></tr>
+    <tr><td>Virtual network</td><td><code>VnetLocal</code></td><td>Inside this VNet's address space.</td></tr>
+    <tr><td>Virtual network peering</td><td>(system only)</td><td>A peered VNet. You can't create this type yourself.</td></tr>
+    <tr><td>Virtual network gateway</td><td><code>VirtualNetworkGateway</code></td><td>The VPN / ExpressRoute gateway. As a <em>user</em> route it works only with a VPN gateway.</td></tr>
+    <tr><td>Virtual appliance</td><td><code>VirtualAppliance</code></td><td>A firewall or NVA's private IP (or an internal load balancer in front of NVAs).</td></tr>
+    <tr><td>Internet</td><td><code>Internet</code></td><td>Out to the internet; traffic to Azure services' public IPs stays on the backbone.</td></tr>
+    <tr><td>None</td><td><code>None</code></td><td>Dropped, silently. Also shown when an appliance or gateway isn't running.</td></tr>
+  </table>
+  <div class="callout bad"><span class="lbl">The incident this prevents</span> Teams add <code>0.0.0.0/0 → firewall</code> and assume
+    everything is inspected. It isn't: the local VNet, peered VNets and BGP-learned on-premises prefixes are all more specific, so
+    that traffic bypasses the firewall. Inspecting east-west and hybrid traffic needs explicit routes for those prefixes, on both the
+    way out and the way back.</div>
+</section>
+
+<section>
+  <div class="tnum">16–19 MIN <span class="mode">CONCEPT</span></div>
+  <h2>NSGs at scale: two layers, tags and groups</h2>
+  <p>Course 3 covered how one NSG evaluates its rules. At scale, three more things matter.</p>
+  <ul>
+    <li><b>Two layers, both must allow.</b> An NSG can sit on the subnet and on the NIC. A packet has to be allowed by both; a deny in
+      either drops it. Two places to look during an incident is one too many, so most estates use subnet NSGs only.
+      <code>az network nic list-effective-nsg</code> shows the merged rules actually in force, defaults included.</li>
+    <li><b><code>VirtualNetwork</code> is wider than the VNet.</b> The tag covers the VNet's ranges, peered VNets, on-premises ranges
+      learned over VPN or ExpressRoute, the address prefixes used in your user-defined routes, and it "might also contain default
+      routes". So the default <code>AllowVnetInBound</code> rule, or any rule you write with this tag, often allows the corporate
+      network too.</li>
+    <li><b>Service tags beat hard-coded IPs.</b> Microsoft maintains the ranges (<code>Storage</code>, <code>Sql</code>,
+      <code>AzureKeyVault</code>, <code>AzureMonitor</code>…). Many can be regional: <code>Storage.EastUS</code> is far narrower than
+      <code>Storage</code>, which is every storage account in every region, including other people's. If the intent is "reach our
+      storage account", a private endpoint is the honest version.</li>
+  </ul>
+  <p><b>Application security groups</b> let rules name a group of NICs instead of IP ranges, so rules survive rebuilds, autoscaling and
+    re-addressing. A NIC can be in several ASGs; when a rule uses ASGs as source and destination, all those NICs must be in the same VNet.</p>
+<pre><span class="c"># instead of "allow 10.0.16.32/27 -> 10.0.18.0/26 on 1433"</span>
+az network asg create -g <span class="p">rg-orders-prd</span> -n asg-web
+az network asg create -g <span class="p">rg-orders-prd</span> -n asg-db
+az network nsg rule create -g <span class="p">rg-orders-prd</span> --nsg-name nsg-snet-app -n allow-web-to-db \
+  --priority 200 --direction Inbound --access Allow --protocol Tcp \
+  --source-asgs asg-web --destination-asgs asg-db --destination-port-ranges 1433
+
+<span class="c"># the current ranges behind a regional tag</span>
+az network list-service-tags --location eastus \
+  --query "values[?name=='Storage.EastUS'].properties.addressPrefixes" -o json</pre>
+</section>
+
+<section>
+  <div class="tnum">19–24 MIN <span class="mode">CONCEPT</span></div>
+  <h2>Peering, and what it will not do</h2>
+  <p>Peering joins two VNets so their resources talk over private addresses on Microsoft's backbone. It works across regions
+    (global peering), subscriptions and even tenants, and within a region it adds no latency compared with a single VNet. Its
+    defining property is that it is <b>not transitive</b>: if the hub is peered with spoke A and with spoke B, A and B still can't
+    reach each other through the hub. That is what makes hub-and-spoke enforceable.</p>
+  <svg class="diagram" viewBox="0 0 720 284" role="img" aria-label="Hub and spoke: spokes peer only with the hub; the hub holds the firewall, gateway, DNS resolver and Bastion">
+    <rect class="zone acc" x="250" y="18" width="220" height="204"/>
+    <text class="zt" x="260" y="34">HUB · 10.0.0.0/20</text>
+    <g class="d-accent"><rect x="262" y="44" width="196" height="34"/></g><text class="t" x="360" y="66" text-anchor="middle">Azure Firewall</text>
+    <g class="d-surf"><rect x="262" y="86" width="196" height="34"/></g><text class="t" x="360" y="108" text-anchor="middle">VPN / ER gateway</text>
+    <g class="d-surf"><rect x="262" y="128" width="196" height="34"/></g><text class="t" x="360" y="150" text-anchor="middle">DNS Private Resolver</text>
+    <g class="d-surf"><rect x="262" y="170" width="196" height="34"/></g><text class="t" x="360" y="192" text-anchor="middle">Bastion</text>
+    <g class="d-plain"><rect x="20" y="30" width="180" height="70"/></g><text class="t" x="110" y="58" text-anchor="middle">vnet-orders-prd</text><text class="s" x="110" y="76" text-anchor="middle">10.0.16.0/20</text>
+    <g class="d-plain"><rect x="20" y="150" width="180" height="70"/></g><text class="t" x="110" y="178" text-anchor="middle">vnet-orders-dev</text><text class="s" x="110" y="196" text-anchor="middle">10.0.32.0/20</text>
+    <g class="d-plain"><rect x="520" y="30" width="180" height="70"/></g><text class="t" x="610" y="58" text-anchor="middle">vnet-shared-prd</text><text class="s" x="610" y="76" text-anchor="middle">10.0.48.0/20</text>
+    <g class="d-surf"><rect x="520" y="150" width="180" height="70"/></g><text class="t" x="610" y="178" text-anchor="middle">On-premises</text><text class="s" x="610" y="196" text-anchor="middle">192.168.0.0/16</text>
+    <path class="arrow" d="M200 65 H248"/><text class="lbl" x="224" y="58" text-anchor="middle">peer</text>
+    <path class="arrow" d="M200 185 H248"/><text class="lbl" x="224" y="178" text-anchor="middle">peer</text>
+    <path class="arrow" d="M472 65 H518"/><text class="lbl" x="495" y="58" text-anchor="middle">peer</text>
+    <path class="arrow" d="M472 185 H518"/><text class="lbl" x="495" y="178" text-anchor="middle">ER/VPN</text>
+    <path class="arrow bad" style="stroke-dasharray:4 4" d="M110 102 V148"/>
+    <path class="x" d="M104 119 L116 131 M116 119 L104 131"/>
+    <text class="lbl" x="124" y="129">no transit</text>
+    <text class="mono" x="10" y="250">Spokes peer only with the hub. Spoke-to-spoke and spoke-to-on-premises traffic is sent to the</text>
+    <text class="mono" x="10" y="266">hub firewall by route tables, so it can be inspected. Private DNS zones are linked to every VNet.</text>
+  </svg>
+  <h3>The four peering switches</h3>
+  <p>Each side of a peering is its own object with its own settings, and the portal shows both sides on one page
+    (<span class="path"><b>Virtual networks</b><b>vnet-hub-prd</b><b>Settings</b><b>Peerings</b><b>+ Add</b></span>).</p>
+  <table class="data">
+    <tr><th>Portal wording (local side)</th><th>CLI flag</th><th>Default</th><th>Set it where</th></tr>
+    <tr><td>Allow 'vnet-hub-prd' to access the peered virtual network</td><td><code>--allow-vnet-access</code></td><td>on</td><td>Both sides. Turning it off blocks traffic without deleting the peering.</td></tr>
+    <tr><td>Allow 'vnet-hub-prd' to receive forwarded traffic from the peered virtual network</td><td><code>--allow-forwarded-traffic</code></td><td>off</td><td>Any side that receives packets an appliance forwarded (source not in the peered VNet). Spokes need it for spoke-to-spoke via the hub firewall.</td></tr>
+    <tr><td>Allow gateway or route server in 'vnet-hub-prd' to forward traffic to the peered virtual network</td><td><code>--allow-gateway-transit</code></td><td>off</td><td>The hub side (the VNet that owns the gateway).</td></tr>
+    <tr><td>Enable 'vnet-orders-prd' to use the peered virtual networks' remote gateway or route server</td><td><code>--use-remote-gateways</code></td><td>off</td><td>The spoke side. Only one peering per VNet can use it, and not if the spoke has its own gateway.</td></tr>
+  </table>
+  <ul>
+    <li><b>Gateway transit is two settings that must agree.</b> Hub allows, spoke uses. Set only one and on-premises is silently
+      unreachable from the spoke.</li>
+    <li><b>Spoke to spoke goes through the firewall.</b> Each spoke's route table sends the other spokes' ranges (or the whole Azure
+      block, <code>10.0.0.0/12</code>) to the firewall, the firewall allows it, and the spoke peerings accept forwarded traffic. With no
+      route at all, spoke-to-spoke traffic hits the default <code>10.0.0.0/8 → None</code> and vanishes.</li>
+    <li><b>Peering is billed per GB in both directions</b>, more across regions. Traffic between two spokes through the hub pays both
+      hops plus firewall processing, so components that talk constantly belong in the same VNet.</li>
+    <li><b>Names don't cross peerings by default.</b> Azure-provided hostname resolution stops at the VNet. Use private DNS zones linked to
+      each VNet (below).</li>
+    <li><b>At scale, let a tool own the peerings.</b> Azure Virtual Network Manager can create and maintain hub-and-spoke peerings for a
+      group of VNets from one connectivity configuration.</li>
+  </ul>
+  <div class="callout bad"><span class="lbl">The shortcut that undoes the design</span> Peering two spokes directly "for latency"
+    creates a path around every inspection rule in the hub, usually without telling anyone. Non-transitivity is the feature: it is
+    what turns "please route through the firewall" into something the network enforces.</div>
+</section>
+
+<section>
+  <div class="tnum">24–26 MIN <span class="mode">CONCEPT</span></div>
+  <h2>Virtual WAN: the managed hub</h2>
+  <p>Virtual WAN is hub-and-spoke where Microsoft runs the hub. Each virtual hub is a Microsoft-managed VNet with a router; VNets,
+    branches (site-to-site VPN, SD-WAN), remote users (point-to-site) and ExpressRoute circuits connect to it, and hubs in a
+    Standard Virtual WAN are meshed with each other. Basic Virtual WAN supports only site-to-site VPN; Standard adds ExpressRoute,
+    user VPN, VNet-to-VNet transit through the hub, Azure Firewall and NVAs in the hub. You can upgrade Basic to Standard, not back.</p>
+  <table class="data">
+    <tr><th>Take Virtual WAN when</th><th>Stay with your own hub VNet when</th></tr>
+    <tr><td>Many regions, or more than roughly 20 spokes</td><td>One or two regions with a handful of spokes</td></tr>
+    <tr><td>Many branch offices, especially with SD-WAN devices</td><td>You need an appliance topology Virtual WAN doesn't support</td></tr>
+    <tr><td>You want any-to-any transit without maintaining route tables</td><td>You want full control of every route</td></tr>
+    <tr><td>Global transit between regions matters</td><td>Cost predictability matters: hubs carry their own charges</td></tr>
+  </table>
+  <div class="callout warn"><span class="lbl">The default is connectivity</span> The real advantage is transitive routing: spokes reach
+    each other and the branches without user routes. That is also the risk. In a Standard Virtual WAN everything can talk to
+    everything, so isolation is something you configure: custom route tables, or routing intent that sends private and internet
+    traffic through the firewall in a secured hub.</div>
+</section>
+
+<section>
+  <div class="tnum">26–30 MIN <span class="mode">CONCEPT</span></div>
+  <h2>VPN and ExpressRoute: the two roads to on-premises</h2>
+  <table class="data">
+    <tr><th></th><th>Site-to-site VPN</th><th>ExpressRoute</th></tr>
+    <tr><td><b>Path</b></td><td>IPsec tunnel over the public internet</td><td>Private circuit through a connectivity provider; not encrypted by default</td></tr>
+    <tr><td><b>Bandwidth</b></td><td>Up to 10 Gbps aggregate on the largest gateway SKU; a single tunnel is much lower</td><td>50 Mbps – 10 Gbps through a provider; ExpressRoute Direct ports go to 100 or 400 Gbps</td></tr>
+    <tr><td><b>Latency</b></td><td>Varies with the internet</td><td>Consistent, usually the real reason to buy it</td></tr>
+    <tr><td><b>Lead time</b></td><td>Hours</td><td>Weeks to months</td></tr>
+    <tr><td><b>Gateway</b></td><td>Zone-redundant <code>VpnGw1AZ</code>–<code>VpnGw5AZ</code>; the non-AZ SKUs are being migrated; Basic is for dev/test only</td><td>An ExpressRoute gateway whose SKU caps throughput independently of the circuit</td></tr>
+    <tr><td><b>Redundancy</b></td><td>Active-active gateway, two tunnels</td><td>Every circuit has two connections; use both, and a second circuit at another peering location for site resilience</td></tr>
+  </table>
+  <h3>The two ExpressRoute peerings people confuse</h3>
+  <svg class="diagram" viewBox="0 0 720 206" role="img" aria-label="ExpressRoute private peering reaches your VNets; Microsoft peering reaches Microsoft public endpoints">
+    <g class="d-plain"><rect x="10" y="60" width="150" height="74"/></g>
+    <text class="t" x="85" y="84" text-anchor="middle">On-premises</text><text class="s" x="85" y="101" text-anchor="middle">192.168.0.0/16</text><text class="s" x="85" y="118" text-anchor="middle">BGP to Microsoft</text>
+    <rect class="zone" x="186" y="14" width="244" height="170"/>
+    <text class="zt" x="196" y="30">EXPRESSROUTE CIRCUIT</text>
+    <g class="d-good"><rect x="202" y="40" width="212" height="58"/></g>
+    <text class="t" x="308" y="64" text-anchor="middle">Private peering</text><text class="s" x="308" y="81" text-anchor="middle">your private ranges ↔ VNets</text>
+    <g class="d-surf"><rect x="202" y="112" width="212" height="58"/></g>
+    <text class="t" x="308" y="136" text-anchor="middle">Microsoft peering</text><text class="s" x="308" y="153" text-anchor="middle">public prefixes, route filter</text>
+    <g class="d-good"><rect x="460" y="40" width="250" height="58"/></g>
+    <text class="t" x="585" y="64" text-anchor="middle">Your VNets</text><text class="s" x="585" y="81" text-anchor="middle">VMs, private endpoints, ILBs</text>
+    <g class="d-plain"><rect x="460" y="112" width="250" height="58"/></g>
+    <text class="t" x="585" y="136" text-anchor="middle">Microsoft public endpoints</text><text class="s" x="585" y="153" text-anchor="middle">Microsoft 365, PaaS public IPs</text>
+    <path class="arrow good" d="M160 82 C 180 82, 182 69, 200 69" marker-end="url(#ahg)"/>
+    <path class="arrow" d="M160 112 C 180 112, 182 141, 200 141" marker-end="url(#ah)"/>
+    <path class="arrow good" d="M414 69 H458" marker-end="url(#ahg)"/>
+    <path class="arrow" d="M414 141 H458" marker-end="url(#ah)"/>
+    <text class="mono" x="10" y="200">A private endpoint is a private IP inside your VNet, so it is reached over private peering.</text>
+  </svg>
+  <ul>
+    <li><b>Private endpoints ride private peering.</b> Teams enable Microsoft peering expecting it to reach a locked-down storage account,
+      and it doesn't: Microsoft peering only reaches public Microsoft endpoints, the very path a private endpoint exists to avoid.
+      Microsoft peering also needs public IP addresses you own, and advertises nothing until you attach a route filter.</li>
+    <li><b>Global Reach</b> connects two of your on-premises sites through Microsoft's backbone, using their ExpressRoute circuits.
+      <b>FastPath</b> sends data-plane traffic around the gateway to remove it as a bottleneck on big circuits (it needs a supported
+      gateway SKU, and some services, such as DNS Private Resolver, don't support it).</li>
+    <li><b>VPN as ExpressRoute's backup.</b> Both gateways can live in one <code>GatewaySubnet</code> (size it bigger for this). When the
+      same prefix arrives over both, Azure prefers ExpressRoute; advertise more specific prefixes over the VPN only if you want the
+      VPN preferred. Configure the on-premises routers to prefer ExpressRoute too, or the return path goes asymmetric.</li>
+    <li><b>Point-to-site VPN users</b> sit on home networks, often <code>192.168.x.x</code>. Keep that range out of your Azure plan, and
+      remember they need to download the VPN client profile again after you add peerings so they learn the new routes.</li>
+  </ul>
+  <div class="callout warn"><span class="lbl">One circuit is one failure away</span> A single circuit, or two circuits through the same
+    provider and building, is a single point of failure. And budget for the gateway: a 10 Gbps circuit behind an undersized
+    ExpressRoute gateway delivers a fraction of what you pay for.</div>
+</section>
+
+<section>
+  <div class="tnum">30–35 MIN <span class="mode">INTERACTIVE</span></div>
+  <h2>DNS from everywhere</h2>
+  <p>Every VNet's default resolver is <code>168.63.129.16</code>. It answers public names, the hostnames of VMs in the <em>same</em>
+    VNet, and every <b>private DNS zone linked to that VNet</b>. Course 3 showed one VNet; at scale, these rules keep it sane:</p>
+  <ul>
+    <li><b>A zone does nothing until it's linked.</b> A link with <b>autoregistration</b> makes VMs register their own records; a VNet can
+      have only one registration zone but many resolution zones.</li>
+    <li><b>One <code>privatelink.*</code> zone per name, in the hub</b> (or connectivity) subscription, linked to every VNet that has
+      clients. Per-spoke copies drift and give answers that differ by which VM you test from. A <code>DeployIfNotExists</code> policy can
+      add each new private endpoint's DNS zone group automatically.</li>
+    <li><b>Fallback to internet.</b> Linking <code>privatelink.blob.core.windows.net</code> makes your VNet authoritative for that name, so a
+      partner's storage account with its own private endpoint (not in your zone) returns NXDOMAIN. Ticking <b>Enable fallback to
+      internet</b> on the link (resolution policy <code>NxDomainRedirect</code>) retries such names publicly. It exists only for Private
+      Link zones.</li>
+    <li><b>Custom DNS servers replace Azure DNS for the whole VNet.</b> Set them and you own forwarding to <code>168.63.129.16</code> for
+      Azure names; forget, and private endpoint resolution breaks across the VNet at once. VMs pick up the change on restart or DHCP
+      renewal. <code>168.63.129.16</code> only answers from inside Azure, which is why on-premises needs something in a VNet to ask.</li>
+  </ul>
+  <p>That something is <b>Azure DNS Private Resolver</b>, a managed service that replaces forwarder VMs. Its <b>inbound endpoint</b> is
+    a private IP in the hub that on-premises DNS can forward to. Its <b>outbound endpoint</b> plus a <b>forwarding ruleset</b> send
+    queries for on-premises names (say <code>corp.example.com</code>) from Azure to your DNS servers. Each endpoint needs its own subnet,
+    /28 to /24, delegated to <code>Microsoft.Network/dnsResolvers</code>, and the resolver lives in the same region as its VNet. Click
+    <b>Next</b> to follow a lookup from the office.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 330" role="img" aria-label="A DNS query from on-premises for a private endpoint name, through DNS Private Resolver">
+      <rect class="zone" x="4" y="4" width="172" height="210"/>
+      <text class="zt" x="12" y="18">ON-PREMISES</text>
+      <g class="d-accent"><rect x="10" y="26" width="160" height="70"/></g>
+      <text class="t" x="90" y="50" text-anchor="middle">Office laptop</text>
+      <text class="s" x="90" y="67" text-anchor="middle">stplatformprd</text>
+      <text class="s" x="90" y="84" text-anchor="middle">.blob.core.windows.net</text>
+      <g data-on="1 2 6 7"><g class="d-surf"><rect x="34" y="130" width="136" height="70"/></g>
+        <text class="t" x="102" y="154" text-anchor="middle">Office DNS</text>
+        <text class="s" x="102" y="171" text-anchor="middle">forwarder for</text>
+        <text class="s" x="102" y="188" text-anchor="middle">blob.core.windows.net</text></g>
+      <text class="lbl" x="102" y="232" text-anchor="middle" data-on="2 6">via ExpressRoute / VPN</text>
+      <text class="lbl" x="102" y="250" text-anchor="middle" data-on="7">no forwarder → public IP</text>
+
+      <rect class="zone acc" x="190" y="4" width="286" height="286"/>
+      <text class="zt" x="200" y="18">HUB · VNET-HUB-PRD</text>
+      <g data-on="2 3 6"><g class="d-accent"><rect x="204" y="26" width="258" height="56"/></g>
+        <text class="t" x="333" y="50" text-anchor="middle">Resolver inbound endpoint</text>
+        <text class="s" x="333" y="67" text-anchor="middle">10.0.2.4 · snet-dns-in (/28)</text></g>
+      <g data-on="3 4 5"><g class="d-surf"><rect x="204" y="116" width="258" height="56"/></g>
+        <text class="t" x="333" y="140" text-anchor="middle">Azure DNS · 168.63.129.16</text>
+        <text class="s" x="333" y="157" text-anchor="middle">answers as if asked in the hub</text></g>
+      <g data-on="5 6"><g class="d-warn"><rect x="204" y="206" width="258" height="74"/></g>
+        <text class="t" x="333" y="230" text-anchor="middle">Private DNS zone</text>
+        <text class="s" x="333" y="247" text-anchor="middle">privatelink.blob.core.windows.net</text>
+        <text class="s" x="333" y="264" text-anchor="middle">stplatformprd → A 10.0.17.4</text></g>
+
+      <g data-on="4 7"><g class="d-plain"><rect x="496" y="26" width="214" height="56"/></g>
+        <text class="t" x="603" y="50" text-anchor="middle">Public DNS</text>
+        <text class="s" x="603" y="67" text-anchor="middle">CNAME to the privatelink name</text></g>
+      <g data-on="7"><g class="d-plain"><rect x="496" y="100" width="214" height="56"/></g>
+        <g class="d-bad alt" data-on="7"><rect x="496" y="100" width="214" height="56"/></g>
+        <text class="t" x="603" y="124" text-anchor="middle">Storage public endpoint</text>
+        <text class="s" x="603" y="141" text-anchor="middle">public network access: Disabled</text></g>
+      <rect class="zone" x="490" y="176" width="220" height="114"/>
+      <text class="zt" x="500" y="192">SPOKE · 10.0.16.0/20</text>
+      <g data-on="5 6"><g class="d-good"><rect x="504" y="204" width="192" height="70"/></g>
+        <text class="t" x="600" y="228" text-anchor="middle">Private endpoint</text>
+        <text class="s" x="600" y="245" text-anchor="middle">10.0.17.4 · snet-pep</text>
+        <text class="s" x="600" y="262" text-anchor="middle">sub-resource: blob</text></g>
+
+      <path class="arrow acc" d="M90 96 V128" marker-end="url(#aha)" data-on="1"/>
+      <path class="arrow acc flow" d="M170 160 C 186 160, 186 54, 202 54" marker-end="url(#aha)" data-on="2"/>
+      <path class="x alt" d="M180 101 L192 113 M192 101 L180 113" data-on="7"/>
+      <path class="arrow acc" d="M333 82 V114" marker-end="url(#aha)" data-on="3"/>
+      <path class="arrow acc" d="M462 136 C 480 136, 478 54, 494 54" marker-end="url(#aha)" data-on="4"/>
+      <path class="arrow acc" d="M333 172 V204" marker-end="url(#aha)" data-on="5"/>
+      <path class="arrow bad" d="M603 82 V98" marker-end="url(#ahb)" data-on="7"/>
+      <path class="arrow good flow alt" d="M20 96 V304 H482 V239 H502" marker-end="url(#ahg)" data-on="6"/>
+      <path class="arrow bad flow alt" d="M20 96 V304 H482 V128 H494" marker-end="url(#ahb)" data-on="7"/>
+      <text class="lbl alt" x="250" y="322" text-anchor="middle" data-on="6">TCP 443 to 10.0.17.4 over the private path</text>
+      <text class="lbl alt" x="250" y="322" text-anchor="middle" data-on="7">TCP 443 to the public IP: refused</text>
+    </svg>
+    <ol class="steps">
+      <li><b>A laptop in the office looks up the storage account.</b> It asks the office DNS server, not Azure: from on-premises,
+        <code>168.63.129.16</code> can't be reached at all.</li>
+      <li><b>A conditional forwarder sends it to Azure.</b> The office DNS has a forwarder for the <em>public</em> zone,
+        <code>blob.core.windows.net</code>, pointing at the resolver's inbound endpoint <code>10.0.2.4</code>. Microsoft's guidance is to
+        forward the public zone name, not <code>privatelink.…</code>. The query travels over ExpressRoute private peering or the VPN.</li>
+      <li><b>The inbound endpoint asks Azure DNS on the hub's behalf.</b> To Azure DNS the question now comes from inside
+        <code>vnet-hub-prd</code>, so the answer will include every private zone linked to the hub. That "as if" is the whole trick.</li>
+      <li><b>Public DNS returns a CNAME.</b> Because the account has a private endpoint, its public record points to
+        <code>stplatformprd.privatelink.blob.core.windows.net</code>. That extra hop is what lets a VNet get a different answer from the
+        internet.</li>
+      <li><b>The private zone answers with the private IP.</b> <code>privatelink.blob.core.windows.net</code> is linked to the hub, and the
+        endpoint's DNS zone group wrote the A record <code>10.0.17.4</code>. The zone must be linked to the <em>resolver's</em> VNet; links
+        to the spokes alone don't help the office.</li>
+      <li><b>The laptop connects privately.</b> The answer travels back, and the laptop opens TCP 443 to <code>10.0.17.4</code> over the
+        private path: ExpressRoute private peering to the hub, then the hub-to-spoke peering (gateway transit). Storage accepts it even
+        with public access disabled, because it arrived through the private endpoint. The caller still needs a role or key.</li>
+      <li><b>Without the forwarder, it breaks only from the office.</b> The office DNS follows the public chain and gets the storage
+        account's public IP. The connection is refused because public access is disabled. The symptom is "works from Azure, broken from
+        the office", and it is almost always this, or a zone not linked to the resolver's VNet.</li>
+    </ol>
+  </div>
+  <p>The reverse direction works the same way in mirror image: Azure VMs resolving <code>corp.example.com</code> use the resolver's
+    outbound endpoint and a forwarding ruleset with a rule for <code>corp.example.com.</code> (note the trailing dot) pointing at the
+    office DNS servers. Link the ruleset to every VNet whose VMs need those names.</p>
+</section>
+
+<section>
+  <div class="tnum">35–37 MIN <span class="mode">IN THE PORTAL</span></div>
+  <h2>Build the hub-and-spoke pieces</h2>
+  <ol class="portal">
+    <li><p>Peer the spoke to the hub, both sides in one go: <span class="path"><b>Virtual networks</b><b>vnet-hub-prd</b><b>Settings</b><b>Peerings</b><b>+ Add</b></span>.
+      Remote network <code>vnet-orders-prd</code>. On the hub side tick <b>access</b>, <b>forwarded traffic</b> and <b>gateway transit</b>;
+      on the spoke side tick <b>access</b>, <b>forwarded traffic</b> and <b>use the remote gateway</b>. Refresh until both show
+      <b>Connected</b>.</p>
+      <figure class="shot" data-src="screenshots/01-peering-add.png"><figcaption><span class="path"><b>vnet-hub-prd</b><b>Peerings</b><b>+ Add</b></span> remote and local peering settings with gateway transit on the hub side and remote gateway on the spoke side</figcaption></figure></li>
+    <li><p>Create the spoke's route table: <span class="path"><b>Route tables</b><b>+ Create</b></span>, name <code>rt-orders-prd</code>,
+      <b>Propagate gateway routes</b>: No. Then <span class="path"><b>Settings</b><b>Routes</b><b>+ Add</b></span>: <code>0.0.0.0/0</code>,
+      next hop <b>Virtual appliance</b>, <code>10.0.0.4</code>. Finally <span class="path"><b>Settings</b><b>Subnets</b><b>+ Associate</b></span>
+      with <code>snet-app</code>.</p>
+      <figure class="shot" data-src="screenshots/02-route-table-routes.png"><figcaption><span class="path"><b>rt-orders-prd</b><b>Settings</b><b>Routes</b></span> the 0.0.0.0/0 route to the firewall's private IP and the associated subnet</figcaption></figure></li>
+    <li><p>Check what a VM really uses: <span class="path"><b>vm-app-01</b><b>Networking</b><b>Network settings</b></span> → select the network
+      interface → <span class="path"><b>Help</b><b>Effective routes</b></span>. The VM must be running. Use <b>Download</b> when the list is long.</p>
+      <figure class="shot" data-src="screenshots/03-effective-routes.png"><figcaption><span class="path"><b>nic-vm-app-01</b><b>Help</b><b>Effective routes</b></span> Source, State (Active / Invalid), address prefix and next hop for every route</figcaption></figure></li>
+    <li><p>Link the central zone to the new spoke: <span class="path"><b>Private DNS zones</b><b>privatelink.blob.core.windows.net</b><b>Virtual Network Links</b><b>+ Add</b></span>.
+      Autoregistration off; tick <b>Enable fallback to internet</b> if partners' private endpoints share the namespace.</p>
+      <figure class="shot" data-src="screenshots/04-private-dns-links.png"><figcaption><span class="path"><b>privatelink.blob.core.windows.net</b><b>Virtual Network Links</b></span> one link per VNet, hub and spokes, with link status Completed</figcaption></figure></li>
+    <li><p>Create the resolver in the hub: <span class="path"><b>DNS private resolvers</b><b>+ Create</b></span>, virtual network
+      <code>vnet-hub-prd</code>, then the <b>Inbound endpoints</b> tab with subnet <code>snet-dns-in</code>. Note the endpoint's IP for the
+      office DNS team's conditional forwarder.</p>
+      <figure class="shot" data-src="screenshots/05-resolver-inbound-endpoint.png"><figcaption><span class="path"><b>dnspr-hub-prd</b><b>Settings</b><b>Inbound endpoints</b></span> the inbound endpoint with its private IP in snet-dns-in</figcaption></figure></li>
+  </ol>
+</section>
+
+<section>
+  <div class="tnum">37–38 MIN <span class="mode">CLI</span></div>
+  <h2>The same thing from the CLI</h2>
+<pre><span class="c"># peering: one object per side (use full resource IDs across subscriptions)</span>
+az network vnet peering create -g <span class="p">rg-hub-prd</span> -n hub-to-orders --vnet-name vnet-hub-prd \
+  --remote-vnet <span class="p">$ORDERS_VNET_ID</span> --allow-vnet-access true --allow-forwarded-traffic true --allow-gateway-transit true
+az network vnet peering create -g <span class="p">rg-orders-prd</span> -n orders-to-hub --vnet-name vnet-orders-prd \
+  --remote-vnet <span class="p">$HUB_VNET_ID</span> --allow-vnet-access true --allow-forwarded-traffic true --use-remote-gateways true
+az network vnet peering list -g <span class="p">rg-hub-prd</span> --vnet-name vnet-hub-prd -o table
+
+<span class="c"># spoke route table: no BGP routes, everything to the firewall</span>
+az network route-table create -g <span class="p">rg-orders-prd</span> -n rt-orders-prd --disable-bgp-route-propagation true
+az network route-table route create -g <span class="p">rg-orders-prd</span> --route-table-name rt-orders-prd -n default-to-fw \
+  --address-prefix 0.0.0.0/0 --next-hop-type VirtualAppliance --next-hop-ip-address 10.0.0.4
+az network vnet subnet update -g <span class="p">rg-orders-prd</span> --vnet-name vnet-orders-prd -n snet-app --route-table rt-orders-prd
+
+<span class="c"># GatewaySubnet: bring replies for the spoke back through the firewall (never 0.0.0.0/0 here)</span>
+az network route-table create -g <span class="p">rg-hub-prd</span> -n rt-gatewaysubnet
+az network route-table route create -g <span class="p">rg-hub-prd</span> --route-table-name rt-gatewaysubnet -n orders-via-fw \
+  --address-prefix 10.0.16.0/20 --next-hop-type VirtualAppliance --next-hop-ip-address 10.0.0.4
+az network vnet subnet update -g <span class="p">rg-hub-prd</span> --vnet-name vnet-hub-prd -n GatewaySubnet --route-table rt-gatewaysubnet
+
+<span class="c"># what is actually in force</span>
+az network nic show-effective-route-table -g <span class="p">rg-orders-prd</span> -n nic-vm-app-01 -o table
+az network watcher show-next-hop -g <span class="p">rg-orders-prd</span> --vm vm-app-01 --source-ip 10.0.16.4 --dest-ip 192.168.10.5
+
+<span class="c"># central private zone, linked to the spoke, with fallback for names it doesn't hold</span>
+az network private-dns link vnet create -g <span class="p">rg-dns-prd</span> -z privatelink.blob.core.windows.net -n link-orders-prd \
+  -v <span class="p">$ORDERS_VNET_ID</span> --registration-enabled false --resolution-policy NxDomainRedirect
+
+<span class="c"># DNS Private Resolver (the dns-resolver CLI extension installs on first use)</span>
+az dns-resolver create -g <span class="p">rg-hub-prd</span> -n dnspr-hub-prd -l eastus --id <span class="p">$HUB_VNET_ID</span>
+az dns-resolver inbound-endpoint create -g <span class="p">rg-hub-prd</span> --dns-resolver-name dnspr-hub-prd -n in-hub -l eastus \
+  --ip-configurations "[{private-ip-allocation-method:Dynamic,id:<span class="p">$SNET_DNS_IN_ID</span>}]"
+<span class="c"># Azure -> on-premises names: a rule in a ruleset (created on the outbound endpoint), linked to each VNet</span>
+az dns-resolver forwarding-rule create -g <span class="p">rg-hub-prd</span> --ruleset-name frs-hub-prd -n corp \
+  --domain-name "corp.example.com." --forwarding-rule-state Enabled \
+  --target-dns-servers "[{ip-address:192.168.1.10,port:53},{ip-address:192.168.1.11,port:53}]"
+az dns-resolver vnet-link create -g <span class="p">rg-hub-prd</span> --ruleset-name frs-hub-prd -n link-orders-prd --id <span class="p">$ORDERS_VNET_ID</span></pre>
+  <p class="stacknote">The <code>dns-resolver</code> commands come from a CLI extension; shorthand syntax for <code>--ip-configurations</code>
+    and <code>--target-dns-servers</code> follows the current extension's help (<code>az dns-resolver inbound-endpoint create -h</code>).</p>
+</section>
+
+<section>
+  <div class="tnum">38–39 MIN <span class="mode">VERIFY</span></div>
+  <h2>Pitfalls, symptom first</h2>
+  <table class="data">
+    <tr><th>Symptom</th><th>Usually</th><th>Fix</th></tr>
+    <tr><td>Firewall never logs traffic to on-premises or the hub</td><td>BGP and peering routes are more specific than <code>0.0.0.0/0</code></td><td>Disable gateway route propagation on the spoke; add explicit routes.</td></tr>
+    <tr><td>Return traffic from on-premises dropped by the firewall</td><td>Asymmetric path: no route on <code>GatewaySubnet</code></td><td>Route the spoke ranges to the firewall on <code>GatewaySubnet</code>.</td></tr>
+    <tr><td>Spoke A can't reach spoke B despite routes</td><td>Forwarded traffic not allowed on the peerings</td><td>Enable <code>--allow-forwarded-traffic</code> on the spoke sides.</td></tr>
+    <tr><td>On-premises unreachable from a spoke</td><td>Gateway transit set on one side only</td><td>Hub: allow gateway transit. Spoke: use remote gateways.</td></tr>
+    <tr><td>Packets vanish with no error</td><td>Next hop None, or an appliance that's down or lacks IP forwarding</td><td>Next hop in Network Watcher; check the appliance.</td></tr>
+    <tr><td>Can't peer two VNets</td><td>Overlapping address space</td><td>Renumber one side. There's no workaround in peering.</td></tr>
+    <tr><td>Subnet resize refused</td><td>Resources in the subnet</td><td>Add a new, larger subnet and move workloads.</td></tr>
+    <tr><td>New VMs can't reach the internet or activate Windows</td><td>New VNets default to private subnets</td><td>Add a NAT gateway or a firewall route (Course 13).</td></tr>
+    <tr><td>Works from Azure, fails from the office</td><td>No conditional forwarder, or zone not linked to the resolver's VNet</td><td>Forward the public zone to the inbound endpoint; link the zone to the hub.</td></tr>
+    <tr><td>A name resolves from one VNet but not another</td><td>Duplicate per-spoke <code>privatelink</code> zones, or a missing link</td><td>One central zone, linked everywhere.</td></tr>
+    <tr><td>Private endpoints stop resolving across a whole VNet</td><td>Custom DNS servers that don't forward to <code>168.63.129.16</code></td><td>Forward Azure names, or use the Private Resolver.</td></tr>
+    <tr><td>A partner's private-endpoint name returns NXDOMAIN</td><td>Your linked <code>privatelink</code> zone has no record for it</td><td>Enable fallback to internet on the link.</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="tnum">CHECK YOURSELF <span class="mode">QUIZ</span></div>
+  <h2>Four questions</h2>
+  <div class="quiz">
+    <p class="q">A spoke subnet has a user route <code>0.0.0.0/0 → 10.0.0.4</code> (firewall). The hub gateway learns
+      <code>192.168.0.0/16</code> from on-premises over BGP, and the spoke uses the remote gateway. Where does traffic to
+      <code>192.168.10.5</code> go?</p>
+    <div class="opts">
+      <button>To the firewall: user routes always win</button>
+      <button data-ok>Straight to the gateway: the /16 is a longer prefix than /0, so it wins before route source is considered</button>
+      <button>It's dropped: two routes conflict</button>
+    </div>
+    <p class="why">Longest prefix first; source (user, BGP, system) only breaks ties between identical prefixes.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">You fixed it with a user route <code>192.168.0.0/16 → 10.0.0.4</code>. Months later on-premises starts advertising
+      <code>192.168.10.0/24</code>. What happens to traffic for <code>192.168.10.5</code>?</p>
+    <div class="opts">
+      <button>Still the firewall: user routes beat BGP</button>
+      <button>The firewall, because the route table is newer</button>
+      <button data-ok>It bypasses the firewall again: the BGP /24 is more specific. Turning off gateway route propagation avoids this</button>
+    </div>
+    <p class="why">The user route only wins for the exact same prefix. With propagation off, BGP routes never reach the spoke at all.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">What should the office DNS server's conditional forwarder for a storage account behind a private endpoint target?</p>
+    <div class="opts">
+      <button data-ok><code>blob.core.windows.net</code>, forwarded to the DNS Private Resolver's inbound endpoint IP</button>
+      <button><code>privatelink.blob.core.windows.net</code>, forwarded to <code>168.63.129.16</code></button>
+      <button>Nothing: ExpressRoute private peering resolves Azure names automatically</button>
+    </div>
+    <p class="why"><code>168.63.129.16</code> isn't reachable from on-premises, and Microsoft's guidance is to forward the public zone name
+      so the full CNAME chain is resolved inside Azure.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">Hub is peered to spoke A and spoke B. Both spokes route each other's ranges to the hub firewall, and the firewall allows
+      it. Traffic still fails. Most likely?</p>
+    <div class="opts">
+      <button>Peering is transitive only within one region</button>
+      <button data-ok>"Allow forwarded traffic" is off on the spoke peerings, so packets the firewall forwards are rejected</button>
+      <button>The spokes need their own gateways</button>
+    </div>
+    <p class="why">Packets arriving from the firewall have a source outside the hub. Each receiving peering must accept forwarded traffic.</p>
+  </div>
+  <p class="score" id="quizScore"></p>
+</section>
+
+<section>
+  <div class="tnum">RECAP</div>
+  <h2>Recap &amp; try it yourself</h2>
+  <ul>
+    <li>Plan addresses top-down, once, with gaps. Overlap can never be peered or routed; a used subnet can't be resized.</li>
+    <li>Routes: longest prefix first, then user over BGP over system. <code>0.0.0.0/0 → firewall</code> doesn't catch peering or BGP
+      prefixes, and replies need a route on <code>GatewaySubnet</code>.</li>
+    <li>Peering isn't transitive. That's what makes the hub firewall enforceable. Gateway transit needs both sides; firewall-forwarded
+      traffic needs "allow forwarded traffic".</li>
+    <li>ExpressRoute private peering carries your VNets and private endpoints; Microsoft peering only reaches public endpoints.</li>
+    <li>DNS: one central <code>privatelink</code> zone linked everywhere; on-premises forwards the public zone to the Private Resolver's inbound endpoint.</li>
+  </ul>
+  <div class="callout try"><span class="lbl">Try it yourself</span> In a sandbox, peer two VNets and put a route table with
+    <code>0.0.0.0/0 → 10.0.0.4</code> on one subnet. Open the effective routes of a VM in it and find the peering route that is
+    <em>more specific</em> than your default route. Then paste your real address plan into the checker above.</div>
+</section>
+<nav class="pn"><a class="pv" href="../Course 11 - Roles, providers and quotas/index.html"><span>&larr; Course 11</span>Roles, resource providers &amp; quotas</a><a class="nx" href="../Course 13 - Edge, egress and firewall/index.html"><span>Course 13 &rarr;</span>Edge, egress &amp; firewall</a></nav>
+<footer class="foot"><div class="own">&copy; 2026 Miryasha Asgharpour. Shared under CC BY-NC 4.0: share and adapt it with credit, not for money.</div><div>Azure portal labels and <code>az</code> flags change over time. Facts here were checked against Microsoft Learn in October 2026; confirm exact names in the current docs before relying on them.</div></footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement;
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+  /* theme */
+  var tb=document.getElementById('themeBtn');
+  if(tb)tb.addEventListener('click',function(){
+    var c=root.getAttribute('data-theme');
+    var dark=c?c==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme',dark?'light':'dark');
+  });
+
+  /* Node.js / .NET switch */
+  if(document.querySelector('.only-node,.only-dotnet')){
+    var sw=document.getElementById('stackSwitch');if(sw)sw.hidden=false;
+    document.querySelectorAll('.codetabs').forEach(function(ct){
+      var h=document.createElement('div');h.className='tabhead';h.setAttribute('role','group');h.setAttribute('aria-label','Code stack');
+      h.innerHTML='<button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button>';
+      ct.insertBefore(h,ct.firstChild);
+    });
+    var setStack=function(s){
+      root.setAttribute('data-stack',s);store('aip-stack',s);
+      document.querySelectorAll('[data-set-stack]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-set-stack')===s?'true':'false')});
+    };
+    document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-set-stack]');if(b)setStack(b.getAttribute('data-set-stack'))});
+    setStack(store('aip-stack')==='dotnet'?'dotnet':'node');
+  }
+
+  /* wide tables scroll on small screens */
+  document.querySelectorAll('table').forEach(function(t){
+    if(t.parentNode.classList&&t.parentNode.classList.contains('tw'))return;
+    var w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t);
+  });
+
+  /* copy buttons on code */
+  document.querySelectorAll('pre').forEach(function(p){
+    var w=document.createElement('div');w.className='codewrap';p.parentNode.insertBefore(w,p);w.appendChild(p);
+    var b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copy';
+    b.addEventListener('click',function(){
+      var t=p.innerText,done=function(m){b.textContent=m;setTimeout(function(){b.textContent='Copy'},1600)};
+      var fallback=function(){var r=document.createRange();r.selectNodeContents(p);var s=getSelection();s.removeAllRanges();s.addRange(r);done('Selected: Ctrl+C')};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done('Copied')},fallback);else fallback();
+    });
+    w.appendChild(b);
+  });
+
+  /* quizzes */
+  var quizzes=document.querySelectorAll('.quiz');
+  function score(){
+    var s=document.getElementById('quizScore');if(!s)return;
+    var ok=0,done=0;quizzes.forEach(function(q){if(q.dataset.result){done++;if(q.dataset.result==='ok')ok++}});
+    s.textContent=done?ok+' of '+quizzes.length+' correct'+(done<quizzes.length?' · '+(quizzes.length-done)+' to go':''):quizzes.length+' questions · click an answer';
+  }
+  quizzes.forEach(function(q){
+    var opts=q.querySelectorAll('.opts button');
+    opts.forEach(function(b){b.type='button';b.addEventListener('click',function(){
+      opts.forEach(function(x){x.classList.remove('right','wrong')});
+      var ok=b.hasAttribute('data-ok');b.classList.add(ok?'right':'wrong');
+      var r=q.querySelector('[data-ok]');if(r)r.classList.add('right');
+      q.classList.add('done');q.dataset.result=ok?'ok':'no';score();
+    })});
+  });
+  score();
+
+  /* step-by-step diagrams */
+  document.querySelectorAll('.stepper').forEach(function(st){
+    var items=st.querySelectorAll('ol.steps > li'),n=items.length,i=0,timer=null;if(!n)return;
+    st.classList.add('js');st.tabIndex=0;
+    var ol=st.querySelector('ol.steps');
+    var ctl=document.createElement('div');ctl.className='ctl';
+    ctl.innerHTML='<button type="button" class="btn" data-a="prev">◀ Back</button><span class="cnt"></span><button type="button" class="btn primary" data-a="next">Next ▶</button><button type="button" class="btn" data-a="play">▶ Play</button><button type="button" class="btn" data-a="reset">Start over</button>';
+    var narr=document.createElement('div');narr.className='narr';narr.setAttribute('aria-live','polite');
+    ol.parentNode.insertBefore(ctl,ol);ol.parentNode.insertBefore(narr,ol);
+    function show(k){
+      i=Math.max(0,Math.min(n-1,k));
+      narr.innerHTML='<span class="sn">'+(i+1)+'</span>'+items[i].innerHTML;
+      ctl.querySelector('.cnt').textContent='Step '+(i+1)+' of '+n;
+      ctl.querySelector('[data-a=prev]').disabled=i===0;ctl.querySelector('[data-a=next]').disabled=i===n-1;
+      st.querySelectorAll('[data-on]').forEach(function(el){
+        var on=el.getAttribute('data-on').split(/[\s,]+/).indexOf(String(i+1))>=0;
+        el.classList.toggle('on',on);el.classList.toggle('off',!on);
+      });
+    }
+    function stop(){clearInterval(timer);timer=null;ctl.querySelector('[data-a=play]').textContent='▶ Play'}
+    ctl.addEventListener('click',function(e){
+      var a=e.target.closest('[data-a]');if(!a)return;a=a.getAttribute('data-a');
+      if(a==='next'){stop();show(i+1)}else if(a==='prev'){stop();show(i-1)}else if(a==='reset'){stop();show(0)}
+      else if(a==='play'){if(timer){stop();return}if(i>=n-1)show(0);ctl.querySelector('[data-a=play]').textContent='❚❚ Pause';timer=setInterval(function(){if(i>=n-1){stop();return}show(i+1)},3200)}
+    });
+    st.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){stop();show(i+1);e.preventDefault()}if(e.key==='ArrowLeft'){stop();show(i-1);e.preventDefault()}});
+    show(0);
+  });
+
+  /* checklists that remember (this browser only) */
+  document.querySelectorAll('ul.checklist').forEach(function(cl){
+    var key='aip-check:'+location.pathname+':'+(cl.getAttribute('data-key')||'');
+    var saved={};try{saved=JSON.parse(store(key)||'{}')||{}}catch(e){saved={}}
+    var boxes=cl.querySelectorAll('input[type=checkbox]');
+    var bar=document.createElement('div');bar.className='progress';bar.innerHTML='<div class="fill"></div><span></span>';
+    var rs=document.createElement('button');rs.type='button';rs.className='btn';rs.textContent='Clear all ticks';rs.style.alignSelf='flex-start';
+    cl.parentNode.insertBefore(bar,cl);cl.parentNode.insertBefore(rs,cl.nextSibling);
+    function upd(){var c=0;boxes.forEach(function(b){if(b.checked)c++});bar.querySelector('.fill').style.width=(boxes.length?100*c/boxes.length:0)+'%';bar.querySelector('span').textContent=c+' of '+boxes.length+' done'}
+    boxes.forEach(function(b,ix){b.checked=!!saved[ix];b.addEventListener('change',function(){saved[ix]=b.checked;store(key,JSON.stringify(saved));upd()})});
+    rs.addEventListener('click',function(){saved={};boxes.forEach(function(b){b.checked=false});store(key,'{}');upd()});
+    upd();
+  });
+
+  /* image zoom */
+  function lightbox(src){
+    var d=document.createElement('div');d.className='lb';var im=document.createElement('img');im.src=src;im.alt='';d.appendChild(im);
+    var close=function(){d.remove();document.removeEventListener('keydown',esc)};
+    var esc=function(e){if(e.key==='Escape')close()};
+    d.addEventListener('click',close);document.addEventListener('keydown',esc);document.body.appendChild(d);
+  }
+
+  /* screenshot slots: shows screenshots/<file> when present; otherwise a slot you can paste (Ctrl+V) or drop an image into */
+  var DB=null,armed=null;
+  function db(){return new Promise(function(res,rej){if(DB)return res(DB);try{var r=indexedDB.open('aip-shots',1);r.onupgradeneeded=function(){r.result.createObjectStore('s')};r.onsuccess=function(){DB=r.result;res(DB)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
+  function idb(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var tx=d.transaction('s',mode),rq=fn(tx.objectStore('s'));tx.oncomplete=function(){res(rq&&rq.result)};tx.onerror=function(){rej(tx.error)}})})}
+  function saveBlob(blob,name){
+    if(!blob)return;
+    if(window.showSaveFilePicker){window.showSaveFilePicker({suggestedName:name,types:[{description:'Image',accept:{'image/png':['.png']}}]}).then(function(h){return h.createWritable()}).then(function(w){return w.write(blob).then(function(){return w.close()})}).catch(function(){});return}
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  }
+  function arm(f){if(armed&&armed!==f)armed.classList.remove('armed');armed=f;f.classList.add('armed')}
+  document.querySelectorAll('figure.shot').forEach(function(f){
+    var src=f.getAttribute('data-src'),name=src.split('/').pop(),key=location.pathname+'|'+src;
+    var cap=f.querySelector('figcaption');
+    var box=document.createElement('div');box.className='shot-box';
+    var img=document.createElement('img');img.alt=cap?cap.textContent.replace(/\s+/g,' ').trim():name;
+    var ph=document.createElement('div');ph.className='shot-ph';ph.tabIndex=0;ph.setAttribute('role','button');
+    ph.setAttribute('aria-label','Screenshot slot '+name+': click, then paste an image');
+    ph.innerHTML='<span class="ph-i" aria-hidden="true"></span><span class="ph-t">Screenshot</span><code class="ph-f"></code><span class="ph-h">Click here, then press Ctrl+V to paste, or drop an image file</span>';
+    ph.querySelector('.ph-f').textContent=src;
+    var tools=document.createElement('div');tools.className='shot-tools';
+    tools.innerHTML='<button type="button" class="btn" data-t="save"></button><button type="button" class="btn" data-t="del">Remove</button><span class="note">Pasted image is kept in this browser only. Save it into the screenshots folder to keep it with the page.</span>';
+    tools.querySelector('[data-t=save]').textContent='Save as '+name;
+    box.appendChild(img);box.appendChild(ph);f.insertBefore(box,f.firstChild);f.appendChild(tools);
+    f.classList.add('loading');
+    function showBlob(blob){f._blob=blob;img.onerror=null;img.src=URL.createObjectURL(blob);f.classList.remove('missing','loading','armed');f.classList.add('has','pasted')}
+    f._accept=function(blob){showBlob(blob);idb('readwrite',function(s){return s.put(blob,key)}).catch(function(){})};
+    img.onload=function(){f.classList.remove('loading','missing');f.classList.add('has')};
+    img.onerror=function(){
+      f.classList.remove('loading');f.classList.add('missing');
+      idb('readonly',function(s){return s.get(key)}).then(function(b){if(b)showBlob(b)}).catch(function(){});
+    };
+    img.addEventListener('click',function(){lightbox(img.src)});
+    ph.addEventListener('click',function(){arm(f)});ph.addEventListener('focus',function(){arm(f)});
+    ph.addEventListener('dragover',function(e){e.preventDefault();arm(f)});
+    ph.addEventListener('drop',function(e){e.preventDefault();var fl=e.dataTransfer&&e.dataTransfer.files[0];if(fl&&/^image\//.test(fl.type))f._accept(fl)});
+    tools.addEventListener('click',function(e){
+      var t=e.target.closest('[data-t]');if(!t)return;
+      if(t.getAttribute('data-t')==='save')saveBlob(f._blob,name);
+      else{idb('readwrite',function(s){return s.delete(key)}).catch(function(){});f._blob=null;img.removeAttribute('src');f.classList.remove('has','pasted');f.classList.add('missing')}
+    });
+    img.src=src;
+  });
+  document.addEventListener('paste',function(e){
+    if(!armed||!armed.classList.contains('missing'))return;
+    var items=(e.clipboardData&&e.clipboardData.items)||[];
+    for(var k=0;k<items.length;k++){if(items[k].type.indexOf('image/')===0){var b=items[k].getAsFile();if(b){e.preventDefault();armed._accept(b);armed=null}return}}
+  });
+  document.addEventListener('click',function(e){if(armed&&!e.target.closest('figure.shot')){armed.classList.remove('armed');armed=null}});
+})();
+</script>
+</body>
+</html>

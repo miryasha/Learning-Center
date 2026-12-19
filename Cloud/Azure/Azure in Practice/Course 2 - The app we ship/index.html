@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Practice · Course 2 · The app we ship &amp; how a request travels</title>
+<meta name="description" content="The reference Orders app (React, React Native, Node.js or .NET API, database, storage, push) on Azure: every resource, how one order travels through all of them, environments and naming.">
+<meta name="author" content="Miryasha Asgharpour">
+<meta name="copyright" content="Miryasha Asgharpour">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+  :root{--ground:#F4F7F9;--surface:#FFFFFF;--surface-2:#EDF2F5;--ink:#101A20;--ink-2:#3D515D;--ink-3:#6B808C;--rule:#D3DEE4;--rule-soft:#E4ECF0;--warn:#9A5B00;--warn-soft:#F8EBD5;--bad:#A33427;--bad-soft:#F8E3E0;--good:#1F6B45;--good-soft:#DEEEE4;--accent:#A62B6B;--accent-soft:#F8E4EF;--on-accent:#FFFFFF;--f-display:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--f-body:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;--wide:var(--page-wide,54rem);}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;--rule:#2A3B44;--rule-soft:#1E2C33;--warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;--accent:#F08CC0;--accent-soft:#3A1830;--on-accent:#2A0A1D;}}
+  :root[data-theme="dark"]{--ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;--rule:#2A3B44;--rule-soft:#1E2C33;--warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;--accent:#F08CC0;--accent-soft:#3A1830;--on-accent:#2A0A1D;}
+  :root{--page-wide:54rem}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .page{max-width:var(--wide);margin:0 auto;padding:3rem 1.5rem 6rem;display:flex;flex-direction:column;gap:2.4rem}
+  a{color:var(--accent);text-underline-offset:2px}
+  p,ul,ol{max-width:42rem}
+  .back{font-family:var(--f-display);font-size:.8rem;color:var(--ink-3);text-decoration:none}
+  .eyebrow{font-family:var(--f-display);font-size:.6875rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  h1{font-family:var(--f-display);font-size:clamp(1.9rem,5vw,2.6rem);font-weight:600;letter-spacing:-.025em;line-height:1.08;margin:.4rem 0 0}
+  .standfirst{font-size:1.15rem;color:var(--ink-2);max-width:40rem;margin:.9rem 0 0}
+  header.hd{display:flex;flex-direction:column;gap:.2rem}
+  .tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.8rem}
+  .tag{font-family:var(--f-display);font-size:.68rem;font-weight:500;letter-spacing:.04em;border:1px solid var(--rule);border-radius:999px;padding:.12rem .55rem;color:var(--ink-2);background:var(--surface)}
+  .tag.lv{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin:0}
+  .spec div{background:var(--surface);padding:.7rem .85rem}
+  .spec dt{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .spec dd{margin:.2rem 0 0;font-family:var(--f-mono);font-size:.8rem;color:var(--ink)}
+  h2{font-family:var(--f-display);font-size:1.4rem;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.2}
+  h3{font-family:var(--f-display);font-size:1.02rem;font-weight:600;margin:.5rem 0 0}
+  section{display:flex;flex-direction:column;gap:.9rem;border-top:1px solid var(--rule);padding-top:1.3rem}
+  .tnum{font-family:var(--f-mono);font-size:.75rem;color:var(--accent);letter-spacing:.04em}
+  .tnum .mode{display:inline-block;margin-left:.5rem;font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;border:1px solid currentColor;border-radius:3px;padding:.05rem .35rem;vertical-align:1px}
+  .tw{overflow-x:auto;max-width:100%}
+  .runsheet,table.data,table.fields{border-collapse:collapse;width:100%;font-family:var(--f-display);font-size:.9rem}
+  .runsheet th,.runsheet td,table.data th,table.data td,table.fields th,table.fields td{border-bottom:1px solid var(--rule);padding:.5rem .6rem;text-align:left;vertical-align:top}
+  .runsheet th,table.data th,table.fields th{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+  .runsheet td:first-child{font-family:var(--f-mono);color:var(--accent);white-space:nowrap}
+  table.fields td:first-child{font-weight:600;white-space:nowrap}
+  table.fields td:nth-child(2){font-family:var(--f-mono);font-size:.82rem}
+  code{font-family:var(--f-mono);font-size:.86em;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .3em}
+  .codewrap{position:relative;max-width:none}
+  pre{font-family:var(--f-mono);font-size:.8rem;line-height:1.55;background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:4px;padding:1rem 1.1rem;overflow:auto;max-width:none;margin:0}
+  pre .c{color:var(--ink-3)} pre .p{color:var(--accent)} pre .k{color:var(--accent);font-weight:600} pre .str{color:var(--good)}
+  .copy{position:absolute;top:.45rem;right:.45rem;font-family:var(--f-display);font-size:.68rem;border:1px solid var(--rule);background:var(--surface-2);color:var(--ink-2);border-radius:4px;padding:.15rem .5rem;cursor:pointer;opacity:.75}
+  .copy:hover{opacity:1;border-color:var(--accent)}
+  .callout{border:1px solid var(--rule);border-left:3px solid var(--ink-3);background:var(--surface);border-radius:4px;padding:.9rem 1.1rem;max-width:42rem}
+  .callout.good{border-left-color:var(--good);background:var(--good-soft)}
+  .callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .callout.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+  .callout.try{border-left-color:var(--accent);background:var(--accent-soft)}
+  .callout .lbl{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:.3rem}
+  .callout p{margin:.3rem 0 0}
+  details{border:1px solid var(--rule);border-radius:6px;background:var(--surface);padding:.6rem .9rem;max-width:44rem}
+  details summary{font-family:var(--f-display);font-weight:600;font-size:.92rem;cursor:pointer}
+  details[open] summary{margin-bottom:.5rem}
+  .path{display:inline-flex;flex-wrap:wrap;align-items:center;row-gap:.3rem;font-family:var(--f-display);font-size:.8rem;line-height:1.3}
+  .path b{font-weight:500;background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;padding:.08rem .45rem;position:relative}
+  .path b+b{margin-left:1.05rem}
+  .path b+b::before{content:"\203A";position:absolute;left:-.8rem;top:.02rem;color:var(--ink-3);font-weight:600}
+  ol.portal{display:flex;flex-direction:column;gap:1rem;padding-left:1.4rem;max-width:44rem}
+  ol.portal>li::marker{font-family:var(--f-mono);color:var(--accent);font-weight:500}
+  ol.portal>li>p:first-child{margin-top:0}
+  .twocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem}
+  .card{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.4rem}
+  .card h3{margin:0}
+  .card p{margin:0;font-size:.95rem;color:var(--ink-2)}
+  svg.diagram{width:100%;max-width:46rem;height:auto;display:block;margin:.2rem 0;overflow:visible}
+  .diagram text{fill:var(--ink);font-family:var(--f-display)} .diagram .t{font-size:12.5px;font-weight:600} .diagram .s{font-size:10px;fill:var(--ink-3)} .diagram .mono{font-family:var(--f-mono);font-size:10px;fill:var(--ink-3)}
+  .diagram .zt{font-size:9.5px;font-weight:600;letter-spacing:.1em;fill:var(--ink-3)}
+  .diagram .lbl{font-family:var(--f-mono);font-size:9.5px;fill:var(--ink-2)}
+  .diagram rect{rx:8} .d-accent rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5} .d-plain rect{fill:var(--surface);stroke:var(--rule);stroke-width:1.5}
+  .d-warn rect{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5} .d-good rect{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5} .d-surf rect{fill:var(--surface-2);stroke:var(--rule);stroke-width:1.5}
+  .d-bad rect{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+  .diagram rect.zone{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:5 4}
+  .diagram rect.zone.acc{stroke:var(--accent)}
+  .diagram .arrow{stroke:var(--ink-3);stroke-width:1.5;fill:none}
+  .diagram .arrow.acc{stroke:var(--accent)} .diagram .arrow.good{stroke:var(--good)} .diagram .arrow.bad{stroke:var(--bad)}
+  .diagram .flow{stroke-dasharray:6 5;animation:flow 1.1s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-22}}
+  .diagram .x{stroke:var(--bad);stroke-width:2.5;fill:none;stroke-linecap:round}
+  .stepper{display:flex;flex-direction:column;gap:.7rem;max-width:46rem}
+  .stepper [data-on]{transition:opacity .3s}
+  .stepper.js [data-on].off{opacity:.14}
+  .stepper.js .alt.off{opacity:0}
+  .stepper.js ol.steps{display:none}
+  .stepper .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;font-family:var(--f-display);font-size:.8rem;color:var(--ink-3)}
+  .stepper .cnt{min-width:6.5rem;text-align:center;font-family:var(--f-mono);font-size:.75rem}
+  .stepper .narr{border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--surface);border-radius:4px;padding:.75rem 1rem;min-height:3.6rem;font-size:.98rem}
+  .stepper .narr .sn{display:inline-block;font-family:var(--f-mono);font-size:.72rem;color:var(--on-accent);background:var(--accent);border-radius:999px;min-width:1.4rem;text-align:center;padding:.05rem .4rem;margin-right:.5rem;vertical-align:1px}
+  .btn{font-family:var(--f-display);font-size:.78rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.35rem .7rem;cursor:pointer;line-height:1.3}
+  .btn:hover{border-color:var(--accent)} .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .quiz{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;max-width:44rem;display:flex;flex-direction:column;gap:.6rem}
+  .quiz .q{font-family:var(--f-display);font-weight:600;margin:0;font-size:.98rem}
+  .quiz .opts{display:flex;flex-direction:column;gap:.4rem}
+  .quiz .opts button{text-align:left;font-family:var(--f-body);font-size:.95rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.5rem .75rem;cursor:pointer;line-height:1.4}
+  .quiz .opts button:hover{border-color:var(--accent)}
+  .quiz .opts button.right{border-color:var(--good);background:var(--good-soft)}
+  .quiz .opts button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .quiz .opts button.right::after{content:"  \2713";color:var(--good);font-weight:600}
+  .quiz .opts button.wrong::after{content:"  \2717";color:var(--bad);font-weight:600}
+  .quiz .why{display:none;margin:0;color:var(--ink-2);font-size:.95rem;border-top:1px dashed var(--rule);padding-top:.5rem}
+  .quiz.done .why{display:block}
+  .score{font-family:var(--f-mono);font-size:.8rem;color:var(--ink-3);margin:0}
+  .progress{position:relative;height:1.4rem;border:1px solid var(--rule);border-radius:999px;background:var(--surface);overflow:hidden;max-width:44rem}
+  .progress .fill{position:absolute;inset:0 auto 0 0;background:var(--good-soft);border-right:2px solid var(--good);transition:width .3s}
+  .progress span{position:relative;font-family:var(--f-mono);font-size:.72rem;color:var(--ink-2);padding-left:.7rem;line-height:1.35rem}
+  ul.checklist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.3rem;max-width:46rem}
+  ul.checklist li{border:1px solid var(--rule-soft);border-radius:6px;background:var(--surface);padding:.45rem .7rem}
+  ul.checklist label{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer;font-size:.95rem}
+  ul.checklist input{margin-top:.3rem;accent-color:var(--good);width:1rem;height:1rem;flex:none}
+  ul.checklist li:has(input:checked){background:var(--good-soft);border-color:var(--good)}
+  ul.checklist .cat{font-family:var(--f-display);font-size:.62rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-right:.35rem}
+  .widget{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.7rem;max-width:46rem;font-family:var(--f-display);font-size:.9rem}
+  .widget label{font-size:.8rem;color:var(--ink-2)}
+  .widget input[type=range]{accent-color:var(--accent);width:100%}
+  .widget select,.widget input[type=text],.widget input[type=number]{font-family:var(--f-mono);font-size:.85rem;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:.3rem .5rem}
+  .widget .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+  .widget .out{font-family:var(--f-mono);font-size:.82rem;background:var(--surface-2);border-radius:4px;padding:.6rem .75rem;white-space:pre-wrap}
+  .pill{display:inline-block;font-family:var(--f-mono);font-size:.72rem;border-radius:999px;padding:.08rem .5rem;border:1px solid var(--rule)}
+  .pill.ok{color:var(--good);border-color:var(--good);background:var(--good-soft)}
+  .pill.no{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+  .pill.mid{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+  figure.shot{margin:.2rem 0;max-width:46rem;display:flex;flex-direction:column;gap:.45rem}
+  figure.shot figcaption{font-family:var(--f-display);font-size:.82rem;color:var(--ink-2);line-height:1.9}
+  figure.shot figcaption .path{margin-right:.45rem;vertical-align:1px}
+  .shot-box{position:relative;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .shot-box img{display:none;width:100%;height:auto;cursor:zoom-in}
+  figure.shot.has .shot-box img{display:block}
+  .shot-ph{display:none}
+  figure.shot.loading .shot-box{min-height:4rem}
+  figure.shot.missing .shot-box{border:0;background:transparent}
+  figure.shot.missing .shot-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:10.5rem;padding:1rem;text-align:center;border:2px dashed var(--rule);border-radius:6px;background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--surface-2) 14px 28px);cursor:copy;font-family:var(--f-display)}
+  .shot-ph:focus{outline:none}
+  figure.shot.armed .shot-ph{border-color:var(--accent);background:var(--accent-soft)}
+  .shot-ph .ph-i{width:2.1rem;height:1.6rem;border:2px solid var(--ink-3);border-radius:5px;position:relative}
+  .shot-ph .ph-i::after{content:"";position:absolute;left:50%;top:50%;width:.6rem;height:.6rem;margin:-.3rem 0 0 -.3rem;border:2px solid var(--ink-3);border-radius:50%}
+  .shot-ph .ph-t{font-weight:600;font-size:.85rem;color:var(--ink-2)}
+  .shot-ph .ph-f{font-size:.72rem}
+  .shot-ph .ph-h{font-size:.72rem;color:var(--ink-3);opacity:0;transition:opacity .2s}
+  figure.shot.missing .shot-ph:hover .ph-h,figure.shot.armed .shot-ph .ph-h{opacity:1}
+  .shot-tools{display:none;gap:.4rem;flex-wrap:wrap;align-items:center}
+  figure.shot.pasted .shot-tools{display:flex}
+  .shot-tools .note{font-family:var(--f-display);font-size:.72rem;color:var(--warn)}
+  .lb{position:fixed;inset:0;background:rgba(5,10,14,.86);display:flex;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:1rem}
+  .lb img{max-width:96vw;max-height:94vh;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .topbar{position:fixed;top:1rem;right:1rem;display:flex;gap:.45rem;z-index:30;align-items:center}
+  .themebtn{font-family:var(--f-display);font-size:.75rem;background:var(--surface);color:var(--ink-2);border:1px solid var(--rule);border-radius:6px;padding:.4rem .7rem;cursor:pointer}
+  .stackswitch{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .stackswitch button,.tabhead button{font-family:var(--f-display);font-size:.75rem;border:0;background:transparent;color:var(--ink-2);padding:.4rem .65rem;cursor:pointer}
+  .stackswitch button[aria-pressed="true"],.tabhead button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+  .codetabs{display:flex;flex-direction:column;gap:.45rem;max-width:none}
+  .tabhead{display:inline-flex;align-self:flex-start;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .tabhead button{font-size:.7rem;padding:.25rem .6rem}
+  .codetabs>.only-node,.codetabs>.only-dotnet{display:flex;flex-direction:column;gap:.6rem}
+  html[data-stack="node"] .only-dotnet,html[data-stack="dotnet"] .only-node{display:none!important}
+  .stacknote{font-family:var(--f-display);font-size:.78rem;color:var(--ink-3)}
+  nav.pn{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:1.1rem;font-family:var(--f-display);font-size:.88rem}
+  nav.pn a{text-decoration:none;display:flex;flex-direction:column;gap:.1rem;max-width:48%}
+  nav.pn a span{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  nav.pn a.nx{text-align:right;margin-left:auto}
+  .foot{color:var(--ink-3);font-size:.8rem;font-family:var(--f-display);border-top:1px solid var(--rule);padding-top:1rem;display:flex;flex-direction:column;gap:.35rem}
+  .foot .own{color:var(--ink-2)}
+  .kbd{font-family:var(--f-mono);font-size:.78em;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:.02em .35em;background:var(--surface)}
+  @media (max-width:640px){
+    .topbar{position:static;justify-content:flex-end;padding:.75rem 1rem 0}
+    .page{padding-top:1.2rem;padding-left:1rem;padding-right:1rem}
+    nav.pn a{max-width:100%}
+  }
+  @media (prefers-reduced-motion:reduce){.diagram .flow{animation:none}}
+  @media print{
+    .topbar,.copy,.stepper .ctl,.shot-tools,.tabhead{display:none!important}
+    .stepper.js ol.steps{display:block} .stepper.js [data-on].off{opacity:1} .stepper .narr{display:none}
+    pre,section,svg,figure,.quiz,.callout{break-inside:avoid}
+    .quiz .why{display:block}
+    figure.shot.missing .shot-ph{min-height:5rem}
+  }
+  .part{display:flex;align-items:baseline;gap:1rem;border-top:2px solid var(--ink);padding-top:.7rem;margin-top:.6rem;flex-wrap:wrap}
+  .part-n{font-family:var(--f-mono);font-size:.75rem;color:var(--accent);letter-spacing:.1em}
+  .part-t{font-family:var(--f-display);font-size:1.125rem;font-weight:600}
+  .part-d{font-family:var(--f-display);font-size:.82rem;color:var(--ink-3)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem}
+  a.card{text-decoration:none;color:inherit}
+  a.card:hover{border-color:var(--accent)}
+  .card .no{font-family:var(--f-mono);font-size:.75rem;color:var(--accent)}
+  .card .ct{font-family:var(--f-display);font-weight:600;font-size:1.03rem;line-height:1.25}
+  .card .cd{font-size:.93rem;color:var(--ink-2)}
+  .card .meta{margin-top:auto;display:flex;gap:.3rem;flex-wrap:wrap;padding-top:.35rem}
+  .lane{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font-family:var(--f-display);font-size:.82rem}
+  .lane span{border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:.25rem .7rem}
+  .lane i{font-style:normal;color:var(--ink-3)}
+  ol.route{display:flex;flex-wrap:wrap;gap:.35rem;list-style:none;padding:0;margin:.3rem 0 0;max-width:none}
+  ol.route li{font-family:var(--f-display);font-size:.78rem}
+  ol.route li a{display:inline-block;text-decoration:none;border:1px solid var(--rule);border-radius:4px;padding:.15rem .5rem;background:var(--surface);color:var(--ink)}
+  ol.route li a:hover{border-color:var(--accent)}
+  ol.route li a b{font-weight:600;margin-right:.3rem}
+  .sb{display:inline-block;width:.6rem;height:.6rem;border-radius:2px;margin-right:.35rem;vertical-align:0}
+  .sb-scratch{background:#0E7C86}.sb-web{background:#1457B8}.sb-mobile{background:#6A3FB5}.sb-aip{background:#A62B6B}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="stackswitch" id="stackSwitch" hidden role="group" aria-label="Code stack"><button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button></div><button class="themebtn" id="themeBtn" type="button">&#9680; Theme</button></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--ink-3)"/></marker>
+  <marker id="aha" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--accent)"/></marker>
+  <marker id="ahg" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--good)"/></marker>
+  <marker id="ahb" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--bad)"/></marker>
+</defs></svg>
+<div class="page">
+<header class="hd">
+  <a class="back" href="../index.html">&larr; Azure in Practice</a>
+  <div class="eyebrow">Part I · Orientation · Course 2</div>
+  <h1>The app we ship, and how a request travels</h1>
+  <p class="standfirst">The rest of this series builds one real application: an Orders app with a React website, a React Native phone
+    app and one API, in Node.js or .NET. This course is the map: every Azure resource it uses, why it's there, and how a single order
+    travels through all of them.</p>
+  <div class="tags"><span class="tag lv">Concept</span><span class="tag lv">Interactive</span><span class="tag">Architecture</span><span class="tag">React</span><span class="tag">React Native</span><span class="tag">Node.js</span><span class="tag">.NET</span></div>
+</header>
+
+<dl class="spec">
+  <div><dt>Duration</dt><dd>30 min</dd></div>
+  <div><dt>Level</dt><dd>concept</dd></div>
+  <div><dt>Hosting</dt><dd>Linux everywhere</dd></div>
+  <div><dt>Prereq</dt><dd>Course 1</dd></div>
+  <div><dt>Outcome</dt><dd>one shared picture</dd></div>
+</dl>
+
+<section>
+  <div class="tnum">AGENDA</div>
+  <h2>Thirty minutes, blocked out</h2>
+  <table class="runsheet">
+    <tr><th>Time</th><th>Block</th><th>Goal</th></tr>
+    <tr><td>0–15</td><td>One order, end to end (interactive)</td><td>Nine steps across every resource.</td></tr>
+    <tr><td>15–21</td><td>The inventory</td><td>Each resource, its name, which course builds it.</td></tr>
+    <tr><td>21–26</td><td>Environments and naming</td><td>dev / test / prod without surprises.</td></tr>
+    <tr><td>26–30</td><td>Check yourself</td><td>Three questions.</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="tnum">0–15 MIN <span class="mode">INTERACTIVE</span></div>
+  <h2>One order, end to end</h2>
+  <p>Step through what happens when a customer signs in on the website, places an order, attaches a photo from their phone, and gets a
+    notification. Each step names the course that builds that part.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 392" role="img" aria-label="Reference architecture of the Orders app with the path of one order">
+      <g data-on="1 2 3 8"><g class="d-plain"><rect x="8" y="60" width="118" height="52"/></g><text class="t" x="67" y="82" text-anchor="middle">Browser</text><text class="s" x="67" y="99" text-anchor="middle">React SPA</text></g>
+      <g data-on="2 3 6 7"><g class="d-plain"><rect x="8" y="250" width="118" height="52"/></g><text class="t" x="67" y="272" text-anchor="middle">Phone</text><text class="s" x="67" y="289" text-anchor="middle">React Native</text></g>
+      <g data-on="2"><g class="d-surf"><rect x="168" y="8" width="150" height="46"/></g><text class="t" x="243" y="28" text-anchor="middle">Microsoft Entra ID</text><text class="s" x="243" y="44" text-anchor="middle">sign-in · tokens</text></g>
+      <g data-on="1"><g class="d-accent"><rect x="168" y="80" width="150" height="46"/></g><text class="t" x="243" y="100" text-anchor="middle">Static Web Apps</text><text class="s" x="243" y="116" text-anchor="middle">React files</text></g>
+      <g data-on="3 4 5 6 7 8 9"><g class="d-good"><rect x="360" y="140" width="180" height="96"/></g><text class="t" x="450" y="164" text-anchor="middle">Orders API</text><text class="s" x="450" y="182" text-anchor="middle">App Service · Linux</text><text class="s" x="450" y="198" text-anchor="middle">Node.js or .NET</text><text class="s" x="450" y="214" text-anchor="middle">container from ACR</text></g>
+      <g data-on="9"><g class="d-surf"><rect x="360" y="40" width="180" height="46"/></g><text class="t" x="450" y="60" text-anchor="middle">Container Registry</text><text class="s" x="450" y="76" text-anchor="middle">orders-api:&lt;sha&gt;</text></g>
+      <g data-on="9"><g class="d-plain"><rect x="566" y="8" width="146" height="46"/></g><text class="t" x="639" y="28" text-anchor="middle">Pipeline</text><text class="s" x="639" y="44" text-anchor="middle">OIDC · slot · gate</text></g>
+      <rect class="zone acc" x="566" y="120" width="146" height="200"/><text class="zt" x="576" y="136">VNET · PRIVATE</text>
+      <g data-on="4"><g class="d-warn"><rect x="576" y="146" width="126" height="44"/></g><text class="t" x="639" y="166" text-anchor="middle">Key Vault</text><text class="s" x="639" y="181" text-anchor="middle">secrets</text></g>
+      <g data-on="5"><g class="d-warn"><rect x="576" y="200" width="126" height="52"/></g><text class="t" x="639" y="221" text-anchor="middle">Database</text><text class="s" x="639" y="238" text-anchor="middle">Postgres / SQL</text></g>
+      <text class="s" x="639" y="300" text-anchor="middle">private endpoints</text>
+      <g data-on="6"><g class="d-surf"><rect x="360" y="268" width="180" height="46"/></g><text class="t" x="450" y="288" text-anchor="middle">Blob Storage</text><text class="s" x="450" y="304" text-anchor="middle">photos (SAS upload)</text></g>
+      <g data-on="7"><g class="d-surf"><rect x="360" y="338" width="180" height="46"/></g><text class="t" x="450" y="358" text-anchor="middle">Notification Hubs</text><text class="s" x="450" y="374" text-anchor="middle">→ APNs / FCM</text></g>
+      <g data-on="8"><g class="d-surf"><rect x="168" y="338" width="150" height="46"/></g><text class="t" x="243" y="358" text-anchor="middle">App Insights</text><text class="s" x="243" y="374" text-anchor="middle">one trace per request</text></g>
+      <path class="arrow acc flow" d="M126 80 C 145 80, 150 103, 166 103" marker-end="url(#aha)" data-on="1"/>
+      <path class="arrow acc" d="M100 60 C 120 30, 140 31, 166 31" marker-end="url(#aha)" data-on="2"/>
+      <path class="arrow acc" d="M126 266 C 146 220, 146 70, 166 42" marker-end="url(#aha)" data-on="2"/>
+      <path class="arrow acc flow" d="M90 112 C 120 170, 260 185, 358 185" marker-end="url(#aha)" data-on="3"/>
+      <path class="arrow acc flow" d="M126 270 C 250 270, 300 214, 358 214" marker-end="url(#aha)" data-on="3"/>
+      <path class="arrow acc" d="M540 168 H574" marker-end="url(#aha)" data-on="4"/>
+      <path class="arrow acc flow" d="M540 214 C 556 214, 556 226, 574 226" marker-end="url(#aha)" data-on="5"/>
+      <path class="arrow acc flow" d="M126 288 C 250 300, 300 291, 358 291" marker-end="url(#aha)" data-on="6"/>
+      <path class="arrow" style="stroke-dasharray:4 4" d="M450 236 V266" marker-end="url(#ah)" data-on="6"/>
+      <path class="arrow acc" d="M540 228 C 556 260, 556 360, 542 360" marker-end="url(#aha)" data-on="7"/>
+      <path class="arrow acc" d="M360 350 C 330 330, 160 320, 128 298" marker-end="url(#aha)" data-on="7"/>
+      <path class="arrow acc" d="M372 236 C 330 300, 270 320, 256 336" marker-end="url(#aha)" data-on="8"/>
+      <path class="arrow acc" d="M566 31 C 550 31, 550 63, 542 63" marker-end="url(#aha)" data-on="9"/>
+      <path class="arrow acc" d="M450 86 V138" marker-end="url(#aha)" data-on="9"/>
+    </svg>
+    <ol class="steps">
+      <li><b>The website loads.</b> The browser downloads the React app from Static Web Apps: just files, served globally, no server of
+        ours involved (Course 10).</li>
+      <li><b>Sign in.</b> Website and phone send the user to Microsoft Entra ID through the system browser with PKCE and get an access token
+        for the Orders API (<a href="../../Azure for Web Developers/Course 3 - Auth in web apps/index.html">Web 3</a>,
+        <a href="../../Azure for Mobile Developers/Course 2 - Auth on mobile/index.html">Mobile 2</a>).</li>
+      <li><b>Call the API.</b> Both clients call the same public API with <code>Authorization: Bearer</code>. App Service's front ends end
+        TLS and pick an instance; the API validates the token (Courses 3, 10).</li>
+      <li><b>Secrets were already there.</b> At start-up, App Service resolved Key Vault references into environment variables using the
+        app's managed identity, through the VNet (Courses 4, 8).</li>
+      <li><b>Save the order.</b> The API connects to the database over the private network and logs in with its managed identity: no
+        password exists (Courses 8, 9).</li>
+      <li><b>Attach a photo.</b> The phone asks the API for a short-lived upload URL (a user delegation SAS) and sends the photo straight to
+        Blob Storage (Course 11).</li>
+      <li><b>Notify.</b> The API sends "order confirmed" to the tag <code>user:&lt;id&gt;</code>; Notification Hubs delivers through APNs or
+        FCM to the phone (<a href="../../Azure for Mobile Developers/Course 3 - Push notifications/index.html">Mobile 3</a>).</li>
+      <li><b>Everything leaves a trace.</b> The request, its database call and any exception share one operation id in App Insights, so a
+        failure can be followed end to end (Course 14).</li>
+      <li><b>Behind the scenes.</b> The API runs an image from the Container Registry, delivered by a pipeline that signed in with OIDC,
+        deployed to a staging slot, passed a health gate, and swapped in (Courses 5, 6, 7, 12, 13).</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="tnum">15–21 MIN <span class="mode">CONCEPT</span></div>
+  <h2>The inventory</h2>
+  <p>Names follow the Cloud Adoption Framework style: <code>&lt;type&gt;-&lt;app&gt;-&lt;env&gt;</code>; registries and storage
+    accounts can't contain dashes.</p>
+  <table class="data">
+    <tr><th>Resource</th><th>Name (dev)</th><th>Why it's there</th><th>Built in</th></tr>
+    <tr><td>Resource group</td><td><code>rg-orders-dev</code></td><td>One box per app per environment</td><td>3</td></tr>
+    <tr><td>App Service plan (Linux)</td><td><code>asp-orders-dev</code></td><td>The VMs the API runs on</td><td>3</td></tr>
+    <tr><td>Web App + staging slot</td><td><code>app-orders-api-dev</code></td><td>The API (Node.js or .NET container)</td><td>3–5, 7</td></tr>
+    <tr><td>Container registry</td><td><code>crordersdev</code></td><td>Stores API images tagged by commit</td><td>7</td></tr>
+    <tr><td>Key Vault</td><td><code>kv-orders-dev</code></td><td>Third-party keys, the Notification Hubs connection</td><td>4, 8</td></tr>
+    <tr><td>Virtual network</td><td><code>vnet-orders-dev</code></td><td>Private paths to data</td><td>8</td></tr>
+    <tr><td>PostgreSQL flexible server <em>or</em> Azure SQL</td><td><code>psql-orders-dev</code> / <code>sql-orders-dev</code></td><td>Orders data (Node.js path / .NET path)</td><td>9</td></tr>
+    <tr><td>Storage account</td><td><code>stordersdev</code></td><td>Photos</td><td>11</td></tr>
+    <tr><td>Static Web App</td><td><code>stapp-orders-web-dev</code></td><td>The React site</td><td>10</td></tr>
+    <tr><td>Notification Hub</td><td><code>ntfns-orders-dev</code> / <code>ntf-orders-dev</code></td><td>Push to iOS and Android</td><td>Mobile 3</td></tr>
+    <tr><td>Application Insights + workspace</td><td><code>appi-orders-dev</code> / <code>log-orders-dev</code></td><td>Telemetry</td><td>3, 14</td></tr>
+    <tr><td>Managed identities</td><td><code>id-orders-api</code>, <code>id-orders-deploy</code>, <code>id-orders-migrate</code></td><td>App, pipeline, migrations: no secrets</td><td>9, 12, 13</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="tnum">21–26 MIN <span class="mode">CONCEPT</span></div>
+  <h2>Environments without surprises</h2>
+  <table class="data">
+    <tr><th>Rule</th><th>Why</th></tr>
+    <tr><td>Same template, different parameters, for dev / test / prod</td><td>Production is never the first place a setting exists.</td></tr>
+    <tr><td>One resource group per environment; production in its own subscription if you can</td><td>Separate access, budgets and policies; a mistake in dev can't touch prod.</td></tr>
+    <tr><td>Same names except the suffix (<code>-dev</code>, <code>-prod</code>)</td><td>Scripts and runbooks work everywhere by changing one variable.</td></tr>
+    <tr><td>Tags on every group: <code>app</code>, <code>env</code>, <code>owner</code>, <code>costcenter</code></td><td>Cost reports and clean-up become filters.</td></tr>
+    <tr><td>Developers: Contributor in dev, Reader in prod; pipelines deploy prod</td><td>Production changes are reviewed and reproducible.</td></tr>
+  </table>
+  <div class="callout"><span class="lbl">Where this lands</span> By Course 15 you'll have built every row of the inventory in
+    <code>rg-orders-dev</code> and walked the go-live checklist that tells you when a copy of it is ready to be <code>-prod</code>.</div>
+</section>
+
+<section>
+  <div class="tnum">CHECK YOURSELF <span class="mode">QUIZ</span></div>
+  <h2>Three questions</h2>
+  <div class="quiz">
+    <p class="q">Why is the API public while the database and Key Vault are private?</p>
+    <div class="opts">
+      <button>Public APIs are faster</button>
+      <button data-ok>Browsers and phones on the internet must reach the API; nothing outside should reach the data directly</button>
+      <button>App Service can't be private</button>
+    </div>
+    <p class="why">Expose the smallest surface that users need (the API, ideally behind Front Door) and keep everything behind it private.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">Why does the photo go straight from the phone to Blob Storage?</p>
+    <div class="opts">
+      <button data-ok>So the API doesn't carry large uploads; it only hands out a short, narrow permission (SAS)</button>
+      <button>Because phones can't call APIs with files</button>
+      <button>Blob Storage is in the VNet</button>
+    </div>
+    <p class="why">Upload traffic bypasses the API's CPU, memory and request time limit; the API keeps control by issuing the SAS.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">How many stored passwords or keys does this architecture need for the app to reach its data?</p>
+    <div class="opts">
+      <button>One per service</button>
+      <button>One shared admin password</button>
+      <button data-ok>None: managed identities log in to Key Vault, the database, the registry and storage</button>
+    </div>
+    <p class="why">Only third-party keys (e.g. a payment provider) remain, and they live in Key Vault behind a reference.</p>
+  </div>
+  <p class="score" id="quizScore"></p>
+</section>
+
+<section>
+  <div class="tnum">RECAP</div>
+  <h2>Recap &amp; try it yourself</h2>
+  <ul>
+    <li>Two clients, one public API, private data behind it, identities instead of passwords.</li>
+    <li>Every resource has a predictable name and a course that builds it.</li>
+    <li>dev / test / prod come from the same template; production is deployed by a pipeline.</li>
+  </ul>
+  <div class="callout try"><span class="lbl">Try it yourself</span> Draw your own team's current app on top of this picture. Every
+    place your drawing has a password, a public database, or a manual deploy is a course in this series.</div>
+</section>
+<nav class="pn"><a class="pv" href="../Course 1 - Navigating the Azure portal/index.html"><span>&larr; Course 1</span>Navigating the Azure portal</a><a class="nx" href="../Course 3 - What a Web App really is/index.html"><span>Course 3 &rarr;</span>What a Web App really is</a></nav>
+<footer class="foot"><div class="own">&copy; 2026 Miryasha Asgharpour. Shared under CC BY-NC 4.0: share and adapt it with credit, not for money.</div><div>Azure portal labels and <code>az</code> flags change over time. Facts here were checked against Microsoft Learn in October 2026; confirm exact names in the current docs before relying on them.</div></footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement;
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+  /* theme */
+  var tb=document.getElementById('themeBtn');
+  if(tb)tb.addEventListener('click',function(){
+    var c=root.getAttribute('data-theme');
+    var dark=c?c==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme',dark?'light':'dark');
+  });
+
+  /* Node.js / .NET switch */
+  if(document.querySelector('.only-node,.only-dotnet')){
+    var sw=document.getElementById('stackSwitch');if(sw)sw.hidden=false;
+    document.querySelectorAll('.codetabs').forEach(function(ct){
+      var h=document.createElement('div');h.className='tabhead';h.setAttribute('role','group');h.setAttribute('aria-label','Code stack');
+      h.innerHTML='<button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button>';
+      ct.insertBefore(h,ct.firstChild);
+    });
+    var setStack=function(s){
+      root.setAttribute('data-stack',s);store('aip-stack',s);
+      document.querySelectorAll('[data-set-stack]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-set-stack')===s?'true':'false')});
+    };
+    document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-set-stack]');if(b)setStack(b.getAttribute('data-set-stack'))});
+    setStack(store('aip-stack')==='dotnet'?'dotnet':'node');
+  }
+
+  /* wide tables scroll on small screens */
+  document.querySelectorAll('table').forEach(function(t){
+    if(t.parentNode.classList&&t.parentNode.classList.contains('tw'))return;
+    var w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t);
+  });
+
+  /* copy buttons on code */
+  document.querySelectorAll('pre').forEach(function(p){
+    var w=document.createElement('div');w.className='codewrap';p.parentNode.insertBefore(w,p);w.appendChild(p);
+    var b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copy';
+    b.addEventListener('click',function(){
+      var t=p.innerText,done=function(m){b.textContent=m;setTimeout(function(){b.textContent='Copy'},1600)};
+      var fallback=function(){var r=document.createRange();r.selectNodeContents(p);var s=getSelection();s.removeAllRanges();s.addRange(r);done('Selected: Ctrl+C')};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done('Copied')},fallback);else fallback();
+    });
+    w.appendChild(b);
+  });
+
+  /* quizzes */
+  var quizzes=document.querySelectorAll('.quiz');
+  function score(){
+    var s=document.getElementById('quizScore');if(!s)return;
+    var ok=0,done=0;quizzes.forEach(function(q){if(q.dataset.result){done++;if(q.dataset.result==='ok')ok++}});
+    s.textContent=done?ok+' of '+quizzes.length+' correct'+(done<quizzes.length?' · '+(quizzes.length-done)+' to go':''):quizzes.length+' questions · click an answer';
+  }
+  quizzes.forEach(function(q){
+    var opts=q.querySelectorAll('.opts button');
+    opts.forEach(function(b){b.type='button';b.addEventListener('click',function(){
+      opts.forEach(function(x){x.classList.remove('right','wrong')});
+      var ok=b.hasAttribute('data-ok');b.classList.add(ok?'right':'wrong');
+      var r=q.querySelector('[data-ok]');if(r)r.classList.add('right');
+      q.classList.add('done');q.dataset.result=ok?'ok':'no';score();
+    })});
+  });
+  score();
+
+  /* step-by-step diagrams */
+  document.querySelectorAll('.stepper').forEach(function(st){
+    var items=st.querySelectorAll('ol.steps > li'),n=items.length,i=0,timer=null;if(!n)return;
+    st.classList.add('js');st.tabIndex=0;
+    var ol=st.querySelector('ol.steps');
+    var ctl=document.createElement('div');ctl.className='ctl';
+    ctl.innerHTML='<button type="button" class="btn" data-a="prev">◀ Back</button><span class="cnt"></span><button type="button" class="btn primary" data-a="next">Next ▶</button><button type="button" class="btn" data-a="play">▶ Play</button><button type="button" class="btn" data-a="reset">Start over</button>';
+    var narr=document.createElement('div');narr.className='narr';narr.setAttribute('aria-live','polite');
+    ol.parentNode.insertBefore(ctl,ol);ol.parentNode.insertBefore(narr,ol);
+    function show(k){
+      i=Math.max(0,Math.min(n-1,k));
+      narr.innerHTML='<span class="sn">'+(i+1)+'</span>'+items[i].innerHTML;
+      ctl.querySelector('.cnt').textContent='Step '+(i+1)+' of '+n;
+      ctl.querySelector('[data-a=prev]').disabled=i===0;ctl.querySelector('[data-a=next]').disabled=i===n-1;
+      st.querySelectorAll('[data-on]').forEach(function(el){
+        var on=el.getAttribute('data-on').split(/[\s,]+/).indexOf(String(i+1))>=0;
+        el.classList.toggle('on',on);el.classList.toggle('off',!on);
+      });
+    }
+    function stop(){clearInterval(timer);timer=null;ctl.querySelector('[data-a=play]').textContent='▶ Play'}
+    ctl.addEventListener('click',function(e){
+      var a=e.target.closest('[data-a]');if(!a)return;a=a.getAttribute('data-a');
+      if(a==='next'){stop();show(i+1)}else if(a==='prev'){stop();show(i-1)}else if(a==='reset'){stop();show(0)}
+      else if(a==='play'){if(timer){stop();return}if(i>=n-1)show(0);ctl.querySelector('[data-a=play]').textContent='❚❚ Pause';timer=setInterval(function(){if(i>=n-1){stop();return}show(i+1)},3200)}
+    });
+    st.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){stop();show(i+1);e.preventDefault()}if(e.key==='ArrowLeft'){stop();show(i-1);e.preventDefault()}});
+    show(0);
+  });
+
+  /* checklists that remember (this browser only) */
+  document.querySelectorAll('ul.checklist').forEach(function(cl){
+    var key='aip-check:'+location.pathname+':'+(cl.getAttribute('data-key')||'');
+    var saved={};try{saved=JSON.parse(store(key)||'{}')||{}}catch(e){saved={}}
+    var boxes=cl.querySelectorAll('input[type=checkbox]');
+    var bar=document.createElement('div');bar.className='progress';bar.innerHTML='<div class="fill"></div><span></span>';
+    var rs=document.createElement('button');rs.type='button';rs.className='btn';rs.textContent='Clear all ticks';rs.style.alignSelf='flex-start';
+    cl.parentNode.insertBefore(bar,cl);cl.parentNode.insertBefore(rs,cl.nextSibling);
+    function upd(){var c=0;boxes.forEach(function(b){if(b.checked)c++});bar.querySelector('.fill').style.width=(boxes.length?100*c/boxes.length:0)+'%';bar.querySelector('span').textContent=c+' of '+boxes.length+' done'}
+    boxes.forEach(function(b,ix){b.checked=!!saved[ix];b.addEventListener('change',function(){saved[ix]=b.checked;store(key,JSON.stringify(saved));upd()})});
+    rs.addEventListener('click',function(){saved={};boxes.forEach(function(b){b.checked=false});store(key,'{}');upd()});
+    upd();
+  });
+
+  /* image zoom */
+  function lightbox(src){
+    var d=document.createElement('div');d.className='lb';var im=document.createElement('img');im.src=src;im.alt='';d.appendChild(im);
+    var close=function(){d.remove();document.removeEventListener('keydown',esc)};
+    var esc=function(e){if(e.key==='Escape')close()};
+    d.addEventListener('click',close);document.addEventListener('keydown',esc);document.body.appendChild(d);
+  }
+
+  /* screenshot slots: shows screenshots/<file> when present; otherwise a slot you can paste (Ctrl+V) or drop an image into */
+  var DB=null,armed=null;
+  function db(){return new Promise(function(res,rej){if(DB)return res(DB);try{var r=indexedDB.open('aip-shots',1);r.onupgradeneeded=function(){r.result.createObjectStore('s')};r.onsuccess=function(){DB=r.result;res(DB)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
+  function idb(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var tx=d.transaction('s',mode),rq=fn(tx.objectStore('s'));tx.oncomplete=function(){res(rq&&rq.result)};tx.onerror=function(){rej(tx.error)}})})}
+  function saveBlob(blob,name){
+    if(!blob)return;
+    if(window.showSaveFilePicker){window.showSaveFilePicker({suggestedName:name,types:[{description:'Image',accept:{'image/png':['.png']}}]}).then(function(h){return h.createWritable()}).then(function(w){return w.write(blob).then(function(){return w.close()})}).catch(function(){});return}
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  }
+  function arm(f){if(armed&&armed!==f)armed.classList.remove('armed');armed=f;f.classList.add('armed')}
+  document.querySelectorAll('figure.shot').forEach(function(f){
+    var src=f.getAttribute('data-src'),name=src.split('/').pop(),key=location.pathname+'|'+src;
+    var cap=f.querySelector('figcaption');
+    var box=document.createElement('div');box.className='shot-box';
+    var img=document.createElement('img');img.alt=cap?cap.textContent.replace(/\s+/g,' ').trim():name;
+    var ph=document.createElement('div');ph.className='shot-ph';ph.tabIndex=0;ph.setAttribute('role','button');
+    ph.setAttribute('aria-label','Screenshot slot '+name+': click, then paste an image');
+    ph.innerHTML='<span class="ph-i" aria-hidden="true"></span><span class="ph-t">Screenshot</span><code class="ph-f"></code><span class="ph-h">Click here, then press Ctrl+V to paste, or drop an image file</span>';
+    ph.querySelector('.ph-f').textContent=src;
+    var tools=document.createElement('div');tools.className='shot-tools';
+    tools.innerHTML='<button type="button" class="btn" data-t="save"></button><button type="button" class="btn" data-t="del">Remove</button><span class="note">Pasted image is kept in this browser only. Save it into the screenshots folder to keep it with the page.</span>';
+    tools.querySelector('[data-t=save]').textContent='Save as '+name;
+    box.appendChild(img);box.appendChild(ph);f.insertBefore(box,f.firstChild);f.appendChild(tools);
+    f.classList.add('loading');
+    function showBlob(blob){f._blob=blob;img.onerror=null;img.src=URL.createObjectURL(blob);f.classList.remove('missing','loading','armed');f.classList.add('has','pasted')}
+    f._accept=function(blob){showBlob(blob);idb('readwrite',function(s){return s.put(blob,key)}).catch(function(){})};
+    img.onload=function(){f.classList.remove('loading','missing');f.classList.add('has')};
+    img.onerror=function(){
+      f.classList.remove('loading');f.classList.add('missing');
+      idb('readonly',function(s){return s.get(key)}).then(function(b){if(b)showBlob(b)}).catch(function(){});
+    };
+    img.addEventListener('click',function(){lightbox(img.src)});
+    ph.addEventListener('click',function(){arm(f)});ph.addEventListener('focus',function(){arm(f)});
+    ph.addEventListener('dragover',function(e){e.preventDefault();arm(f)});
+    ph.addEventListener('drop',function(e){e.preventDefault();var fl=e.dataTransfer&&e.dataTransfer.files[0];if(fl&&/^image\//.test(fl.type))f._accept(fl)});
+    tools.addEventListener('click',function(e){
+      var t=e.target.closest('[data-t]');if(!t)return;
+      if(t.getAttribute('data-t')==='save')saveBlob(f._blob,name);
+      else{idb('readwrite',function(s){return s.delete(key)}).catch(function(){});f._blob=null;img.removeAttribute('src');f.classList.remove('has','pasted');f.classList.add('missing')}
+    });
+    img.src=src;
+  });
+  document.addEventListener('paste',function(e){
+    if(!armed||!armed.classList.contains('missing'))return;
+    var items=(e.clipboardData&&e.clipboardData.items)||[];
+    for(var k=0;k<items.length;k++){if(items[k].type.indexOf('image/')===0){var b=items[k].getAsFile();if(b){e.preventDefault();armed._accept(b);armed=null}return}}
+  });
+  document.addEventListener('click',function(e){if(armed&&!e.target.closest('figure.shot')){armed.classList.remove('armed');armed=null}});
+})();
+</script>
+</body>
+</html>

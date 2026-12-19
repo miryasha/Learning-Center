@@ -1,0 +1,583 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>The test pyramid for a desktop app</h2>
+  <p>Lots of small fast tests at the bottom, a few slow realistic ones at the top. Press <b>Next</b> to walk up the pyramid.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 770 250" role="img" aria-label="Test pyramid: many unit tests, some integration tests, few UI tests">
+      <g data-on="3 4"><g class="d-warn"><rect x="190" y="20" width="180" height="56"/></g><text class="t" x="280" y="44" text-anchor="middle">UI tests</text><text class="s" x="280" y="62" text-anchor="middle">drive the real window</text></g>
+      <g data-on="2 4"><g class="d-set"><rect x="110" y="88" width="340" height="56"/></g><text class="t" x="280" y="112" text-anchor="middle">Integration tests</text><text class="s" x="280" y="130" text-anchor="middle">repositories + a real SQLite database</text></g>
+      <g data-on="1 4"><g class="d-tot"><rect x="30" y="156" width="500" height="56"/></g><text class="t" x="280" y="180" text-anchor="middle">Unit tests</text><text class="s" x="280" y="198" text-anchor="middle">services, ViewModels, rules: no window, no database</text></g>
+      <g data-on="3 4"><text class="m" x="555" y="42">a handful · minutes</text><text class="s" x="555" y="60">smoke test the main path</text></g>
+      <g data-on="2 4"><text class="m" x="555" y="110">dozens · seconds</text><text class="s" x="555" y="128">queries, mappings, migrations</text></g>
+      <g data-on="1 4"><text class="m" x="555" y="178">hundreds · milliseconds</text><text class="s" x="555" y="196">every rule, every command</text></g>
+      <path class="arrow" d="M12,212 L12,26" marker-end="url(#ah)"/>
+      <text class="zt" x="0" y="236">SLOWER, MORE REALISTIC, FEWER ↑</text>
+    </svg>
+    <ol class="steps">
+      <li><b>Unit tests: most of your tests.</b> They call one service or ViewModel with fakes for everything outside it. No window, no database, no network, so hundreds run in a second. MVVM is what makes this possible: the logic is not inside the window.</li>
+      <li><b>Integration tests: some.</b> They check the parts that talk to the real world: does the repository's query return the right rows from a real (in-memory) SQLite database, do the migrations build the schema? Slower, so you write fewer.</li>
+      <li><b>UI tests: a handful.</b> A tool starts the real app and clicks through the main path (open, add a customer, save). They catch wiring mistakes but are slow and break when the layout changes, so keep them few.</li>
+      <li><b>Start at the bottom.</b> First test the business rules in services, then ViewModel behavior (what is enabled, what the screen shows after a command), then repository queries. Add a UI test only for the path that must never break.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule why"><span class="k">Why</span>Tests prove the app still works after every change, in seconds. They are the safety net that lets you change code without fear.</div>
+    <div class="rule do"><span class="k">Do</span>Test behavior through public members: given this input, expect that result. Never test private methods directly.</div>
+    <div class="rule do"><span class="k">Do</span>One behavior per test, in three parts: Arrange, Act, Assert. Name it as a sentence that states the behavior.</div>
+    <div class="rule never"><span class="k">Never</span>Tests never depend on each other, on run order, on today's date, or on a real server, folder or mail system.</div>
+    <div class="rule watch"><span class="k">Watch out</span>A test that sometimes fails ("flaky") teaches the team to ignore red. Fix it or delete it the same day.</div>
+    <div class="rule tip"><span class="k">Tip</span>Fixing a bug? First write a test that reproduces it and watch it fail. Then fix. The bug can never come back unnoticed.</div>
+    <div class="rule do"><span class="k">Do</span>Run all tests before you push. The pipeline runs them again on every pull request, and red blocks the merge.</div>
+  </div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How to</div>
+  <h2>Write the tests a desktop app needs</h2>
+  <p>The examples use <b>InventoryDesk</b>, the medium example app from module {{link:three-apps|09}}. Open the cards in order the first time.</p>
+  <div class="tasks">
+
+    <details class="task" id="task-test-project"><summary><span class="tk">How to</span><h3>Create a test project and run it</h3></summary>
+      <ol>
+        <li>From the solution folder, create an xUnit project, add it to the solution and reference the project under test.</li>
+      </ol>
+      <pre class="code term" data-lang="sh">dotnet new xunit -n InventoryDesk.Tests -o tests/InventoryDesk.Tests
+dotnet sln add tests/InventoryDesk.Tests
+dotnet add tests/InventoryDesk.Tests reference src/InventoryDesk.Core
+dotnet test</pre>
+      <ol start="2">
+        <li>In Visual Studio, open <span class="path"><b>Test</b><b>Test Explorer</b></span> and press <span class="ui">Run All</span>.</li>
+      </ol>
+      <div class="res"><b>Result:</b> a green run with the template's empty test. Every test you add appears in Test Explorer and in <code>dotnet test</code>.</div>
+      <div class="note">If your ViewModels live in the WPF project, the test project must reference it and target the same Windows framework: set <code>&lt;TargetFramework&gt;net10.0-windows&lt;/TargetFramework&gt;</code> in the test project. InventoryDesk's <code>tests/InventoryDesk.Tests/InventoryDesk.Tests.csproj</code> does this and references all three projects: Core, Data and App.</div>
+    </details>
+
+    <details class="task" id="task-first-fact"><summary><span class="tk">How to</span><h3>Write your first test: Arrange, Act, Assert</h3></summary>
+      <ol>
+        <li>Here is a small rule to practise on: how many units to reorder when stock is below the minimum, rounded up to whole packs. <b>This is an exercise:</b> <code>Reorder</code> is not in InventoryDesk. Add both files yourself, in your own copy, and make the test pass.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Core/Stock/Reorder.cs (exercise: you add it)">public static class Reorder
+{
+    public static int Quantity(int onHand, int minimum, int packSize)
+    {
+        if (packSize &lt;= 0) throw new ArgumentOutOfRangeException(nameof(packSize));
+        if (onHand &gt;= minimum) return 0;
+
+        var missing = minimum - onHand;
+        return (missing + packSize - 1) / packSize * packSize;   // round up to whole packs
+    }
+}</pre>
+      <ol start="2">
+        <li>A test is a method marked <code>[Fact]</code>. Write the three parts, separated by blank lines.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="tests/InventoryDesk.Tests/Stock/ReorderTests.cs (exercise: you add it)">public class ReorderTests
+{
+    [Fact]
+    public void One_unit_below_the_minimum_orders_one_whole_pack()
+    {
+        // Arrange
+        int onHand = 9, minimum = 10, packSize = 6;
+
+        // Act
+        var quantity = Reorder.Quantity(onHand, minimum, packSize);
+
+        // Assert
+        Assert.Equal(6, quantity);
+    }
+}</pre>
+      <div class="res"><b>Result:</b> the test name reads as the rule it protects. When it fails, the name alone tells you what broke.</div>
+      <div class="note">Write the expected value as a plain number, worked out by hand. Never compute it with the same formula as the code: that test would pass even when the formula is wrong.</div>
+    </details>
+
+    <details class="task" id="task-theory"><summary><span class="tk">How to</span><h3>Test many cases at once with [Theory]</h3></summary>
+      <ol>
+        <li>When the same behavior needs several inputs, use <code>[Theory]</code> with one <code>[InlineData]</code> row per case.</li>
+      </ol>
+      <pre class="code" data-lang="cs">[Theory]
+[InlineData(10, 10, 6, 0)]    // at the minimum: nothing to order
+[InlineData(15, 10, 6, 0)]    // above the minimum
+[InlineData(0, 10, 6, 12)]    // empty shelf: 10 missing, rounded up to two packs
+[InlineData(0, 12, 6, 12)]    // exact packs are not rounded further
+public void Reorder_quantity_is_rounded_up_to_whole_packs(int onHand, int minimum, int packSize, int expected)
+{
+    Assert.Equal(expected, Reorder.Quantity(onHand, minimum, packSize));
+}
+
+[Fact]
+public void A_pack_size_of_zero_is_refused()
+{
+    Assert.Throws&lt;ArgumentOutOfRangeException&gt;(() =&gt; Reorder.Quantity(5, 10, 0));
+}</pre>
+      <div class="res"><b>Result:</b> Test Explorer shows each row as its own test, so you see exactly which case fails.</div>
+      <div class="note">Test the edges: zero, exactly at a limit, one either side of it, and invalid input. Bugs live at the edges.</div>
+    </details>
+
+    <details class="task" id="task-service-fake"><summary><span class="tk">How to</span><h3>Test a service with a fake repository</h3></summary>
+      <ol>
+        <li>The service under test, with its rule (shortened):</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Core/Stock/StockService.cs">public sealed class StockService(IProductRepository products, IStockRepository stock, IClock clock) : IStockService
+{
+    public Task&lt;int&gt; IssueAsync(int productId, int quantity, string? note, CancellationToken ct = default)
+        =&gt; MoveAsync(productId, quantity, note, issuing: true, ct);
+
+    // ... ReceiveAsync (the same, with issuing: false) and HistoryAsync
+
+    private async Task&lt;int&gt; MoveAsync(int productId, int quantity, string? note, bool issuing, CancellationToken ct)
+    {
+        if (quantity &lt;= 0)
+            throw new BusinessRuleException("Enter a quantity greater than zero.");
+
+        // ... the note is trimmed and may be at most 200 characters
+
+        var product = await products.FindAsync(productId, ct)
+            ?? throw new BusinessRuleException("This product no longer exists. Reload the list.");
+
+        if (issuing &amp;&amp; quantity &gt; product.Quantity)
+            throw new BusinessRuleException(
+                $"Only {product.Quantity} of {product.Sku} on hand: you cannot issue {quantity}.");
+
+        var newQuantity = await stock.RecordAsync(new StockMovement
+        {
+            ProductId = productId,
+            Change = issuing ? -quantity : quantity,
+            Note = note,
+            OccurredAtUtc = clock.UtcNow,
+        }, ct);
+
+        return newQuantity
+            ?? throw new BusinessRuleException("The stock changed while you were working. Reload and try again.");
+    }
+}</pre>
+      <ol start="2">
+        <li>Hand-written fakes keep the rows in lists (<code>tests/InventoryDesk.Tests/Fakes/</code>), and a fake clock fixes the time. The test checks the message, that no movement was recorded, and that the quantity did not change.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="tests/InventoryDesk.Tests/Stock/StockServiceTests.cs">public class StockServiceTests
+{
+    private readonly FakeProductRepository _products = new();
+    private readonly FakeStockRepository _stock;
+    private readonly FakeClock _clock = new();
+    private readonly StockService _service;
+
+    public StockServiceTests()
+    {
+        _stock = new FakeStockRepository(_products);
+        _service = new StockService(_products, _stock, _clock);
+    }
+
+    [Fact]
+    public async Task Issuing_more_than_is_on_hand_is_refused_and_changes_nothing()
+    {
+        var bolt = _products.Seed("Bolt", "AB-100", quantity: 10);
+
+        var ex = await Assert.ThrowsAsync&lt;BusinessRuleException&gt;(() =&gt; _service.IssueAsync(bolt.Id, 11, null));
+
+        Assert.Equal("Only 10 of AB-100 on hand: you cannot issue 11.", ex.Message);
+        Assert.Empty(_stock.Movements);                      // nothing was recorded
+        Assert.Equal(10, _products.All.Single().Quantity);   // and the stock did not change
+    }
+
+    // ... receiving, issuing everything, a zero quantity, a product that is gone, the history order
+}</pre>
+      <pre class="code" data-lang="cs" data-file="tests/InventoryDesk.Tests/Fakes/FakeProductRepository.cs (shortened)">public sealed class FakeProductRepository : IProductRepository
+{
+    private readonly List&lt;Product&gt; _products = [];
+    private int _nextId = 1;
+
+    public IReadOnlyList&lt;Product&gt; All =&gt; _products.Select(Copy).ToList();
+
+    // Puts a product straight into storage, bypassing the rules. For arranging tests.
+    public Product Seed(string name, string sku, int quantity = 0, int reorderLevel = 0)
+    {
+        var product = new Product { Id = _nextId++, Name = name, Sku = sku, Quantity = quantity, ReorderLevel = reorderLevel };
+        _products.Add(product);
+        return Copy(product);
+    }
+
+    public Task&lt;Product?&gt; FindAsync(int id, CancellationToken ct = default)
+    {
+        var stored = Stored(id);
+        return Task.FromResult(stored is null ? null : Copy(stored));   // a copy, like a real database
+    }
+
+    // ... SkuExistsAsync, AddAsync, UpdateDetailsAsync, Stored, Copy
+}</pre>
+      <div class="res"><b>Result:</b> the rule is proven in milliseconds with no database. Async tests are just <code>async Task</code> methods; <code>Assert.ThrowsAsync</code> awaits the call for you.</div>
+      <div class="note">Never write <code>async void</code> in a test: xUnit warns about it today, and xUnit v3 refuses to run it. Return <code>Task</code>.</div>
+    </details>
+
+    <details class="task" id="task-test-vm-rule"><summary><span class="tk">How to</span><h3>Test what a ViewModel shows when a rule is broken</h3></summary>
+      <ol>
+        <li>Module {{link:mvvm#task-test-vm|07}} tested the happy path of <code>CustomerEditorViewModel</code>. Now test the unhappy one: the service refuses, the screen must say why and keep what the user typed.</li>
+        <li>Give the fake a switch that makes it throw.</li>
+      </ol>
+      <pre class="code" data-lang="cs">[Fact]
+public async Task A_broken_rule_is_shown_and_the_form_keeps_its_text()
+{
+    var service = new FakeCustomerService { FailWith = "A customer with this name already exists." };
+    var vm = new CustomerEditorViewModel(service) { Name = "Ada" };
+
+    await vm.SaveCommand.ExecuteAsync(null);
+
+    Assert.Equal("A customer with this name already exists.", vm.Status);
+    Assert.Equal("Ada", vm.Name);
+}
+
+sealed class FakeCustomerService : ICustomerService
+{
+    public string? FailWith { get; init; }
+    public List&lt;string&gt; Created { get; } = [];
+
+    public Task&lt;Customer&gt; CreateAsync(string name)
+    {
+        if (FailWith is not null) throw new BusinessRuleException(FailWith);
+        Created.Add(name);
+        return Task.FromResult(new Customer { Name = name, Number = 1 });
+    }
+
+    public Task&lt;IReadOnlyList&lt;Customer&gt;&gt; ListAsync() =&gt;
+        Task.FromResult&lt;IReadOnlyList&lt;Customer&gt;&gt;([]);
+}</pre>
+      <div class="res"><b>Result:</b> you have proven what the user sees when things go wrong, without opening a window. Test both paths of every command.</div>
+      <div class="note">InventoryDesk does the same for products in <code>tests/InventoryDesk.Tests/Products/ProductEditorViewModelTests.cs</code>: <code>A_broken_rule_shows_its_message_stays_on_the_page_and_saves_nothing</code>.</div>
+    </details>
+
+    <details class="task" id="task-sqlite-integration"><summary><span class="tk">How to</span><h3>Test a repository against a real SQLite database in memory</h3></summary>
+      <ol>
+        <li>The test project needs <code>Microsoft.EntityFrameworkCore.Sqlite</code>. InventoryDesk's gets it through its reference to <code>InventoryDesk.Data</code>; without such a reference, add the package (<code>--version 10.0.*</code>).</li>
+        <li>An in-memory SQLite database lives as long as its connection is open. Open one connection per test class instance and keep it open.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="tests/InventoryDesk.Tests/Data/SqliteTestDatabase.cs">// A real SQLite database that lives in memory for one test. It is built with the real migrations,
+// so every data test also proves the migrations work.
+public sealed class SqliteTestDatabase : IDisposable
+{
+    private readonly SqliteConnection _connection = new("Data Source=:memory:");
+
+    public SqliteTestDatabase()
+    {
+        _connection.Open();   // the database exists while this stays open
+        var options = new DbContextOptionsBuilder&lt;AppDbContext&gt;().UseSqlite(_connection).Options;
+        Factory = new ContextFactory(options);
+
+        using var db = Factory.CreateDbContext();
+        db.Database.Migrate();   // build the tables with the real migrations
+    }
+
+    public IDbContextFactory&lt;AppDbContext&gt; Factory { get; }
+
+    public void Dispose() =&gt; _connection.Dispose();
+
+    private sealed class ContextFactory(DbContextOptions&lt;AppDbContext&gt; options) : IDbContextFactory&lt;AppDbContext&gt;
+    {
+        public AppDbContext CreateDbContext() =&gt; new(options);
+    }
+}</pre>
+      <pre class="code" data-lang="cs" data-file="tests/InventoryDesk.Tests/Data/ProductRepositoryTests.cs (shortened)">public sealed class ProductRepositoryTests : IDisposable
+{
+    private readonly SqliteTestDatabase _database = new();   // a fresh database for every test
+    private readonly ProductRepository _repository;
+
+    public ProductRepositoryTests() =&gt; _repository = new ProductRepository(_database.Factory);
+
+    public void Dispose() =&gt; _database.Dispose();
+
+    private Task&lt;Product&gt; AddAsync(string name, string sku, int quantity = 0, int reorderLevel = 0)
+        =&gt; _repository.AddAsync(new Product { Name = name, Sku = sku, Quantity = quantity, ReorderLevel = reorderLevel });
+
+    [Fact]
+    public async Task The_database_itself_refuses_a_duplicate_sku()
+    {
+        await AddAsync("Bolt", "AB-100");
+
+        // Straight to the repository, skipping the service's friendly check: the unique index is the guarantee.
+        await Assert.ThrowsAsync&lt;DbUpdateException&gt;(() =&gt; AddAsync("Nut", "AB-100"));
+    }
+
+    // ... Updating_details_never_changes_the_quantity, Updating_a_product_that_is_gone_reports_false
+}</pre>
+      <ol start="3">
+        <li>Queries get the same treatment. The low-stock filter must become SQL, so only a real database proves it:</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="tests/InventoryDesk.Tests/Data/ProductQueriesTests.cs (one test)">[Fact]
+public async Task Low_stock_filter_compares_quantity_with_reorder_level_in_sql()
+{
+    await AddAsync("Bolt", "AB-100", quantity: 240, reorderLevel: 50);
+    await AddAsync("Fuse", "EF-007", quantity: 5, reorderLevel: 5);   // at the reorder level counts as low
+
+    Assert.Equal("EF-007", Assert.Single(await _queries.ListAsync(null, lowStockOnly: true)).Sku);
+}</pre>
+      <div class="res"><b>Result:</b> the query runs as real SQL against a real database engine, in well under a second. xUnit creates a new instance of the test class for every test, so each test starts with an empty database.</div>
+      <div class="note"><code>Migrate()</code> builds the schema with the real migrations, so the data tests also prove the migrations work (module {{link:migrations|12}}). <code>EnsureCreated()</code> would build it straight from the model and skip the migrations: a little faster, but it proves less.</div>
+    </details>
+
+    <details class="task" id="task-nsubstitute"><summary><span class="tk">How to</span><h3>Use NSubstitute when hand-written fakes get big</h3></summary>
+      <ol>
+        <li>Add the package: <code>dotnet add package NSubstitute</code>.</li>
+        <li>Create a substitute, tell it what to return, run the code, then check what it received.</li>
+      </ol>
+      <pre class="code" data-lang="cs">[Fact]
+public async Task Issuing_stock_records_a_negative_movement()
+{
+    var products = Substitute.For&lt;IProductRepository&gt;();
+    var stock = Substitute.For&lt;IStockRepository&gt;();
+    products.FindAsync(1, Arg.Any&lt;CancellationToken&gt;())
+            .Returns(new Product { Id = 1, Name = "Bolt", Sku = "AB-100", Quantity = 10 });
+    stock.RecordAsync(Arg.Any&lt;StockMovement&gt;(), Arg.Any&lt;CancellationToken&gt;()).Returns(6);
+    var service = new StockService(products, stock, new FakeClock());
+
+    await service.IssueAsync(1, 4, null);
+
+    await stock.Received(1).RecordAsync(Arg.Is&lt;StockMovement&gt;(m =&gt; m.Change == -4), Arg.Any&lt;CancellationToken&gt;());
+}</pre>
+      <div class="res"><b>Result:</b> no fake class to write or maintain. The last line fails if <code>RecordAsync</code> was not called exactly once with a change of -4.</div>
+      <div class="note">InventoryDesk's fakes are small, so it uses hand-written ones only; this test is not in it. ClinicSuite uses both side by side: see its <code>tests/</code> folder, for example <code>ClinicSuite.Modules.Billing.Tests/InvoicesViewModelTests.cs</code>.</div>
+      <div class="note">Check results more than calls. A test full of <code>Received()</code> checks breaks whenever the code is reorganized, even when the behavior is still right.</div>
+    </details>
+
+    <details class="task" id="task-coverage"><summary><span class="tk">How to</span><h3>See which code your tests reach</h3></summary>
+      <ol>
+        <li>The xUnit template already includes the coverage collector. Run:</li>
+      </ol>
+      <pre class="code term" data-lang="sh">dotnet test --collect:"XPlat Code Coverage"
+# writes TestResults/&lt;guid&gt;/coverage.cobertura.xml
+
+# optional: turn it into a readable HTML report
+dotnet tool install -g dotnet-reportgenerator-globaltool
+reportgenerator -reports:"**/coverage.cobertura.xml" -targetdir:coverage-report</pre>
+      <div class="res"><b>Result:</b> a report that colors each line of code: reached by a test or not. Look for <b>business rules</b> with no green.</div>
+      <div class="note">Coverage tells you what is <b>not</b> tested. It cannot tell you what is tested well: a test with no asserts still "covers" every line it runs. Aim for the rules and ViewModels to be well covered; do not chase 100%.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Break the code, watch the tests catch it</h2>
+  <p>Below is <code>Reorder.Quantity</code> and its tests. Pick a bug to slip into the code and press <span class="ui">Run tests</span>. One of the bugs gets past every test: find it, then add the test that was missing.</p>
+  <div class="sim" id="testRunner">
+    <div class="sh">Mini test runner</div>
+    <div class="ctl" data-k="bugs">
+      <button type="button" class="btn" data-bug="none">No bug (original)</button>
+      <button type="button" class="btn" data-bug="noround">Forget to round up</button>
+      <button type="button" class="btn" data-bug="down">Round down instead</button>
+      <button type="button" class="btn" data-bug="swap">Subtract the wrong way</button>
+      <button type="button" class="btn" data-bug="flip">Flip the comparison</button>
+      <button type="button" class="btn" data-bug="nocheck">Drop the pack-size check</button>
+    </div>
+    <div class="tr-grid">
+      <div><div class="tr-h">The code under test</div><pre class="code tr-code" data-k="code"></pre></div>
+      <div><div class="tr-h">Test Explorer</div><ul class="tr-tests" data-k="tests"></ul>
+        <div class="ctl"><button type="button" class="btn primary" data-k="run">Run tests</button><button type="button" class="btn" data-k="add">Add the missing test</button></div>
+      </div>
+    </div>
+    <div class="msg" data-k="verdict">Pick a bug, then run the tests.</div>
+  </div>
+  <style>
+    #testRunner .tr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:.8rem;align-items:start}
+    #testRunner .tr-h{font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:.3rem}
+    #testRunner pre.tr-code{font-size:.74rem;max-width:none;white-space:pre}
+    #testRunner pre.tr-code .mut{background:var(--bad-soft);color:var(--bad);display:inline-block;width:100%}
+    #testRunner .tr-tests{list-style:none;margin:0 0 .5rem;padding:0;max-width:none;display:flex;flex-direction:column;gap:.25rem}
+    #testRunner .tr-tests li{font-family:var(--f-mono);font-size:.72rem;border:1px solid var(--rule);border-radius:5px;padding:.3rem .5rem;background:var(--surface-2)}
+    #testRunner .tr-tests li.pass{background:var(--good-soft);border-color:var(--good)}
+    #testRunner .tr-tests li.fail{background:var(--bad-soft);border-color:var(--bad)}
+    #testRunner .tr-tests li small{display:block;font-family:var(--f-display);color:var(--ink-2);font-size:.72rem;margin-top:.1rem}
+    #testRunner .btn.sel{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  </style>
+  <script>
+  (function(){
+    var box=document.getElementById('testRunner');if(!box)return;
+    var $=function(k){return box.querySelector('[data-k="'+k+'"]')};
+    var bug='none',added=false,ran=false;
+    var LINES={
+      check:'    if (packSize &lt;= 0) throw new ArgumentOutOfRangeException(nameof(packSize));',
+      cmp:'    if (onHand &gt;= minimum) return 0;',
+      miss:'    var missing = minimum - onHand;',
+      ret:'    return (missing + packSize - 1) / packSize * packSize;'
+    };
+    var MUT={
+      none:{},
+      noround:{ret:'    return missing;'},
+      down:{ret:'    return missing / packSize * packSize;'},
+      swap:{miss:'    var missing = onHand - minimum;'},
+      flip:{cmp:'    if (onHand &lt;= minimum) return 0;'},
+      nocheck:{check:null}
+    };
+    var TESTS=[
+      {name:'At_the_minimum_nothing_is_ordered',a:[10,10,6],exp:0},
+      {name:'Above_the_minimum_nothing_is_ordered',a:[15,10,6],exp:0},
+      {name:'One_below_the_minimum_orders_one_pack',a:[9,10,6],exp:6},
+      {name:'An_empty_shelf_rounds_up_to_whole_packs',a:[0,10,6],exp:12},
+      {name:'Exact_packs_are_not_rounded_further',a:[0,12,6],exp:12}
+    ];
+    var MISSING={name:'A_pack_size_of_zero_is_refused',a:[5,10,0],exp:'ArgumentOutOfRangeException'};
+    function div(a,b){if(b===0)throw 'DivideByZeroException';return Math.trunc(a/b)}
+    function run(onHand,min,pack){
+      var m=MUT[bug];
+      if(m.check!==null&&pack<=0)throw 'ArgumentOutOfRangeException';
+      if(m.cmp?onHand<=min:onHand>=min)return 0;
+      var missing=m.miss?onHand-min:min-onHand;
+      if(m.ret==='    return missing;')return missing;
+      if(m.ret)return div(missing,pack)*pack;
+      return div(missing+pack-1,pack)*pack;
+    }
+    function code(){
+      var m=MUT[bug],out=['public static int Quantity(int onHand, int minimum, int packSize)','{'];
+      ['check','cmp','','miss','ret'].forEach(function(k){
+        if(k===''){out.push('');return}
+        if(k in m){if(m[k]===null)out.push('<span class="mut">    // (the pack-size check is gone)</span>');else out.push('<span class="mut">'+m[k]+'</span>')}
+        else out.push(LINES[k]);
+      });
+      out.push('}');$('code').innerHTML=out.join('\n');
+    }
+    function list(){return added?TESTS.concat([MISSING]):TESTS}
+    function draw(results){
+      var ul=$('tests');ul.innerHTML='';
+      list().forEach(function(t,i){
+        var li=document.createElement('li');var r=results&&results[i];
+        if(r)li.className=r.ok?'pass':'fail';
+        li.innerHTML=(r?(r.ok?'\u2713 ':'\u2717 '):'\u25CB ')+t.name+(r&&!r.ok?'<small>Expected '+t.exp+', got '+r.got+'</small>':'');
+        ul.appendChild(li);
+      });
+      $('add').disabled=added;
+    }
+    function go(){
+      var res=list().map(function(t){
+        var got;try{got=run(t.a[0],t.a[1],t.a[2])}catch(e){got=String(e)}
+        return {ok:String(got)===String(t.exp),got:got};
+      });
+      draw(res);ran=true;
+      var red=res.filter(function(r){return !r.ok}).length,v=$('verdict');
+      if(bug==='none'){v.className='msg ok';v.innerHTML=red?'':'<b>All green.</b> The original code passes every test. Now pick a bug.'}
+      else if(red){v.className='msg ok';v.innerHTML='<b>Caught.</b> '+red+' of '+res.length+' tests turned red. The red names tell you which behavior broke, before any user sees it.'}
+      else{v.className='msg no';v.innerHTML='<b>All green, yet the code is broken.</b> No test calls Quantity with a pack size of 0, so nobody notices the check is gone (the app would crash with DivideByZeroException instead of a clear error). Press <b>Add the missing test</b> and run again.'}
+      if(bug==='flip'&&red){v.innerHTML+=' Notice that some tests still pass: any one of them alone would have missed this bug. That is why each edge gets its own case.'}
+    }
+    box.querySelector('[data-k="bugs"]').addEventListener('click',function(e){
+      var b=e.target.closest('[data-bug]');if(!b)return;bug=b.getAttribute('data-bug');
+      box.querySelectorAll('[data-bug]').forEach(function(x){x.classList.toggle('sel',x===b)});
+      code();draw(null);$('verdict').className='msg';$('verdict').textContent='Code changed. Press Run tests.';
+    });
+    $('run').addEventListener('click',go);
+    $('add').addEventListener('click',function(){added=true;draw(null);$('verdict').className='msg';$('verdict').innerHTML='Added <code>A_pack_size_of_zero_is_refused</code>, which expects ArgumentOutOfRangeException. Run the tests again.'});
+    box.querySelector('[data-bug="none"]').classList.add('sel');code();draw(null);
+  })();
+  </script>
+
+  <h3>Which kind of test?</h3>
+  <p>Eight things to check in InventoryDesk. Pick the cheapest kind of test that can catch each one.</p>
+  <div class="sorter" id="sort-testing">
+    <div class="sh"><span>Pick the test</span></div>
+    <div class="bins">
+      <button type="button" data-bin="unit">Unit test</button>
+      <button type="button" data-bin="int">Integration test (real SQLite)</button>
+      <button type="button" data-bin="ui">UI test</button>
+      <button type="button" data-bin="none">No test needed</button>
+    </div>
+    <ol class="items">
+      <li data-bin="unit">Issuing more stock than is on hand is refused with a clear message.<div class="why">A business rule in a service. A fake repository is enough; it runs in milliseconds.</div></li>
+      <li data-bin="int">The "low stock" filter returns only products at or below their reorder level, sorted by name.<div class="why">The query is translated to SQL by EF Core. Only a real database engine proves the SQL does what you meant.</div></li>
+      <li data-bin="unit">The Save button is disabled while the product name is blank.<div class="why">That is the ViewModel's <code>CanExecute</code>: set the property, check the command. No window needed.</div></li>
+      <li data-bin="ui">The app starts, the main window opens, and a product can be added end to end.<div class="why">A smoke test of the whole wiring: host, DI, XAML, database. One or two UI tests like this are worth it.</div></li>
+      <li data-bin="none">The <code>Product.Name</code> property stores the value you set.<div class="why">An auto-property is the compiler's job. Testing it adds maintenance and proves nothing.</div></li>
+      <li data-bin="int">The latest migration builds a schema the app can read and write.<div class="why">Run <code>Migrate()</code> on an empty SQLite database and save a row: only real SQL proves the migration.</div></li>
+      <li data-bin="unit">After a failed save, the status line shows the service's message and the form keeps the text.<div class="why">ViewModel behavior with a fake service that throws. Fast and exact.</div></li>
+      <li data-bin="none">The grid's columns are 120 pixels wide.<div class="why">Layout details change often and are checked by looking at the screen. A test would only slow down every layout tweak.</div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Two decisions for your test project</h2>
+
+  <div class="choice2" id="dec-fakes">
+    <p class="cq">Write a fake by hand, or use a mocking library?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Hand-written fake</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>The interface is small (a few methods), as interfaces should be</li><li>Several tests share it: write it once, reuse it everywhere</li><li>You want tests that read like plain C#, with no library to learn</li></ul>
+      </div>
+      <div class="opt2"><h4>Mocking library (NSubstitute)</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>The interface is large and each test needs only one method</li><li>You need to check that a call happened (an email was sent once)</li><li>Hand-written fakes have started to grow logic of their own</li></ul>
+      </div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> start with a fake class; reach for NSubstitute when the fake gets longer than the tests that use it.</p>
+  </div><!--/choice2-->
+
+  <div class="choice2" id="dec-test-db">
+    <p class="cq">For data tests, use SQLite in memory or EF Core's InMemory provider?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>SQLite in memory</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>You test queries, keys, unique indexes, transactions or migrations</li><li>You want real SQL from a real relational engine, still fast</li><li>The app uses SQLite in production (then it is the real thing)</li></ul>
+      </div>
+      <div class="opt2"><h4>EF Core InMemory provider</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>Almost never for new tests: it is not a relational database</li><li>It enforces no foreign keys or unique indexes, throws on transactions by default, and runs queries as plain LINQ in memory</li><li>So a test can pass while the real database would fail</li></ul>
+      </div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> SQLite in memory for data tests; a fake repository for service tests; the InMemory provider for neither.</p>
+  </div><!--/choice2-->
+</section>
+
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="not-to-test" class="deep">
+  <details>
+  <summary><div class="tnum">Save your time</div><h2>What not to test</h2></summary>
+  <table class="data">
+    <tr><th>Skip it</th><th>Because</th></tr>
+    <tr><td>Auto-properties and plain records</td><td>The compiler wrote them; there is no behavior to break</td></tr>
+    <tr><td>XAML layout: sizes, colors, margins</td><td>Checked by looking; tests would break on every layout tweak</td></tr>
+    <tr><td>The framework itself: EF Core, WPF binding, the container</td><td>Microsoft tests those. Test <b>your</b> queries and <b>your</b> rules</td></tr>
+    <tr><td>Private methods directly</td><td>Test them through the public method that uses them; then you can refactor freely</td></tr>
+    <tr><td>Generated code (the toolkit's properties and commands)</td><td>Test the behavior they produce (CanExecute, Status), not the generated lines</td></tr>
+  </table>
+  </details>
+</section>
+
+<section id="ui-tests" class="deep">
+  <details>
+  <summary><div class="tnum">Top of the pyramid</div><h2>UI automation, when you really need it</h2></summary>
+  <p>A UI test starts the real app and drives it the way a person would. On Windows, tools do this through <b>UI Automation</b>, the same accessibility interface screen readers use. <b>FlaUI</b> is a popular open-source .NET library for it.</p>
+  <ul>
+    <li>Give the controls your test needs a stable id in XAML: <code>AutomationProperties.AutomationId="SaveButton"</code>. It also helps screen readers.</li>
+    <li>Keep UI tests to the one or two paths that must never break: start, open the main screen, save a record.</li>
+    <li>Run them in a separate test project and a separate pipeline step: they need a real desktop session and take minutes.</li>
+    <li>InventoryDesk shows it all: <code>tests/InventoryDesk.UiTests/EndToEndTests.cs</code> uses FlaUI, is marked <code>[Trait("Category", "UI")]</code>, and its CI skips it with <code>dotnet test --filter "Category!=UI"</code> because the build machine has no signed-in desktop. Run the UI tests on your PC before a release.</li>
+    <li>Before adopting any UI-automation tool, check it is still maintained; several older ones are not.</li>
+  </ul>
+  </details>
+</section>
+
+<section id="tdd" class="deep">
+  <details>
+  <summary><div class="tnum">A way of working</div><h2>Test-driven development in one minute</h2></summary>
+  <ol class="steps-plain">
+    <li><b>Red.</b> Write a small test for behavior that does not exist yet. Run it: it fails (or does not compile).</li>
+    <li><b>Green.</b> Write the least code that makes it pass. No more.</li>
+    <li><b>Refactor.</b> Clean up the code and the test while everything stays green.</li>
+  </ol>
+  <p>You do not have to work this way all the time. It is most useful for business rules with clear inputs and outputs, like <code>Reorder.Quantity</code>, and for bug fixes, where the failing test comes first anyway.</p>
+  </details>
+</section>
+
+<section id="ci-tests" class="deep">
+  <details>
+  <summary><div class="tnum">Every pull request</div><h2>Tests in the pipeline</h2></summary>
+  <p>Tests only protect you if they run every time. The team's GitHub Actions workflow runs <code>dotnet test</code> on every pull request, and a red test blocks the merge. Module {{link:release}} sets that up. Two habits make it work:</p>
+  <ul>
+    <li>Run <code>dotnet test</code> locally before you push, so the pipeline confirms instead of surprises.</li>
+    <li>Keep the whole unit-test run under a minute. If it gets slow, find the tests that touch real resources and move them up to integration tests.</li>
+  </ul>
+  </details>
+</section>

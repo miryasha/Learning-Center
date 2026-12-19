@@ -1,0 +1,67 @@
+# Makes a GitHub Release when a version tag is pushed (module 15):
+#   1. rename "Unreleased" in CHANGELOG.md to the new version and set <Version> in Directory.Build.props,
+#   2. commit, then: git tag v1.1.0 && git push origin v1.1.0
+# The workflow tests, publishes a self-contained win-x64 build, zips it, and attaches the zip to a new release whose
+# notes are that version's CHANGELOG section. Nothing here needs a secret: GitHub gives the job its own token.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write   # needed to create the release
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      # The tag, the app's version (title bar, log, file properties) and the CHANGELOG must agree, or users get confused.
+      - name: Check the tag matches the version
+        shell: pwsh
+        run: |
+          $version = (Select-Xml -Path Directory.Build.props -XPath '//Version').Node.InnerText
+          if ($env:TAG -ne "v$version") {
+            throw "The tag is $env:TAG but Directory.Build.props says <Version>$version</Version>. Make them the same."
+          }
+
+      - name: Test
+        run: dotnet test --configuration Release --filter "Category!=UI"   # the UI tests need a signed-in desktop
+
+      # Self-contained: the .NET runtime ships inside the app, so users install nothing first.
+      - name: Publish
+        run: dotnet publish src/InventoryDesk.App --configuration Release --runtime win-x64 --self-contained true --output publish
+
+      # This is where signing would go (signtool on publish\InventoryDesk.App.exe), before the files are packed.
+      - name: Zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          Compress-Archive -Path publish/* -DestinationPath "artifacts/InventoryDesk-$env:TAG-win-x64.zip"
+
+      - name: Release notes from the CHANGELOG
+        shell: pwsh
+        run: |
+          $version = $env:TAG.TrimStart('v')
+          $lines = Get-Content CHANGELOG.md
+          $start = [Array]::FindIndex($lines, [Predicate[string]] { param($l) $l -like "## ``[$version``]*" })
+          if ($start -lt 0) { throw "CHANGELOG.md has no '## [$version]' section. Rename Unreleased to it first." }
+          $end = [Array]::FindIndex($lines, $start + 1, [Predicate[string]] { param($l) $l.StartsWith('## ') })
+          if ($end -lt 0) { $end = $lines.Count }
+          if ($end -le $start + 1 -or -not ($lines[($start + 1)..($end - 1)] -join '').Trim()) {
+            throw "The '## [$version]' section of CHANGELOG.md is empty."
+          }
+          $lines[($start + 1)..($end - 1)] | Set-Content release-notes.md -Encoding utf8
+
+      - name: Create the GitHub release
+        run: gh release create $env:TAG (Get-ChildItem artifacts/*.zip).FullName --title "InventoryDesk $env:TAG" --notes-file release-notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}

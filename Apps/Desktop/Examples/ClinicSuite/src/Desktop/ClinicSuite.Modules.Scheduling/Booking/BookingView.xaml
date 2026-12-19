@@ -1,0 +1,69 @@
+<UserControl x:Class="ClinicSuite.Modules.Scheduling.Booking.BookingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:ClinicSuite.Modules.Scheduling.Booking"
+             xmlns:controls="clr-namespace:ClinicSuite.Shared.UI.Controls;assembly=ClinicSuite.Shared.UI"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=local:BookingViewModel}">
+  <UserControl.Resources>
+    <!-- Screen readers and UI tests see each choice by its name, not by the record's ToString(). -->
+    <Style x:Key="NamedItem" TargetType="ComboBoxItem">
+      <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+    </Style>
+    <Style x:Key="PatientItem" TargetType="ComboBoxItem">
+      <Setter Property="AutomationProperties.Name" Value="{Binding FullName}" />
+    </Style>
+  </UserControl.Resources>
+  <StackPanel Margin="20" MaxWidth="640" HorizontalAlignment="Left">
+    <TextBlock Text="Book an appointment" Style="{StaticResource PageTitle}" />
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="130" />
+        <ColumnDefinition Width="400" />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+      </Grid.RowDefinitions>
+
+      <Label Content="_Find patient" Target="{Binding ElementName=FindBox}" />
+      <DockPanel Grid.Column="1">
+        <Button DockPanel.Dock="Right" Content="F_ind" Command="{Binding FindPatientsCommand}" Margin="8,0,0,8" AutomationProperties.AutomationId="FindPatients" />
+        <TextBox x:Name="FindBox" Text="{Binding PatientQuery, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="BookingPatientSearch" />
+      </DockPanel>
+
+      <Label Grid.Row="1" Content="P_atient" Target="{Binding ElementName=PatientBox}" />
+      <ComboBox x:Name="PatientBox" Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Patients}" SelectedItem="{Binding SelectedPatient}"
+                DisplayMemberPath="FullName" ItemContainerStyle="{StaticResource PatientItem}" AutomationProperties.AutomationId="BookingPatient" />
+
+      <Label Grid.Row="2" Content="_Doctor" Target="{Binding ElementName=DoctorBox}" />
+      <ComboBox x:Name="DoctorBox" Grid.Row="2" Grid.Column="1" ItemsSource="{Binding Doctors}" SelectedItem="{Binding SelectedDoctor}"
+                DisplayMemberPath="Name" ItemContainerStyle="{StaticResource NamedItem}" AutomationProperties.AutomationId="Doctor" />
+
+      <Label Grid.Row="3" Content="_Room" Target="{Binding ElementName=RoomBox}" />
+      <ComboBox x:Name="RoomBox" Grid.Row="3" Grid.Column="1" ItemsSource="{Binding Rooms}" SelectedItem="{Binding SelectedRoom}"
+                DisplayMemberPath="Name" ItemContainerStyle="{StaticResource NamedItem}" AutomationProperties.AutomationId="Room" />
+
+      <Label Grid.Row="4" Content="Da_y" Target="{Binding ElementName=DayBox}" />
+      <DatePicker x:Name="DayBox" Grid.Row="4" Grid.Column="1" SelectedDate="{Binding Day}" AutomationProperties.AutomationId="BookingDay" />
+
+      <Label Grid.Row="5" Content="_Start" Target="{Binding ElementName=StartBox}" />
+      <ComboBox x:Name="StartBox" Grid.Row="5" Grid.Column="1" Width="120" HorizontalAlignment="Left" ItemsSource="{Binding StartTimes}"
+                SelectedItem="{Binding SelectedStartTime}" AutomationProperties.AutomationId="StartTime" />
+
+      <Label Grid.Row="6" Content="_Minutes" Target="{Binding ElementName=MinutesBox}" />
+      <ComboBox x:Name="MinutesBox" Grid.Row="6" Grid.Column="1" Width="120" HorizontalAlignment="Left" ItemsSource="{Binding Durations}"
+                SelectedItem="{Binding SelectedMinutes}" AutomationProperties.AutomationId="Duration" />
+
+      <Label Grid.Row="7" Content="R_eason" Target="{Binding ElementName=ReasonBox}" />
+      <TextBox x:Name="ReasonBox" Grid.Row="7" Grid.Column="1" Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="Reason" />
+    </Grid>
+
+    <TextBlock Text="{Binding Error}" Style="{StaticResource ErrorText}" AutomationProperties.AutomationId="BookingError" />
+    <controls:BusyIndicator IsBusy="{Binding BookCommand.IsRunning}" />
+    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+      <Button Content="_Book" Style="{StaticResource PrimaryButton}" Command="{Binding BookCommand}" IsDefault="True" AutomationProperties.AutomationId="Book" />
+      <Button Content="Back to _calendar" Command="{Binding BackCommand}" IsCancel="True" Margin="8,0,0,0" AutomationProperties.AutomationId="BackToCalendar" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Web · Course 3 · Authentication</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+  :root{
+    --ground:#F4F7F9;--surface:#FFFFFF;--surface-2:#EDF2F5;--ink:#101A20;--ink-2:#3D515D;--ink-3:#6B808C;
+    --rule:#D3DEE4;--rule-soft:#E4ECF0;--accent:#1457B8;--accent-soft:#DEEAFB;--on-accent:#FFFFFF;
+    --warn:#9A5B00;--warn-soft:#F8EBD5;--bad:#A33427;--bad-soft:#F8E3E0;--good:#1F6B45;--good-soft:#DEEEE4;
+    --f-display:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--f-body:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;
+    --wide:54rem;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;
+    --rule:#2A3B44;--rule-soft:#1E2C33;--accent:#5AA0FF;--accent-soft:#12233A;--on-accent:#04223F;
+    --warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;}}
+  :root[data-theme="dark"]{
+    --ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;
+    --rule:#2A3B44;--rule-soft:#1E2C33;--accent:#5AA0FF;--accent-soft:#12233A;--on-accent:#04223F;
+    --warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .page{max-width:var(--wide);margin:0 auto;padding:3rem 1.5rem 6rem;display:flex;flex-direction:column;gap:2.4rem}
+  a{color:var(--accent);text-underline-offset:2px}
+  p,ul,ol{max-width:40rem}
+  .back{font-family:var(--f-display);font-size:.8rem;color:var(--ink-3);text-decoration:none}
+  .eyebrow{font-family:var(--f-display);font-size:.6875rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  h1{font-family:var(--f-display);font-size:clamp(1.9rem,5vw,2.6rem);font-weight:600;letter-spacing:-.025em;line-height:1.08;margin:.4rem 0 0}
+  .standfirst{font-size:1.15rem;color:var(--ink-2);max-width:38rem;margin:.9rem 0 0}
+  .spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+  .spec div{background:var(--surface);padding:.7rem .85rem}
+  .spec dt{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .spec dd{margin:.2rem 0 0;font-family:var(--f-mono);font-size:.8rem;color:var(--ink)}
+  h2{font-family:var(--f-display);font-size:1.4rem;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.2}
+  h3{font-family:var(--f-display);font-size:1.02rem;font-weight:600;margin:.4rem 0 0}
+  section{display:flex;flex-direction:column;gap:.9rem;border-top:1px solid var(--rule);padding-top:1.3rem}
+  .tnum{font-family:var(--f-mono);font-size:.75rem;color:var(--accent)}
+  .runsheet,table.data{border-collapse:collapse;width:100%;font-family:var(--f-display);font-size:.9rem}
+  .runsheet th,.runsheet td,table.data th,table.data td{border-bottom:1px solid var(--rule);padding:.5rem .6rem;text-align:left;vertical-align:top}
+  .runsheet th,table.data th{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+  .runsheet td:first-child{font-family:var(--f-mono);color:var(--accent);white-space:nowrap}
+  code{font-family:var(--f-mono);font-size:.86em;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .3em}
+  pre{font-family:var(--f-mono);font-size:.8rem;line-height:1.55;background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:4px;padding:1rem 1.1rem;overflow:auto;max-width:none}
+  pre .c{color:var(--ink-3)} pre .p{color:var(--accent)} pre .k{color:var(--accent);font-weight:600} pre .str{color:var(--good)}
+  .callout{border:1px solid var(--rule);border-left:3px solid var(--ink-3);background:var(--surface);border-radius:4px;padding:.9rem 1.1rem;max-width:40rem}
+  .callout.good{border-left-color:var(--good);background:var(--good-soft)}
+  .callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .callout.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+  .callout.demo{border-left-color:var(--accent);background:var(--accent-soft)}
+  .callout .lbl{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:.3rem}
+  svg.diagram{width:100%;max-width:42rem;height:auto;display:block;margin:.2rem 0}
+  .diagram text{fill:var(--ink);font-family:var(--f-display)} .diagram .lab{font-size:11px} .diagram .labm{font-size:10px;fill:var(--ink-3);font-family:var(--f-mono)} .diagram .t{font-size:12px;font-weight:700}
+  .diagram .life{stroke:var(--rule);stroke-width:1.5;stroke-dasharray:3 4} .diagram .msg{stroke:var(--accent);stroke-width:1.8;fill:none} .diagram .msg.ret{stroke:var(--good);stroke-dasharray:5 4}
+  .themebtn{position:fixed;top:1rem;right:1rem;font-family:var(--f-display);font-size:.75rem;background:var(--surface);color:var(--ink-2);border:1px solid var(--rule);border-radius:6px;padding:.4rem .7rem;cursor:pointer}
+  .foot{color:var(--ink-3);font-size:.8rem;font-family:var(--f-display);border-top:1px solid var(--rule);padding-top:1rem}
+  @media print{.themebtn{display:none} pre,section,svg{break-inside:avoid}}
+  .tnum .mode{display:inline-block;margin-left:.5rem;font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;border:1px solid currentColor;border-radius:3px;padding:.05rem .35rem;vertical-align:1px}
+  .tw{overflow-x:auto;max-width:100%}
+  .codewrap{position:relative;max-width:none}
+  .copy{position:absolute;top:.45rem;right:.45rem;font-family:var(--f-display);font-size:.68rem;border:1px solid var(--rule);background:var(--surface-2);color:var(--ink-2);border-radius:4px;padding:.15rem .5rem;cursor:pointer;opacity:.75}
+  .copy:hover{opacity:1;border-color:var(--accent)}
+  .callout.try{border-left-color:var(--accent);background:var(--accent-soft)}
+  details{border:1px solid var(--rule);border-radius:6px;background:var(--surface);padding:.6rem .9rem;max-width:44rem}
+  details summary{font-family:var(--f-display);font-weight:600;font-size:.92rem;cursor:pointer}
+  details[open] summary{margin-bottom:.5rem}
+  .path{display:inline-flex;flex-wrap:wrap;align-items:center;row-gap:.3rem;font-family:var(--f-display);font-size:.8rem;line-height:1.3}
+  .path b{font-weight:500;background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;padding:.08rem .45rem;position:relative}
+  .path b+b{margin-left:1.05rem}
+  .path b+b::before{content:"\203A";position:absolute;left:-.8rem;top:.02rem;color:var(--ink-3);font-weight:600}
+  .twocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem}
+  svg.diagram{width:100%;max-width:46rem;height:auto;display:block;margin:.2rem 0;overflow:visible}
+  .diagram .zt{font-size:9.5px;font-weight:600;letter-spacing:.1em;fill:var(--ink-3)}
+  .diagram .lbl{font-family:var(--f-mono);font-size:9.5px;fill:var(--ink-2)}
+  .d-bad rect{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+  .diagram rect.zone{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:5 4}
+  .diagram rect.zone.acc{stroke:var(--accent)}
+  .diagram .arrow.acc{stroke:var(--accent)} .diagram .arrow.good{stroke:var(--good)} .diagram .arrow.bad{stroke:var(--bad)}
+  .diagram .flow{stroke-dasharray:6 5;animation:flow 1.1s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-22}}
+  .diagram .x{stroke:var(--bad);stroke-width:2.5;fill:none;stroke-linecap:round}
+  .stepper{display:flex;flex-direction:column;gap:.7rem;max-width:46rem}
+  .stepper [data-on]{transition:opacity .3s}
+  .stepper.js [data-on].off{opacity:.14}
+  .stepper.js .alt.off{opacity:0}
+  .stepper.js ol.steps{display:none}
+  .stepper .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;font-family:var(--f-display);font-size:.8rem;color:var(--ink-3)}
+  .stepper .cnt{min-width:6.5rem;text-align:center;font-family:var(--f-mono);font-size:.75rem}
+  .stepper .narr{border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--surface);border-radius:4px;padding:.75rem 1rem;min-height:3.6rem;font-size:.98rem}
+  .stepper .narr .sn{display:inline-block;font-family:var(--f-mono);font-size:.72rem;color:var(--on-accent);background:var(--accent);border-radius:999px;min-width:1.4rem;text-align:center;padding:.05rem .4rem;margin-right:.5rem;vertical-align:1px}
+  .btn{font-family:var(--f-display);font-size:.78rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.35rem .7rem;cursor:pointer;line-height:1.3}
+  .btn:hover{border-color:var(--accent)} .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .quiz{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;max-width:44rem;display:flex;flex-direction:column;gap:.6rem}
+  .quiz .q{font-family:var(--f-display);font-weight:600;margin:0;font-size:.98rem}
+  .quiz .opts{display:flex;flex-direction:column;gap:.4rem}
+  .quiz .opts button{text-align:left;font-family:var(--f-body);font-size:.95rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.5rem .75rem;cursor:pointer;line-height:1.4}
+  .quiz .opts button:hover{border-color:var(--accent)}
+  .quiz .opts button.right{border-color:var(--good);background:var(--good-soft)}
+  .quiz .opts button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .quiz .opts button.right::after{content:"  \2713";color:var(--good);font-weight:600}
+  .quiz .opts button.wrong::after{content:"  \2717";color:var(--bad);font-weight:600}
+  .quiz .why{display:none;margin:0;color:var(--ink-2);font-size:.95rem;border-top:1px dashed var(--rule);padding-top:.5rem}
+  .quiz.done .why{display:block}
+  .score{font-family:var(--f-mono);font-size:.8rem;color:var(--ink-3);margin:0}
+  .progress{position:relative;height:1.4rem;border:1px solid var(--rule);border-radius:999px;background:var(--surface);overflow:hidden;max-width:44rem}
+  .progress .fill{position:absolute;inset:0 auto 0 0;background:var(--good-soft);border-right:2px solid var(--good);transition:width .3s}
+  .progress span{position:relative;font-family:var(--f-mono);font-size:.72rem;color:var(--ink-2);padding-left:.7rem;line-height:1.35rem}
+  ul.checklist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.3rem;max-width:46rem}
+  ul.checklist li{border:1px solid var(--rule-soft);border-radius:6px;background:var(--surface);padding:.45rem .7rem}
+  ul.checklist label{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer;font-size:.95rem}
+  ul.checklist input{margin-top:.3rem;accent-color:var(--good);width:1rem;height:1rem;flex:none}
+  ul.checklist li:has(input:checked){background:var(--good-soft);border-color:var(--good)}
+  ul.checklist .cat{font-family:var(--f-display);font-size:.62rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-right:.35rem}
+  .widget{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.7rem;max-width:46rem;font-family:var(--f-display);font-size:.9rem}
+  .widget label{font-size:.8rem;color:var(--ink-2)}
+  .widget input[type=range]{accent-color:var(--accent);width:100%}
+  .widget select,.widget input[type=text],.widget input[type=number]{font-family:var(--f-mono);font-size:.85rem;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:.3rem .5rem}
+  .widget .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+  .widget .out{font-family:var(--f-mono);font-size:.82rem;background:var(--surface-2);border-radius:4px;padding:.6rem .75rem;white-space:pre-wrap}
+  .pill{display:inline-block;font-family:var(--f-mono);font-size:.72rem;border-radius:999px;padding:.08rem .5rem;border:1px solid var(--rule)}
+  .pill.ok{color:var(--good);border-color:var(--good);background:var(--good-soft)}
+  .pill.no{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+  .pill.mid{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+  figure.shot{margin:.2rem 0;max-width:46rem;display:flex;flex-direction:column;gap:.45rem}
+  figure.shot figcaption{font-family:var(--f-display);font-size:.82rem;color:var(--ink-2);line-height:1.9}
+  figure.shot figcaption .path{margin-right:.45rem;vertical-align:1px}
+  .shot-box{position:relative;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .shot-box img{display:none;width:100%;height:auto;cursor:zoom-in}
+  figure.shot.has .shot-box img{display:block}
+  .shot-ph{display:none}
+  figure.shot.loading .shot-box{min-height:4rem}
+  figure.shot.missing .shot-box{border:0;background:transparent}
+  figure.shot.missing .shot-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:10.5rem;padding:1rem;text-align:center;border:2px dashed var(--rule);border-radius:6px;background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--surface-2) 14px 28px);cursor:copy;font-family:var(--f-display)}
+  .shot-ph:focus{outline:none}
+  figure.shot.armed .shot-ph{border-color:var(--accent);background:var(--accent-soft)}
+  .shot-ph .ph-i{width:2.1rem;height:1.6rem;border:2px solid var(--ink-3);border-radius:5px;position:relative}
+  .shot-ph .ph-i::after{content:"";position:absolute;left:50%;top:50%;width:.6rem;height:.6rem;margin:-.3rem 0 0 -.3rem;border:2px solid var(--ink-3);border-radius:50%}
+  .shot-ph .ph-t{font-weight:600;font-size:.85rem;color:var(--ink-2)}
+  .shot-ph .ph-f{font-size:.72rem}
+  .shot-ph .ph-h{font-size:.72rem;color:var(--ink-3);opacity:0;transition:opacity .2s}
+  figure.shot.missing .shot-ph:hover .ph-h,figure.shot.armed .shot-ph .ph-h{opacity:1}
+  .shot-tools{display:none;gap:.4rem;flex-wrap:wrap;align-items:center}
+  figure.shot.pasted .shot-tools{display:flex}
+  .shot-tools .note{font-family:var(--f-display);font-size:.72rem;color:var(--warn)}
+  .lb{position:fixed;inset:0;background:rgba(5,10,14,.86);display:flex;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:1rem}
+  .lb img{max-width:96vw;max-height:94vh;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .kbd{font-family:var(--f-mono);font-size:.78em;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:.02em .35em;background:var(--surface)}
+  .codewrap pre{margin:0}
+  .foot .own{display:block;margin-bottom:.4rem;color:var(--ink-2)}
+  @media (prefers-reduced-motion:reduce){.diagram .flow{animation:none}}
+  @media print{.copy,.stepper .ctl,.shot-tools{display:none!important}.stepper.js ol.steps{display:block}.stepper.js [data-on].off{opacity:1}.stepper.js .alt.off{opacity:0}.stepper .narr{display:none}.quiz .why{display:block}figure.shot.missing .shot-ph{min-height:5rem}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <marker id="aha" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--accent)"/></marker>
+  <marker id="ahg" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--good)"/></marker>
+  <marker id="ahb" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--bad)"/></marker>
+</defs></svg>
+<button class="themebtn" id="themeBtn">◐ Theme</button>
+<div class="page">
+
+  <header style="display:flex;flex-direction:column;gap:.2rem">
+    <a class="back" href="../index.html">← Azure for Web Developers</a>
+    <div class="eyebrow">Part III · Identity in code · Course 3</div>
+    <h1>Authentication in web apps</h1>
+    <p class="standfirst">In 30 minutes: OAuth2/OIDC without the fog — sign a React SPA in with MSAL (auth code + PKCE), call a
+      protected .NET API, and enforce scopes &amp; app roles server-side.</p>
+  </header>
+
+  <dl class="spec">
+    <div><dt>Duration</dt><dd>30 min</dd></div>
+    <div><dt>Audience</dt><dd>web devs</dd></div>
+    <div><dt>Stack</dt><dd>React + .NET</dd></div>
+    <div><dt>You'll show</dt><dd>sign in → call API</dd></div>
+    <div><dt>Outcome</dt><dd>protected API + SPA</dd></div>
+  </dl>
+
+  <section>
+    <div class="tnum">RUN SHEET</div>
+    <h2>Thirty minutes, blocked out</h2>
+    <table class="runsheet">
+      <tr><th>Time</th><th>Block</th><th>Goal</th></tr>
+      <tr><td>0–4</td><td>OAuth2/OIDC in four roles</td><td>Who's who; ID token vs access token.</td></tr>
+      <tr><td>4–9</td><td>The SPA flow (auth code + PKCE)</td><td>Why this flow, with a sequence diagram.</td></tr>
+      <tr><td>9–14</td><td>Two app registrations</td><td>SPA (client) + API (exposes a scope).</td></tr>
+      <tr><td>14–21</td><td>Sign in with MSAL (live)</td><td>React: login + acquire token + call API.</td></tr>
+      <tr><td>21–27</td><td>Protect the .NET API</td><td>Validate the token, scopes &amp; roles.</td></tr>
+      <tr><td>27–30</td><td>Best practice &amp; recap</td><td>Token handling, least privilege.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <div class="tnum">0–4 MIN</div>
+    <h2>OAuth2 / OIDC in four roles</h2>
+    <p>Strip the jargon to four actors and two tokens:</p>
+    <table class="data">
+      <tr><th>Role</th><th>In our app</th></tr>
+      <tr><td><b>Resource owner</b></td><td>the user</td></tr>
+      <tr><td><b>Client</b></td><td>the React SPA (a <em>public</em> client — can't keep a secret)</td></tr>
+      <tr><td><b>Authorization server</b></td><td>Microsoft Entra ID</td></tr>
+      <tr><td><b>Resource server</b></td><td>the .NET API</td></tr>
+    </table>
+    <ul>
+      <li><b>ID token</b> — proves <em>who signed in</em> (for the SPA to show a name/avatar). Not for calling APIs.</li>
+      <li><b>Access token</b> — the bearer token the SPA sends to the API. The API validates it. <b>This</b> is what authorises calls.</li>
+      <li><b>OIDC</b> = a thin identity layer on top of <b>OAuth2</b>; you'll use both together.</li>
+    </ul>
+    <div class="callout demo"><span class="lbl">The big idea</span> "Two tokens: one tells our SPA <em>who you are</em>, one
+      lets it <em>call our API as you</em>. Mixing them up is the #1 auth bug."</div>
+  </section>
+
+  <section>
+    <div class="tnum">4–9 MIN</div>
+    <h2>The SPA flow: authorization code + PKCE</h2>
+    <p>A browser app can't hold a client secret, so it uses <b>authorization code flow with PKCE</b>: the SPA generates a
+      one-time secret (<em>code verifier</em>), redirects to Entra to sign in, gets back a short <em>code</em>, then exchanges
+      code + verifier for tokens. No long-lived secret in the browser.</p>
+    <svg class="diagram" viewBox="0 0 720 250" role="img" aria-label="Auth code + PKCE sequence">
+      <text class="t" x="90" y="20" text-anchor="middle">SPA</text><text class="t" x="360" y="20" text-anchor="middle">Entra ID</text><text class="t" x="630" y="20" text-anchor="middle">.NET API</text>
+      <line class="life" x1="90" y1="28" x2="90" y2="235"/><line class="life" x1="360" y1="28" x2="360" y2="235"/><line class="life" x1="630" y1="28" x2="630" y2="235"/>
+      <path class="msg" d="M90 55 H360" marker-end="url(#a)"/><text class="lab" x="225" y="48" text-anchor="middle">redirect to sign in (+ PKCE challenge)</text>
+      <path class="msg ret" d="M360 90 H90" marker-end="url(#g)"/><text class="lab" x="225" y="83" text-anchor="middle">user signs in → auth code</text>
+      <path class="msg" d="M90 125 H360" marker-end="url(#a)"/><text class="lab" x="225" y="118" text-anchor="middle">code + code_verifier</text>
+      <path class="msg ret" d="M360 160 H90" marker-end="url(#g)"/><text class="lab" x="225" y="153" text-anchor="middle">ID token + access token</text>
+      <path class="msg" d="M90 195 H630" marker-end="url(#a)"/><text class="lab" x="360" y="188" text-anchor="middle">GET /api/orders  Authorization: Bearer &lt;access token&gt;</text>
+      <path class="msg ret" d="M630 225 H90" marker-end="url(#g)"/><text class="lab" x="360" y="218" text-anchor="middle">API validates token + scope → 200 data</text>
+      <defs>
+        <marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent)"/></marker>
+        <marker id="g" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--good)"/></marker>
+      </defs>
+    </svg>
+  </section>
+
+<section>
+  <style>
+    /* box + arrow styles for the step-by-step diagrams (this page's own CSS only covers sequence diagrams) */
+    .diagram .s{font-size:10px;fill:var(--ink-3)} .diagram .mono{font-family:var(--f-mono);font-size:10px;fill:var(--ink-3)}
+    .diagram rect{rx:8} .d-accent rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5} .d-plain rect{fill:var(--surface);stroke:var(--rule);stroke-width:1.5}
+    .d-warn rect{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5} .d-good rect{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5} .d-surf rect{fill:var(--surface-2);stroke:var(--rule);stroke-width:1.5}
+    .diagram .arrow{stroke:var(--ink-3);stroke-width:1.5;fill:none}
+    .diagram .halo{paint-order:stroke;stroke:var(--ground);stroke-width:4px;stroke-linejoin:round}
+  </style>
+  <div class="tnum">STEP BY STEP <span class="mode">INTERACTIVE</span></div>
+  <h2>Authorization code + PKCE, in detail</h2>
+  <p>The diagram above is the short version. Here is every hop, with what travels on it, so you can recognise each request in
+    the browser's network tab and see exactly why a stolen code is worthless. Click <b>Next</b> to walk it.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 318" role="img" aria-label="Authorization code with PKCE: verifier and challenge, redirect to authorize, sign-in, code back, code plus verifier to the token endpoint, hash check, tokens, API call">
+      <text class="t" x="80" y="16" text-anchor="middle">SPA</text>
+      <text class="t" x="300" y="16" text-anchor="middle">Entra /authorize</text>
+      <text class="t" x="500" y="16" text-anchor="middle">Entra /token</text>
+      <text class="t" x="650" y="16" text-anchor="middle">.NET API</text>
+      <text class="lbl" x="80" y="30" text-anchor="middle">app.ourapp.com</text>
+      <text class="lbl" x="300" y="30" text-anchor="middle">sign-in page</text>
+      <text class="lbl" x="500" y="30" text-anchor="middle">token endpoint</text>
+      <text class="lbl" x="650" y="30" text-anchor="middle">api.ourapp.com</text>
+      <line class="life" x1="80" y1="38" x2="80" y2="312"/><line class="life" x1="300" y1="38" x2="300" y2="312"/>
+      <line class="life" x1="500" y1="38" x2="500" y2="312"/><line class="life" x1="650" y1="38" x2="650" y2="312"/>
+
+      <rect class="zone acc alt" x="9" y="41" width="246" height="50" data-on="1"/>
+      <rect class="zone acc alt" x="72" y="88" width="236" height="28" data-on="2"/>
+      <rect class="zone acc alt" x="210" y="113" width="180" height="44" data-on="3"/>
+      <rect class="zone acc alt" x="72" y="156" width="236" height="28" data-on="4"/>
+      <rect class="zone acc alt" x="72" y="184" width="436" height="28" data-on="5"/>
+      <rect class="zone acc alt" x="400" y="209" width="200" height="44" data-on="6"/>
+      <rect class="zone acc alt" x="72" y="252" width="436" height="28" data-on="7"/>
+      <rect class="zone acc alt" x="72" y="282" width="586" height="28" data-on="8"/>
+
+      <g data-on="1 2 3 4 5 6 7 8"><g class="d-accent"><rect x="14" y="46" width="236" height="40"/></g>
+        <text class="lbl" x="132" y="62" text-anchor="middle">verifier = random string</text>
+        <text class="lbl" x="132" y="77" text-anchor="middle">challenge = BASE64URL(SHA256(v))</text></g>
+      <g data-on="2 3 4 5 6 7 8"><path class="msg" d="M80 108 H298" marker-end="url(#aha)"/>
+        <text class="lab halo" x="190" y="100" text-anchor="middle">redirect + code_challenge (S256)</text></g>
+      <g data-on="3 4 5 6 7 8"><g class="d-plain"><rect x="215" y="118" width="170" height="34"/></g>
+        <text class="lbl" x="300" y="132" text-anchor="middle">user signs in</text>
+        <text class="lbl" x="300" y="146" text-anchor="middle">MFA · Conditional Access</text></g>
+      <g data-on="4 5 6 7 8"><path class="msg ret" d="M300 176 H82" marker-end="url(#ahg)"/>
+        <text class="lab halo" x="190" y="168" text-anchor="middle">back to redirect_uri with code=…</text></g>
+      <g data-on="5 6 7 8"><path class="msg" d="M80 204 H498" marker-end="url(#aha)"/>
+        <text class="lab halo" x="290" y="196" text-anchor="middle">POST /token: code + code_verifier</text></g>
+      <g data-on="6 7 8"><g class="d-warn"><rect x="405" y="214" width="190" height="34"/></g>
+        <text class="lbl" x="500" y="228" text-anchor="middle">SHA256(verifier) = challenge?</text>
+        <text class="lbl" x="500" y="242" text-anchor="middle">yes → issue tokens</text></g>
+      <g data-on="7 8"><path class="msg ret" d="M500 272 H82" marker-end="url(#ahg)"/>
+        <text class="lab halo" x="290" y="264" text-anchor="middle">ID token + access token + refresh token</text></g>
+      <g data-on="8"><path class="msg flow" d="M80 302 H648" marker-end="url(#aha)"/>
+        <text class="lab halo" x="365" y="294" text-anchor="middle">GET /api/orders   Authorization: Bearer &lt;access token&gt;</text></g>
+    </svg>
+    <ol class="steps">
+      <li><b>Make a one-time secret.</b> Before leaving the page, MSAL creates a random <em>code verifier</em> and keeps it in the
+        browser session. Only its hash goes out: <code>code_challenge = BASE64URL(SHA-256(verifier))</code>.</li>
+      <li><b>Redirect to Entra's /authorize.</b> The browser goes to
+        <code>login.microsoftonline.com/&lt;tenant-id&gt;/oauth2/v2.0/authorize</code> with <code>client_id</code>,
+        <code>redirect_uri</code>, <code>scope</code> (<code>api://&lt;api-app-id&gt;/access_as_user</code> plus the OpenID scopes
+        MSAL adds), <code>code_challenge</code> and <code>code_challenge_method=S256</code>.</li>
+      <li><b>The user signs in on Entra's page.</b> Password or passkey, MFA and any Conditional Access policy all apply here, on
+        Microsoft's domain. Your SPA never sees the password.</li>
+      <li><b>Back to the SPA with a code.</b> Entra redirects to the registered <code>redirect_uri</code> with
+        <code>code=…</code> in the URL, plus the <code>state</code> value MSAL sent so forged responses are rejected. The code is
+        short-lived and works once.</li>
+      <li><b>Exchange code + verifier.</b> The SPA posts the code and the original verifier to
+        <code>/oauth2/v2.0/token</code> straight from JavaScript. Entra allows this cross-origin call only because the redirect URI
+        is registered under the <b>Single-page application</b> platform; registered as "Web", the same call fails with a CORS
+        error.</li>
+      <li><b>Entra checks the proof.</b> It hashes the verifier and compares the result with the challenge from step 2. Only the
+        tab that started the sign-in has the verifier, so a code copied from the address bar, a log or browser history is useless
+        on its own.</li>
+      <li><b>Tokens come back.</b> An ID token (who signed in, for the SPA), an access token for the API (<code>aud</code> = the
+        API, <code>scp</code> = <code>access_as_user</code>) and a refresh token. Refresh tokens issued to SPAs last 24 hours,
+        so a day later the user signs in again (often silently, through the Entra session).</li>
+      <li><b>Call the API.</b> <code>Authorization: Bearer &lt;access token&gt;</code>, never the ID token. When the access token
+        expires (roughly an hour by default), <code>acquireTokenSilent</code> uses the refresh token to get a new one without a
+        prompt.</li>
+    </ol>
+  </div>
+</section>
+
+
+  <section>
+    <div class="tnum">9–14 MIN</div>
+    <h2>Two app registrations (recap of admin Course 2)</h2>
+    <p>Auth needs <b>two</b> registrations — one for each side of the handshake:</p>
+    <ul>
+      <li><b>API registration</b>: <em>Expose an API</em> → add a scope like <code>access_as_user</code>; optionally define
+        <em>App roles</em> (e.g. <code>Orders.Read</code>). Note its <b>Application ID URI</b> (<code>api://&lt;api-client-id&gt;</code>).</li>
+      <li><b>SPA registration</b>: platform = <em>Single-page application</em>, add the redirect URI
+        (<code>https://app.ourapp.com</code>), and under <em>API permissions</em> add the API's <code>access_as_user</code> scope.</li>
+    </ul>
+<pre><span class="c"># sketch: expose a scope on the API, let the SPA request it (portal is easier; CLI shown for repeatability)</span>
+az ad app update --id <span class="p">&lt;api-app-id&gt;</span> --identifier-uris <span class="p">api://&lt;api-app-id&gt;</span>
+<span class="c"># (define the OAuth2 scope + app roles via the app manifest / portal "Expose an API" + "App roles")</span></pre>
+    <div class="callout"><span class="lbl">Scopes vs roles</span> <b>Scopes</b> = what the <em>user delegated</em> the SPA to do
+      ("call the API on my behalf"). <b>App roles</b> = what the <em>user is allowed</em> ("Orders.Read"). Real apps use both:
+      a scope to enter, a role to authorise the specific action.</div>
+  </section>
+
+<section>
+  <div class="tnum">IN THE PORTAL <span class="mode">SCREENSHOTS</span></div>
+  <h2>The four screens that make it work</h2>
+  <p>Most "it signs in but the API says 401" problems are one of these four screens. Check them in this order: the API defines
+    the scope and roles, the SPA is registered as a single-page app, and the SPA has been granted the scope.</p>
+  <figure class="shot" data-src="screenshots/01-api-expose-an-api.png"><figcaption><span class="path"><b>Microsoft Entra ID</b><b>App registrations</b><b>your API registration</b><b>Manage</b><b>Expose an API</b></span> Application ID URI api://&lt;api-app-id&gt; set and the scope access_as_user listed as Enabled</figcaption></figure>
+  <figure class="shot" data-src="screenshots/02-api-app-roles.png"><figcaption><span class="path"><b>Microsoft Entra ID</b><b>App registrations</b><b>your API registration</b><b>Manage</b><b>App roles</b></span> the Orders.Read role, allowed member types Users/Groups, enabled</figcaption></figure>
+  <figure class="shot" data-src="screenshots/03-spa-authentication.png"><figcaption><span class="path"><b>Microsoft Entra ID</b><b>App registrations</b><b>your SPA registration</b><b>Manage</b><b>Authentication</b></span> a Single-page application platform with redirect URI https://app.ourapp.com; implicit grant boxes left unticked</figcaption></figure>
+  <figure class="shot" data-src="screenshots/04-spa-api-permissions.png"><figcaption><span class="path"><b>Microsoft Entra ID</b><b>App registrations</b><b>your SPA registration</b><b>Manage</b><b>API permissions</b></span> the API's access_as_user delegated permission showing "Granted for &lt;your tenant&gt;" after admin consent</figcaption></figure>
+  <div class="callout warn"><span class="lbl">Roles need an assignment too</span> Defining <code>Orders.Read</code> under App roles
+    doesn't put it in anyone's token. Assign users or groups to the role under <b>Enterprise applications</b> → your API →
+    <b>Users and groups</b>; only then does the access token carry a <code>roles</code> claim with that value.</div>
+</section>
+
+
+  <section>
+    <div class="tnum">14–21 MIN</div>
+    <h2>Sign in with MSAL (React)</h2>
+<pre class="c">// authConfig.ts — who we are and what we ask for
+export const msalConfig = {
+  auth: {
+    clientId: "&lt;spa-app-id&gt;",
+    authority: "https://login.microsoftonline.com/&lt;tenant-id&gt;",
+    redirectUri: "https://app.ourapp.com",
+  },
+  cache: { cacheLocation: "sessionStorage" },  // or "memoryStorage"; avoid localStorage for tokens
+};
+export const apiScope = "api://&lt;api-app-id&gt;/access_as_user";</pre>
+<pre class="c">// main.tsx — wrap the app; then sign in and call the API
+import { PublicClientApplication } from "@azure/msal-browser";
+import { MsalProvider, useMsal } from "@azure/msal-react";
+const pca = new PublicClientApplication(msalConfig);
+// &lt;MsalProvider instance={pca}&gt;&lt;App/&gt;&lt;/MsalProvider&gt;
+
+// hooks only run inside components or other hooks, so wrap the call in a custom hook
+export function useOrdersApi() {
+  const { instance, accounts } = useMsal();
+  return async function getOrders() {
+  if (!accounts.length) { await instance.loginRedirect({ scopes: [apiScope] }); return; }
+  // silent if cached, popup/redirect only if needed:
+  const { accessToken } = await instance.acquireTokenSilent({ scopes: [apiScope], account: accounts[0] });
+  const res = await fetch("https://api.ourapp.com/api/orders", {
+    headers: { Authorization: `Bearer ${accessToken}` },     // the access token, not the ID token
+  });
+  return res.json();
+  };
+}
+// in a component:  const getOrders = useOrdersApi();  ...  onClick={() =&gt; getOrders().then(setOrders)}</pre>
+    <div class="callout demo"><span class="lbl">Try it</span> Click "Sign in", complete the Entra prompt, then call the API and
+      show the 200. Pop the access token into <b>jwt.ms</b> and point at the <code>scp</code> (scope) and <code>roles</code>
+      claims the API will check. Seeing the real claims demystifies the whole thing.</div>
+  </section>
+
+  <section>
+    <div class="tnum">21–27 MIN</div>
+    <h2>Protect the .NET API</h2>
+    <p><code>Microsoft.Identity.Web</code> wires up JWT validation from one config block — it checks the signature, issuer,
+      and <b>audience</b> (that the token was minted for <em>this</em> API). You then enforce scope/role per endpoint.</p>
+<pre class="c">// appsettings.json (no secrets — just identifiers)
+"AzureAd": { "Instance": "https://login.microsoftonline.com/", "TenantId": "&lt;tenant&gt;", "ClientId": "&lt;api-app-id&gt;" }
+
+// Program.cs
+builder.Services
+  .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+  .AddMicrosoftIdentityWebApi(builder.Configuration.GetSection("AzureAd"));
+app.UseAuthentication();
+app.UseAuthorization();
+
+// minimal API style: signed in with a valid token for THIS api
+app.MapGet("/api/me", (ClaimsPrincipal user) => user.Identity!.Name)
+   .RequireAuthorization();
+
+// controller style: require the delegated scope, then an app role
+[Authorize]
+[Route("api/orders")]
+[RequiredScope("access_as_user")]                 // the delegated scope
+public class OrdersController : ControllerBase {
+  [HttpGet]
+  [Authorize(Roles = "Orders.Read")]              // the app role
+  public IActionResult Get() => Ok(/* data */);
+}</pre>
+    <div class="callout warn"><span class="lbl">The audience trap</span> Always validate the <b>audience</b> — a token meant for
+      another API must be rejected. <code>Microsoft.Identity.Web</code> does this when <code>ClientId</code> is set correctly;
+      don't accept any signed Entra token, only ones minted for your API.</div>
+    <h3>The no-code option: Easy Auth</h3>
+    <p>App Service / Container Apps can do the OIDC dance <em>for</em> you (Authentication / "Easy Auth"): the platform
+      intercepts requests, signs users in, and passes identity headers to your app. Great for internal apps or when you don't
+      want MSAL in the API; less flexible than owning the flow. Know it exists; we'll use in-code MSAL for our SPA+API.</p>
+  </section>
+
+<section>
+  <div class="tnum">STEP BY STEP <span class="mode">INTERACTIVE</span></div>
+  <h2>What the API checks on every request</h2>
+  <p><code>AddMicrosoftIdentityWebApi</code> and the <code>[Authorize]</code> attributes run the same short checklist on every
+    call, without calling Entra each time. Knowing the order tells you whether a failure is a 401 (no valid token for this API)
+    or a 403 (valid token, not allowed). Click <b>Next</b> to walk it.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 306" role="img" aria-label="Token checks in order: header, parse, signing keys, signature, issuer audience expiry, scope, role; failures give 401 or 403, success gives 200">
+      <rect class="zone acc alt" x="195" y="9" width="280" height="40" data-on="1"/>
+      <rect class="zone acc alt" x="195" y="51" width="280" height="40" data-on="2"/>
+      <rect class="zone acc alt" x="9" y="93" width="170" height="82" data-on="3"/>
+      <rect class="zone acc alt" x="195" y="93" width="280" height="40" data-on="4"/>
+      <rect class="zone acc alt" x="195" y="135" width="280" height="40" data-on="5"/>
+      <rect class="zone acc alt" x="195" y="177" width="280" height="40" data-on="6"/>
+      <rect class="zone acc alt" x="195" y="219" width="280" height="82" data-on="7"/>
+
+      <g class="d-plain"><rect x="14" y="14" width="160" height="72"/></g>
+      <text class="t" x="94" y="38" text-anchor="middle">Request</text>
+      <text class="lbl" x="94" y="56" text-anchor="middle">Authorization:</text>
+      <text class="lbl" x="94" y="70" text-anchor="middle">Bearer eyJ0eXAi…</text>
+      <g class="d-surf"><rect x="14" y="98" width="160" height="72"/></g>
+      <text class="t" x="94" y="122" text-anchor="middle">Entra signing keys</text>
+      <text class="s" x="94" y="140" text-anchor="middle">JWKS from the tenant's</text>
+      <text class="s" x="94" y="155" text-anchor="middle">metadata, then cached</text>
+
+      <g class="d-accent"><rect x="200" y="14" width="270" height="30"/></g>
+      <text class="t" x="335" y="34" text-anchor="middle">Read Authorization: Bearer</text>
+      <g class="d-accent"><rect x="200" y="56" width="270" height="30"/></g>
+      <text class="t" x="335" y="76" text-anchor="middle">Parse the JWT</text>
+      <g class="d-accent"><rect x="200" y="98" width="270" height="30"/></g>
+      <text class="t" x="335" y="118" text-anchor="middle">Verify the signature</text>
+      <g class="d-accent"><rect x="200" y="140" width="270" height="30"/></g>
+      <text class="t" x="335" y="160" text-anchor="middle">Check iss · aud · exp</text>
+      <g class="d-accent"><rect x="200" y="182" width="270" height="30"/></g>
+      <text class="t" x="335" y="202" text-anchor="middle">Check scp has access_as_user</text>
+      <g class="d-accent"><rect x="200" y="224" width="270" height="30"/></g>
+      <text class="t" x="335" y="244" text-anchor="middle">Check roles has Orders.Read</text>
+      <g class="d-good"><rect x="200" y="266" width="270" height="30"/></g>
+      <text class="t" x="335" y="286" text-anchor="middle">200 OK · the endpoint runs</text>
+      <path class="arrow good" d="M335 44 V54"/><path class="arrow good" d="M335 86 V96"/><path class="arrow good" d="M335 128 V138"/>
+      <path class="arrow good" d="M335 170 V180"/><path class="arrow good" d="M335 212 V222"/>
+      <path class="arrow good alt" d="M335 254 V264" data-on="7"/>
+
+      <g class="d-bad"><rect x="520" y="14" width="186" height="156"/></g>
+      <text class="t" x="613" y="84" text-anchor="middle">401 Unauthorized</text>
+      <text class="s" x="613" y="102" text-anchor="middle">no valid token</text>
+      <text class="s" x="613" y="117" text-anchor="middle">for this API</text>
+      <g class="d-bad"><rect x="520" y="182" width="186" height="72"/></g>
+      <text class="t" x="613" y="208" text-anchor="middle">403 Forbidden</text>
+      <text class="s" x="613" y="226" text-anchor="middle">valid token, but not</text>
+      <text class="s" x="613" y="241" text-anchor="middle">allowed to do this</text>
+
+      <path class="msg flow" d="M174 29 H198" marker-end="url(#aha)" data-on="1"/>
+      <path class="msg" d="M174 113 H198" marker-end="url(#aha)" data-on="3"/>
+      <path class="arrow bad" d="M470 29 H518" marker-end="url(#ahb)" data-on="1"/>
+      <path class="arrow bad" d="M470 71 H518" marker-end="url(#ahb)" data-on="2"/>
+      <path class="arrow bad" d="M470 113 H518" marker-end="url(#ahb)" data-on="4"/>
+      <path class="arrow bad" d="M470 155 H518" marker-end="url(#ahb)" data-on="5"/>
+      <path class="arrow bad" d="M470 197 H518" marker-end="url(#ahb)" data-on="6"/>
+      <path class="arrow bad" d="M470 239 H518" marker-end="url(#ahb)" data-on="7"/>
+    </svg>
+    <ol class="steps">
+      <li><b>Read the header.</b> The API looks for <code>Authorization: Bearer &lt;token&gt;</code>. No header, or a different
+        scheme, and the request stops here with 401 and a <code>WWW-Authenticate: Bearer</code> response header.</li>
+      <li><b>Parse the JWT.</b> Three base64url parts separated by dots: a header (which algorithm and which key, the
+        <code>kid</code>), the claims, and the signature. Anything that isn't a well-formed JWT is a 401.</li>
+      <li><b>Get Entra's signing keys.</b> On first use the middleware reads your tenant's OpenID metadata and downloads Entra's
+        public keys (the JWKS), then caches them and refreshes them from time to time. There is no call to Entra per request.</li>
+      <li><b>Verify the signature.</b> With the public key whose <code>kid</code> matches the token header. If anyone changed a
+        single character of the claims, the signature no longer matches and the answer is 401. This is why the API can trust the
+        claims without asking Entra.</li>
+      <li><b>Check issuer, audience and expiry.</b> <code>iss</code> must be your tenant, <code>aud</code> must be this API (its
+        client ID or <code>api://</code> URI) and <code>exp</code> must not have passed, give or take a few minutes of allowed clock
+        skew. A perfectly valid token minted for Microsoft Graph or another API fails here with 401.</li>
+      <li><b>Check the scope.</b> <code>scp</code> is a space-separated list of delegated permissions and must contain
+        <code>access_as_user</code> (<code>[RequiredScope]</code>). Missing → 403: the API knows who the caller is, but this app
+        wasn't granted that permission.</li>
+      <li><b>Check the role.</b> <code>roles</code> must contain <code>Orders.Read</code> (<code>[Authorize(Roles = …)]</code>),
+        which is only there if the user or one of their groups is assigned that role. Missing → 403. Every check passed → your
+        endpoint finally runs and returns 200.</li>
+    </ol>
+  </div>
+</section>
+
+
+  <section>
+    <div class="tnum">27–30 MIN</div>
+    <h2>Best practice &amp; recap</h2>
+    <ul>
+      <li><b>Send the access token</b> to the API, never the ID token; validate <b>audience + scope + role</b> server-side.</li>
+      <li><b>PKCE</b>, no client secret in the SPA; keep tokens in memory (or MSAL's cache), not <code>localStorage</code>.</li>
+      <li><b>Least privilege</b>: fine-grained scopes/roles; don't ship one "superuser" role.</li>
+      <li><b>Short tokens, silent refresh</b>: <code>acquireTokenSilent</code> renews without re-prompting.</li>
+      <li>Validate on <b>every</b> request at the API — never trust the SPA to have "already checked".</li>
+    </ul>
+    <div class="callout"><span class="lbl">Action before Course 4</span> Add <code>[Authorize]</code> + a scope check to one API
+      endpoint and call it from the SPA with a bearer token. That's the pattern for the whole API.</div>
+    <p style="margin-top:1rem"><b>Hands-on:</b> Azure in Practice <a href="../../Azure in Practice/Course 10 - Shipping the React app/index.html">Course 10 (protecting a Node.js API too)</a>.<br><b>Go deeper:</b> admin <a href="../../Azure from Scratch/Course 2 - Identity and app registration/index.html">Course 2 (Identity &amp; app registration)</a> and <a href="../../Azure from Scratch/Course 9 - Securing the tenant/index.html">Course 9 (Conditional Access, app registration hygiene)</a>.</p>
+  </section>
+
+<section>
+  <div class="tnum">CHECK YOURSELF <span class="mode">QUIZ</span></div>
+  <h2>Three quick questions</h2>
+  <div class="quiz">
+    <p class="q">Someone copies the authorization code from the SPA's address bar. Why can't they turn it into tokens?</p>
+    <div class="opts">
+      <button>The code is encrypted with the user's password</button>
+      <button data-ok>Redeeming it needs the code verifier, which never left the SPA; Entra checks its hash against the challenge</button>
+      <button>Codes can only be redeemed from inside Entra's sign-in page</button>
+    </div>
+    <p class="why">The code is bound to the <code>code_challenge</code> sent in step 2. Without the matching verifier the token
+      endpoint refuses it, and the code is single-use and short-lived anyway.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">The API receives a correctly signed Entra token whose <code>aud</code> is Microsoft Graph. What should it return?</p>
+    <div class="opts">
+      <button>200, because the signature is valid</button>
+      <button>403, because the user lacks a role</button>
+      <button data-ok>401, because the token wasn't minted for this API</button>
+    </div>
+    <p class="why">A valid signature only proves Entra issued the token. The audience check rejects tokens meant for anything
+      else, and an authentication failure is a 401, before any scope or role is looked at.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">The token is valid and meant for this API, but <code>scp</code> doesn't contain <code>access_as_user</code>. What happens?</p>
+    <div class="opts">
+      <button data-ok>403 Forbidden: the caller is known, but the call isn't permitted</button>
+      <button>401 Unauthorized: the user must sign in again</button>
+      <button>200: scopes are only checked by the SPA</button>
+    </div>
+    <p class="why">Authentication succeeded, so it isn't a 401. The scope check is an authorization rule, and failing it is a 403.
+      Signing in again won't help until the SPA is granted the scope and requests it.</p>
+  </div>
+  <p class="score" id="quizScore"></p>
+</section>
+
+
+  <div class="foot"><span class="own">&copy; 2026 Miryasha Asgharpour. Shared under CC BY-NC 4.0: share and adapt it with credit, not for money.</span>Web developer track · Course 3. MSAL and Microsoft.Identity.Web APIs evolve; verify against current Microsoft Learn before a live demo.</div>
+</div>
+<script>
+(function(){
+  var root=document.documentElement;
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+  /* theme */
+  var tb=document.getElementById('themeBtn');
+  if(tb)tb.addEventListener('click',function(){
+    var c=root.getAttribute('data-theme');
+    var dark=c?c==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme',dark?'light':'dark');
+  });
+
+  /* Node.js / .NET switch */
+  if(document.querySelector('.only-node,.only-dotnet')){
+    var sw=document.getElementById('stackSwitch');if(sw)sw.hidden=false;
+    document.querySelectorAll('.codetabs').forEach(function(ct){
+      var h=document.createElement('div');h.className='tabhead';h.setAttribute('role','group');h.setAttribute('aria-label','Code stack');
+      h.innerHTML='<button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button>';
+      ct.insertBefore(h,ct.firstChild);
+    });
+    var setStack=function(s){
+      root.setAttribute('data-stack',s);store('aip-stack',s);
+      document.querySelectorAll('[data-set-stack]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-set-stack')===s?'true':'false')});
+    };
+    document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-set-stack]');if(b)setStack(b.getAttribute('data-set-stack'))});
+    setStack(store('aip-stack')==='dotnet'?'dotnet':'node');
+  }
+
+  /* wide tables scroll on small screens */
+  document.querySelectorAll('table').forEach(function(t){
+    if(t.parentNode.classList&&t.parentNode.classList.contains('tw'))return;
+    var w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t);
+  });
+
+  /* copy buttons on code */
+  document.querySelectorAll('pre').forEach(function(p){
+    var w=document.createElement('div');w.className='codewrap';p.parentNode.insertBefore(w,p);w.appendChild(p);
+    var b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copy';
+    b.addEventListener('click',function(){
+      var t=p.innerText,done=function(m){b.textContent=m;setTimeout(function(){b.textContent='Copy'},1600)};
+      var fallback=function(){var r=document.createRange();r.selectNodeContents(p);var s=getSelection();s.removeAllRanges();s.addRange(r);done('Selected: Ctrl+C')};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done('Copied')},fallback);else fallback();
+    });
+    w.appendChild(b);
+  });
+
+  /* quizzes */
+  var quizzes=document.querySelectorAll('.quiz');
+  function score(){
+    var s=document.getElementById('quizScore');if(!s)return;
+    var ok=0,done=0;quizzes.forEach(function(q){if(q.dataset.result){done++;if(q.dataset.result==='ok')ok++}});
+    s.textContent=done?ok+' of '+quizzes.length+' correct'+(done<quizzes.length?' · '+(quizzes.length-done)+' to go':''):quizzes.length+' questions · click an answer';
+  }
+  quizzes.forEach(function(q){
+    var opts=q.querySelectorAll('.opts button');
+    opts.forEach(function(b){b.type='button';b.addEventListener('click',function(){
+      opts.forEach(function(x){x.classList.remove('right','wrong')});
+      var ok=b.hasAttribute('data-ok');b.classList.add(ok?'right':'wrong');
+      var r=q.querySelector('[data-ok]');if(r)r.classList.add('right');
+      q.classList.add('done');q.dataset.result=ok?'ok':'no';score();
+    })});
+  });
+  score();
+
+  /* step-by-step diagrams */
+  document.querySelectorAll('.stepper').forEach(function(st){
+    var items=st.querySelectorAll('ol.steps > li'),n=items.length,i=0,timer=null;if(!n)return;
+    st.classList.add('js');st.tabIndex=0;
+    var ol=st.querySelector('ol.steps');
+    var ctl=document.createElement('div');ctl.className='ctl';
+    ctl.innerHTML='<button type="button" class="btn" data-a="prev">◀ Back</button><span class="cnt"></span><button type="button" class="btn primary" data-a="next">Next ▶</button><button type="button" class="btn" data-a="play">▶ Play</button><button type="button" class="btn" data-a="reset">Start over</button>';
+    var narr=document.createElement('div');narr.className='narr';narr.setAttribute('aria-live','polite');
+    ol.parentNode.insertBefore(ctl,ol);ol.parentNode.insertBefore(narr,ol);
+    function show(k){
+      i=Math.max(0,Math.min(n-1,k));
+      narr.innerHTML='<span class="sn">'+(i+1)+'</span>'+items[i].innerHTML;
+      ctl.querySelector('.cnt').textContent='Step '+(i+1)+' of '+n;
+      ctl.querySelector('[data-a=prev]').disabled=i===0;ctl.querySelector('[data-a=next]').disabled=i===n-1;
+      st.querySelectorAll('[data-on]').forEach(function(el){
+        var on=el.getAttribute('data-on').split(/[\s,]+/).indexOf(String(i+1))>=0;
+        el.classList.toggle('on',on);el.classList.toggle('off',!on);
+      });
+    }
+    function stop(){clearInterval(timer);timer=null;ctl.querySelector('[data-a=play]').textContent='▶ Play'}
+    ctl.addEventListener('click',function(e){
+      var a=e.target.closest('[data-a]');if(!a)return;a=a.getAttribute('data-a');
+      if(a==='next'){stop();show(i+1)}else if(a==='prev'){stop();show(i-1)}else if(a==='reset'){stop();show(0)}
+      else if(a==='play'){if(timer){stop();return}if(i>=n-1)show(0);ctl.querySelector('[data-a=play]').textContent='❚❚ Pause';timer=setInterval(function(){if(i>=n-1){stop();return}show(i+1)},3200)}
+    });
+    st.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){stop();show(i+1);e.preventDefault()}if(e.key==='ArrowLeft'){stop();show(i-1);e.preventDefault()}});
+    show(0);
+  });
+
+  /* checklists that remember (this browser only) */
+  document.querySelectorAll('ul.checklist').forEach(function(cl){
+    var key='aip-check:'+location.pathname+':'+(cl.getAttribute('data-key')||'');
+    var saved={};try{saved=JSON.parse(store(key)||'{}')||{}}catch(e){saved={}}
+    var boxes=cl.querySelectorAll('input[type=checkbox]');
+    var bar=document.createElement('div');bar.className='progress';bar.innerHTML='<div class="fill"></div><span></span>';
+    var rs=document.createElement('button');rs.type='button';rs.className='btn';rs.textContent='Clear all ticks';rs.style.alignSelf='flex-start';
+    cl.parentNode.insertBefore(bar,cl);cl.parentNode.insertBefore(rs,cl.nextSibling);
+    function upd(){var c=0;boxes.forEach(function(b){if(b.checked)c++});bar.querySelector('.fill').style.width=(boxes.length?100*c/boxes.length:0)+'%';bar.querySelector('span').textContent=c+' of '+boxes.length+' done'}
+    boxes.forEach(function(b,ix){b.checked=!!saved[ix];b.addEventListener('change',function(){saved[ix]=b.checked;store(key,JSON.stringify(saved));upd()})});
+    rs.addEventListener('click',function(){saved={};boxes.forEach(function(b){b.checked=false});store(key,'{}');upd()});
+    upd();
+  });
+
+  /* image zoom */
+  function lightbox(src){
+    var d=document.createElement('div');d.className='lb';var im=document.createElement('img');im.src=src;im.alt='';d.appendChild(im);
+    var close=function(){d.remove();document.removeEventListener('keydown',esc)};
+    var esc=function(e){if(e.key==='Escape')close()};
+    d.addEventListener('click',close);document.addEventListener('keydown',esc);document.body.appendChild(d);
+  }
+
+  /* screenshot slots: shows screenshots/<file> when present; otherwise a slot you can paste (Ctrl+V) or drop an image into */
+  var DB=null,armed=null;
+  function db(){return new Promise(function(res,rej){if(DB)return res(DB);try{var r=indexedDB.open('aip-shots',1);r.onupgradeneeded=function(){r.result.createObjectStore('s')};r.onsuccess=function(){DB=r.result;res(DB)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
+  function idb(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var tx=d.transaction('s',mode),rq=fn(tx.objectStore('s'));tx.oncomplete=function(){res(rq&&rq.result)};tx.onerror=function(){rej(tx.error)}})})}
+  function saveBlob(blob,name){
+    if(!blob)return;
+    if(window.showSaveFilePicker){window.showSaveFilePicker({suggestedName:name,types:[{description:'Image',accept:{'image/png':['.png']}}]}).then(function(h){return h.createWritable()}).then(function(w){return w.write(blob).then(function(){return w.close()})}).catch(function(){});return}
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  }
+  function arm(f){if(armed&&armed!==f)armed.classList.remove('armed');armed=f;f.classList.add('armed')}
+  document.querySelectorAll('figure.shot').forEach(function(f){
+    var src=f.getAttribute('data-src'),name=src.split('/').pop(),key=location.pathname+'|'+src;
+    var cap=f.querySelector('figcaption');
+    var box=document.createElement('div');box.className='shot-box';
+    var img=document.createElement('img');img.alt=cap?cap.textContent.replace(/\s+/g,' ').trim():name;
+    var ph=document.createElement('div');ph.className='shot-ph';ph.tabIndex=0;ph.setAttribute('role','button');
+    ph.setAttribute('aria-label','Screenshot slot '+name+': click, then paste an image');
+    ph.innerHTML='<span class="ph-i" aria-hidden="true"></span><span class="ph-t">Screenshot</span><code class="ph-f"></code><span class="ph-h">Click here, then press Ctrl+V to paste, or drop an image file</span>';
+    ph.querySelector('.ph-f').textContent=src;
+    var tools=document.createElement('div');tools.className='shot-tools';
+    tools.innerHTML='<button type="button" class="btn" data-t="save"></button><button type="button" class="btn" data-t="del">Remove</button><span class="note">Pasted image is kept in this browser only. Save it into the screenshots folder to keep it with the page.</span>';
+    tools.querySelector('[data-t=save]').textContent='Save as '+name;
+    box.appendChild(img);box.appendChild(ph);f.insertBefore(box,f.firstChild);f.appendChild(tools);
+    f.classList.add('loading');
+    function showBlob(blob){f._blob=blob;img.onerror=null;img.src=URL.createObjectURL(blob);f.classList.remove('missing','loading','armed');f.classList.add('has','pasted')}
+    f._accept=function(blob){showBlob(blob);idb('readwrite',function(s){return s.put(blob,key)}).catch(function(){})};
+    img.onload=function(){f.classList.remove('loading','missing');f.classList.add('has')};
+    img.onerror=function(){
+      f.classList.remove('loading');f.classList.add('missing');
+      idb('readonly',function(s){return s.get(key)}).then(function(b){if(b)showBlob(b)}).catch(function(){});
+    };
+    img.addEventListener('click',function(){lightbox(img.src)});
+    ph.addEventListener('click',function(){arm(f)});ph.addEventListener('focus',function(){arm(f)});
+    ph.addEventListener('dragover',function(e){e.preventDefault();arm(f)});
+    ph.addEventListener('drop',function(e){e.preventDefault();var fl=e.dataTransfer&&e.dataTransfer.files[0];if(fl&&/^image\//.test(fl.type))f._accept(fl)});
+    tools.addEventListener('click',function(e){
+      var t=e.target.closest('[data-t]');if(!t)return;
+      if(t.getAttribute('data-t')==='save')saveBlob(f._blob,name);
+      else{idb('readwrite',function(s){return s.delete(key)}).catch(function(){});f._blob=null;img.removeAttribute('src');f.classList.remove('has','pasted');f.classList.add('missing')}
+    });
+    img.src=src;
+  });
+  document.addEventListener('paste',function(e){
+    if(!armed||!armed.classList.contains('missing'))return;
+    var items=(e.clipboardData&&e.clipboardData.items)||[];
+    for(var k=0;k<items.length;k++){if(items[k].type.indexOf('image/')===0){var b=items[k].getAsFile();if(b){e.preventDefault();armed._accept(b);armed=null}return}}
+  });
+  document.addEventListener('click',function(e){if(armed&&!e.target.closest('figure.shot')){armed.classList.remove('armed');armed=null}});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,650 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>From "new" everywhere to one place that wires the app</h2>
+  <p>A screen needs customers. Press <b>Next</b> to see the same ViewModel go from hard-wired to swappable, which is the idea behind most of this module.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 770 250" role="img" aria-label="A ViewModel depending on an interface, with three implementations and the container that wires them">
+      <g data-on="1 2 3 4 5"><g class="d-in"><rect x="0" y="86" width="180" height="60"/></g><text class="t" x="90" y="111" text-anchor="middle">CustomerListViewModel</text><text class="s" x="90" y="129" text-anchor="middle">needs a list of customers</text></g>
+      <g data-on="2 3 4 5"><g class="d-set"><rect x="262" y="86" width="190" height="60"/></g><text class="t" x="357" y="111" text-anchor="middle">ICustomerRepository</text><text class="s" x="357" y="129" text-anchor="middle">the contract: ListAsync()</text></g>
+      <g data-on="1 3 4"><g class="d-calc"><rect x="548" y="20" width="222" height="48"/></g><text class="t" x="659" y="40" text-anchor="middle">SqlCustomerRepository</text><text class="s" x="659" y="57" text-anchor="middle">the real database (EF Core)</text></g>
+      <g data-on="3 5"><g class="d-calc"><rect x="548" y="92" width="222" height="48"/></g><text class="t" x="659" y="112" text-anchor="middle">FakeCustomerRepository</text><text class="s" x="659" y="129" text-anchor="middle">in memory, for tests</text></g>
+      <g data-on="3"><g class="d-calc"><rect x="548" y="164" width="222" height="48"/></g><text class="t" x="659" y="184" text-anchor="middle">CachedCustomerRepository</text><text class="s" x="659" y="201" text-anchor="middle">wraps another, remembers results</text></g>
+      <g data-on="1"><path class="arrow bad" d="M180,100 L232,100 L232,44 L544,44" marker-end="url(#ahb)"/><text class="m" x="390" y="36" text-anchor="middle">new SqlCustomerRepository()</text></g>
+      <path data-on="2 3 4 5" class="arrow acc" d="M180,116 L258,116" marker-end="url(#aha)"/>
+      <path data-on="3 4" class="arrow" d="M548,44 L500,44" style="stroke-dasharray:4 3"/>
+      <path data-on="3 5" class="arrow" d="M548,116 L500,116" style="stroke-dasharray:4 3"/>
+      <path data-on="3" class="arrow" d="M548,188 L500,188" style="stroke-dasharray:4 3"/>
+      <path data-on="3 4 5" class="arrow" d="M500,44 L500,188" style="stroke-dasharray:4 3"/>
+      <path data-on="3 4 5" class="arrow" d="M500,116 L456,116" marker-end="url(#ah)" style="stroke-dasharray:4 3"/>
+      <g data-on="4"><g class="d-tot"><rect x="0" y="190" width="452" height="50"/></g><text class="t" x="226" y="211" text-anchor="middle">The container (App.xaml.cs)</text><text class="s" x="226" y="228" text-anchor="middle">decides once which class fills each interface</text></g>
+      <path data-on="4" class="arrow good" d="M90,190 L90,150" marker-end="url(#ahg)"/>
+      <path data-on="4" class="arrow good" d="M357,190 L357,150" marker-end="url(#ahg)"/>
+    </svg>
+    <ol class="steps">
+      <li><b>Without injection.</b> The ViewModel creates its own repository with <code>new SqlCustomerRepository()</code>. It is now welded to SQL Server: no test without a database, and no other source without editing the ViewModel.</li>
+      <li><b>Depend on an interface.</b> The ViewModel asks for an <code>ICustomerRepository</code> in its constructor: "something that can list customers". It no longer knows or cares which class that is.</li>
+      <li><b>Any class that keeps the contract fits.</b> The real one, a fake for tests, a cached wrapper. Both sides now depend on the same small contract: that is the <b>D</b> in SOLID, Dependency Inversion.</li>
+      <li><b>The container decides, once.</b> In <code>App.xaml.cs</code> the host registers <code>SqlCustomerRepository</code> for <code>ICustomerRepository</code>. Every class that asks gets it. Changing the app's choice is one line.</li>
+      <li><b>In a test, you decide.</b> Skip the container and pass the fake yourself: <code>new CustomerListViewModel(new FakeCustomerRepository())</code>. Same ViewModel code, no database, runs in milliseconds.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>Uses something</span><span><i class="l-set"></i>The contract (interface)</span><span><i class="l-calc"></i>Implementations</span><span><i class="l-tot"></i>Wiring</span></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule why"><span class="k">Why</span>SOLID is five checks for classes that are easy to change. You do not recite them; you notice when a class breaks one.</div>
+    <div class="rule do"><span class="k">Do</span>Take what a class needs through its constructor, and keep it in a <code>private readonly</code> field.</div>
+    <div class="rule never"><span class="k">Never</span>Do not <code>new</code> a service, a repository or anything that touches the outside world inside the class that uses it.</div>
+    <div class="rule do"><span class="k">Do</span>Wire the whole app in one place, the <b>composition root</b>: the host setup in <code>App.xaml.cs</code>.</div>
+    <div class="rule do"><span class="k">Do</span>Put interfaces at the edges: data, files, network, clock, email, dialogs. Plain logic and models stay concrete.</div>
+    <div class="rule watch"><span class="k">Watch out</span>A singleton must not keep a shorter-lived dependency (a <code>DbContext</code>, a ViewModel). It holds it forever: a "captive dependency".</div>
+    <div class="rule never"><span class="k">Never</span>Do not pass <code>IServiceProvider</code> around to fetch services (the "service locator"). Ask for what you need in the constructor.</div>
+    <div class="rule tip"><span class="k">Tip</span>More than four or five constructor parameters means the class does too much. Split it before you add a sixth.</div>
+  </div>
+</section>
+
+<section id="solid">
+  <div class="tnum">The five rules</div>
+  <h2>SOLID, one desktop example each</h2>
+  <p>Each rule below has a <b>Before</b> (the trap) and an <b>After</b> (the fix). Flip the tabs and read the note under the code.</p>
+
+  <h3>S: Single responsibility. A class has one reason to change.</h3>
+  <div class="tabs">
+    <div class="tab" data-t="Before" data-tone="bad"><pre class="code" data-lang="cs">public partial class CustomersViewModel : ObservableObject
+{
+    [ObservableProperty]
+    private string _status = "";
+
+    [RelayCommand]
+    private async Task ExportAsync()
+    {
+        // data access, file format and file system, all in the screen
+        using var conn = new SqlConnection("Server=.;Database=Shop;Trusted_Connection=True");
+        var rows = await conn.QueryAsync&lt;Customer&gt;("SELECT Name, Email FROM Customers");
+        var csv = string.Join("\n", rows.Select(c =&gt; $"{c.Name},{c.Email}"));
+        await File.WriteAllTextAsync(@"C:\exports\customers.csv", csv);
+        Status = "Exported.";
+    }
+}</pre><p class="tabnote">Three reasons to change in one method: the database, the CSV format, the folder. A change to any of them risks the other two, and none of it can be tested without a real database and a real <code>C:\exports</code>.</p></div>
+    <div class="tab" data-t="After" data-tone="good"><pre class="code" data-lang="cs">public partial class CustomersViewModel : ObservableObject
+{
+    private readonly ICustomerService _customers;
+    private readonly ICsvWriter _csv;
+    private readonly IFileDialogService _files;
+
+    public CustomersViewModel(ICustomerService customers, ICsvWriter csv, IFileDialogService files)
+    {
+        _customers = customers;
+        _csv = csv;
+        _files = files;
+    }
+
+    [ObservableProperty]
+    private string _status = "";
+
+    [RelayCommand]
+    private async Task ExportAsync()
+    {
+        var path = _files.AskSaveFile("customers.csv");   // null if the user cancels
+        if (path is null) return;
+
+        var list = await _customers.ListAsync();
+        await _csv.WriteAsync(path, list);
+        Status = $"Exported {list.Count} customers.";
+    }
+}</pre><p class="tabnote">The ViewModel only coordinates. The database, the CSV format and the dialog each live in one small class with one reason to change, and the ViewModel can be tested with three fakes.</p></div>
+  </div>
+
+  <h3>O: Open for extension, closed for modification. Add behavior by adding code, not by editing code that works.</h3>
+  <div class="tabs">
+    <div class="tab" data-t="Before" data-tone="bad"><pre class="code" data-lang="cs">public async Task ExportAsync(string format, IReadOnlyList&lt;Customer&gt; list, string path)
+{
+    switch (format)
+    {
+        case "csv":  /* 20 lines */ break;
+        case "json": /* 20 lines */ break;
+        case "xml":  /* 30 lines, added last week, and it broke "csv" */ break;
+        default: throw new NotSupportedException(format);
+    }
+}</pre><p class="tabnote">Every new format edits the same method. Each edit can break a format that was working, and the method grows forever.</p></div>
+    <div class="tab" data-t="After" data-tone="good"><pre class="code" data-lang="cs">public interface ICustomerExporter
+{
+    string Format { get; }                                   // "csv", "json", ...
+    Task WriteAsync(string path, IReadOnlyList&lt;Customer&gt; customers);
+}
+
+public sealed class CsvCustomerExporter : ICustomerExporter { /* ... */ }
+public sealed class JsonCustomerExporter : ICustomerExporter { /* ... */ }
+
+// The ViewModel receives every exporter the container knows about
+public CustomersViewModel(IEnumerable&lt;ICustomerExporter&gt; exporters) { /* ... */ }
+
+// Adding XML later: one new class, one new line in App.xaml.cs. Nothing else is edited.
+builder.Services.AddSingleton&lt;ICustomerExporter, XmlCustomerExporter&gt;();</pre><p class="tabnote">The container hands an <code>IEnumerable&lt;ICustomerExporter&gt;</code> with every registered exporter. New formats arrive as new classes; the code that already works is never opened.</p></div>
+  </div>
+
+  <h3>L: Liskov substitution. Anything that claims to be an X must work wherever an X is expected.</h3>
+  <div class="tabs">
+    <div class="tab" data-t="Before" data-tone="bad"><pre class="code" data-lang="cs">public class CustomerRepository : ICustomerRepository
+{
+    public virtual Task AddAsync(Customer customer) { /* ... */ }
+    public virtual Task&lt;IReadOnlyList&lt;Customer&gt;&gt; ListAsync() { /* ... */ }
+}
+
+// "It is a repository too, but for the read-only archive"
+public class ArchiveCustomerRepository : CustomerRepository
+{
+    public override Task AddAsync(Customer customer) =&gt;
+        throw new NotSupportedException("The archive is read-only.");   // surprise
+}</pre><p class="tabnote">Any code holding an <code>ICustomerRepository</code> believes it can add. Hand it the archive one and it crashes at run time, far from the cause.</p></div>
+    <div class="tab" data-t="After" data-tone="good"><pre class="code" data-lang="cs">public interface ICustomerReader
+{
+    Task&lt;IReadOnlyList&lt;Customer&gt;&gt; ListAsync();
+}
+
+public interface ICustomerWriter
+{
+    Task AddAsync(Customer customer);
+}
+
+public sealed class CustomerRepository : ICustomerReader, ICustomerWriter { /* ... */ }
+
+// Promises only what it can keep
+public sealed class ArchiveCustomerRepository : ICustomerReader { /* ... */ }</pre><p class="tabnote">The archive no longer pretends to write. A screen that only reads asks for <code>ICustomerReader</code> and works with either class; a screen that writes cannot be handed the archive by mistake: the compiler stops it.</p></div>
+  </div>
+
+  <h3>I: Interface segregation. Do not make a class depend on methods it does not use.</h3>
+  <div class="tabs">
+    <div class="tab" data-t="Before" data-tone="bad"><pre class="code" data-lang="cs">public interface IDialogService
+{
+    void ShowMessage(string text);
+    bool Confirm(string question);
+    string? AskOpenFile(string filter);
+    string? AskSaveFile(string defaultName);
+    string? PickColorHex();
+    void ShowProgress(string title);
+    void HideProgress();
+    // ... twelve more
+}
+// A ViewModel that only needs Confirm still depends on all of it,
+// and every test fake has to implement all nineteen methods.</pre><p class="tabnote">One fat interface couples every screen to every dialog. Fakes get long, and a change to one method touches every implementation.</p></div>
+    <div class="tab" data-t="After" data-tone="good"><pre class="code" data-lang="cs">public interface IConfirmService
+{
+    bool Confirm(string question);
+}
+
+public interface IFileDialogService
+{
+    string? AskOpenFile(string filter);
+    string? AskSaveFile(string defaultName);
+}
+
+// One WPF class can still implement both...
+public sealed class WpfDialogs : IConfirmService, IFileDialogService { /* ... */ }
+
+// ...registered once, handed out under each interface
+builder.Services.AddSingleton&lt;WpfDialogs&gt;();
+builder.Services.AddSingleton&lt;IConfirmService&gt;(sp =&gt; sp.GetRequiredService&lt;WpfDialogs&gt;());
+builder.Services.AddSingleton&lt;IFileDialogService&gt;(sp =&gt; sp.GetRequiredService&lt;WpfDialogs&gt;());</pre><p class="tabnote">Each ViewModel asks for exactly what it uses. A test fake for <code>IConfirmService</code> is three lines.</p></div>
+  </div>
+
+  <h3>D: Dependency inversion. Depend on contracts, not on details.</h3>
+  <div class="tabs">
+    <div class="tab" data-t="Before" data-tone="bad"><pre class="code" data-lang="cs">public class CustomerService
+{
+    private readonly SqlCustomerRepository _repo = new();   // a detail, chosen here
+    private readonly SmtpEmailSender _email = new("smtp.company.local");
+
+    public async Task&lt;Customer&gt; CreateAsync(string name) { /* ... */ }
+}</pre><p class="tabnote">The business rules now depend on SQL Server and on a mail server. You cannot run them in a test, on a laptop without the network, or against another database.</p></div>
+    <div class="tab" data-t="After" data-tone="good"><pre class="code" data-lang="cs">public class CustomerService : ICustomerService
+{
+    private readonly ICustomerRepository _repo;
+    private readonly IEmailSender _email;
+
+    public CustomerService(ICustomerRepository repo, IEmailSender email)
+    {
+        _repo = repo;
+        _email = email;
+    }
+
+    public async Task&lt;Customer&gt; CreateAsync(string name) { /* ... */ }
+}</pre><p class="tabnote">The rules depend on two small contracts. The details (SQL, SMTP) depend on the same contracts and are chosen in the composition root. This is the one SOLID rule you use every single day.</p></div>
+  </div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How to</div>
+  <h2>Use dependency injection in a desktop app</h2>
+  <p>.NET has a container built in (<code>Microsoft.Extensions.DependencyInjection</code>), and the Generic Host brings it to WPF. Open the cards in order the first time.</p>
+  <div class="tasks">
+
+    <details class="task" id="task-ctor-injection"><summary><span class="tk">How to</span><h3>Inject a dependency through the constructor</h3></summary>
+      <ol>
+        <li>List what the class needs as constructor parameters, typed as interfaces.</li>
+        <li>Store each one in a <code>private readonly</code> field. Never assign it anywhere else.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="Services/CustomerService.cs">public sealed class CustomerService : ICustomerService
+{
+    private readonly ICustomerRepository _customers;
+    private readonly TimeProvider _clock;
+
+    public CustomerService(ICustomerRepository customers, TimeProvider clock)
+    {
+        _customers = customers;
+        _clock = clock;
+    }
+
+    public async Task&lt;Customer&gt; CreateAsync(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new BusinessRuleException("A customer needs a name.");
+
+        var customer = new Customer { Name = name.Trim(), CreatedUtc = _clock.GetUtcNow() };
+        await _customers.AddAsync(customer);
+        return customer;
+    }
+}</pre>
+      <div class="res"><b>Result:</b> everything the class depends on is visible in one line, and a test can hand it fakes.</div>
+      <div class="note">C# 12 primary constructors (<code>public sealed class CustomerService(ICustomerRepository customers) : ICustomerService</code>) are shorter and fine for services. The parameters are not <code>readonly</code>, so do not assign to them.</div>
+    </details>
+
+    <details class="task" id="task-composition-root"><summary><span class="tk">How to</span><h3>Wire the app in one place: the composition root</h3></summary>
+      <ol>
+        <li>Add the host package to the WPF project: <code>dotnet add package Microsoft.Extensions.Hosting --version 10.0.*</code> (the 10.0 line, to match .NET 10).</li>
+        <li>In <code>App.xaml</code>, delete <code>StartupUri="MainWindow.xaml"</code>: the host will create the window.</li>
+        <li>Build the host in <code>App.xaml.cs</code>, register everything, start it, then show the main window.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="App.xaml.cs">public partial class App : Application
+{
+    private IHost? _host;
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        var builder = Host.CreateApplicationBuilder(e.Args);
+
+        // Data: one context per operation, through a factory
+        builder.Services.AddDbContextFactory&lt;ShopDbContext&gt;(o =&gt; o.UseSqlite($"Data Source={AppPaths.DatabaseFile}"));
+        builder.Services.AddSingleton&lt;ICustomerRepository, CustomerRepository&gt;();
+
+        // Rules
+        builder.Services.AddSingleton&lt;ICustomerService, CustomerService&gt;();
+        builder.Services.AddSingleton(TimeProvider.System);
+
+        // Screens
+        builder.Services.AddTransient&lt;CustomerListViewModel&gt;();
+        builder.Services.AddTransient&lt;MainWindow&gt;();
+
+        _host = builder.Build();
+        _host.Start();
+        _host.Services.GetRequiredService&lt;MainWindow&gt;().Show();
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _host?.Dispose();   // disposes every service the container created
+        base.OnExit(e);
+    }
+}</pre>
+      <div class="res"><b>Result:</b> asking for <code>MainWindow</code> builds the window, its ViewModel, the service, the repository and the context factory, in the right order. This is the <b>only</b> class that knows which implementation fills each interface.</div>
+      <div class="note"><code>AppPaths.DatabaseFile</code> stands for a small helper that points under <code>%LocalAppData%</code>. Module {{link:desktop-essentials#task-host|10}} shows InventoryDesk's real <code>App.xaml.cs</code>: the same idea, with its <code>AppPaths</code>, logging, crash handling and the database upgrade added.</div>
+    </details>
+
+    <details class="task" id="task-lifetimes"><summary><span class="tk">How to</span><h3>Pick a lifetime for each registration</h3></summary>
+      <ol>
+        <li>Ask: does this object hold state that belongs to one screen or one operation? Then it must not be shared.</li>
+        <li>Pick from the table.</li>
+      </ol>
+      <table class="data">
+        <tr><th>Lifetime</th><th>What you get</th><th>Use it in a desktop app for</th></tr>
+        <tr><td><code>AddSingleton</code></td><td>One instance for the whole app run</td><td>Stateless services and repositories, the clock, settings, the navigation service, the context factory</td></tr>
+        <tr><td><code>AddTransient</code></td><td>A new instance every time one is asked for</td><td>ViewModels and windows (each screen gets its own state), small stateless helpers</td></tr>
+        <tr><td><code>AddScoped</code></td><td>One instance per scope (on a server: per request)</td><td>Rarely needed: a desktop app has no requests. Use a factory and short operations instead</td></tr>
+      </table>
+      <div class="res"><b>Result:</b> each screen has its own ViewModel, while services are shared and cheap.</div>
+      <div class="note">The rule that keeps this safe: a longer-lived object may depend only on objects that live at least as long. See "The captive dependency" below.</div>
+    </details>
+
+    <details class="task" id="task-dbcontext-factory"><summary><span class="tk">How to</span><h3>Use a DbContext through a factory</h3></summary>
+      <ol>
+        <li>Register <code>AddDbContextFactory&lt;T&gt;</code> (shown above), not <code>AddDbContext&lt;T&gt;</code>.</li>
+        <li>In the repository, create a context for each operation and dispose it at once with <code>await using</code>.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="Data/CustomerRepository.cs">public sealed class CustomerRepository : ICustomerRepository
+{
+    private readonly IDbContextFactory&lt;ShopDbContext&gt; _factory;
+
+    public CustomerRepository(IDbContextFactory&lt;ShopDbContext&gt; factory) =&gt; _factory = factory;
+
+    public async Task&lt;IReadOnlyList&lt;Customer&gt;&gt; ListAsync()
+    {
+        await using var db = await _factory.CreateDbContextAsync();
+        return await db.Customers.AsNoTracking().OrderBy(c =&gt; c.Name).ToListAsync();
+    }
+
+    public async Task AddAsync(Customer customer)
+    {
+        await using var db = await _factory.CreateDbContextAsync();
+        db.Customers.Add(customer);
+        await db.SaveChangesAsync();
+    }
+}</pre>
+      <div class="res"><b>Result:</b> the repository can safely be a singleton. Each call gets a fresh context, so no stale data piles up and two commands running at once do not share one context.</div>
+      <div class="note">On a web server a context lives for one request. A desktop app runs for hours, so "one context for the app" or "one per window" leads to stale data and threading errors. Module {{link:databases|11}} covers EF Core in more depth.</div>
+    </details>
+
+    <details class="task" id="task-hidden-deps"><summary><span class="tk">How to</span><h3>Inject the hidden dependencies too: the clock and the file system</h3></summary>
+      <ol>
+        <li>Any call to <code>DateTime.Now</code>, <code>File.*</code> or <code>Environment.*</code> inside a rule is a hidden dependency. Tests cannot control it.</li>
+        <li>Ask for <code>TimeProvider</code> (built into .NET 8 and later) instead of reading the clock.</li>
+      </ol>
+      <pre class="code" data-lang="cs">public sealed class InvoiceService(TimeProvider clock) : IInvoiceService
+{
+    public bool IsOverdue(Invoice invoice) =&gt;
+        clock.GetUtcNow() &gt; invoice.DueUtc;
+}
+
+// App: builder.Services.AddSingleton(TimeProvider.System);
+// Test (package Microsoft.Extensions.TimeProvider.Testing):
+var clock = new FakeTimeProvider(new DateTimeOffset(2026, 3, 1, 0, 0, 0, TimeSpan.Zero));
+var service = new InvoiceService(clock);</pre>
+      <div class="res"><b>Result:</b> a test can set "today" to any date, so date rules are tested in milliseconds instead of waiting for the calendar.</div>
+    </details>
+
+    <details class="task" id="task-open-window"><summary><span class="tk">How to</span><h3>Create things at run time without a service locator</h3></summary>
+      <ol>
+        <li>Sometimes a ViewModel must open a new window or create an object on demand. It still must not hold <code>IServiceProvider</code>.</li>
+        <li>Give it a small interface; implement that interface in the WPF project, the one place allowed to use the container.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="Services/WindowService.cs (WPF project)">public interface IWindowService
+{
+    bool? ShowCustomerEditor();
+}
+
+public sealed class WindowService(IServiceProvider services) : IWindowService
+{
+    public bool? ShowCustomerEditor()
+    {
+        var window = services.GetRequiredService&lt;CustomerEditorWindow&gt;();
+        window.Owner = Application.Current.MainWindow;
+        return window.ShowDialog();
+    }
+}</pre>
+      <div class="res"><b>Result:</b> the ViewModel calls <code>_windows.ShowCustomerEditor()</code> and stays free of WPF and of the container. A test passes a fake that returns <code>true</code>.</div>
+      <div class="note">The navigation service in module {{link:mvvm#task-navigate|07}} uses the same idea.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Swap the implementation, then play with lifetimes</h2>
+  <p>First demo: the ViewModel code on the left never changes. Pick a different registration on the right and run the screen's <span class="ui">Load</span> command.</p>
+
+  <div class="sim" id="swapDemo">
+    <div class="sh">Live demo &middot; one consumer, three implementations</div>
+    <div class="sd-grid">
+      <div>
+        <div class="sd-h">The ViewModel (never edited)</div>
+        <pre class="code" data-lang="cs">public partial class CustomerListViewModel
+    : ObservableObject
+{
+    private readonly ICustomerRepository _repo;
+
+    public CustomerListViewModel(ICustomerRepository repo)
+        =&gt; _repo = repo;
+
+    public ObservableCollection&lt;Customer&gt; Customers
+        { get; } = [];
+
+    [RelayCommand]
+    private async Task LoadAsync()
+    {
+        Customers.Clear();
+        foreach (var c in await _repo.ListAsync())
+            Customers.Add(c);
+    }
+}</pre>
+      </div>
+      <div>
+        <div class="sd-h">App.xaml.cs: the one line you change</div>
+        <div class="ctl" data-k="pick">
+          <button type="button" class="btn" data-impl="sql">SqlCustomerRepository</button>
+          <button type="button" class="btn" data-impl="fake">FakeCustomerRepository</button>
+          <button type="button" class="btn" data-impl="cached">CachedCustomerRepository</button>
+        </div>
+        <div class="sd-reg" data-k="reg"></div>
+        <div class="ctl"><button type="button" class="btn primary" data-k="run">Run LoadCommand</button><span class="sd-count" data-k="count"></span></div>
+        <div class="sd-h">The screen shows</div>
+        <ul class="sd-list" data-k="list"></ul>
+      </div>
+    </div>
+    <div class="log" data-k="log" aria-live="polite"></div>
+  </div>
+
+  <h3>Lifetimes: what happens when screens open and close</h3>
+  <p>Second demo: choose a lifetime for each registration, open a few Customers screens, and read the verdict. Try making the ViewModel a <b>Singleton</b>, then try giving the service a <code>DbContext</code> directly.</p>
+  <div class="sim" id="lifeDemo">
+    <div class="sh">Lifetime simulator</div>
+    <div class="ld-regs">
+      <label><code>CustomerListViewModel</code> is <select data-k="vm"><option value="transient">Transient</option><option value="singleton">Singleton</option></select></label>
+      <label><code>CustomerService</code> is <select data-k="svc"><option value="singleton">Singleton</option><option value="transient">Transient</option></select></label>
+      <label><code>CustomerService</code> gets data from <select data-k="data"><option value="factory">IDbContextFactory (new context per call)</option><option value="context">ShopDbContext (one injected context)</option></select></label>
+    </div>
+    <div class="ctl">
+      <button type="button" class="btn primary" data-k="open">Open a Customers screen</button>
+      <button type="button" class="btn" data-k="close">Close the last screen</button>
+      <button type="button" class="btn" data-k="reset">Start over</button>
+    </div>
+    <div class="ld-grid">
+      <div><div class="sd-h">Open screens</div><ul class="ld-screens" data-k="screens"></ul></div>
+      <div><div class="sd-h">Instances the container created</div><table class="data"><tbody data-k="counts"></tbody></table></div>
+    </div>
+    <div class="msg" data-k="verdict"></div>
+  </div>
+
+  <style>
+    #swapDemo .sd-grid,#lifeDemo .ld-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:.8rem;align-items:start}
+    #swapDemo pre.code{font-size:.74rem;max-width:none}
+    #swapDemo .sd-h,#lifeDemo .sd-h{font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:.3rem 0}
+    #swapDemo .btn.sel{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+    #swapDemo .sd-reg{font-family:var(--f-mono);font-size:.74rem;background:var(--code-bg);border:1px solid var(--rule);border-radius:6px;padding:.5rem .7rem;margin:.4rem 0;word-break:break-word}
+    #swapDemo .sd-reg b{color:var(--accent)}
+    #swapDemo .sd-count{font-family:var(--f-mono);font-size:.75rem;color:var(--ink-3)}
+    #swapDemo .sd-list,#lifeDemo .ld-screens{margin:0;padding-left:1.1rem;max-width:none;font-size:.85rem;min-height:1.5rem}
+    #lifeDemo .ld-regs{display:flex;flex-direction:column;gap:.35rem}
+    #lifeDemo .ld-screens li{font-family:var(--f-mono);font-size:.75rem}
+    #lifeDemo table.data{font-size:.8rem}
+  </style>
+  <script>
+  (function(){
+    var box=document.getElementById('swapDemo');if(!box)return;
+    var $=function(k){return box.querySelector('[data-k="'+k+'"]')};
+    var impl='sql',runs=0,cache=null,n=0;
+    var DB=['Ada Lovelace','Grace Hopper','Margaret Hamilton'];
+    var FAKE=['Test Customer A','Test Customer B'];
+    function say(t,c){n++;var d=document.createElement('div');d.textContent=String(n).padStart(2,'0')+'  '+t;if(c)d.style.color=c;$('log').appendChild(d);$('log').scrollTop=$('log').scrollHeight}
+    function draw(){
+      box.querySelectorAll('[data-impl]').forEach(function(b){b.classList.toggle('sel',b.getAttribute('data-impl')===impl)});
+      var name={sql:'SqlCustomerRepository',fake:'FakeCustomerRepository',cached:'CachedCustomerRepository'}[impl];
+      var reg='builder.Services.AddSingleton&lt;ICustomerRepository, <b>'+name+'</b>&gt;();';
+      if(impl==='cached')reg='builder.Services.AddSingleton&lt;SqlCustomerRepository&gt;();<br>builder.Services.AddSingleton&lt;ICustomerRepository&gt;(sp =&gt;<br>&nbsp;&nbsp;&nbsp;&nbsp;new <b>CachedCustomerRepository</b>(sp.GetRequiredService&lt;SqlCustomerRepository&gt;()));';
+      $('reg').innerHTML=reg;
+      $('count').textContent='Runs: '+runs+' · lines of ViewModel code changed: 0';
+    }
+    function show(list){$('list').innerHTML='';list.forEach(function(x){var li=document.createElement('li');li.textContent=x;$('list').appendChild(li)})}
+    box.querySelector('[data-k="pick"]').addEventListener('click',function(e){
+      var b=e.target.closest('[data-impl]');if(!b)return;impl=b.getAttribute('data-impl');cache=null;
+      say('Registration changed to '+b.textContent+'. The ViewModel was not touched.','var(--accent)');draw();
+    });
+    $('run').addEventListener('click',function(){
+      runs++;say('LoadCommand → _repo.ListAsync()');
+      if(impl==='sql'){say('  SqlCustomerRepository: opens a context, SELECT Id, Name FROM Customers ORDER BY Name   (38 ms)');show(DB)}
+      else if(impl==='fake'){say('  FakeCustomerRepository: returns a list held in memory   (0 ms, no database)');show(FAKE)}
+      else{
+        if(cache){say('  CachedCustomerRepository: cache hit, the database is not asked   (0 ms)','var(--good)');show(cache)}
+        else{say('  CachedCustomerRepository: cache miss → asks SqlCustomerRepository → SELECT ...   (41 ms) → keeps the result');cache=DB.slice();show(cache)}
+      }
+      draw();
+    });
+    draw();say('Pick an implementation, then run LoadCommand. Watch the output change while the ViewModel stays the same.');
+  })();
+  (function(){
+    var box=document.getElementById('lifeDemo');if(!box)return;
+    var $=function(k){return box.querySelector('[data-k="'+k+'"]')};
+    var st;
+    function reset(){st={screens:[],next:{vm:1,svc:1,ctx:1},vmSingle:null,svcSingle:null,made:{vm:0,svc:0,ctx:0}}}
+    function newSvc(){var s={id:st.next.svc++,ctx:null};st.made.svc++;if($('data').value==='context'){s.ctx=st.next.ctx++;st.made.ctx++}return s}
+    function getSvc(){if($('svc').value==='singleton'){if(!st.svcSingle)st.svcSingle=newSvc();return st.svcSingle}return newSvc()}
+    function newVm(){st.made.vm++;return {id:st.next.vm++,svc:getSvc()}}
+    function getVm(){if($('vm').value==='singleton'){if(!st.vmSingle)st.vmSingle=newVm();return st.vmSingle}return newVm()}
+    function draw(){
+      var ul=$('screens');ul.innerHTML='';
+      if(!st.screens.length){var li=document.createElement('li');li.style.listStyle='none';li.style.marginLeft='-1.1rem';li.style.color='var(--ink-3)';li.textContent='(no screens open)';ul.appendChild(li)}
+      st.screens.forEach(function(s,i){var li=document.createElement('li');li.textContent='Window '+(i+1)+': ViewModel#'+s.vm.id+' → CustomerService#'+s.vm.svc.id+(s.vm.svc.ctx?' → DbContext#'+s.vm.svc.ctx:' → factory (new context per call)');ul.appendChild(li)});
+      var rows=[['CustomerListViewModel',$('vm').value,st.made.vm],['CustomerService',$('svc').value,st.made.svc]];
+      if($('data').value==='context')rows.push(['ShopDbContext','held by the service',st.made.ctx]);
+      else rows.push(['IDbContextFactory','singleton','1']);
+      $('counts').innerHTML=rows.map(function(r){return '<tr><td style="font-family:var(--f-mono);font-size:.75rem">'+r[0]+'</td><td>'+r[1]+'</td><td style="font-family:var(--f-mono)">'+r[2]+'</td></tr>'}).join('');
+      verdict();
+    }
+    function verdict(){
+      var v=$('verdict'),vm=$('vm').value,svc=$('svc').value,data=$('data').value,open=st.screens.length;
+      var msgs=[],cls='ok';
+      if(vm==='singleton'&&open>1){msgs.push('<b>Bug:</b> '+open+' windows share ViewModel#'+st.screens[0].vm.id+'. Select a customer in one and every other window changes too. ViewModels hold screen state: make them Transient.');cls='no'}
+      if(data==='context'&&svc==='singleton'){msgs.push('<b>Captive dependency:</b> the singleton CustomerService holds DbContext#'+(st.svcSingle&&st.svcSingle.ctx||1)+' for the whole run. It keeps tracking old rows (stale data) and fails when two commands use it at once. Use the factory.');cls='no'}
+      else if(data==='context'){msgs.push('<b>Works, but fragile:</b> each service holds one context for as long as its screen is open: stale rows after hours, and errors when two commands overlap. Use the factory.');if(cls==='ok')cls='warn'}
+      if(svc==='transient'&&!(vm==='singleton'&&open>1)){msgs.push('Each screen gets its own CustomerService. Harmless while the service holds no state, just a little wasteful; Singleton is the usual choice.');if(cls==='ok')cls='warn'}
+      if(!msgs.length)msgs.push(open?'<b>Healthy.</b> Each window has its own ViewModel; one CustomerService serves them all; every database call gets a fresh context.':'Open a screen to see what the container creates.');
+      v.className='msg '+(open||data==='context'&&svc==='singleton'?cls:'');v.innerHTML=msgs.join('<br>');
+    }
+    $('open').addEventListener('click',function(){st.screens.push({vm:getVm()});draw()});
+    $('close').addEventListener('click',function(){st.screens.pop();draw()});
+    $('reset').addEventListener('click',function(){reset();draw()});
+    ['vm','svc','data'].forEach(function(k){$(k).addEventListener('change',function(){reset();draw()})});
+    reset();draw();
+  })();
+  </script>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Two decisions you make for every class you write</h2>
+
+  <div class="choice2" id="dec-interface">
+    <p class="cq">Does this dependency get an interface, or stay a concrete class?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Interface</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>It touches the outside world: database, files, network, email, the clock, dialogs, the printer</li><li>A test will want to replace it with a fake</li><li>There are (or will soon be) two implementations</li></ul>
+      </div>
+      <div class="opt2"><h4>Concrete class</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>It is a model or a record (<code>Customer</code>, <code>Order</code>)</li><li>It is plain logic with no outside world: a calculator, a formatter, a validator</li><li>A test can simply use the real thing</li></ul>
+      </div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> an interface for every edge of the app; no interface for an <code>ICustomer</code> or a <code>IPriceCalculator</code> with one implementation and nothing to fake.</p>
+  </div><!--/choice2-->
+
+  <div class="choice2" id="dec-lifetime">
+    <p class="cq">Register it as a Singleton or as Transient?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Transient</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>It is a ViewModel or a window: each screen needs its own state</li><li>It holds state for one operation</li><li>You are not sure: transient is never shared by mistake</li></ul>
+      </div>
+      <div class="opt2"><h4>Singleton</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>It is a stateless service or repository (it creates its contexts through a factory)</li><li>It is app-wide state on purpose: settings, the shell, the navigation service, a cache</li><li>Everything it depends on is also a singleton</li></ul>
+      </div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> screens are Transient, services are Singleton, and a Singleton may only depend on Singletons.</p>
+  </div><!--/choice2-->
+</section>
+
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="captive" class="deep">
+  <details>
+  <summary><div class="tnum">Lifetimes</div><h2>The captive dependency, explained</h2></summary>
+  <p>An object lives as long as its lifetime says. If it holds a reference to something meant to live shorter, that thing now lives as long as its holder: it is captured.</p>
+  <table class="data">
+    <tr><th>This lifetime…</th><th>may depend on</th><th>must not depend on</th></tr>
+    <tr><td>Singleton</td><td>Singleton</td><td>Transient that holds state, Scoped (a <code>DbContext</code>)</td></tr>
+    <tr><td>Scoped</td><td>Singleton, Scoped</td><td>Transient that holds state, if it should be fresh each time</td></tr>
+    <tr><td>Transient</td><td>Anything</td><td>Nothing: it lives the shortest</td></tr>
+  </table>
+  <p>On a web server, the host checks for "Scoped inside Singleton" in development and throws. A desktop app usually never creates scopes, so asking the root container for a scoped service quietly gives you one instance for the whole run. The factory pattern sidesteps the problem completely.</p>
+  </details>
+</section>
+
+<section id="locator" class="deep">
+  <details>
+  <summary><div class="tnum">Anti-pattern</div><h2>Why not just pass IServiceProvider around?</h2></summary>
+  <div class="tabs">
+    <div class="tab" data-t="Service locator" data-tone="bad"><pre class="code" data-lang="cs">public partial class OrderEditorViewModel(IServiceProvider services) : ObservableObject
+{
+    [RelayCommand]
+    private async Task SaveAsync()
+    {
+        var orders = services.GetRequiredService&lt;IOrderService&gt;();   // hidden
+        var email = services.GetRequiredService&lt;IEmailSender&gt;();      // hidden
+        // ...
+    }
+}</pre><p class="tabnote">The constructor says "I need anything". You only learn what it really needs by reading every line, and a test must build a whole container.</p></div>
+    <div class="tab" data-t="Constructor injection" data-tone="good"><pre class="code" data-lang="cs">public partial class OrderEditorViewModel(IOrderService orders, IEmailSender email) : ObservableObject
+{
+    [RelayCommand]
+    private async Task SaveAsync()
+    {
+        // uses orders and email
+    }
+}</pre><p class="tabnote">The constructor is an honest list. Missing registrations fail with a clear message as soon as the ViewModel is created (at start-up if you turn on <code>ValidateOnBuild</code>), not halfway through a save.</p></div>
+  </div>
+  <p>The one accepted exception: small infrastructure classes in the WPF project, such as a window or navigation service, may take <code>IServiceProvider</code> because creating screens on demand is their whole job.</p>
+  </details>
+</section>
+
+<section id="many-impl" class="deep">
+  <details>
+  <summary><div class="tnum">Advanced</div><h2>Several implementations of one interface</h2></summary>
+  <p>Register more than one class for the same interface and the container can give you all of them, or a specific one by key (.NET 8 and later):</p>
+  <pre class="code" data-lang="cs">// All of them: every exporter registered
+builder.Services.AddSingleton&lt;ICustomerExporter, CsvCustomerExporter&gt;();
+builder.Services.AddSingleton&lt;ICustomerExporter, JsonCustomerExporter&gt;();
+public ExportViewModel(IEnumerable&lt;ICustomerExporter&gt; exporters) { /* ... */ }
+
+// One by key
+builder.Services.AddKeyedSingleton&lt;ICustomerReader, ArchiveCustomerRepository&gt;("archive");
+public ArchiveViewModel([FromKeyedServices("archive")] ICustomerReader reader) { /* ... */ }</pre>
+  <p>If you ask for a single <code>ICustomerExporter</code> when several are registered, you get the <b>last</b> one registered. That surprises people; prefer the list or a key.</p>
+  </details>
+</section>
+
+<section id="decorator" class="deep">
+  <details>
+  <summary><div class="tnum">Pattern</div><h2>Adding behavior around a class: the decorator</h2></summary>
+  <p>The <code>CachedCustomerRepository</code> in the demo is a <b>decorator</b>: it implements the same interface, holds another implementation, and adds something (a cache, logging, a retry) around each call. It is the open/closed rule in action: new behavior, no edits to the original.</p>
+  <pre class="code" data-lang="cs">public sealed class CachedCustomerRepository(ICustomerRepository inner) : ICustomerRepository
+{
+    private IReadOnlyList&lt;Customer&gt;? _cache;
+
+    public async Task&lt;IReadOnlyList&lt;Customer&gt;&gt; ListAsync() =&gt;
+        _cache ??= await inner.ListAsync();
+
+    public async Task AddAsync(Customer customer)
+    {
+        await inner.AddAsync(customer);
+        _cache = null;                      // the next read goes back to the database
+    }
+}</pre>
+  <div class="callout warn"><span class="lbl">Watch out</span><p>A cache is state. A cached repository registered as a singleton is shared by every screen, which is usually the point, but it must be cleared when the data changes, and it is not safe for two threads to fill it at once without care.</p></div>
+  </details>
+</section>

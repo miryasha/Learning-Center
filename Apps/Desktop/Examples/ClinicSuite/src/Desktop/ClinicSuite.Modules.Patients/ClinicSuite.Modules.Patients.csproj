@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The Patients module, owned by the Patients team: its screens, organized by feature. It references Shared.UI,
+    ApiClient and Contracts, never another module (a test in ClinicSuite.Domain.Tests checks that).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ClinicSuite.Shared.UI\ClinicSuite.Shared.UI.csproj" />
+    <ProjectReference Include="..\ClinicSuite.ApiClient\ClinicSuite.ApiClient.csproj" />
+    <ProjectReference Include="..\..\Shared\ClinicSuite.Contracts\ClinicSuite.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+
+</Project>

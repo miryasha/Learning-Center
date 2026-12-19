@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mobile · Course 1 · Dev loop &amp; calling Azure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+  :root{
+    --ground:#F4F7F9;--surface:#FFFFFF;--surface-2:#EDF2F5;--ink:#101A20;--ink-2:#3D515D;--ink-3:#6B808C;
+    --rule:#D3DEE4;--rule-soft:#E4ECF0;--accent:#6A3FB5;--accent-soft:#ECE4FB;--on-accent:#FFFFFF;
+    --warn:#9A5B00;--warn-soft:#F8EBD5;--bad:#A33427;--bad-soft:#F8E3E0;--good:#1F6B45;--good-soft:#DEEEE4;
+    --f-display:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--f-body:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;
+    --wide:54rem;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;
+    --rule:#2A3B44;--rule-soft:#1E2C33;--accent:#B392F0;--accent-soft:#241A38;--on-accent:#120820;
+    --warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;}}
+  :root[data-theme="dark"]{
+    --ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;
+    --rule:#2A3B44;--rule-soft:#1E2C33;--accent:#B392F0;--accent-soft:#241A38;--on-accent:#120820;
+    --warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .page{max-width:var(--wide);margin:0 auto;padding:3rem 1.5rem 6rem;display:flex;flex-direction:column;gap:2.4rem}
+  a{color:var(--accent);text-underline-offset:2px}
+  p,ul,ol{max-width:40rem}
+  .back{font-family:var(--f-display);font-size:.8rem;color:var(--ink-3);text-decoration:none}
+  .eyebrow{font-family:var(--f-display);font-size:.6875rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  h1{font-family:var(--f-display);font-size:clamp(1.9rem,5vw,2.6rem);font-weight:600;letter-spacing:-.025em;line-height:1.08;margin:.4rem 0 0}
+  .standfirst{font-size:1.15rem;color:var(--ink-2);max-width:38rem;margin:.9rem 0 0}
+  .spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+  .spec div{background:var(--surface);padding:.7rem .85rem}
+  .spec dt{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .spec dd{margin:.2rem 0 0;font-family:var(--f-mono);font-size:.8rem;color:var(--ink)}
+  h2{font-family:var(--f-display);font-size:1.4rem;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.2}
+  h3{font-family:var(--f-display);font-size:1.02rem;font-weight:600;margin:.4rem 0 0}
+  section{display:flex;flex-direction:column;gap:.9rem;border-top:1px solid var(--rule);padding-top:1.3rem}
+  .tnum{font-family:var(--f-mono);font-size:.75rem;color:var(--accent)}
+  .runsheet,table.data{border-collapse:collapse;width:100%;font-family:var(--f-display);font-size:.9rem}
+  .runsheet th,.runsheet td,table.data th,table.data td{border-bottom:1px solid var(--rule);padding:.5rem .6rem;text-align:left;vertical-align:top}
+  .runsheet th,table.data th{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+  .runsheet td:first-child{font-family:var(--f-mono);color:var(--accent);white-space:nowrap}
+  code{font-family:var(--f-mono);font-size:.86em;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .3em}
+  pre{font-family:var(--f-mono);font-size:.8rem;line-height:1.55;background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:4px;padding:1rem 1.1rem;overflow:auto;max-width:none}
+  pre .c{color:var(--ink-3)} pre .p{color:var(--accent)} pre .k{color:var(--accent);font-weight:600} pre .str{color:var(--good)}
+  .callout{border:1px solid var(--rule);border-left:3px solid var(--ink-3);background:var(--surface);border-radius:4px;padding:.9rem 1.1rem;max-width:40rem}
+  .callout.good{border-left-color:var(--good);background:var(--good-soft)}
+  .callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .callout.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+  .callout.demo{border-left-color:var(--accent);background:var(--accent-soft)}
+  .callout .lbl{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:.3rem}
+  svg.diagram{width:100%;max-width:42rem;height:auto;display:block;margin:.2rem 0}
+  .diagram text{fill:var(--ink);font-family:var(--f-display)} .diagram .t{font-size:12.5px;font-weight:600} .diagram .s{font-size:10px;fill:var(--ink-3)} .diagram .mono{font-family:var(--f-mono);font-size:10px;fill:var(--ink-3)}
+  .diagram rect{rx:8} .d-accent rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5} .d-plain rect{fill:var(--surface);stroke:var(--rule);stroke-width:1.5}
+  .d-warn rect{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5} .d-good rect{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5} .d-surf rect{fill:var(--surface-2);stroke:var(--rule);stroke-width:1.5}
+  .diagram .arrow{stroke:var(--ink-3);stroke-width:1.5;fill:none}
+  .themebtn{position:fixed;top:1rem;right:1rem;font-family:var(--f-display);font-size:.75rem;background:var(--surface);color:var(--ink-2);border:1px solid var(--rule);border-radius:6px;padding:.4rem .7rem;cursor:pointer}
+  .foot{color:var(--ink-3);font-size:.8rem;font-family:var(--f-display);border-top:1px solid var(--rule);padding-top:1rem}
+  @media print{.themebtn{display:none} pre,section,svg{break-inside:avoid}}
+  .tnum .mode{display:inline-block;margin-left:.5rem;font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;border:1px solid currentColor;border-radius:3px;padding:.05rem .35rem;vertical-align:1px}
+  .tw{overflow-x:auto;max-width:100%}
+  .codewrap{position:relative;max-width:none}
+  .copy{position:absolute;top:.45rem;right:.45rem;font-family:var(--f-display);font-size:.68rem;border:1px solid var(--rule);background:var(--surface-2);color:var(--ink-2);border-radius:4px;padding:.15rem .5rem;cursor:pointer;opacity:.75}
+  .copy:hover{opacity:1;border-color:var(--accent)}
+  .callout.try{border-left-color:var(--accent);background:var(--accent-soft)}
+  details{border:1px solid var(--rule);border-radius:6px;background:var(--surface);padding:.6rem .9rem;max-width:44rem}
+  details summary{font-family:var(--f-display);font-weight:600;font-size:.92rem;cursor:pointer}
+  details[open] summary{margin-bottom:.5rem}
+  .path{display:inline-flex;flex-wrap:wrap;align-items:center;row-gap:.3rem;font-family:var(--f-display);font-size:.8rem;line-height:1.3}
+  .path b{font-weight:500;background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;padding:.08rem .45rem;position:relative}
+  .path b+b{margin-left:1.05rem}
+  .path b+b::before{content:"\203A";position:absolute;left:-.8rem;top:.02rem;color:var(--ink-3);font-weight:600}
+  .twocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem}
+  svg.diagram{width:100%;max-width:46rem;height:auto;display:block;margin:.2rem 0;overflow:visible}
+  .diagram .zt{font-size:9.5px;font-weight:600;letter-spacing:.1em;fill:var(--ink-3)}
+  .diagram .lbl{font-family:var(--f-mono);font-size:9.5px;fill:var(--ink-2)}
+  .d-bad rect{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+  .diagram rect.zone{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:5 4}
+  .diagram rect.zone.acc{stroke:var(--accent)}
+  .diagram .arrow.acc{stroke:var(--accent)} .diagram .arrow.good{stroke:var(--good)} .diagram .arrow.bad{stroke:var(--bad)}
+  .diagram .flow{stroke-dasharray:6 5;animation:flow 1.1s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-22}}
+  .diagram .x{stroke:var(--bad);stroke-width:2.5;fill:none;stroke-linecap:round}
+  .stepper{display:flex;flex-direction:column;gap:.7rem;max-width:46rem}
+  .stepper [data-on]{transition:opacity .3s}
+  .stepper.js [data-on].off{opacity:.14}
+  .stepper.js .alt.off{opacity:0}
+  .stepper.js ol.steps{display:none}
+  .stepper .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;font-family:var(--f-display);font-size:.8rem;color:var(--ink-3)}
+  .stepper .cnt{min-width:6.5rem;text-align:center;font-family:var(--f-mono);font-size:.75rem}
+  .stepper .narr{border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--surface);border-radius:4px;padding:.75rem 1rem;min-height:3.6rem;font-size:.98rem}
+  .stepper .narr .sn{display:inline-block;font-family:var(--f-mono);font-size:.72rem;color:var(--on-accent);background:var(--accent);border-radius:999px;min-width:1.4rem;text-align:center;padding:.05rem .4rem;margin-right:.5rem;vertical-align:1px}
+  .btn{font-family:var(--f-display);font-size:.78rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.35rem .7rem;cursor:pointer;line-height:1.3}
+  .btn:hover{border-color:var(--accent)} .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .quiz{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;max-width:44rem;display:flex;flex-direction:column;gap:.6rem}
+  .quiz .q{font-family:var(--f-display);font-weight:600;margin:0;font-size:.98rem}
+  .quiz .opts{display:flex;flex-direction:column;gap:.4rem}
+  .quiz .opts button{text-align:left;font-family:var(--f-body);font-size:.95rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.5rem .75rem;cursor:pointer;line-height:1.4}
+  .quiz .opts button:hover{border-color:var(--accent)}
+  .quiz .opts button.right{border-color:var(--good);background:var(--good-soft)}
+  .quiz .opts button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .quiz .opts button.right::after{content:"  \2713";color:var(--good);font-weight:600}
+  .quiz .opts button.wrong::after{content:"  \2717";color:var(--bad);font-weight:600}
+  .quiz .why{display:none;margin:0;color:var(--ink-2);font-size:.95rem;border-top:1px dashed var(--rule);padding-top:.5rem}
+  .quiz.done .why{display:block}
+  .score{font-family:var(--f-mono);font-size:.8rem;color:var(--ink-3);margin:0}
+  .progress{position:relative;height:1.4rem;border:1px solid var(--rule);border-radius:999px;background:var(--surface);overflow:hidden;max-width:44rem}
+  .progress .fill{position:absolute;inset:0 auto 0 0;background:var(--good-soft);border-right:2px solid var(--good);transition:width .3s}
+  .progress span{position:relative;font-family:var(--f-mono);font-size:.72rem;color:var(--ink-2);padding-left:.7rem;line-height:1.35rem}
+  ul.checklist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.3rem;max-width:46rem}
+  ul.checklist li{border:1px solid var(--rule-soft);border-radius:6px;background:var(--surface);padding:.45rem .7rem}
+  ul.checklist label{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer;font-size:.95rem}
+  ul.checklist input{margin-top:.3rem;accent-color:var(--good);width:1rem;height:1rem;flex:none}
+  ul.checklist li:has(input:checked){background:var(--good-soft);border-color:var(--good)}
+  ul.checklist .cat{font-family:var(--f-display);font-size:.62rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-right:.35rem}
+  .widget{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.7rem;max-width:46rem;font-family:var(--f-display);font-size:.9rem}
+  .widget label{font-size:.8rem;color:var(--ink-2)}
+  .widget input[type=range]{accent-color:var(--accent);width:100%}
+  .widget select,.widget input[type=text],.widget input[type=number]{font-family:var(--f-mono);font-size:.85rem;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:.3rem .5rem}
+  .widget .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+  .widget .out{font-family:var(--f-mono);font-size:.82rem;background:var(--surface-2);border-radius:4px;padding:.6rem .75rem;white-space:pre-wrap}
+  .pill{display:inline-block;font-family:var(--f-mono);font-size:.72rem;border-radius:999px;padding:.08rem .5rem;border:1px solid var(--rule)}
+  .pill.ok{color:var(--good);border-color:var(--good);background:var(--good-soft)}
+  .pill.no{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+  .pill.mid{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+  figure.shot{margin:.2rem 0;max-width:46rem;display:flex;flex-direction:column;gap:.45rem}
+  figure.shot figcaption{font-family:var(--f-display);font-size:.82rem;color:var(--ink-2);line-height:1.9}
+  figure.shot figcaption .path{margin-right:.45rem;vertical-align:1px}
+  .shot-box{position:relative;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .shot-box img{display:none;width:100%;height:auto;cursor:zoom-in}
+  figure.shot.has .shot-box img{display:block}
+  .shot-ph{display:none}
+  figure.shot.loading .shot-box{min-height:4rem}
+  figure.shot.missing .shot-box{border:0;background:transparent}
+  figure.shot.missing .shot-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:10.5rem;padding:1rem;text-align:center;border:2px dashed var(--rule);border-radius:6px;background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--surface-2) 14px 28px);cursor:copy;font-family:var(--f-display)}
+  .shot-ph:focus{outline:none}
+  figure.shot.armed .shot-ph{border-color:var(--accent);background:var(--accent-soft)}
+  .shot-ph .ph-i{width:2.1rem;height:1.6rem;border:2px solid var(--ink-3);border-radius:5px;position:relative}
+  .shot-ph .ph-i::after{content:"";position:absolute;left:50%;top:50%;width:.6rem;height:.6rem;margin:-.3rem 0 0 -.3rem;border:2px solid var(--ink-3);border-radius:50%}
+  .shot-ph .ph-t{font-weight:600;font-size:.85rem;color:var(--ink-2)}
+  .shot-ph .ph-f{font-size:.72rem}
+  .shot-ph .ph-h{font-size:.72rem;color:var(--ink-3);opacity:0;transition:opacity .2s}
+  figure.shot.missing .shot-ph:hover .ph-h,figure.shot.armed .shot-ph .ph-h{opacity:1}
+  .shot-tools{display:none;gap:.4rem;flex-wrap:wrap;align-items:center}
+  figure.shot.pasted .shot-tools{display:flex}
+  .shot-tools .note{font-family:var(--f-display);font-size:.72rem;color:var(--warn)}
+  .lb{position:fixed;inset:0;background:rgba(5,10,14,.86);display:flex;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:1rem}
+  .lb img{max-width:96vw;max-height:94vh;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .kbd{font-family:var(--f-mono);font-size:.78em;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:.02em .35em;background:var(--surface)}
+  .codewrap pre{margin:0}
+  .foot .own{display:block;margin-bottom:.4rem;color:var(--ink-2)}
+  @media (prefers-reduced-motion:reduce){.diagram .flow{animation:none}}
+  @media print{.copy,.stepper .ctl,.shot-tools{display:none!important}.stepper.js ol.steps{display:block}.stepper.js [data-on].off{opacity:1}.stepper.js .alt.off{opacity:0}.stepper .narr{display:none}.quiz .why{display:block}figure.shot.missing .shot-ph{min-height:5rem}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <marker id="aha" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--accent)"/></marker>
+  <marker id="ahg" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--good)"/></marker>
+  <marker id="ahb" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--bad)"/></marker>
+</defs></svg>
+<button class="themebtn" id="themeBtn">◐ Theme</button>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ink-3)"/></marker>
+</defs></svg>
+<div class="page">
+
+  <header style="display:flex;flex-direction:column;gap:.2rem">
+    <a class="back" href="../index.html">← Azure for Mobile Developers</a>
+    <div class="eyebrow">Part I · Device → cloud · Course 1</div>
+    <h1>The mobile dev loop &amp; calling Azure</h1>
+    <p class="standfirst">In 30 minutes: a React Native app that targets dev/prod cleanly, calls our .NET API on Azure through a
+      typed client, and keeps <b>no secrets on the device</b>.</p>
+  </header>
+
+  <dl class="spec">
+    <div><dt>Duration</dt><dd>30 min</dd></div>
+    <div><dt>Audience</dt><dd>mobile devs</dd></div>
+    <div><dt>Stack</dt><dd>React Native (TS)</dd></div>
+    <div><dt>You'll show</dt><dd>app → cloud API call</dd></div>
+    <div><dt>Outcome</dt><dd>typed client + envs</dd></div>
+  </dl>
+
+  <section>
+    <div class="tnum">RUN SHEET</div>
+    <h2>Thirty minutes, blocked out</h2>
+    <table class="runsheet">
+      <tr><th>Time</th><th>Block</th><th>Goal</th></tr>
+      <tr><td>0–3</td><td>The device's trust model</td><td>A phone app is a <em>public</em> client — plan for it.</td></tr>
+      <tr><td>3–9</td><td>Project &amp; environments</td><td>dev/staging/prod base URLs across iOS+Android.</td></tr>
+      <tr><td>9–17</td><td>A typed API client (live)</td><td>Call the .NET API, handle errors/timeouts.</td></tr>
+      <tr><td>17–23</td><td>Run on simulator + device</td><td>Reach the cloud API; localhost gotchas.</td></tr>
+      <tr><td>23–28</td><td>No secrets on device</td><td>What's safe to ship in the bundle, what isn't.</td></tr>
+      <tr><td>28–30</td><td>Recap &amp; action</td><td>Wire one screen to a real endpoint.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <div class="tnum">0–3 MIN</div>
+    <h2>A phone app is a public client</h2>
+    <p>The single most important mental shift from back-end work: <b>anything shipped in the app bundle can be extracted.</b>
+      The binary is on a device you don't control, so there are <b>no secrets on the client</b> — no API keys, no client
+      secrets, no connection strings. The app proves <em>who the user is</em> (Course 2) and the <b>API</b> enforces
+      everything. Today we set up the loop that respects that.</p>
+    <svg class="diagram" viewBox="0 0 720 130" role="img" aria-label="App to API to Azure">
+      <g class="d-accent"><rect x="20" y="40" width="190" height="54"/></g><text class="t" x="115" y="64" text-anchor="middle">React Native app</text><text class="s" x="115" y="82" text-anchor="middle">public client, no secrets</text>
+      <g class="d-good"><rect x="270" y="40" width="190" height="54"/></g><text class="t" x="365" y="64" text-anchor="middle">.NET API (Azure)</text><text class="s" x="365" y="82" text-anchor="middle">validates token, enforces rules</text>
+      <g class="d-surf"><rect x="520" y="40" width="180" height="54"/></g><text class="t" x="610" y="64" text-anchor="middle">SQL · Blob · Key Vault</text><text class="s" x="610" y="82" text-anchor="middle">via managed identity</text>
+      <path class="arrow" d="M210 67 H270" marker-end="url(#ah)"/><text class="mono" x="240" y="58" text-anchor="middle">HTTPS + bearer</text>
+      <path class="arrow" d="M460 67 H520" marker-end="url(#ah)"/>
+    </svg>
+  </section>
+
+  <section>
+    <div class="tnum">3–9 MIN</div>
+    <h2>Project &amp; environments</h2>
+    <p>Two ways to start a React Native app — pick one as a team:</p>
+    <table class="data">
+      <tr><th></th><th>Expo (managed)</th><th>React Native CLI (bare)</th></tr>
+      <tr><td>Setup</td><td>fastest; <code>npx create-expo-app</code></td><td>full native control</td></tr>
+      <tr><td>Builds</td><td>EAS Build (cloud)</td><td>Xcode / Gradle locally</td></tr>
+      <tr><td>Native modules</td><td>config plugins / dev client</td><td>anything, directly</td></tr>
+      <tr><td>Our default</td><td><b>Expo</b> unless we need a module it can't host</td><td>when we hit that wall</td></tr>
+    </table>
+    <p>Per-environment config (API base URL, tenant/client IDs — all <b>non-secret</b> identifiers) lives in a typed config,
+      selected by build profile:</p>
+<pre class="c">// app config (Expo: app.config.ts "extra", or react-native-config .env per scheme)
+export const env = {
+  apiBaseUrl: process.env.EXPO_PUBLIC_API_URL!,     // e.g. https://api-dev.ourapp.com
+  entra: {
+    clientId:  process.env.EXPO_PUBLIC_ENTRA_CLIENT_ID!,   // the mobile app registration (public)
+    tenantId:  process.env.EXPO_PUBLIC_ENTRA_TENANT_ID!,
+    apiScope:  "api://&lt;api-app-id&gt;/access_as_user",
+  },
+};
+// dev vs prod come from different build profiles (eas.json) — same code, different values.</pre>
+    <div class="callout"><span class="lbl">These aren't secrets</span> Client IDs, tenant IDs, scopes and API URLs are
+      <b>public</b> — they ship in every OAuth app. They're configuration, not credentials. The secret-free rule is about
+      <em>keys and passwords</em>, which simply don't belong on the device.</div>
+  </section>
+
+  <section>
+    <div class="tnum">9–17 MIN</div>
+    <h2>A typed API client</h2>
+    <p>Centralise all calls in one client: base URL from config, JSON handling, timeouts, and a single place where the
+      <b>auth token</b> (Course 2) will be attached. One choke point makes retries, auth and logging trivial later.</p>
+<pre class="c">// api.ts — one client for the whole app
+import { env } from "./config";
+
+type TokenProvider = () =&gt; Promise&lt;string | null&gt;;   // Course 2 supplies this
+
+export function createApi(getToken: TokenProvider) {
+  async function request&lt;T&gt;(path: string, init: RequestInit = {}): Promise&lt;T&gt; {
+    const token = await getToken();                  // null until the user signs in
+    const controller = new AbortController();
+    const timeout = setTimeout(() =&gt; controller.abort(), 15000);   // mobile networks are flaky
+    try {
+      const res = await fetch(`${env.apiBaseUrl}${path}`, {
+        ...init,
+        signal: controller.signal,
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...init.headers,
+        },
+      });
+      if (res.status === 401) throw new ApiError("unauthorized", 401);   // trigger re-auth upstream
+      if (!res.ok) throw new ApiError(await res.text(), res.status);
+      return (res.status === 204 ? undefined : await res.json()) as T;
+    } finally { clearTimeout(timeout); }
+  }
+  return {
+    getOrders: () =&gt; request&lt;Order[]&gt;("/api/orders"),
+    createOrder: (o: NewOrder) =&gt; request&lt;Order&gt;("/api/orders", { method: "POST", body: JSON.stringify(o) }),
+  };
+}
+class ApiError extends Error { constructor(msg: string, public status: number){ super(msg); } }</pre>
+    <div class="callout good"><span class="lbl">Why one client</span> Every cross-cutting concern — attach token, refresh on 401,
+      retry with backoff (Azure in Practice Course 11), log correlation IDs — lives in this one <code>request()</code>. Screens just call
+      <code>api.getOrders()</code>.</div>
+  </section>
+
+<section>
+  <div class="tnum">STEP BY STEP <span class="mode">INTERACTIVE</span></div>
+  <h2>What happens when a tap becomes an API call</h2>
+  <p>The client above is about 30 lines, but a lot happens in them, in a fixed order. Follow one call from the screen to Azure
+    and back, including the two ways it can fail. Click <b>Next</b> to walk it.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 258" role="img" aria-label="Screen calls getOrders, request() gets a token and the base URL, arms a 15 second timer, sends HTTPS to the API, and handles 200, 401 or a timeout">
+      <rect class="zone acc alt" x="9" y="23" width="144" height="76" data-on="1 6 7"/>
+      <rect class="zone acc alt" x="9" y="145" width="180" height="76" data-on="2"/>
+      <rect class="zone acc alt" x="195" y="145" width="190" height="76" data-on="3"/>
+      <rect class="zone acc alt" x="391" y="145" width="170" height="76" data-on="4"/>
+      <rect class="zone acc alt" x="551" y="23" width="160" height="76" data-on="5 6"/>
+
+      <g class="d-plain"><rect x="14" y="28" width="134" height="66"/></g>
+      <text class="t" x="81" y="54" text-anchor="middle">Orders screen</text>
+      <text class="lbl" x="81" y="72" text-anchor="middle">api.getOrders()</text>
+      <text class="s alt" x="81" y="88" text-anchor="middle" data-on="1 2 3 4 5">waiting for data</text>
+      <text class="s alt" x="81" y="88" text-anchor="middle" data-on="6">renders the list</text>
+      <text class="s alt" x="81" y="88" text-anchor="middle" data-on="7">sign in, or retry</text>
+
+      <g class="d-accent"><rect x="190" y="28" width="150" height="66"/></g>
+      <text class="t" x="265" y="54" text-anchor="middle">request()</text>
+      <text class="lbl" x="265" y="72" text-anchor="middle">api.ts</text>
+      <text class="s" x="265" y="88" text-anchor="middle">the one choke point</text>
+
+      <g class="d-good"><rect x="556" y="28" width="150" height="66"/></g>
+      <text class="t" x="631" y="54" text-anchor="middle">.NET API</text>
+      <text class="s" x="631" y="72" text-anchor="middle">on Azure</text>
+      <text class="s" x="631" y="88" text-anchor="middle">checks the token</text>
+
+      <g class="d-surf"><rect x="14" y="150" width="170" height="66"/></g>
+      <text class="t" x="99" y="176" text-anchor="middle">Token provider</text>
+      <text class="lbl" x="99" y="194" text-anchor="middle">getToken()</text>
+      <text class="s" x="99" y="209" text-anchor="middle">null before sign-in</text>
+
+      <g class="d-surf"><rect x="200" y="150" width="180" height="66"/></g>
+      <text class="t" x="290" y="176" text-anchor="middle">Build config</text>
+      <text class="lbl" x="290" y="194" text-anchor="middle">EXPO_PUBLIC_API_URL</text>
+      <text class="s" x="290" y="209" text-anchor="middle">set per build profile</text>
+
+      <g class="d-surf"><rect x="396" y="150" width="160" height="66"/></g>
+      <text class="t" x="476" y="176" text-anchor="middle">AbortController</text>
+      <text class="lbl alt" x="476" y="194" text-anchor="middle" data-on="1 2 3 4 5 6">abort after 15 s</text>
+      <text class="lbl alt" x="476" y="194" text-anchor="middle" data-on="7">fired: AbortError</text>
+      <text class="s" x="476" y="209" text-anchor="middle">flaky mobile networks</text>
+
+      <path class="arrow acc" d="M148 48 H188" marker-end="url(#aha)" data-on="1"/>
+      <path class="arrow good alt" d="M190 78 H150" marker-end="url(#ahg)" data-on="6"/>
+      <path class="arrow bad alt" d="M190 78 H150" marker-end="url(#ahb)" data-on="7"/>
+      <path class="arrow acc" d="M150 150 L218 96" marker-end="url(#aha)" data-on="2"/>
+      <path class="arrow acc" d="M290 150 V96" marker-end="url(#aha)" data-on="3"/>
+      <path class="arrow acc" d="M440 150 L330 96" marker-end="url(#aha)" data-on="4"/>
+      <path class="arrow bad alt" d="M440 150 L330 96" marker-end="url(#ahb)" data-on="7"/>
+      <g data-on="5"><path class="arrow acc flow" d="M340 48 H554" marker-end="url(#aha)"/>
+        <text class="lbl" x="447" y="40" text-anchor="middle">GET /api/orders over HTTPS</text></g>
+      <text class="lbl alt" x="447" y="92" text-anchor="middle" data-on="5">plain http:// is blocked</text>
+      <g class="alt" data-on="6"><path class="arrow good" d="M556 78 H342" marker-end="url(#ahg)"/>
+        <text class="lbl" x="447" y="92" text-anchor="middle">200 + JSON</text></g>
+      <g class="alt" data-on="7"><path class="arrow bad" d="M556 78 H342" marker-end="url(#ahb)"/>
+        <text class="lbl" x="447" y="92" text-anchor="middle">401, or another error status</text></g>
+      <text class="mono" x="14" y="248">dashed ring = where this step happens · green = success path · red = error path</text>
+    </svg>
+    <ol class="steps">
+      <li><b>The screen calls <code>api.getOrders()</code>.</b> It knows nothing about URLs, headers or tokens. It calls one typed
+        function, which calls <code>request("/api/orders")</code>.</li>
+      <li><b>Ask for a token.</b> <code>request()</code> first awaits the token provider. Until sign-in exists (Course 2) it returns
+        <code>null</code>, so no <code>Authorization</code> header is added.</li>
+      <li><b>Build the URL.</b> <code>env.apiBaseUrl</code> was baked in at build time from <code>EXPO_PUBLIC_API_URL</code>, which
+        the build profile sets. A dev build calls <code>https://api-dev.ourapp.com</code>; a production build calls production.
+        Same code, different value.</li>
+      <li><b>Arm a 15-second timer.</b> An <code>AbortController</code> plus <code>setTimeout(…, 15000)</code>. If the network hangs
+        (a lift, a tunnel, a weak signal), the timer aborts the request instead of leaving a spinner forever.</li>
+      <li><b>Send it over HTTPS.</b> <code>fetch</code> sends <code>GET /api/orders</code> with the abort signal attached. Plain
+        <code>http://</code> would be blocked by iOS App Transport Security and by Android's cleartext policy by default, which is
+        what you want.</li>
+      <li><b>The API answers 200.</b> <code>request()</code> parses the JSON (or returns nothing for a 204), the
+        <code>finally</code> block clears the timer, and the screen renders the list.</li>
+      <li><b>Or it fails in a way the app can handle.</b> A 401 becomes <code>ApiError("unauthorized", 401)</code> so the app can
+        start sign-in; any other error status becomes an <code>ApiError</code> with that status. If the timer fires first,
+        <code>fetch</code> rejects with an <code>AbortError</code> and the screen can offer "Try again".</li>
+    </ol>
+  </div>
+</section>
+
+
+  <section>
+    <div class="tnum">17–23 MIN</div>
+    <h2>Run it on a simulator and a device</h2>
+    <p>Native apps make <b>cross-origin</b> irrelevant (no browser, so no CORS) — but the network model surprises people:</p>
+    <ul>
+      <li><b>Point at the <em>cloud</em> dev API</b> (<code>https://api-dev.ourapp.com</code>), not your laptop — simplest and
+        matches reality.</li>
+      <li>If you must hit a local back end: <code>localhost</code> on a device means the <em>device</em>, not your machine. Use
+        your LAN IP, the Android emulator's <code>10.0.2.2</code>, or a tunnel.</li>
+      <li><b>HTTPS only</b> — iOS ATS and Android cleartext rules block plain HTTP by default; good, keep it.</li>
+    </ul>
+<pre><span class="c"># run it</span>
+npx expo start            <span class="c"># press i (iOS sim) / a (Android emulator), or scan on a device</span>
+<span class="c"># bare RN CLI:</span>
+npx react-native run-ios        /        npx react-native run-android</pre>
+    <div class="callout demo"><span class="lbl">Try it</span> Show a screen calling <code>api.getOrders()</code> against the real
+      dev API and rendering the list on the simulator. Then flip the build profile to staging and show the <em>same binary
+      logic</em> hitting a different URL. Parity, on a phone.</div>
+  </section>
+
+<section>
+  <div class="tnum">STEP BY STEP <span class="mode">INTERACTIVE</span></div>
+  <h2>Why <code>localhost</code> fails on a phone</h2>
+  <p>The same URL can work in one place and fail in another, because <code>localhost</code> always means "this machine", and the
+    machine is different each time. Click <b>Next</b> to see where each device's requests really go.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 270" role="img" aria-label="Where localhost points: the phone itself, the emulator reaching the computer at 10.0.2.2, the iOS simulator sharing the Mac's network, a phone using the LAN IP, and the cloud dev API reachable from everywhere">
+      <rect class="zone" x="14" y="22" width="440" height="208"/>
+      <text class="zt" x="26" y="38">YOUR COMPUTER</text>
+      <rect class="zone" x="236" y="128" width="206" height="92"/>
+      <text class="zt" x="432" y="143" text-anchor="end">VIRTUAL ROUTER</text>
+
+      <rect class="zone acc alt" x="145" y="41" width="180" height="66" data-on="4"/>
+      <rect class="zone acc alt" x="25" y="145" width="160" height="66" data-on="3"/>
+      <rect class="zone acc alt" x="247" y="145" width="186" height="66" data-on="2"/>
+      <rect class="zone acc alt" x="507" y="145" width="204" height="66" data-on="1 4"/>
+      <rect class="zone acc alt" x="507" y="25" width="204" height="80" data-on="5"/>
+
+      <g class="d-good"><rect x="150" y="46" width="170" height="56"/></g>
+      <text class="t" x="235" y="70" text-anchor="middle">Local .NET API</text>
+      <text class="lbl alt" x="235" y="88" text-anchor="middle" data-on="1 2 3 5">localhost:5000</text>
+      <text class="lbl alt" x="235" y="88" text-anchor="middle" data-on="4">0.0.0.0:5000 (all NICs)</text>
+
+      <g class="d-accent"><rect x="30" y="150" width="150" height="56"/></g>
+      <text class="t" x="105" y="174" text-anchor="middle">iOS Simulator</text>
+      <text class="s" x="105" y="192" text-anchor="middle">uses the Mac's network</text>
+
+      <g class="d-accent"><rect x="252" y="150" width="176" height="56"/></g>
+      <text class="t" x="340" y="174" text-anchor="middle">Android emulator</text>
+      <text class="s" x="340" y="192" text-anchor="middle">your computer = 10.0.2.2</text>
+
+      <g class="d-good"><rect x="512" y="30" width="194" height="70"/></g>
+      <text class="t" x="609" y="56" text-anchor="middle">Cloud dev API</text>
+      <text class="lbl" x="609" y="74" text-anchor="middle">api-dev.ourapp.com</text>
+      <text class="s" x="609" y="90" text-anchor="middle">same URL from anywhere</text>
+
+      <g class="d-plain"><rect x="512" y="150" width="194" height="56"/></g>
+      <text class="t" x="609" y="174" text-anchor="middle">Physical phone</text>
+      <text class="s" x="609" y="192" text-anchor="middle">on your Wi-Fi, or on 5G</text>
+
+      <g data-on="1"><path class="arrow bad" d="M560 206 C 560 244, 658 244, 658 210" marker-end="url(#ahb)"/>
+        <text class="lbl" x="609" y="262" text-anchor="middle">localhost = the phone itself</text></g>
+      <g data-on="2"><path class="arrow acc flow" d="M300 150 L270 104" marker-end="url(#aha)"/>
+        <text class="lbl" x="304" y="118">10.0.2.2:5000</text></g>
+      <g data-on="3"><path class="arrow acc flow" d="M120 150 L180 104" marker-end="url(#aha)"/>
+        <text class="lbl" x="128" y="122" text-anchor="end">localhost:5000</text></g>
+      <g data-on="4"><path class="arrow acc flow" d="M512 160 C 480 120, 400 74, 322 74" marker-end="url(#aha)"/>
+        <text class="lbl" x="446" y="64" text-anchor="end">192.168.1.20:5000</text></g>
+      <g data-on="5"><path class="arrow good flow" d="M609 150 V102" marker-end="url(#ahg)"/>
+        <path class="arrow good flow" d="M428 160 C 470 160, 470 70, 510 70" marker-end="url(#ahg)"/></g>
+    </svg>
+    <ol class="steps">
+      <li><b>On a phone, <code>localhost</code> is the phone.</b> Every device has its own loopback address. The app runs on the
+        device, so <code>http://localhost:5000</code> asks the phone itself, where nothing is listening: connection refused.</li>
+      <li><b>Android emulator: use <code>10.0.2.2</code>.</b> The emulator is a separate virtual device behind its own virtual
+        router, so its <code>localhost</code> is the emulator. <code>10.0.2.2</code> is its built-in alias for your computer's
+        loopback. (<code>adb reverse tcp:5000 tcp:5000</code> is the other way: it forwards the device's port 5000 to your
+        computer.)</li>
+      <li><b>iOS Simulator: <code>localhost</code> works.</b> The simulator is a process on your Mac and shares its network, so
+        <code>localhost</code> really is your Mac. That's why "it works on iOS" and then fails on Android.</li>
+      <li><b>Physical device: your LAN IP, or a tunnel.</b> On the same Wi-Fi, use the computer's address (for example
+        <code>192.168.1.20:5000</code>). The API must listen on all interfaces, not only localhost (ASP.NET Core's default launch
+        profile binds to localhost), and the firewall must let the port in. A tunnel that gives you a public HTTPS URL avoids
+        all of that.</li>
+      <li><b>Simplest: the cloud dev API.</b> <code>https://api-dev.ourapp.com</code> means the same thing on the emulator, the
+        simulator and a phone on 5G: real HTTPS, real auth, nothing to set up per device. That's why it's the default here.</li>
+    </ol>
+  </div>
+  <figure class="shot" data-src="screenshots/01-api-application-url.png"><figcaption><span class="path"><b>Container Apps</b><b>api-platform</b><b>Overview</b></span> the dev API's Application Url (or its custom domain): the value the development build profile puts in EXPO_PUBLIC_API_URL</figcaption></figure>
+</section>
+
+
+  <section>
+    <div class="tnum">23–28 MIN</div>
+    <h2>No secrets on the device — what's safe</h2>
+    <table class="data">
+      <tr><th>Ship in the app?</th><th>Example</th><th>Why</th></tr>
+      <tr><td class="p">Yes — public config</td><td>API URL, Entra client/tenant id, scope</td><td>public by design in OAuth</td></tr>
+      <tr><td class="p">Yes — at runtime only</td><td>the user's <b>access token</b></td><td>short-lived, in secure storage (Course 2)</td></tr>
+      <tr><td style="color:var(--bad)">Never</td><td>API keys, client <b>secret</b>, DB/connection strings, storage keys</td><td>extractable from the binary = breach</td></tr>
+    </table>
+    <p>If a third-party needs a secret key, put it <b>behind our API</b>: the app calls our API (authenticated as the user),
+      our API holds the key (Key Vault + managed identity, web Course 1) and calls the third party. The secret never leaves
+      Azure.</p>
+    <div class="callout bad"><span class="lbl">The tempting mistake</span> "Just bake the service key into the app for now." It
+      <em>will</em> be pulled out of the bundle. Proxy it through our API instead — always.</div>
+  </section>
+
+<section>
+  <div class="tnum">CHECK YOURSELF <span class="mode">QUIZ</span></div>
+  <h2>Three quick questions</h2>
+  <div class="quiz">
+    <p class="q">The app reaches <code>http://localhost:5000</code> from the iOS Simulator but not from the Android emulator. Why?</p>
+    <div class="opts">
+      <button>The emulator can only reach the internet, never your computer</button>
+      <button data-ok>The emulator's <code>localhost</code> is the emulator itself; your computer is <code>10.0.2.2</code></button>
+      <button>The iOS Simulator tunnels requests through Apple's servers</button>
+    </div>
+    <p class="why">The simulator shares the Mac's network, so <code>localhost</code> is the Mac. The emulator is its own virtual
+      device with its own loopback, and reaches the host through the <code>10.0.2.2</code> alias.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">Which of these is safe to ship inside the app bundle?</p>
+    <div class="opts">
+      <button>A storage account key, as long as it's obfuscated</button>
+      <button>A client secret for the mobile app registration</button>
+      <button data-ok>The Entra client ID, tenant ID and the API base URL</button>
+    </div>
+    <p class="why">Those are public identifiers that every OAuth app ships. Anything that grants access by itself (keys, secrets,
+      connection strings) can be pulled out of the binary, obfuscated or not, so it stays behind the API.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">Why does <code>createApi</code> take a <code>getToken</code> function instead of a token string?</p>
+    <div class="opts">
+      <button data-ok>Every request asks for the current token, so sign-in and refresh can change it without rebuilding the client</button>
+      <button>Because <code>fetch</code> can't put a plain string in a header</button>
+      <button>So the token is never held in memory</button>
+    </div>
+    <p class="why">Tokens expire and change. Asking on each request means the client always sends the latest one, and Course 2 can
+      plug in silent refresh without touching any screen.</p>
+  </div>
+  <p class="score" id="quizScore"></p>
+</section>
+
+
+  <section>
+    <div class="tnum">28–30 MIN</div>
+    <h2>Recap &amp; one action</h2>
+    <ul>
+      <li>A mobile app is a <b>public client</b>: no secrets in the bundle; the API enforces everything.</li>
+      <li><b>Per-environment config</b> (public IDs + URLs) via build profiles; same code, different values.</li>
+      <li>One <b>typed API client</b> is the choke point for auth, retries and logging.</li>
+    </ul>
+    <div class="callout"><span class="lbl">Action before Course 2</span> Wire one screen to a real dev API endpoint through the
+      typed client (token provider returning <code>null</code> for now). Next course makes sign-in real.</div>
+    <p style="margin-top:1rem"><b>Hands-on:</b> Azure in Practice <a href="../../Azure in Practice/Course 11 - React Native with an Azure back end/index.html">Course 11 (React Native with an Azure back end)</a>.<br><b>Go deeper:</b> web <a href="../../Azure for Web Developers/Course 1 - The developer inner loop/index.html">Course 1 (inner loop)</a>
+      (the secret in Key Vault behind the API) and admin <a href="../../Azure from Scratch/Course 2 - Identity and app registration/index.html">Course 2 (identity)</a>.</p>
+  </section>
+
+  <div class="foot"><span class="own">&copy; 2026 Miryasha Asgharpour. Shared under CC BY-NC 4.0: share and adapt it with credit, not for money.</span>Mobile developer track · Course 1 · React Native. Expo/RN and OS network rules change; verify against current docs before a live demo.</div>
+</div>
+<script>
+(function(){
+  var root=document.documentElement;
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+  /* theme */
+  var tb=document.getElementById('themeBtn');
+  if(tb)tb.addEventListener('click',function(){
+    var c=root.getAttribute('data-theme');
+    var dark=c?c==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme',dark?'light':'dark');
+  });
+
+  /* Node.js / .NET switch */
+  if(document.querySelector('.only-node,.only-dotnet')){
+    var sw=document.getElementById('stackSwitch');if(sw)sw.hidden=false;
+    document.querySelectorAll('.codetabs').forEach(function(ct){
+      var h=document.createElement('div');h.className='tabhead';h.setAttribute('role','group');h.setAttribute('aria-label','Code stack');
+      h.innerHTML='<button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button>';
+      ct.insertBefore(h,ct.firstChild);
+    });
+    var setStack=function(s){
+      root.setAttribute('data-stack',s);store('aip-stack',s);
+      document.querySelectorAll('[data-set-stack]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-set-stack')===s?'true':'false')});
+    };
+    document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-set-stack]');if(b)setStack(b.getAttribute('data-set-stack'))});
+    setStack(store('aip-stack')==='dotnet'?'dotnet':'node');
+  }
+
+  /* wide tables scroll on small screens */
+  document.querySelectorAll('table').forEach(function(t){
+    if(t.parentNode.classList&&t.parentNode.classList.contains('tw'))return;
+    var w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t);
+  });
+
+  /* copy buttons on code */
+  document.querySelectorAll('pre').forEach(function(p){
+    var w=document.createElement('div');w.className='codewrap';p.parentNode.insertBefore(w,p);w.appendChild(p);
+    var b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copy';
+    b.addEventListener('click',function(){
+      var t=p.innerText,done=function(m){b.textContent=m;setTimeout(function(){b.textContent='Copy'},1600)};
+      var fallback=function(){var r=document.createRange();r.selectNodeContents(p);var s=getSelection();s.removeAllRanges();s.addRange(r);done('Selected: Ctrl+C')};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done('Copied')},fallback);else fallback();
+    });
+    w.appendChild(b);
+  });
+
+  /* quizzes */
+  var quizzes=document.querySelectorAll('.quiz');
+  function score(){
+    var s=document.getElementById('quizScore');if(!s)return;
+    var ok=0,done=0;quizzes.forEach(function(q){if(q.dataset.result){done++;if(q.dataset.result==='ok')ok++}});
+    s.textContent=done?ok+' of '+quizzes.length+' correct'+(done<quizzes.length?' · '+(quizzes.length-done)+' to go':''):quizzes.length+' questions · click an answer';
+  }
+  quizzes.forEach(function(q){
+    var opts=q.querySelectorAll('.opts button');
+    opts.forEach(function(b){b.type='button';b.addEventListener('click',function(){
+      opts.forEach(function(x){x.classList.remove('right','wrong')});
+      var ok=b.hasAttribute('data-ok');b.classList.add(ok?'right':'wrong');
+      var r=q.querySelector('[data-ok]');if(r)r.classList.add('right');
+      q.classList.add('done');q.dataset.result=ok?'ok':'no';score();
+    })});
+  });
+  score();
+
+  /* step-by-step diagrams */
+  document.querySelectorAll('.stepper').forEach(function(st){
+    var items=st.querySelectorAll('ol.steps > li'),n=items.length,i=0,timer=null;if(!n)return;
+    st.classList.add('js');st.tabIndex=0;
+    var ol=st.querySelector('ol.steps');
+    var ctl=document.createElement('div');ctl.className='ctl';
+    ctl.innerHTML='<button type="button" class="btn" data-a="prev">◀ Back</button><span class="cnt"></span><button type="button" class="btn primary" data-a="next">Next ▶</button><button type="button" class="btn" data-a="play">▶ Play</button><button type="button" class="btn" data-a="reset">Start over</button>';
+    var narr=document.createElement('div');narr.className='narr';narr.setAttribute('aria-live','polite');
+    ol.parentNode.insertBefore(ctl,ol);ol.parentNode.insertBefore(narr,ol);
+    function show(k){
+      i=Math.max(0,Math.min(n-1,k));
+      narr.innerHTML='<span class="sn">'+(i+1)+'</span>'+items[i].innerHTML;
+      ctl.querySelector('.cnt').textContent='Step '+(i+1)+' of '+n;
+      ctl.querySelector('[data-a=prev]').disabled=i===0;ctl.querySelector('[data-a=next]').disabled=i===n-1;
+      st.querySelectorAll('[data-on]').forEach(function(el){
+        var on=el.getAttribute('data-on').split(/[\s,]+/).indexOf(String(i+1))>=0;
+        el.classList.toggle('on',on);el.classList.toggle('off',!on);
+      });
+    }
+    function stop(){clearInterval(timer);timer=null;ctl.querySelector('[data-a=play]').textContent='▶ Play'}
+    ctl.addEventListener('click',function(e){
+      var a=e.target.closest('[data-a]');if(!a)return;a=a.getAttribute('data-a');
+      if(a==='next'){stop();show(i+1)}else if(a==='prev'){stop();show(i-1)}else if(a==='reset'){stop();show(0)}
+      else if(a==='play'){if(timer){stop();return}if(i>=n-1)show(0);ctl.querySelector('[data-a=play]').textContent='❚❚ Pause';timer=setInterval(function(){if(i>=n-1){stop();return}show(i+1)},3200)}
+    });
+    st.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){stop();show(i+1);e.preventDefault()}if(e.key==='ArrowLeft'){stop();show(i-1);e.preventDefault()}});
+    show(0);
+  });
+
+  /* checklists that remember (this browser only) */
+  document.querySelectorAll('ul.checklist').forEach(function(cl){
+    var key='aip-check:'+location.pathname+':'+(cl.getAttribute('data-key')||'');
+    var saved={};try{saved=JSON.parse(store(key)||'{}')||{}}catch(e){saved={}}
+    var boxes=cl.querySelectorAll('input[type=checkbox]');
+    var bar=document.createElement('div');bar.className='progress';bar.innerHTML='<div class="fill"></div><span></span>';
+    var rs=document.createElement('button');rs.type='button';rs.className='btn';rs.textContent='Clear all ticks';rs.style.alignSelf='flex-start';
+    cl.parentNode.insertBefore(bar,cl);cl.parentNode.insertBefore(rs,cl.nextSibling);
+    function upd(){var c=0;boxes.forEach(function(b){if(b.checked)c++});bar.querySelector('.fill').style.width=(boxes.length?100*c/boxes.length:0)+'%';bar.querySelector('span').textContent=c+' of '+boxes.length+' done'}
+    boxes.forEach(function(b,ix){b.checked=!!saved[ix];b.addEventListener('change',function(){saved[ix]=b.checked;store(key,JSON.stringify(saved));upd()})});
+    rs.addEventListener('click',function(){saved={};boxes.forEach(function(b){b.checked=false});store(key,'{}');upd()});
+    upd();
+  });
+
+  /* image zoom */
+  function lightbox(src){
+    var d=document.createElement('div');d.className='lb';var im=document.createElement('img');im.src=src;im.alt='';d.appendChild(im);
+    var close=function(){d.remove();document.removeEventListener('keydown',esc)};
+    var esc=function(e){if(e.key==='Escape')close()};
+    d.addEventListener('click',close);document.addEventListener('keydown',esc);document.body.appendChild(d);
+  }
+
+  /* screenshot slots: shows screenshots/<file> when present; otherwise a slot you can paste (Ctrl+V) or drop an image into */
+  var DB=null,armed=null;
+  function db(){return new Promise(function(res,rej){if(DB)return res(DB);try{var r=indexedDB.open('aip-shots',1);r.onupgradeneeded=function(){r.result.createObjectStore('s')};r.onsuccess=function(){DB=r.result;res(DB)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
+  function idb(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var tx=d.transaction('s',mode),rq=fn(tx.objectStore('s'));tx.oncomplete=function(){res(rq&&rq.result)};tx.onerror=function(){rej(tx.error)}})})}
+  function saveBlob(blob,name){
+    if(!blob)return;
+    if(window.showSaveFilePicker){window.showSaveFilePicker({suggestedName:name,types:[{description:'Image',accept:{'image/png':['.png']}}]}).then(function(h){return h.createWritable()}).then(function(w){return w.write(blob).then(function(){return w.close()})}).catch(function(){});return}
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  }
+  function arm(f){if(armed&&armed!==f)armed.classList.remove('armed');armed=f;f.classList.add('armed')}
+  document.querySelectorAll('figure.shot').forEach(function(f){
+    var src=f.getAttribute('data-src'),name=src.split('/').pop(),key=location.pathname+'|'+src;
+    var cap=f.querySelector('figcaption');
+    var box=document.createElement('div');box.className='shot-box';
+    var img=document.createElement('img');img.alt=cap?cap.textContent.replace(/\s+/g,' ').trim():name;
+    var ph=document.createElement('div');ph.className='shot-ph';ph.tabIndex=0;ph.setAttribute('role','button');
+    ph.setAttribute('aria-label','Screenshot slot '+name+': click, then paste an image');
+    ph.innerHTML='<span class="ph-i" aria-hidden="true"></span><span class="ph-t">Screenshot</span><code class="ph-f"></code><span class="ph-h">Click here, then press Ctrl+V to paste, or drop an image file</span>';
+    ph.querySelector('.ph-f').textContent=src;
+    var tools=document.createElement('div');tools.className='shot-tools';
+    tools.innerHTML='<button type="button" class="btn" data-t="save"></button><button type="button" class="btn" data-t="del">Remove</button><span class="note">Pasted image is kept in this browser only. Save it into the screenshots folder to keep it with the page.</span>';
+    tools.querySelector('[data-t=save]').textContent='Save as '+name;
+    box.appendChild(img);box.appendChild(ph);f.insertBefore(box,f.firstChild);f.appendChild(tools);
+    f.classList.add('loading');
+    function showBlob(blob){f._blob=blob;img.onerror=null;img.src=URL.createObjectURL(blob);f.classList.remove('missing','loading','armed');f.classList.add('has','pasted')}
+    f._accept=function(blob){showBlob(blob);idb('readwrite',function(s){return s.put(blob,key)}).catch(function(){})};
+    img.onload=function(){f.classList.remove('loading','missing');f.classList.add('has')};
+    img.onerror=function(){
+      f.classList.remove('loading');f.classList.add('missing');
+      idb('readonly',function(s){return s.get(key)}).then(function(b){if(b)showBlob(b)}).catch(function(){});
+    };
+    img.addEventListener('click',function(){lightbox(img.src)});
+    ph.addEventListener('click',function(){arm(f)});ph.addEventListener('focus',function(){arm(f)});
+    ph.addEventListener('dragover',function(e){e.preventDefault();arm(f)});
+    ph.addEventListener('drop',function(e){e.preventDefault();var fl=e.dataTransfer&&e.dataTransfer.files[0];if(fl&&/^image\//.test(fl.type))f._accept(fl)});
+    tools.addEventListener('click',function(e){
+      var t=e.target.closest('[data-t]');if(!t)return;
+      if(t.getAttribute('data-t')==='save')saveBlob(f._blob,name);
+      else{idb('readwrite',function(s){return s.delete(key)}).catch(function(){});f._blob=null;img.removeAttribute('src');f.classList.remove('has','pasted');f.classList.add('missing')}
+    });
+    img.src=src;
+  });
+  document.addEventListener('paste',function(e){
+    if(!armed||!armed.classList.contains('missing'))return;
+    var items=(e.clipboardData&&e.clipboardData.items)||[];
+    for(var k=0;k<items.length;k++){if(items[k].type.indexOf('image/')===0){var b=items[k].getAsFile();if(b){e.preventDefault();armed._accept(b);armed=null}return}}
+  });
+  document.addEventListener('click',function(e){if(armed&&!e.target.closest('figure.shot')){armed.classList.remove('armed');armed=null}});
+})();
+</script>
+</body>
+</html>

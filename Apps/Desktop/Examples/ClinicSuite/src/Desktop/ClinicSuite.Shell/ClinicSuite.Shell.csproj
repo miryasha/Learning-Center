@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The one executable. App.xaml.cs is the host: it registers each module, the API client and the Shell.
+    appsettings.json holds the API's address. No connection string, no secret: the desktop never sees the database.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyTitle>ClinicSuite</AssemblyTitle>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ClinicSuite.Shared.UI\ClinicSuite.Shared.UI.csproj" />
+    <ProjectReference Include="..\ClinicSuite.ApiClient\ClinicSuite.ApiClient.csproj" />
+    <ProjectReference Include="..\ClinicSuite.Modules.Patients\ClinicSuite.Modules.Patients.csproj" />
+    <ProjectReference Include="..\ClinicSuite.Modules.Scheduling\ClinicSuite.Modules.Scheduling.csproj" />
+    <ProjectReference Include="..\ClinicSuite.Modules.Billing\ClinicSuite.Modules.Billing.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Serilog.Extensions.Hosting" />
+    <PackageReference Include="Serilog.Sinks.File" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,74 @@
+<UserControl x:Class="ClinicSuite.Modules.Billing.Invoices.InvoicesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:ClinicSuite.Modules.Billing.Invoices"
+             xmlns:controls="clr-namespace:ClinicSuite.Shared.UI.Controls;assembly=ClinicSuite.Shared.UI"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=local:InvoicesViewModel}">
+  <Grid Margin="20">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="2*" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <TextBlock Text="Invoices" Style="{StaticResource PageTitle}" />
+
+    <StackPanel Grid.Row="1">
+      <DockPanel LastChildFill="False">
+        <CheckBox Content="_Unpaid only" IsChecked="{Binding UnpaidOnly}" VerticalAlignment="Center" AutomationProperties.AutomationId="UnpaidOnly" />
+        <Button DockPanel.Dock="Right" Content="_Record payment" Style="{StaticResource PrimaryButton}" Command="{Binding RecordPaymentCommand}"
+                AutomationProperties.AutomationId="RecordPayment" />
+      </DockPanel>
+      <controls:BusyIndicator IsBusy="{Binding LoadCommand.IsRunning}" />
+      <TextBlock Text="{Binding Error}" Style="{StaticResource ErrorText}" AutomationProperties.AutomationId="InvoicesError" />
+      <TextBlock Text="{Binding Message}" Style="{StaticResource OkText}" AutomationProperties.AutomationId="InvoicesMessage" />
+    </StackPanel>
+
+    <DataGrid Grid.Row="2" Margin="0,8,0,0" ItemsSource="{Binding Invoices}" SelectedItem="{Binding SelectedInvoice}"
+              AutomationProperties.AutomationId="InvoicesGrid" AutomationProperties.Name="Invoices">
+      <DataGrid.RowStyle>
+        <Style TargetType="DataGridRow">
+          <Style.Triggers>
+            <!-- Overdue invoices are tinted: the rule is the server's; the color is the View's. -->
+            <DataTrigger Binding="{Binding IsOverdue}" Value="True">
+              <Setter Property="Background" Value="{StaticResource OverdueBrush}" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </DataGrid.RowStyle>
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Invoice" Binding="{Binding Number}" Width="100" />
+        <DataGridTextColumn Header="Patient" Binding="{Binding PatientName}" Width="*" />
+        <DataGridTextColumn Header="Amount" Binding="{Binding Amount, StringFormat=N2}" Width="110" ElementStyle="{StaticResource NumberCell}" />
+        <DataGridTextColumn Header="Due" Binding="{Binding DueOn, StringFormat=d}" Width="110" />
+        <DataGridCheckBoxColumn Header="Paid" Binding="{Binding IsPaid, Mode=OneWay}" Width="60" />
+        <DataGridCheckBoxColumn Header="Overdue" Binding="{Binding IsOverdue, Mode=OneWay}" Width="80" />
+      </DataGrid.Columns>
+    </DataGrid>
+
+    <TextBlock Grid.Row="3" Text="Completed appointments without an invoice" Style="{StaticResource SectionTitle}" />
+
+    <DockPanel Grid.Row="4">
+      <Label Content="_Amount" Target="{Binding ElementName=AmountBox}" />
+      <TextBox x:Name="AmountBox" Width="120" Text="{Binding AmountText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="Amount" />
+      <Button Content="Create _invoice" Command="{Binding CreateInvoiceCommand}" Margin="8,0,0,8" HorizontalAlignment="Left"
+              AutomationProperties.AutomationId="CreateInvoice" />
+    </DockPanel>
+
+    <DataGrid Grid.Row="5" ItemsSource="{Binding Billable}" SelectedItem="{Binding SelectedAppointment}"
+              AutomationProperties.AutomationId="BillableGrid" AutomationProperties.Name="Completed appointments without an invoice">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="When" Binding="{Binding StartUtc, Converter={StaticResource UtcToLocal}}" Width="170" />
+        <DataGridTextColumn Header="Patient" Binding="{Binding PatientName}" Width="*" />
+        <DataGridTextColumn Header="Doctor" Binding="{Binding DoctorName}" Width="*" />
+        <DataGridTextColumn Header="Reason" Binding="{Binding Reason}" Width="*" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </Grid>
+</UserControl>

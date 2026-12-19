@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Practice · Course 5 · Health endpoints &amp; zero-downtime releases</title>
+<meta name="description" content="Design /health/live and /health/ready in Node.js and .NET, wire App Service Health check, and release through a staging slot with warm-up.">
+<meta name="author" content="Miryasha Asgharpour">
+<meta name="copyright" content="Miryasha Asgharpour">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+  :root{--ground:#F4F7F9;--surface:#FFFFFF;--surface-2:#EDF2F5;--ink:#101A20;--ink-2:#3D515D;--ink-3:#6B808C;--rule:#D3DEE4;--rule-soft:#E4ECF0;--warn:#9A5B00;--warn-soft:#F8EBD5;--bad:#A33427;--bad-soft:#F8E3E0;--good:#1F6B45;--good-soft:#DEEEE4;--accent:#A62B6B;--accent-soft:#F8E4EF;--on-accent:#FFFFFF;--f-display:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--f-body:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;--wide:var(--page-wide,54rem);}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;--rule:#2A3B44;--rule-soft:#1E2C33;--warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;--accent:#F08CC0;--accent-soft:#3A1830;--on-accent:#2A0A1D;}}
+  :root[data-theme="dark"]{--ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;--rule:#2A3B44;--rule-soft:#1E2C33;--warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;--accent:#F08CC0;--accent-soft:#3A1830;--on-accent:#2A0A1D;}
+  :root{--page-wide:54rem}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .page{max-width:var(--wide);margin:0 auto;padding:3rem 1.5rem 6rem;display:flex;flex-direction:column;gap:2.4rem}
+  a{color:var(--accent);text-underline-offset:2px}
+  p,ul,ol{max-width:42rem}
+  .back{font-family:var(--f-display);font-size:.8rem;color:var(--ink-3);text-decoration:none}
+  .eyebrow{font-family:var(--f-display);font-size:.6875rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  h1{font-family:var(--f-display);font-size:clamp(1.9rem,5vw,2.6rem);font-weight:600;letter-spacing:-.025em;line-height:1.08;margin:.4rem 0 0}
+  .standfirst{font-size:1.15rem;color:var(--ink-2);max-width:40rem;margin:.9rem 0 0}
+  header.hd{display:flex;flex-direction:column;gap:.2rem}
+  .tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.8rem}
+  .tag{font-family:var(--f-display);font-size:.68rem;font-weight:500;letter-spacing:.04em;border:1px solid var(--rule);border-radius:999px;padding:.12rem .55rem;color:var(--ink-2);background:var(--surface)}
+  .tag.lv{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin:0}
+  .spec div{background:var(--surface);padding:.7rem .85rem}
+  .spec dt{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .spec dd{margin:.2rem 0 0;font-family:var(--f-mono);font-size:.8rem;color:var(--ink)}
+  h2{font-family:var(--f-display);font-size:1.4rem;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.2}
+  h3{font-family:var(--f-display);font-size:1.02rem;font-weight:600;margin:.5rem 0 0}
+  section{display:flex;flex-direction:column;gap:.9rem;border-top:1px solid var(--rule);padding-top:1.3rem}
+  .tnum{font-family:var(--f-mono);font-size:.75rem;color:var(--accent);letter-spacing:.04em}
+  .tnum .mode{display:inline-block;margin-left:.5rem;font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;border:1px solid currentColor;border-radius:3px;padding:.05rem .35rem;vertical-align:1px}
+  .tw{overflow-x:auto;max-width:100%}
+  .runsheet,table.data,table.fields{border-collapse:collapse;width:100%;font-family:var(--f-display);font-size:.9rem}
+  .runsheet th,.runsheet td,table.data th,table.data td,table.fields th,table.fields td{border-bottom:1px solid var(--rule);padding:.5rem .6rem;text-align:left;vertical-align:top}
+  .runsheet th,table.data th,table.fields th{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+  .runsheet td:first-child{font-family:var(--f-mono);color:var(--accent);white-space:nowrap}
+  table.fields td:first-child{font-weight:600;white-space:nowrap}
+  table.fields td:nth-child(2){font-family:var(--f-mono);font-size:.82rem}
+  code{font-family:var(--f-mono);font-size:.86em;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .3em}
+  .codewrap{position:relative;max-width:none}
+  pre{font-family:var(--f-mono);font-size:.8rem;line-height:1.55;background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:4px;padding:1rem 1.1rem;overflow:auto;max-width:none;margin:0}
+  pre .c{color:var(--ink-3)} pre .p{color:var(--accent)} pre .k{color:var(--accent);font-weight:600} pre .str{color:var(--good)}
+  .copy{position:absolute;top:.45rem;right:.45rem;font-family:var(--f-display);font-size:.68rem;border:1px solid var(--rule);background:var(--surface-2);color:var(--ink-2);border-radius:4px;padding:.15rem .5rem;cursor:pointer;opacity:.75}
+  .copy:hover{opacity:1;border-color:var(--accent)}
+  .callout{border:1px solid var(--rule);border-left:3px solid var(--ink-3);background:var(--surface);border-radius:4px;padding:.9rem 1.1rem;max-width:42rem}
+  .callout.good{border-left-color:var(--good);background:var(--good-soft)}
+  .callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .callout.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+  .callout.try{border-left-color:var(--accent);background:var(--accent-soft)}
+  .callout .lbl{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:.3rem}
+  .callout p{margin:.3rem 0 0}
+  details{border:1px solid var(--rule);border-radius:6px;background:var(--surface);padding:.6rem .9rem;max-width:44rem}
+  details summary{font-family:var(--f-display);font-weight:600;font-size:.92rem;cursor:pointer}
+  details[open] summary{margin-bottom:.5rem}
+  .path{display:inline-flex;flex-wrap:wrap;align-items:center;row-gap:.3rem;font-family:var(--f-display);font-size:.8rem;line-height:1.3}
+  .path b{font-weight:500;background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;padding:.08rem .45rem;position:relative}
+  .path b+b{margin-left:1.05rem}
+  .path b+b::before{content:"\203A";position:absolute;left:-.8rem;top:.02rem;color:var(--ink-3);font-weight:600}
+  ol.portal{display:flex;flex-direction:column;gap:1rem;padding-left:1.4rem;max-width:44rem}
+  ol.portal>li::marker{font-family:var(--f-mono);color:var(--accent);font-weight:500}
+  ol.portal>li>p:first-child{margin-top:0}
+  .twocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem}
+  .card{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.4rem}
+  .card h3{margin:0}
+  .card p{margin:0;font-size:.95rem;color:var(--ink-2)}
+  svg.diagram{width:100%;max-width:46rem;height:auto;display:block;margin:.2rem 0;overflow:visible}
+  .diagram text{fill:var(--ink);font-family:var(--f-display)} .diagram .t{font-size:12.5px;font-weight:600} .diagram .s{font-size:10px;fill:var(--ink-3)} .diagram .mono{font-family:var(--f-mono);font-size:10px;fill:var(--ink-3)}
+  .diagram .zt{font-size:9.5px;font-weight:600;letter-spacing:.1em;fill:var(--ink-3)}
+  .diagram .lbl{font-family:var(--f-mono);font-size:9.5px;fill:var(--ink-2)}
+  .diagram rect{rx:8} .d-accent rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5} .d-plain rect{fill:var(--surface);stroke:var(--rule);stroke-width:1.5}
+  .d-warn rect{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5} .d-good rect{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5} .d-surf rect{fill:var(--surface-2);stroke:var(--rule);stroke-width:1.5}
+  .d-bad rect{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+  .diagram rect.zone{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:5 4}
+  .diagram rect.zone.acc{stroke:var(--accent)}
+  .diagram .arrow{stroke:var(--ink-3);stroke-width:1.5;fill:none}
+  .diagram .arrow.acc{stroke:var(--accent)} .diagram .arrow.good{stroke:var(--good)} .diagram .arrow.bad{stroke:var(--bad)}
+  .diagram .flow{stroke-dasharray:6 5;animation:flow 1.1s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-22}}
+  .diagram .x{stroke:var(--bad);stroke-width:2.5;fill:none;stroke-linecap:round}
+  .stepper{display:flex;flex-direction:column;gap:.7rem;max-width:46rem}
+  .stepper [data-on]{transition:opacity .3s}
+  .stepper.js [data-on].off{opacity:.14}
+  .stepper.js .alt.off{opacity:0}
+  .stepper.js ol.steps{display:none}
+  .stepper .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;font-family:var(--f-display);font-size:.8rem;color:var(--ink-3)}
+  .stepper .cnt{min-width:6.5rem;text-align:center;font-family:var(--f-mono);font-size:.75rem}
+  .stepper .narr{border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--surface);border-radius:4px;padding:.75rem 1rem;min-height:3.6rem;font-size:.98rem}
+  .stepper .narr .sn{display:inline-block;font-family:var(--f-mono);font-size:.72rem;color:var(--on-accent);background:var(--accent);border-radius:999px;min-width:1.4rem;text-align:center;padding:.05rem .4rem;margin-right:.5rem;vertical-align:1px}
+  .btn{font-family:var(--f-display);font-size:.78rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.35rem .7rem;cursor:pointer;line-height:1.3}
+  .btn:hover{border-color:var(--accent)} .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .quiz{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;max-width:44rem;display:flex;flex-direction:column;gap:.6rem}
+  .quiz .q{font-family:var(--f-display);font-weight:600;margin:0;font-size:.98rem}
+  .quiz .opts{display:flex;flex-direction:column;gap:.4rem}
+  .quiz .opts button{text-align:left;font-family:var(--f-body);font-size:.95rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.5rem .75rem;cursor:pointer;line-height:1.4}
+  .quiz .opts button:hover{border-color:var(--accent)}
+  .quiz .opts button.right{border-color:var(--good);background:var(--good-soft)}
+  .quiz .opts button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .quiz .opts button.right::after{content:"  \2713";color:var(--good);font-weight:600}
+  .quiz .opts button.wrong::after{content:"  \2717";color:var(--bad);font-weight:600}
+  .quiz .why{display:none;margin:0;color:var(--ink-2);font-size:.95rem;border-top:1px dashed var(--rule);padding-top:.5rem}
+  .quiz.done .why{display:block}
+  .score{font-family:var(--f-mono);font-size:.8rem;color:var(--ink-3);margin:0}
+  .progress{position:relative;height:1.4rem;border:1px solid var(--rule);border-radius:999px;background:var(--surface);overflow:hidden;max-width:44rem}
+  .progress .fill{position:absolute;inset:0 auto 0 0;background:var(--good-soft);border-right:2px solid var(--good);transition:width .3s}
+  .progress span{position:relative;font-family:var(--f-mono);font-size:.72rem;color:var(--ink-2);padding-left:.7rem;line-height:1.35rem}
+  ul.checklist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.3rem;max-width:46rem}
+  ul.checklist li{border:1px solid var(--rule-soft);border-radius:6px;background:var(--surface);padding:.45rem .7rem}
+  ul.checklist label{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer;font-size:.95rem}
+  ul.checklist input{margin-top:.3rem;accent-color:var(--good);width:1rem;height:1rem;flex:none}
+  ul.checklist li:has(input:checked){background:var(--good-soft);border-color:var(--good)}
+  ul.checklist .cat{font-family:var(--f-display);font-size:.62rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-right:.35rem}
+  .widget{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.7rem;max-width:46rem;font-family:var(--f-display);font-size:.9rem}
+  .widget label{font-size:.8rem;color:var(--ink-2)}
+  .widget input[type=range]{accent-color:var(--accent);width:100%}
+  .widget select,.widget input[type=text],.widget input[type=number]{font-family:var(--f-mono);font-size:.85rem;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:.3rem .5rem}
+  .widget .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+  .widget .out{font-family:var(--f-mono);font-size:.82rem;background:var(--surface-2);border-radius:4px;padding:.6rem .75rem;white-space:pre-wrap}
+  .pill{display:inline-block;font-family:var(--f-mono);font-size:.72rem;border-radius:999px;padding:.08rem .5rem;border:1px solid var(--rule)}
+  .pill.ok{color:var(--good);border-color:var(--good);background:var(--good-soft)}
+  .pill.no{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+  .pill.mid{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+  figure.shot{margin:.2rem 0;max-width:46rem;display:flex;flex-direction:column;gap:.45rem}
+  figure.shot figcaption{font-family:var(--f-display);font-size:.82rem;color:var(--ink-2);line-height:1.9}
+  figure.shot figcaption .path{margin-right:.45rem;vertical-align:1px}
+  .shot-box{position:relative;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .shot-box img{display:none;width:100%;height:auto;cursor:zoom-in}
+  figure.shot.has .shot-box img{display:block}
+  .shot-ph{display:none}
+  figure.shot.loading .shot-box{min-height:4rem}
+  figure.shot.missing .shot-box{border:0;background:transparent}
+  figure.shot.missing .shot-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:10.5rem;padding:1rem;text-align:center;border:2px dashed var(--rule);border-radius:6px;background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--surface-2) 14px 28px);cursor:copy;font-family:var(--f-display)}
+  .shot-ph:focus{outline:none}
+  figure.shot.armed .shot-ph{border-color:var(--accent);background:var(--accent-soft)}
+  .shot-ph .ph-i{width:2.1rem;height:1.6rem;border:2px solid var(--ink-3);border-radius:5px;position:relative}
+  .shot-ph .ph-i::after{content:"";position:absolute;left:50%;top:50%;width:.6rem;height:.6rem;margin:-.3rem 0 0 -.3rem;border:2px solid var(--ink-3);border-radius:50%}
+  .shot-ph .ph-t{font-weight:600;font-size:.85rem;color:var(--ink-2)}
+  .shot-ph .ph-f{font-size:.72rem}
+  .shot-ph .ph-h{font-size:.72rem;color:var(--ink-3);opacity:0;transition:opacity .2s}
+  figure.shot.missing .shot-ph:hover .ph-h,figure.shot.armed .shot-ph .ph-h{opacity:1}
+  .shot-tools{display:none;gap:.4rem;flex-wrap:wrap;align-items:center}
+  figure.shot.pasted .shot-tools{display:flex}
+  .shot-tools .note{font-family:var(--f-display);font-size:.72rem;color:var(--warn)}
+  .lb{position:fixed;inset:0;background:rgba(5,10,14,.86);display:flex;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:1rem}
+  .lb img{max-width:96vw;max-height:94vh;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .topbar{position:fixed;top:1rem;right:1rem;display:flex;gap:.45rem;z-index:30;align-items:center}
+  .themebtn{font-family:var(--f-display);font-size:.75rem;background:var(--surface);color:var(--ink-2);border:1px solid var(--rule);border-radius:6px;padding:.4rem .7rem;cursor:pointer}
+  .stackswitch{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .stackswitch button,.tabhead button{font-family:var(--f-display);font-size:.75rem;border:0;background:transparent;color:var(--ink-2);padding:.4rem .65rem;cursor:pointer}
+  .stackswitch button[aria-pressed="true"],.tabhead button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+  .codetabs{display:flex;flex-direction:column;gap:.45rem;max-width:none}
+  .tabhead{display:inline-flex;align-self:flex-start;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .tabhead button{font-size:.7rem;padding:.25rem .6rem}
+  .codetabs>.only-node,.codetabs>.only-dotnet{display:flex;flex-direction:column;gap:.6rem}
+  html[data-stack="node"] .only-dotnet,html[data-stack="dotnet"] .only-node{display:none!important}
+  .stacknote{font-family:var(--f-display);font-size:.78rem;color:var(--ink-3)}
+  nav.pn{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:1.1rem;font-family:var(--f-display);font-size:.88rem}
+  nav.pn a{text-decoration:none;display:flex;flex-direction:column;gap:.1rem;max-width:48%}
+  nav.pn a span{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  nav.pn a.nx{text-align:right;margin-left:auto}
+  .foot{color:var(--ink-3);font-size:.8rem;font-family:var(--f-display);border-top:1px solid var(--rule);padding-top:1rem;display:flex;flex-direction:column;gap:.35rem}
+  .foot .own{color:var(--ink-2)}
+  .kbd{font-family:var(--f-mono);font-size:.78em;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:.02em .35em;background:var(--surface)}
+  @media (max-width:640px){
+    .topbar{position:static;justify-content:flex-end;padding:.75rem 1rem 0}
+    .page{padding-top:1.2rem;padding-left:1rem;padding-right:1rem}
+    nav.pn a{max-width:100%}
+  }
+  @media (prefers-reduced-motion:reduce){.diagram .flow{animation:none}}
+  @media print{
+    .topbar,.copy,.stepper .ctl,.shot-tools,.tabhead{display:none!important}
+    .stepper.js ol.steps{display:block} .stepper.js [data-on].off{opacity:1} .stepper .narr{display:none}
+    pre,section,svg,figure,.quiz,.callout{break-inside:avoid}
+    .quiz .why{display:block}
+    figure.shot.missing .shot-ph{min-height:5rem}
+  }
+  .part{display:flex;align-items:baseline;gap:1rem;border-top:2px solid var(--ink);padding-top:.7rem;margin-top:.6rem;flex-wrap:wrap}
+  .part-n{font-family:var(--f-mono);font-size:.75rem;color:var(--accent);letter-spacing:.1em}
+  .part-t{font-family:var(--f-display);font-size:1.125rem;font-weight:600}
+  .part-d{font-family:var(--f-display);font-size:.82rem;color:var(--ink-3)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem}
+  a.card{text-decoration:none;color:inherit}
+  a.card:hover{border-color:var(--accent)}
+  .card .no{font-family:var(--f-mono);font-size:.75rem;color:var(--accent)}
+  .card .ct{font-family:var(--f-display);font-weight:600;font-size:1.03rem;line-height:1.25}
+  .card .cd{font-size:.93rem;color:var(--ink-2)}
+  .card .meta{margin-top:auto;display:flex;gap:.3rem;flex-wrap:wrap;padding-top:.35rem}
+  .lane{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font-family:var(--f-display);font-size:.82rem}
+  .lane span{border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:.25rem .7rem}
+  .lane i{font-style:normal;color:var(--ink-3)}
+  ol.route{display:flex;flex-wrap:wrap;gap:.35rem;list-style:none;padding:0;margin:.3rem 0 0;max-width:none}
+  ol.route li{font-family:var(--f-display);font-size:.78rem}
+  ol.route li a{display:inline-block;text-decoration:none;border:1px solid var(--rule);border-radius:4px;padding:.15rem .5rem;background:var(--surface);color:var(--ink)}
+  ol.route li a:hover{border-color:var(--accent)}
+  ol.route li a b{font-weight:600;margin-right:.3rem}
+  .sb{display:inline-block;width:.6rem;height:.6rem;border-radius:2px;margin-right:.35rem;vertical-align:0}
+  .sb-scratch{background:#0E7C86}.sb-web{background:#1457B8}.sb-mobile{background:#6A3FB5}.sb-aip{background:#A62B6B}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="stackswitch" id="stackSwitch" hidden role="group" aria-label="Code stack"><button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button></div><button class="themebtn" id="themeBtn" type="button">&#9680; Theme</button></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--ink-3)"/></marker>
+  <marker id="aha" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--accent)"/></marker>
+  <marker id="ahg" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--good)"/></marker>
+  <marker id="ahb" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--bad)"/></marker>
+</defs></svg>
+<div class="page">
+<header class="hd">
+  <a class="back" href="../index.html">&larr; Azure in Practice</a>
+  <div class="eyebrow">Part II · Web Apps (App Service) · Course 5</div>
+  <h1>Health endpoints &amp; zero-downtime releases</h1>
+  <p class="standfirst">A health endpoint is a contract: the platform, the pipeline and your monitoring all ask it "can you serve?"
+    Build two good ones, let App Service pull bad instances out of rotation, and release through a warmed-up staging slot so users
+    never see a restart.</p>
+  <div class="tags"><span class="tag lv">Concept</span><span class="tag lv">Code</span><span class="tag lv">Portal</span><span class="tag lv">Interactive</span><span class="tag">Node.js</span><span class="tag">.NET</span></div>
+</header>
+
+<dl class="spec">
+  <div><dt>Duration</dt><dd>35 min</dd></div>
+  <div><dt>Level</dt><dd>code + portal</dd></div>
+  <div><dt>Stack</dt><dd>Express · ASP.NET Core</dd></div>
+  <div><dt>Prereq</dt><dd>Courses 3–4</dd></div>
+  <div><dt>Outcome</dt><dd>self-healing + slot releases</dd></div>
+</dl>
+
+<section>
+  <div class="tnum">AGENDA</div>
+  <h2>Thirty-five minutes, blocked out</h2>
+  <table class="runsheet">
+    <tr><th>Time</th><th>Block</th><th>Goal</th></tr>
+    <tr><td>0–5</td><td>Who asks "are you healthy?"</td><td>Five callers, two questions.</td></tr>
+    <tr><td>5–14</td><td>Write the endpoints</td><td>/health/live and /health/ready, done right.</td></tr>
+    <tr><td>14–22</td><td>App Service Health check (simulator)</td><td>Exactly when an instance is removed or replaced.</td></tr>
+    <tr><td>22–31</td><td>Zero-downtime release</td><td>Staging slot, warm-up, smoke test, swap, rollback.</td></tr>
+    <tr><td>31–35</td><td>Check yourself &amp; recap</td><td>Four questions.</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="tnum">0–5 MIN <span class="mode">CONCEPT</span></div>
+  <h2>Who asks "are you healthy?", and what they really mean</h2>
+  <svg class="diagram" viewBox="0 0 720 230" role="img" aria-label="Callers of the health endpoints">
+    <g class="d-accent"><rect x="270" y="78" width="180" height="76"/></g><text class="t" x="360" y="104" text-anchor="middle">your API</text><text class="mono" x="360" y="123" text-anchor="middle">/health/live</text><text class="mono" x="360" y="140" text-anchor="middle">/health/ready</text>
+    <g class="d-surf"><rect x="10" y="14" width="190" height="50"/></g><text class="t" x="105" y="36" text-anchor="middle">App Service Health check</text><text class="s" x="105" y="53" text-anchor="middle">every minute, every instance</text>
+    <g class="d-surf"><rect x="10" y="90" width="190" height="50"/></g><text class="t" x="105" y="112" text-anchor="middle">Slot swap warm-up</text><text class="s" x="105" y="129" text-anchor="middle">before traffic moves</text>
+    <g class="d-surf"><rect x="10" y="166" width="190" height="50"/></g><text class="t" x="105" y="188" text-anchor="middle">Scale-out</text><text class="s" x="105" y="205" text-anchor="middle">is the new instance ready?</text>
+    <g class="d-surf"><rect x="520" y="30" width="190" height="50"/></g><text class="t" x="615" y="52" text-anchor="middle">Pipeline smoke test</text><text class="s" x="615" y="69" text-anchor="middle">is the new version live?</text>
+    <g class="d-surf"><rect x="520" y="140" width="190" height="50"/></g><text class="t" x="615" y="162" text-anchor="middle">Availability test</text><text class="s" x="615" y="179" text-anchor="middle">is it up from outside?</text>
+    <path class="arrow" d="M200 39 C 240 39, 240 92, 268 98" marker-end="url(#ah)"/>
+    <path class="arrow" d="M200 115 H268" marker-end="url(#ah)"/>
+    <path class="arrow" d="M200 191 C 240 191, 240 140, 268 134" marker-end="url(#ah)"/>
+    <path class="arrow" d="M520 55 C 480 55, 480 98, 452 100" marker-end="url(#ah)"/>
+    <path class="arrow" d="M520 165 C 480 165, 480 136, 452 134" marker-end="url(#ah)"/>
+  </svg>
+  <table class="data">
+    <tr><th>Endpoint</th><th>Question it answers</th><th>Checks</th><th>Fails when</th></tr>
+    <tr><td><code>/health/live</code></td><td>Is this process alive and answering?</td><td>nothing external</td><td>the process is hung or broken: restart it</td></tr>
+    <tr><td><code>/health/ready</code></td><td>Can this instance do useful work right now?</td><td>database, critical dependencies (short timeout, cached)</td><td>it can't serve: take it out of rotation</td></tr>
+  </table>
+  <div class="callout"><span class="lbl">Which one does App Service use?</span> App Service has one Health check path. Microsoft's
+    guidance is that it should check critical components, so point it at <code>/health/ready</code>. If a shared dependency is down
+    on <em>every</em> instance, App Service won't remove them all (that would be a full outage), so a database blip doesn't empty
+    your app. Container Apps lets you use both: liveness and readiness probes separately.</div>
+</section>
+
+<section>
+  <div class="tnum">5–14 MIN <span class="mode">CODE</span></div>
+  <h2>Write the two endpoints</h2>
+  <p>Rules that matter more than the code: <b>anonymous</b> (registered before auth), <b>no redirects</b> (Health check doesn't
+    follow 3xx), <b>fast</b> (timeout dependency checks, cache results a few seconds), <b>no secrets</b> in the body, and
+    <b>include the version</b> so a pipeline can tell which build answered.</p>
+  <div class="codetabs">
+    <div class="only-node">
+<pre><span class="c">// health.js — register BEFORE any auth middleware</span>
+<span class="k">import</span> { pool } <span class="k">from</span> <span class="str">'./db.js'</span>;
+
+<span class="k">const</span> started = Date.now();
+<span class="k">let</span> last = { at: 0, ok: <span class="k">false</span>, checks: {} };
+<span class="k">const</span> withTimeout = (p, ms) =&gt;
+  Promise.race([p, <span class="k">new</span> Promise((_, rej) =&gt; setTimeout(() =&gt; rej(<span class="k">new</span> Error(<span class="str">'timeout'</span>)), ms))]);
+
+<span class="k">export function</span> healthRoutes(app) {
+  <span class="c">// liveness: no dependencies, always cheap</span>
+  app.get(<span class="str">'/health/live'</span>, (req, res) =&gt;
+    res.json({ status: <span class="str">'ok'</span>, uptimeSec: Math.round((Date.now() - started) / 1000) }));
+
+  <span class="c">// readiness: can this instance serve? check dependencies at most every 10 s</span>
+  app.get(<span class="str">'/health/ready'</span>, <span class="k">async</span> (req, res) =&gt; {
+    <span class="k">if</span> (Date.now() - last.at &gt; 10_000) {
+      <span class="k">const</span> db = <span class="k">await</span> withTimeout(pool.query(<span class="str">'SELECT 1'</span>), 2000).then(() =&gt; <span class="str">'ok'</span>, () =&gt; <span class="str">'down'</span>);
+      last = { at: Date.now(), ok: db === <span class="str">'ok'</span>, checks: { db } };
+    }
+    res.status(last.ok ? 200 : 503).json({
+      status: last.ok ? <span class="str">'ready'</span> : <span class="str">'not-ready'</span>,
+      version: process.env.APP_VERSION ?? <span class="str">'dev'</span>,        <span class="c">// the pipeline sets APP_VERSION = git SHA</span>
+      checks: last.checks,
+    });
+  });
+}
+
+<span class="c">// server.js:  healthRoutes(app);  app.use(requireAuth);  ...your routes</span></pre>
+    </div>
+    <div class="only-dotnet">
+<pre><span class="c">// Program.cs — built-in health checks, two endpoints selected by tag</span>
+<span class="k">using</span> Microsoft.AspNetCore.Diagnostics.HealthChecks;
+<span class="k">using</span> Microsoft.Extensions.Diagnostics.HealthChecks;
+
+builder.Services.AddHealthChecks()
+    .AddCheck(<span class="str">"self"</span>, () =&gt; HealthCheckResult.Healthy(), tags: [<span class="str">"live"</span>])
+    .AddDbContextCheck&lt;OrdersDb&gt;(<span class="str">"db"</span>, tags: [<span class="str">"ready"</span>]);   <span class="c">// pkg: ...HealthChecks.EntityFrameworkCore</span>
+
+app.MapHealthChecks(<span class="str">"/health/live"</span>, <span class="k">new</span> HealthCheckOptions {
+    Predicate = c =&gt; c.Tags.Contains(<span class="str">"live"</span>) }).AllowAnonymous();
+
+app.MapHealthChecks(<span class="str">"/health/ready"</span>, <span class="k">new</span> HealthCheckOptions {
+    Predicate = c =&gt; c.Tags.Contains(<span class="str">"ready"</span>),               <span class="c">// Unhealthy → 503, Healthy/Degraded → 200</span>
+    ResponseWriter = (ctx, report) =&gt; ctx.Response.WriteAsJsonAsync(<span class="k">new</span> {
+        status  = report.Status.ToString(),
+        version = Environment.GetEnvironmentVariable(<span class="str">"APP_VERSION"</span>) ?? <span class="str">"dev"</span>,
+        checks  = report.Entries.ToDictionary(e =&gt; e.Key, e =&gt; e.Value.Status.ToString())
+    })
+}).AllowAnonymous();</pre>
+    </div>
+  </div>
+<pre><span class="c"># what a good readiness answer looks like</span>
+$ curl -s https://<span class="p">&lt;default-domain&gt;</span>/health/ready
+{"status":"ready","version":"3f9c2e1","checks":{"db":"ok"}}</pre>
+  <details><summary>Must the health path be locked down?</summary>
+    <p>Keep it anonymous and boring: no data, no secrets, no stack traces. If policy requires more, restrict the app with access
+      restrictions or a private endpoint first; App Service then sends Health check pings with an <code>x-ms-auth-internal-token</code>
+      header that equals the base64 SHA-256 hash of the <code>WEBSITE_AUTH_ENCRYPTION_KEY</code> environment variable, so your code
+      can verify the ping came from the platform.</p>
+  </details>
+</section>
+
+<section>
+  <div class="tnum">14–22 MIN <span class="mode">INTERACTIVE</span></div>
+  <h2>App Service Health check: exactly what it does</h2>
+  <ul>
+    <li>Pings your path on <b>every instance every minute</b>. A <b>200–299</b> answer within a minute is healthy; redirects are not.</li>
+    <li>After <b>10</b> failed pings in a row (configurable down to <b>2</b>) the instance is <b>removed from the load balancer</b>.
+      It keeps being pinged and returns when it answers 2xx again.</li>
+    <li>Still unhealthy after <b>one hour</b>? The instance is <b>replaced</b> (at most one per hour, three per day per plan).</li>
+    <li>It never removes more than <b>half</b> the instances, and removes <b>none</b> if all are unhealthy. With a <b>single instance</b>,
+      nothing is removed. That's why production needs two or more.</li>
+  </ul>
+  <p>Run the simulator: one tick is one minute. Break instances, change the threshold, watch the rules play out.</p>
+  <style>
+    .hcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.5rem}
+    .hccard{border:1px solid var(--rule);border-radius:6px;padding:.6rem .7rem;display:flex;flex-direction:column;gap:.35rem;background:var(--surface)}
+    .hccard.down{border-color:var(--bad);background:var(--bad-soft)} .hccard.rm{border-style:dashed}
+    .hccard b{font-size:.9rem} .hccard .f{font-family:var(--f-mono);font-size:.72rem;color:var(--ink-3)}
+    #hc-log{max-height:9.5rem;overflow:auto}
+  </style>
+  <div class="widget" id="hc">
+    <div class="row"><label for="hc-thr">Failed pings before removal (<code>WEBSITE_HEALTHCHECK_MAXPINGFAILURES</code>): <b id="hc-th">10</b></label></div>
+    <input type="range" min="2" max="10" value="10" id="hc-thr" aria-label="Failed pings before removal">
+    <div class="row"><label for="hc-n">Instances</label><select id="hc-n"><option>1</option><option>2</option><option>3</option><option selected>4</option></select>
+      <button class="btn primary" type="button" id="hc-run">&#9654; Run clock</button><button class="btn" type="button" id="hc-step">+1 minute</button><button class="btn" type="button" id="hc-reset">Reset</button>
+      <span class="pill" id="hc-clock">minute 0</span></div>
+    <div class="hcgrid" id="hc-grid"></div>
+    <div class="out" id="hc-log" aria-live="polite"></div>
+  </div>
+  <script>
+  (function(){
+    var $=function(i){return document.getElementById(i)},S,timer=null;
+    function reset(){
+      var n=+$('hc-n').value;S={t:0,lastRepl:-999,inst:[]};
+      for(var i=0;i<n;i++)S.inst.push({name:'instance '+(i+1),broken:false,fails:0,out:false,unhealthySince:null,gen:1});
+      $('hc-log').textContent='Ready. Click "Make unhealthy" on an instance, then run the clock.';draw();
+    }
+    function log(m){$('hc-log').textContent='min '+S.t+': '+m+'\n'+$('hc-log').textContent}
+    function draw(){
+      $('hc-clock').textContent='minute '+S.t;var g=$('hc-grid');g.innerHTML='';
+      S.inst.forEach(function(x,i){
+        var c=document.createElement('div');c.className='hccard'+(x.broken?' down':'')+(x.out?' rm':'');
+        var st=x.out?'<span class="pill no">removed from LB</span>':(x.fails?'<span class="pill mid">in rotation, failing</span>':'<span class="pill ok">in rotation</span>');
+        c.innerHTML='<b>'+x.name+(x.gen>1?' (new)':'')+'</b>'+st+'<span class="f">failed pings in a row: '+x.fails+'</span>';
+        var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=x.broken?'Fix it':'Make unhealthy';
+        b.onclick=function(){x.broken=!x.broken;log(x.name+(x.broken?' starts failing /health/ready':' is healthy again'));draw()};
+        c.appendChild(b);g.appendChild(c);
+      });
+    }
+    function tick(){
+      S.t++;var th=+$('hc-thr').value,n=S.inst.length;
+      S.inst.forEach(function(x){
+        if(x.broken){x.fails++;if(x.unhealthySince===null)x.unhealthySince=S.t}
+        else{if(x.out)log(x.name+' answers 2xx again: back in rotation');x.fails=0;x.out=false;x.unhealthySince=null}
+      });
+      var allBad=S.inst.every(function(x){return x.fails>=th});
+      var cap=Math.floor(n*0.5);
+      S.inst.forEach(function(x){
+        if(x.fails>=th&&!x.out){
+          var outNow=S.inst.filter(function(y){return y.out}).length;
+          if(n===1){if(x.fails===th)log(x.name+' is unhealthy but it is the only instance: kept in rotation')}
+          else if(allBad){if(x.fails===th)log('every instance is unhealthy: none removed (that would be a full outage)')}
+          else if(outNow<cap){x.out=true;log(x.name+' failed '+th+' pings: removed from the load balancer')}
+          else if(x.fails===th)log(x.name+' is unhealthy, but the 50% cap keeps it in rotation');
+        }
+      });
+      S.inst.forEach(function(x){
+        if(x.unhealthySince!==null&&S.t-x.unhealthySince>=60&&S.t-S.lastRepl>=60){
+          S.lastRepl=S.t;log(x.name+' unhealthy for an hour: instance replaced with a fresh one');
+          x.broken=false;x.fails=0;x.out=false;x.unhealthySince=null;x.gen++;
+        }
+      });
+      draw();
+    }
+    $('hc-thr').addEventListener('input',function(){$('hc-th').textContent=this.value});
+    $('hc-n').addEventListener('change',reset);$('hc-reset').addEventListener('click',function(){stop();reset()});
+    $('hc-step').addEventListener('click',function(){tick()});
+    function stop(){clearInterval(timer);timer=null;$('hc-run').innerHTML='&#9654; Run clock'}
+    $('hc-run').addEventListener('click',function(){if(timer){stop();return}$('hc-run').innerHTML='&#10074;&#10074; Pause';timer=setInterval(function(){if(S.t>=240){stop();return}tick()},250)});
+    reset();
+  })();
+  </script>
+  <h3>Turn it on in the portal</h3>
+  <ol class="portal">
+    <li><p>Make sure the plan has at least two instances: <span class="path"><b>Settings</b><b>Scale out (App Service plan)</b></span>
+      → Manual → <b>2</b>.</p></li>
+    <li><p><span class="path"><b>Monitoring</b><b>Health check</b></span> → <b>Enable</b> → Path <code>/health/ready</code> →
+      <b>Load balancing threshold</b> (failed pings before removal) → <b>Save</b>. Saving restarts the app.</p>
+      <figure class="shot" data-src="screenshots/01-health-check-enable.png"><figcaption><span class="path"><b>app-orders-api-dev</b><b>Monitoring</b><b>Health check</b></span> enabled with path /health/ready and the threshold</figcaption></figure></li>
+    <li><p>Open the <b>Instances</b> tab on the same blade: each instance's health status, with a per-instance restart.</p>
+      <figure class="shot" data-src="screenshots/02-health-check-instances.png"><figcaption><span class="path"><b>Monitoring</b><b>Health check</b><b>Instances</b></span> the instance list with health status</figcaption></figure></li>
+    <li><p>Select <b>Metrics</b> on the blade toolbar to chart <b>Health check status</b> and create an alert on it.</p></li>
+  </ol>
+<pre><span class="c"># the same from the CLI</span>
+az appservice plan update -g <span class="p">rg-orders-dev</span> -n <span class="p">asp-orders-dev</span> --number-of-workers 2
+az webapp config set -g <span class="p">rg-orders-dev</span> -n <span class="p">app-orders-api-dev</span> --generic-configurations '{"healthCheckPath": "/health/ready"}'
+az webapp config appsettings set -g <span class="p">rg-orders-dev</span> -n <span class="p">app-orders-api-dev</span> --settings WEBSITE_HEALTHCHECK_MAXPINGFAILURES=3</pre>
+  <div class="callout warn"><span class="lbl">Three ways to make Health check lie</span> (1) <b>HTTPS Only off while the app redirects
+    to HTTPS</b>: pings get a 307 and the portal shows "Waiting for health check response". (2) <b>The path redirects</b> to a login
+    page or a custom domain: 301/302 is unhealthy. (3) <b>A slow dependency check</b> with no timeout: a ping that takes over a
+    minute counts as a failure.</div>
+</section>
+
+<section>
+  <div class="tnum">22–31 MIN <span class="mode">PORTAL + CLI</span></div>
+  <h2>A zero-downtime release, end to end</h2>
+  <p>Slots need Standard or Premium. The mechanics of the swap itself are walked step by step in
+    <a href="../../Azure from Scratch/Course 4 - Compute and hosting/index.html">Azure from Scratch, Course 4</a>; here is the release
+    routine that uses it.</p>
+  <svg class="diagram" viewBox="0 0 720 120" role="img" aria-label="Release routine">
+    <g class="d-surf"><rect x="6" y="30" width="122" height="56"/></g><text class="t" x="67" y="54" text-anchor="middle">1 Deploy</text><text class="s" x="67" y="71" text-anchor="middle">to staging slot</text>
+    <g class="d-surf"><rect x="150" y="30" width="122" height="56"/></g><text class="t" x="211" y="54" text-anchor="middle">2 Smoke test</text><text class="s" x="211" y="71" text-anchor="middle">/health/ready + version</text>
+    <g class="d-accent"><rect x="294" y="30" width="122" height="56"/></g><text class="t" x="355" y="54" text-anchor="middle">3 Swap</text><text class="s" x="355" y="71" text-anchor="middle">warm-up, then flip</text>
+    <g class="d-surf"><rect x="438" y="30" width="122" height="56"/></g><text class="t" x="499" y="54" text-anchor="middle">4 Verify prod</text><text class="s" x="499" y="71" text-anchor="middle">version + error rate</text>
+    <g class="d-good"><rect x="582" y="30" width="130" height="56"/></g><text class="t" x="647" y="54" text-anchor="middle">5 Keep old warm</text><text class="s" x="647" y="71" text-anchor="middle">rollback = swap back</text>
+    <path class="arrow" d="M128 58 H148" marker-end="url(#ah)"/><path class="arrow" d="M272 58 H292" marker-end="url(#ah)"/><path class="arrow" d="M416 58 H436" marker-end="url(#ah)"/><path class="arrow" d="M560 58 H580" marker-end="url(#ah)"/>
+    <text class="mono" x="6" y="112">If step 2 fails, stop: production never changed. If step 4 fails, swap back: the old build is still warm.</text>
+  </svg>
+  <ol class="portal">
+    <li><p><span class="path"><b>Deployment</b><b>Deployment slots</b></span> → <b>+ Add slot</b> → name <code>staging</code>, clone
+      settings from production.</p>
+      <figure class="shot" data-src="screenshots/03-add-slot.png"><figcaption><span class="path"><b>Deployment</b><b>Deployment slots</b><b>+ Add slot</b></span> the Add slot panel with the clone option</figcaption></figure></li>
+    <li><p>In <b>Environment variables</b> on the production app, add the warm-up settings (they tell the swap which path proves
+      readiness): <code>WEBSITE_SWAP_WARMUP_PING_PATH=/health/ready</code> and <code>WEBSITE_SWAP_WARMUP_PING_STATUSES=200</code>.
+      Mark environment-specific values (database, feature flags) as <b>Deployment slot setting</b>.</p></li>
+    <li><p>Deploy to the slot, test its URL, then <b>Swap</b> (source <code>staging</code>, target <code>production</code>). The swap
+      panel shows which settings will change: read it before confirming.</p>
+      <figure class="shot" data-src="screenshots/04-swap-panel.png"><figcaption><span class="path"><b>Deployment slots</b><b>Swap</b></span> source and target slots with the config changes preview</figcaption></figure></li>
+  </ol>
+<pre><span class="c"># one-time: the staging slot and warm-up settings</span>
+az webapp deployment slot create -g <span class="p">rg-orders-dev</span> -n <span class="p">app-orders-api-dev</span> --slot staging --configuration-source <span class="p">app-orders-api-dev</span>
+az webapp config appsettings set -g <span class="p">rg-orders-dev</span> -n <span class="p">app-orders-api-dev</span> --settings \
+  WEBSITE_SWAP_WARMUP_PING_PATH=/health/ready WEBSITE_SWAP_WARMUP_PING_STATUSES=200
+
+<span class="c"># every release</span>
+az webapp deploy -g <span class="p">rg-orders-dev</span> -n <span class="p">app-orders-api-dev</span> --slot staging --src-path app.zip --type zip
+STAGING=$(az webapp show -g <span class="p">rg-orders-dev</span> -n <span class="p">app-orders-api-dev</span> --slot staging --query defaultHostName -o tsv)
+curl -fsS "https://$STAGING/health/ready" | grep -q "\"version\":\"$GIT_SHA\"" || { echo "staging not ready"; exit 1; }
+az webapp deployment slot swap -g <span class="p">rg-orders-dev</span> -n <span class="p">app-orders-api-dev</span> --slot staging --target-slot production</pre>
+  <div class="callout"><span class="lbl">Health check and slots</span> The Health check path isn't slot-specific: it travels with the
+    swap. Configure the same path on both slots so nothing surprising happens after a swap.</div>
+</section>
+
+<section>
+  <div class="tnum">CHECK YOURSELF <span class="mode">QUIZ</span></div>
+  <h2>Four questions</h2>
+  <div class="quiz">
+    <p class="q">Your API runs on one instance and <code>/health/ready</code> starts failing. What does App Service do in the first hour?</p>
+    <div class="opts">
+      <button>Removes it from the load balancer after 10 pings</button>
+      <button data-ok>Keeps it in rotation (removing the only instance is an outage), and replaces it after an hour if it stays unhealthy</button>
+      <button>Restarts it every minute</button>
+    </div>
+    <p class="why">Rerouting needs somewhere to reroute to. One instance gives you monitoring and eventual replacement, not failover.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">Health check shows "Waiting for health check response" and the logs show 307s. Most likely?</p>
+    <div class="opts">
+      <button data-ok>The app redirects HTTP to HTTPS while the HTTPS Only setting is off</button>
+      <button>The database is down</button>
+      <button>The path must be <code>/health</code> exactly</button>
+    </div>
+    <p class="why">Pings go over HTTP unless HTTPS Only is on, the app answers with a redirect, and redirects count as unhealthy. Turn HTTPS Only on.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">Why should <code>/health/ready</code> return the build version?</p>
+    <div class="opts">
+      <button>Browsers cache by version</button>
+      <button data-ok>So the pipeline can prove the new build is the one answering before and after the swap</button>
+      <button>App Service requires a version field</button>
+    </div>
+    <p class="why">"200 OK" from the old build looks like success. Comparing the version to the commit SHA catches a deploy that didn't take.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">Which check belongs in <code>/health/live</code>?</p>
+    <div class="opts">
+      <button>SELECT 1 against the database</button>
+      <button>A call to the payment provider</button>
+      <button data-ok>Nothing external: if the process can answer, it's alive</button>
+    </div>
+    <p class="why">Liveness failures trigger restarts. Restarting your app because a dependency is down doesn't fix the dependency and can make the outage worse.</p>
+  </div>
+  <p class="score" id="quizScore"></p>
+</section>
+
+<section>
+  <div class="tnum">RECAP</div>
+  <h2>Recap &amp; try it yourself</h2>
+  <ul>
+    <li><code>/health/live</code> = process alive, no dependencies. <code>/health/ready</code> = can serve, dependencies checked with a timeout and cache.</li>
+    <li>Anonymous, no redirects, fast, no secrets, includes the version.</li>
+    <li>App Service Health check → <code>/health/ready</code>, two or more instances, HTTPS Only on.</li>
+    <li>Release: deploy to staging → smoke test with version → swap (warm-up path) → verify → swap back if needed.</li>
+  </ul>
+  <div class="callout try"><span class="lbl">Try it yourself</span> Add both endpoints to your API. Set <code>APP_VERSION</code> as a
+    normal (<em>not</em> slot-sticky) setting: <code>v1</code> on production, <code>v2</code> on staging. Run
+    <code>while true; do curl -s https://…/health/ready; echo; sleep 1; done</code> against production, swap, and watch it change
+    from v1 to v2 with no failed request. Then tick "Deployment slot setting" on it and swap again: now it stays put, which is
+    exactly how sticky settings behave.</div>
+</section>
+<nav class="pn"><a class="pv" href="../Course 4 - Deploying Node.js and .NET code/index.html"><span>&larr; Course 4</span>Deploying Node.js &amp; .NET code</a><a class="nx" href="../Course 6 - Docker images for Node.js and .NET/index.html"><span>Course 6 &rarr;</span>Docker images for Node.js &amp; .NET</a></nav>
+<footer class="foot"><div class="own">&copy; 2026 Miryasha Asgharpour. Shared under CC BY-NC 4.0: share and adapt it with credit, not for money.</div><div>Azure portal labels and <code>az</code> flags change over time. Facts here were checked against Microsoft Learn in October 2026; confirm exact names in the current docs before relying on them.</div></footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement;
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+  /* theme */
+  var tb=document.getElementById('themeBtn');
+  if(tb)tb.addEventListener('click',function(){
+    var c=root.getAttribute('data-theme');
+    var dark=c?c==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme',dark?'light':'dark');
+  });
+
+  /* Node.js / .NET switch */
+  if(document.querySelector('.only-node,.only-dotnet')){
+    var sw=document.getElementById('stackSwitch');if(sw)sw.hidden=false;
+    document.querySelectorAll('.codetabs').forEach(function(ct){
+      var h=document.createElement('div');h.className='tabhead';h.setAttribute('role','group');h.setAttribute('aria-label','Code stack');
+      h.innerHTML='<button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button>';
+      ct.insertBefore(h,ct.firstChild);
+    });
+    var setStack=function(s){
+      root.setAttribute('data-stack',s);store('aip-stack',s);
+      document.querySelectorAll('[data-set-stack]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-set-stack')===s?'true':'false')});
+    };
+    document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-set-stack]');if(b)setStack(b.getAttribute('data-set-stack'))});
+    setStack(store('aip-stack')==='dotnet'?'dotnet':'node');
+  }
+
+  /* wide tables scroll on small screens */
+  document.querySelectorAll('table').forEach(function(t){
+    if(t.parentNode.classList&&t.parentNode.classList.contains('tw'))return;
+    var w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t);
+  });
+
+  /* copy buttons on code */
+  document.querySelectorAll('pre').forEach(function(p){
+    var w=document.createElement('div');w.className='codewrap';p.parentNode.insertBefore(w,p);w.appendChild(p);
+    var b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copy';
+    b.addEventListener('click',function(){
+      var t=p.innerText,done=function(m){b.textContent=m;setTimeout(function(){b.textContent='Copy'},1600)};
+      var fallback=function(){var r=document.createRange();r.selectNodeContents(p);var s=getSelection();s.removeAllRanges();s.addRange(r);done('Selected: Ctrl+C')};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done('Copied')},fallback);else fallback();
+    });
+    w.appendChild(b);
+  });
+
+  /* quizzes */
+  var quizzes=document.querySelectorAll('.quiz');
+  function score(){
+    var s=document.getElementById('quizScore');if(!s)return;
+    var ok=0,done=0;quizzes.forEach(function(q){if(q.dataset.result){done++;if(q.dataset.result==='ok')ok++}});
+    s.textContent=done?ok+' of '+quizzes.length+' correct'+(done<quizzes.length?' · '+(quizzes.length-done)+' to go':''):quizzes.length+' questions · click an answer';
+  }
+  quizzes.forEach(function(q){
+    var opts=q.querySelectorAll('.opts button');
+    opts.forEach(function(b){b.type='button';b.addEventListener('click',function(){
+      opts.forEach(function(x){x.classList.remove('right','wrong')});
+      var ok=b.hasAttribute('data-ok');b.classList.add(ok?'right':'wrong');
+      var r=q.querySelector('[data-ok]');if(r)r.classList.add('right');
+      q.classList.add('done');q.dataset.result=ok?'ok':'no';score();
+    })});
+  });
+  score();
+
+  /* step-by-step diagrams */
+  document.querySelectorAll('.stepper').forEach(function(st){
+    var items=st.querySelectorAll('ol.steps > li'),n=items.length,i=0,timer=null;if(!n)return;
+    st.classList.add('js');st.tabIndex=0;
+    var ol=st.querySelector('ol.steps');
+    var ctl=document.createElement('div');ctl.className='ctl';
+    ctl.innerHTML='<button type="button" class="btn" data-a="prev">◀ Back</button><span class="cnt"></span><button type="button" class="btn primary" data-a="next">Next ▶</button><button type="button" class="btn" data-a="play">▶ Play</button><button type="button" class="btn" data-a="reset">Start over</button>';
+    var narr=document.createElement('div');narr.className='narr';narr.setAttribute('aria-live','polite');
+    ol.parentNode.insertBefore(ctl,ol);ol.parentNode.insertBefore(narr,ol);
+    function show(k){
+      i=Math.max(0,Math.min(n-1,k));
+      narr.innerHTML='<span class="sn">'+(i+1)+'</span>'+items[i].innerHTML;
+      ctl.querySelector('.cnt').textContent='Step '+(i+1)+' of '+n;
+      ctl.querySelector('[data-a=prev]').disabled=i===0;ctl.querySelector('[data-a=next]').disabled=i===n-1;
+      st.querySelectorAll('[data-on]').forEach(function(el){
+        var on=el.getAttribute('data-on').split(/[\s,]+/).indexOf(String(i+1))>=0;
+        el.classList.toggle('on',on);el.classList.toggle('off',!on);
+      });
+    }
+    function stop(){clearInterval(timer);timer=null;ctl.querySelector('[data-a=play]').textContent='▶ Play'}
+    ctl.addEventListener('click',function(e){
+      var a=e.target.closest('[data-a]');if(!a)return;a=a.getAttribute('data-a');
+      if(a==='next'){stop();show(i+1)}else if(a==='prev'){stop();show(i-1)}else if(a==='reset'){stop();show(0)}
+      else if(a==='play'){if(timer){stop();return}if(i>=n-1)show(0);ctl.querySelector('[data-a=play]').textContent='❚❚ Pause';timer=setInterval(function(){if(i>=n-1){stop();return}show(i+1)},3200)}
+    });
+    st.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){stop();show(i+1);e.preventDefault()}if(e.key==='ArrowLeft'){stop();show(i-1);e.preventDefault()}});
+    show(0);
+  });
+
+  /* checklists that remember (this browser only) */
+  document.querySelectorAll('ul.checklist').forEach(function(cl){
+    var key='aip-check:'+location.pathname+':'+(cl.getAttribute('data-key')||'');
+    var saved={};try{saved=JSON.parse(store(key)||'{}')||{}}catch(e){saved={}}
+    var boxes=cl.querySelectorAll('input[type=checkbox]');
+    var bar=document.createElement('div');bar.className='progress';bar.innerHTML='<div class="fill"></div><span></span>';
+    var rs=document.createElement('button');rs.type='button';rs.className='btn';rs.textContent='Clear all ticks';rs.style.alignSelf='flex-start';
+    cl.parentNode.insertBefore(bar,cl);cl.parentNode.insertBefore(rs,cl.nextSibling);
+    function upd(){var c=0;boxes.forEach(function(b){if(b.checked)c++});bar.querySelector('.fill').style.width=(boxes.length?100*c/boxes.length:0)+'%';bar.querySelector('span').textContent=c+' of '+boxes.length+' done'}
+    boxes.forEach(function(b,ix){b.checked=!!saved[ix];b.addEventListener('change',function(){saved[ix]=b.checked;store(key,JSON.stringify(saved));upd()})});
+    rs.addEventListener('click',function(){saved={};boxes.forEach(function(b){b.checked=false});store(key,'{}');upd()});
+    upd();
+  });
+
+  /* image zoom */
+  function lightbox(src){
+    var d=document.createElement('div');d.className='lb';var im=document.createElement('img');im.src=src;im.alt='';d.appendChild(im);
+    var close=function(){d.remove();document.removeEventListener('keydown',esc)};
+    var esc=function(e){if(e.key==='Escape')close()};
+    d.addEventListener('click',close);document.addEventListener('keydown',esc);document.body.appendChild(d);
+  }
+
+  /* screenshot slots: shows screenshots/<file> when present; otherwise a slot you can paste (Ctrl+V) or drop an image into */
+  var DB=null,armed=null;
+  function db(){return new Promise(function(res,rej){if(DB)return res(DB);try{var r=indexedDB.open('aip-shots',1);r.onupgradeneeded=function(){r.result.createObjectStore('s')};r.onsuccess=function(){DB=r.result;res(DB)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
+  function idb(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var tx=d.transaction('s',mode),rq=fn(tx.objectStore('s'));tx.oncomplete=function(){res(rq&&rq.result)};tx.onerror=function(){rej(tx.error)}})})}
+  function saveBlob(blob,name){
+    if(!blob)return;
+    if(window.showSaveFilePicker){window.showSaveFilePicker({suggestedName:name,types:[{description:'Image',accept:{'image/png':['.png']}}]}).then(function(h){return h.createWritable()}).then(function(w){return w.write(blob).then(function(){return w.close()})}).catch(function(){});return}
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  }
+  function arm(f){if(armed&&armed!==f)armed.classList.remove('armed');armed=f;f.classList.add('armed')}
+  document.querySelectorAll('figure.shot').forEach(function(f){
+    var src=f.getAttribute('data-src'),name=src.split('/').pop(),key=location.pathname+'|'+src;
+    var cap=f.querySelector('figcaption');
+    var box=document.createElement('div');box.className='shot-box';
+    var img=document.createElement('img');img.alt=cap?cap.textContent.replace(/\s+/g,' ').trim():name;
+    var ph=document.createElement('div');ph.className='shot-ph';ph.tabIndex=0;ph.setAttribute('role','button');
+    ph.setAttribute('aria-label','Screenshot slot '+name+': click, then paste an image');
+    ph.innerHTML='<span class="ph-i" aria-hidden="true"></span><span class="ph-t">Screenshot</span><code class="ph-f"></code><span class="ph-h">Click here, then press Ctrl+V to paste, or drop an image file</span>';
+    ph.querySelector('.ph-f').textContent=src;
+    var tools=document.createElement('div');tools.className='shot-tools';
+    tools.innerHTML='<button type="button" class="btn" data-t="save"></button><button type="button" class="btn" data-t="del">Remove</button><span class="note">Pasted image is kept in this browser only. Save it into the screenshots folder to keep it with the page.</span>';
+    tools.querySelector('[data-t=save]').textContent='Save as '+name;
+    box.appendChild(img);box.appendChild(ph);f.insertBefore(box,f.firstChild);f.appendChild(tools);
+    f.classList.add('loading');
+    function showBlob(blob){f._blob=blob;img.onerror=null;img.src=URL.createObjectURL(blob);f.classList.remove('missing','loading','armed');f.classList.add('has','pasted')}
+    f._accept=function(blob){showBlob(blob);idb('readwrite',function(s){return s.put(blob,key)}).catch(function(){})};
+    img.onload=function(){f.classList.remove('loading','missing');f.classList.add('has')};
+    img.onerror=function(){
+      f.classList.remove('loading');f.classList.add('missing');
+      idb('readonly',function(s){return s.get(key)}).then(function(b){if(b)showBlob(b)}).catch(function(){});
+    };
+    img.addEventListener('click',function(){lightbox(img.src)});
+    ph.addEventListener('click',function(){arm(f)});ph.addEventListener('focus',function(){arm(f)});
+    ph.addEventListener('dragover',function(e){e.preventDefault();arm(f)});
+    ph.addEventListener('drop',function(e){e.preventDefault();var fl=e.dataTransfer&&e.dataTransfer.files[0];if(fl&&/^image\//.test(fl.type))f._accept(fl)});
+    tools.addEventListener('click',function(e){
+      var t=e.target.closest('[data-t]');if(!t)return;
+      if(t.getAttribute('data-t')==='save')saveBlob(f._blob,name);
+      else{idb('readwrite',function(s){return s.delete(key)}).catch(function(){});f._blob=null;img.removeAttribute('src');f.classList.remove('has','pasted');f.classList.add('missing')}
+    });
+    img.src=src;
+  });
+  document.addEventListener('paste',function(e){
+    if(!armed||!armed.classList.contains('missing'))return;
+    var items=(e.clipboardData&&e.clipboardData.items)||[];
+    for(var k=0;k<items.length;k++){if(items[k].type.indexOf('image/')===0){var b=items[k].getAsFile();if(b){e.preventDefault();armed._accept(b);armed=null}return}}
+  });
+  document.addEventListener('click',function(e){if(armed&&!e.target.closest('figure.shot')){armed.classList.remove('armed');armed=null}});
+})();
+</script>
+</body>
+</html>

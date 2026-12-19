@@ -1,0 +1,10 @@
+<!-- A thin moving bar and "Working..." while a page waits for the server. Every module uses it: one look, one place. -->
+<UserControl x:Class="ClinicSuite.Shared.UI.Controls.BusyIndicator"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root">
+  <StackPanel Orientation="Horizontal" Margin="0,6">
+    <ProgressBar IsIndeterminate="{Binding IsBusy, ElementName=Root}" Width="120" Height="6" VerticalAlignment="Center" />
+    <TextBlock Text="Working..." Margin="8,0,0,0" Foreground="#5E5A6E" VerticalAlignment="Center" />
+  </StackPanel>
+</UserControl>

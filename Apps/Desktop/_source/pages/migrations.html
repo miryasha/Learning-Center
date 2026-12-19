@@ -1,0 +1,605 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>Small numbered steps, and a table that remembers which ran</h2>
+  <p>Each change to the database's shape is written as a <b>migration</b>: a small file in source control that moves the database from one version to the next. The database keeps a <b>history table</b> listing every migration it has run. Press <b>Next</b>.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 770 250" role="img" aria-label="Three migrations applied in order, each recorded in the history table">
+      <text class="zt" x="0" y="14">IN SOURCE CONTROL (MIGRATIONS FOLDER)</text>
+      <g data-on="1 4"><g class="d-in"><rect x="0" y="22" width="230" height="56"/></g><text class="t" x="115" y="46" text-anchor="middle">001 InitialCreate</text><text class="s" x="115" y="64" text-anchor="middle">create table Products</text></g>
+      <g data-on="2 4"><g class="d-in"><rect x="270" y="22" width="230" height="56"/></g><text class="t" x="385" y="46" text-anchor="middle">002 AddSuppliers</text><text class="s" x="385" y="64" text-anchor="middle">create Suppliers, add Products.SupplierId</text></g>
+      <g data-on="3 4"><g class="d-in"><rect x="540" y="22" width="230" height="56"/></g><text class="t" x="655" y="46" text-anchor="middle">003 AddProductSku</text><text class="s" x="655" y="64" text-anchor="middle">add Products.Sku</text></g>
+      <path class="arrow" d="M230,50 L266,50" marker-end="url(#ah)"/>
+      <path class="arrow" d="M500,50 L536,50" marker-end="url(#ah)"/>
+      <path data-on="1" class="arrow acc" d="M115,78 L190,120" marker-end="url(#aha)"/>
+      <path data-on="2" class="arrow acc" d="M385,78 L385,120" marker-end="url(#aha)"/>
+      <path data-on="3" class="arrow acc" d="M655,78 L580,120" marker-end="url(#aha)"/>
+      <path data-on="4" class="arrow good" d="M385,78 L385,120" marker-end="url(#ahg)"/>
+      <g class="d-set"><rect x="60" y="124" width="650" height="116"/></g>
+      <text class="t" x="80" y="146">The database</text>
+      <text class="zt" x="80" y="166">HISTORY TABLE: __EFMigrationsHistory</text>
+      <text data-on="1 2 3 4" class="m" x="80" y="186">20261201093000_InitialCreate</text>
+      <text data-on="2 3 4" class="m" x="80" y="204">20261208141500_AddSuppliers</text>
+      <text data-on="3 4" class="m" x="80" y="222">20261215101000_AddProductSku</text>
+      <text class="zt" x="420" y="166">TABLES</text>
+      <text data-on="1" class="m alt" x="420" y="186">Products (Id, Name, Price)</text>
+      <text data-on="2" class="m alt" x="420" y="186">Products (Id, Name, Price, SupplierId)</text>
+      <text data-on="2" class="m alt" x="420" y="204">Suppliers (Id, Name)</text>
+      <text data-on="3 4" class="m alt" x="420" y="186">Products (Id, Name, Price, SupplierId, Sku)</text>
+      <text data-on="3 4" class="m alt" x="420" y="204">Suppliers (Id, Name)</text>
+      <text data-on="4" class="s alt" x="420" y="226">runs only what is missing, in order</text>
+    </svg>
+    <ol class="steps">
+      <li><b>001 InitialCreate.</b> You write the entities, run one command, and EF Core writes a migration that creates the <code>Products</code> table. When it runs, the database records its id in the history table.</li>
+      <li><b>002 AddSuppliers.</b> A week later you add a <code>Supplier</code> entity. A new migration creates the table and adds the foreign key. The history table now lists two migrations.</li>
+      <li><b>003 AddProductSku.</b> You add a <code>Sku</code> property. One more small migration, one more history row. Each step is small, reviewed in a pull request, and recorded.</li>
+      <li><b>Any database, any version.</b> A brand-new install runs all three in order. A PC still at version 002 runs only 003. The runner compares the migrations it knows with the history table and runs the missing ones. That is how every copy of the database ends up the same.</li>
+    </ol>
+  </div>
+  <div class="callout info"><span class="lbl">Two ways to write them, same idea</span><p>EF Core names its migrations with a timestamp (<code>20261215101000_AddProductSku</code>) and records them in <code>__EFMigrationsHistory</code>. SQL-script tools use numbered files (<code>003_add_product_sku.sql</code>) and a table such as <code>SchemaVersions</code>. The rules on this page apply to both.</p></div>
+  <p>The Suppliers and SKU history above is a story for teaching. The real InventoryDesk has two EF Core migrations in <code>src/InventoryDesk.Data/Migrations</code>: <code>20261218232642_InitialCreate</code> (the <code>Products</code> table, already with <code>Sku</code> and <code>ReorderLevel</code>) and <code>20261218232701_AddStockMovements</code>.</p>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule why"><span class="k">Why</span>A migration is one recorded step from one schema version to the next. Every database replays the same steps, so they all end up the same.</div>
+    <div class="rule never"><span class="k">Never</span>Never edit or delete a migration that has left your machine. Add a new migration that fixes it.</div>
+    <div class="rule do"><span class="k">Do</span>One migration per change, named for what it does (<code>AddProductSku</code>), committed and reviewed with the code that needs it.</div>
+    <div class="rule do"><span class="k">Do</span>Back up before migrating. For a local database, the app does it automatically, every time.</div>
+    <div class="rule watch"><span class="k">Watch out</span>Desktop users update at different times, so old versions keep running against the new schema. Expand first, contract a release later.</div>
+    <div class="rule never"><span class="k">Never</span>Never let every client migrate a shared database when it starts. A deploy step does it once, after a backup.</div>
+    <div class="rule tip"><span class="k">Tip</span>Read the generated migration before committing. A rename can come out as drop + add, which deletes the data.</div>
+    <div class="rule do"><span class="k">Do</span>Roll forward: fix a bad migration with a new one, and test migrations on a copy of real data first.</div>
+  </div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How to</div>
+  <h2>Work with EF Core migrations</h2>
+  <p>The commands assume the medium example layout: the <code>DbContext</code> in <code>src/InventoryDesk.Data</code>, the WPF app in <code>src/InventoryDesk.App</code>. Run them from the solution folder.</p>
+  <div class="tasks">
+
+    <details class="task" id="task-install-ef-tool"><summary><span class="tk">How to</span><h3>Install the EF Core command-line tool</h3></summary>
+      <ol>
+        <li>Install it once per team as a <b>local tool</b>, so everyone (and the build server) uses the same version:</li>
+      </ol>
+      <pre class="code term" data-lang="sh"># in the solution folder, once: creates dotnet-tools.json (commit it)
+dotnet new tool-manifest
+dotnet tool install dotnet-ef --version 10.0.*
+
+# everyone else, after cloning
+dotnet tool restore</pre>
+      <ol start="2">
+        <li>Both the data project and the startup project (the WPF app) need the design package:</li>
+      </ol>
+      <pre class="code term" data-lang="sh">dotnet add src/InventoryDesk.Data package Microsoft.EntityFrameworkCore.Design --version 10.0.*
+dotnet add src/InventoryDesk.App package Microsoft.EntityFrameworkCore.Design --version 10.0.*</pre>
+      <div class="res"><b>Result:</b> <code>dotnet ef</code> works in the solution folder. Keep the tool's version in step with the EF Core packages: without <code>--version 10.0.*</code> you get the newest tool (11.x), which is newer than EF Core 10.</div>
+      <div class="note">A global install (<code>dotnet tool install --global dotnet-ef --version 10.0.*</code>) also works, but then each person may run a different version.</div>
+    </details>
+
+    <details class="task" id="task-add-migration"><summary><span class="tk">How to</span><h3>Add a migration after changing the model</h3></summary>
+      <ol>
+        <li>Give the tools a simple way to build the context at design time, so they do not have to start the WPF app and its host. Put this class next to the <code>DbContext</code>:</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Data/DesignTimeDbContextFactory.cs">// Used only by "dotnet ef" to read the model. The running app never uses it, and it never touches the user's real database.
+public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory&lt;AppDbContext&gt;
+{
+    public AppDbContext CreateDbContext(string[] args)
+        =&gt; new(new DbContextOptionsBuilder&lt;AppDbContext&gt;().UseSqlite("Data Source=design-time.db").Options);
+}</pre>
+      <ol start="2">
+        <li>Change the model, then add a migration named for the change. This is how InventoryDesk got its second migration: add the <code>StockMovement</code> entity, its <code>DbSet</code> in <code>AppDbContext</code> and its configuration, then run:</li>
+      </ol>
+      <pre class="code term" data-lang="sh">dotnet ef migrations add AddStockMovements --project src/InventoryDesk.Data --startup-project src/InventoryDesk.App</pre>
+      <div class="res"><b>Result:</b> three files in <code>src/InventoryDesk.Data/Migrations</code>: the migration (<code>20261218232701_AddStockMovements.cs</code>), its designer file, and the updated <code>AppDbContextModelSnapshot.cs</code>. Commit all three with the entity change. <code>tests/InventoryDesk.Tests/Data/MigrationTests.cs</code> fails if you change the model and forget the migration.</div>
+      <div class="note">Made a mistake and the migration has not left your machine? <code>dotnet ef migrations remove</code> deletes the latest one. Once it has been pushed or run anywhere else, add a new migration instead.</div>
+    </details>
+
+    <details class="task" id="task-review-migration"><summary><span class="tk">How to</span><h3>Review what EF Core generated</h3></summary>
+      <ol>
+        <li>Open the new migration and read <code>Up</code> (what it does) and <code>Down</code> (how to undo it). Here is <code>AddProductSku</code> from the story at the top of the page (it is not in InventoryDesk; read InventoryDesk's real <code>…_AddStockMovements.cs</code> the same way):</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="Migrations/20261215101000_AddProductSku.cs (the story, not an InventoryDesk file)">public partial class AddProductSku : Migration
+{
+    protected override void Up(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.AddColumn&lt;string&gt;(
+            name: "Sku",
+            table: "Products",
+            type: "TEXT",
+            maxLength: 32,
+            nullable: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_Products_Sku",
+            table: "Products",
+            column: "Sku",
+            unique: true);
+    }
+
+    protected override void Down(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.DropIndex(name: "IX_Products_Sku", table: "Products");
+        migrationBuilder.DropColumn(name: "Sku", table: "Products");
+    }
+}</pre>
+      <ol start="2">
+        <li>Check for the traps: a <b>renamed</b> property may come out as <code>DropColumn</code> + <code>AddColumn</code>. That deletes every value in the column. Change it to <code>migrationBuilder.RenameColumn(...)</code> by hand.</li>
+        <li>A new required column on a table that already has rows gets EF Core's default (<code>0</code> or <code>""</code>) in every existing row. Check that the value makes sense; if not, set a better <code>defaultValue</code>, or add the column as nullable and backfill it first.</li>
+      </ol>
+      <div class="res"><b>Result:</b> you know exactly what will happen to every user's data before it happens. Reviewers read the migration in the pull request too.</div>
+    </details>
+
+    <details class="task" id="task-apply-at-start"><summary><span class="tk">How to</span><h3>Upgrade a local database when the app starts</h3></summary>
+      <ol>
+        <li>For a per-user SQLite database, the app migrates its own file. It takes a backup first, and only when there is something to apply:</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Data/DatabaseUpgrader.cs">// What the upgrade did: the migrations it applied and the backup it made first (null when none was needed).
+public sealed record UpgradeResult(IReadOnlyList&lt;string&gt; AppliedMigrations, string? BackupPath);
+
+public sealed class DatabaseUpgrader(
+    IDbContextFactory&lt;AppDbContext&gt; factory,
+    IBackupService backups,
+    DatabaseOptions options,
+    ILogger&lt;DatabaseUpgrader&gt; log)
+{
+    public async Task&lt;UpgradeResult&gt; UpgradeAsync(CancellationToken ct = default)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(options.DatabasePath)!);
+        await using var db = await factory.CreateDbContextAsync(ct);
+
+        var pending = (await db.Database.GetPendingMigrationsAsync(ct)).ToList();
+        if (pending.Count == 0)
+        {
+            log.LogInformation("Database is up to date");
+            return new UpgradeResult([], null);
+        }
+
+        // null on a new install: there is nothing to back up yet (module 13).
+        var backup = await backups.BackUpNowAsync(BackupReasons.BeforeMigration, ct);
+        if (backup is not null)
+            log.LogInformation("Backed up the database to {Backup} before {Count} migration(s)", backup, pending.Count);
+
+        // Never EnsureCreated() in an app that uses migrations: it skips the migration history.
+        await db.Database.MigrateAsync(ct);   // creates the file if it does not exist
+        log.LogInformation("Applied migrations: {Migrations}", string.Join(", ", pending));
+        return new UpgradeResult(pending, backup);
+    }
+}</pre>
+      <ol start="2">
+        <li>Call it in <code>App.OnStartup</code> before the main window opens. If it fails, log it, tell the user where the backup is, and close: never open a window on a half-upgraded database.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.App/App.xaml.cs (part)">private bool UpgradeDatabase(ILogger&lt;App&gt; logger, AppPaths paths)
+{
+    var upgrader = _host!.Services.GetRequiredService&lt;DatabaseUpgrader&gt;();
+    try
+    {
+        // No window is open yet, so waiting here is fine. Task.Run keeps the awaits off the UI thread (no deadlock).
+        Task.Run(() =&gt; upgrader.UpgradeAsync()).GetAwaiter().GetResult();
+        return true;
+    }
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Data.Common.DbException
+                                  or InvalidOperationException)
+    {
+        logger.LogCritical(ex, "The database could not be upgraded");
+        MessageBox.Show(
+            "InventoryDesk could not update its database and will close.\n\n" +
+            $"If a backup was made, it is in:\n{paths.BackupsFolder}\n\nThe details are in the log in:\n{paths.LogsFolder}",
+            "InventoryDesk", MessageBoxButton.OK, MessageBoxImage.Error);
+        return false;   // OnStartup then calls Shutdown(1)
+    }
+}</pre>
+      <div class="res"><b>Result:</b> users install the new version and their data is upgraded on first start, with a backup to fall back on.</div>
+      <div class="note">If your migrations can take long, show a small "Updating your data…" window while they run. InventoryDesk's are quick, so it shows none. <code>tests/InventoryDesk.Tests/Data/DatabaseUpgraderTests.cs</code> checks the rules with real files: a new install gets no backup, an older database is backed up before it is migrated, an up-to-date one is left alone.</div>
+      <div class="note">Only for a database that belongs to this app on this PC. A shared server is upgraded once, by a deploy step (next card).</div>
+    </details>
+
+    <details class="task" id="task-apply-shared"><summary><span class="tk">How to</span><h3>Upgrade a shared server in a deploy step</h3></summary>
+      <div class="note">These commands assume the shared database's context is set up for SQL Server (its design-time factory calls <code>UseSqlServer(...)</code>). Migrations are generated for one provider: SQLite migrations cannot run on SQL Server, and SQLite does not support <code>--idempotent</code> scripts. InventoryDesk is SQLite only, so this card is for the day it moves to SQL Server (its <code>docs/adr/0002-sqlite-first-sql-server-later.md</code>). ClinicSuite does it for real: its release ships a migration bundle (<code>docs/runbooks/release.md</code>), and its API refuses to start on a database that is missing migrations (<code>src/Server/ClinicSuite.Api/Common/DatabaseStartupCheck.cs</code>).</div>
+      <ol>
+        <li>Produce something a person or the release pipeline can run once. Either an <b>idempotent SQL script</b> (it checks the history table before each step, so it is safe on a database at any version):</li>
+      </ol>
+      <pre class="code term" data-lang="sh">dotnet ef migrations script --idempotent --output artifacts/migrate.sql --project src/InventoryDesk.Data --startup-project src/InventoryDesk.App</pre>
+      <ol start="2">
+        <li>or a <b>migration bundle</b>: a small .exe that applies the migrations:</li>
+      </ol>
+      <pre class="code term" data-lang="sh">dotnet ef migrations bundle --self-contained -r win-x64 --output artifacts/efbundle.exe --project src/InventoryDesk.Data --startup-project src/InventoryDesk.App
+
+# in the deploy step, after the backup:
+.\artifacts\efbundle.exe --connection "Server=sql01;Database=InventoryDesk;Integrated Security=true;Encrypt=true"</pre>
+      <ol start="3">
+        <li>Order of a release: <b>back up</b> → <b>apply the migrations</b> → <b>publish the new app version</b>. Expand-style migrations (next section) keep the old app working in between.</li>
+      </ol>
+      <div class="res"><b>Result:</b> the schema changes once, at a known time, by someone with the right permissions. User PCs never need rights to change tables.</div>
+      <div class="note">The SQL script is easiest for a DBA to read and approve. The bundle is easiest to run from a pipeline. Both come from the same migrations.</div>
+    </details>
+
+    <details class="task" id="task-seed-data"><summary><span class="tk">How to</span><h3>Ship reference data with the schema</h3></summary>
+      <ol>
+        <li>Fixed lists the app needs to work (units of measure, statuses) can be declared in the model with <code>HasData</code>. They then become part of the migrations:</li>
+      </ol>
+      <pre class="code" data-lang="cs">model.Entity&lt;Unit&gt;().HasData(
+    new Unit { Id = 1, Code = "EA",  Name = "Each" },
+    new Unit { Id = 2, Code = "BOX", Name = "Box" },
+    new Unit { Id = 3, Code = "KG",  Name = "Kilogram" });</pre>
+      <div class="res"><b>Result:</b> every database, new or upgraded, has the same rows with the same ids. Adding a fourth unit later produces a migration that inserts it.</div>
+      <div class="note">Only for small, fixed data with fixed ids. Demo or test data does not belong in migrations.</div>
+    </details>
+
+    <details class="task" id="task-data-migration"><summary><span class="tk">How to</span><h3>Change the data, not just the shape</h3></summary>
+      <ol>
+        <li>Sometimes existing rows must be filled or fixed: for example, in the SKU story at the top of the page, giving every old product a SKU before the column becomes required. Add a migration with no model change; EF Core creates an empty one:</li>
+      </ol>
+      <pre class="code term" data-lang="sh">dotnet ef migrations add BackfillProductSku --project src/InventoryDesk.Data --startup-project src/InventoryDesk.App</pre>
+      <ol start="2">
+        <li>Fill <code>Up</code> with plain SQL:</li>
+      </ol>
+      <pre class="code" data-lang="cs">public partial class BackfillProductSku : Migration
+{
+    protected override void Up(MigrationBuilder migrationBuilder)
+    {
+        // SQLite syntax; on SQL Server use CONCAT('LEGACY-', Id)
+        migrationBuilder.Sql("UPDATE Products SET Sku = 'LEGACY-' || Id WHERE Sku IS NULL;");
+    }
+
+    protected override void Down(MigrationBuilder migrationBuilder)
+    {
+        // Nothing to undo: the old values were empty.
+    }
+}</pre>
+      <div class="res"><b>Result:</b> data fixes travel with the schema, run once per database, and are recorded like any other step.</div>
+      <div class="note">Use SQL here, not your entity classes. Entities change over time; a migration must keep doing exactly what it did on the day it was written. (InventoryDesk has not needed a data migration yet: its two migrations have no <code>Sql(...)</code> call.)</div>
+    </details>
+
+    <details class="task" id="task-version-guard"><summary><span class="tk">How to</span><h3>Stop an old app version from breaking a newer database</h3></summary>
+      <ol>
+        <li>Keep one row that says the oldest app version allowed to use the database:</li>
+      </ol>
+      <pre class="code" data-lang="cs">public class AppInfo
+{
+    public int Id { get; set; }
+    public string MinAppVersion { get; set; } = "1.0.0";
+}
+
+// in OnModelCreating
+model.Entity&lt;AppInfo&gt;().HasData(new AppInfo { Id = 1, MinAppVersion = "1.0.0" });</pre>
+      <ol start="2">
+        <li>A contract migration (one that older versions cannot live with) raises it in the same step:</li>
+      </ol>
+      <pre class="code" data-lang="cs">migrationBuilder.Sql("UPDATE AppInfo SET MinAppVersion = '1.4.0' WHERE Id = 1;");</pre>
+      <ol start="3">
+        <li>At startup, before anything else touches the data, the app checks it:</li>
+      </ol>
+      <pre class="code" data-lang="cs">var min = Version.Parse(await db.AppInfo.Select(a =&gt; a.MinAppVersion).SingleAsync(ct));
+var mine = Version.Parse(typeof(App).Assembly                      // using System.Reflection;
+    .GetCustomAttribute&lt;AssemblyFileVersionAttribute&gt;()!.Version); // the file version is always MAJOR.MINOR.PATCH
+
+if (mine &lt; min)
+{
+    MessageBox.Show($"Your data needs InventoryDesk {min} or later. Please install the update.");
+    Shutdown();
+    return;
+}</pre>
+      <div class="res"><b>Result:</b> an out-of-date copy of the app stops with a clear message instead of crashing halfway through a save.</div>
+      <div class="note">Build the check into the very first release. A version that does not contain it cannot obey it. None of the example apps has this table: InventoryDesk and TimeLog each use a file only one user's app opens, and ClinicSuite's desktop never touches the database. ClinicSuite's API checks the other direction at start-up (code newer than the database) in <code>DatabaseStartupCheck.cs</code>.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="expand-contract">
+  <div class="tnum">The desktop twist</div>
+  <h2>Old versions keep running: expand, then contract</h2>
+  <p>A web app is replaced everywhere at once. A desktop app is not: on a shared database, some PCs run yesterday's version for days or weeks. Every migration must leave the database usable by <b>every version still running</b>. So breaking changes are split in two:</p>
+  <table class="data">
+    <tr><th>Step</th><th>Ships with</th><th>Database change</th><th>Why old versions survive</th></tr>
+    <tr><td>Expand</td><td>v1.3</td><td>Add <code>Sku</code> as a <b>nullable</b> column. v1.3 always fills it. A data migration fills it for old rows.</td><td>v1.2 never reads <code>Sku</code>, and its new products may leave it empty, which is allowed.</td></tr>
+    <tr><td>Contract</td><td>v1.4, only once no PC runs v1.2</td><td>Fill any SKUs still missing, make <code>Sku</code> required, raise <code>MinAppVersion</code>.</td><td>No running version saves a product without a SKU any more.</td></tr>
+  </table>
+  <div class="rules">
+    <div class="rule do"><span class="k">Expand is safe</span>New tables; new columns that are nullable or have a default; new indexes (if existing data fits them).</div>
+    <div class="rule watch"><span class="k">Contract waits</span>Dropping or renaming a column or table, making a column required, changing a type. Do it a release later.</div>
+    <div class="rule tip"><span class="k">Renames</span>A rename is add new, copy, then drop old a release or two later. On a shared database, ask whether the new name is worth it.</div>
+  </div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Migration simulator</h2>
+  <p>A made-up history, as in the picture: version 1.2 of InventoryDesk, moved to a shared database, is installed everywhere, so the database has run migrations 001 to 003. Migration 004 is merged for v1.3. Take a backup, apply it, then try the mistakes on purpose. Each button explains what just happened.</p>
+  <div class="sim" id="migSim">
+    <div class="sh">Simulator &middot; one shared database, one team</div>
+    <div class="mg-btns">
+      <div><span class="mg-h">Database</span><button type="button" class="btn" data-a="backup">Back up now</button><button type="button" class="btn primary" data-a="apply">Apply pending migrations</button><button type="button" class="btn" data-a="restore">Restore last backup</button></div>
+      <div><span class="mg-h">Team</span><button type="button" class="btn" data-a="yours">Merge your branch (005_AddBarcode)</button><button type="button" class="btn" data-a="theirs">Merge teammate's branch (005_AddLocation)</button><button type="button" class="btn" data-a="renumber">Renumber the later one</button></div>
+      <div><span class="mg-h">Release</span><button type="button" class="btn" data-a="contract">Add contract step (MakeSkuRequired)</button><button type="button" class="btn" data-a="old">Run old app v1.2</button></div>
+      <div><span class="mg-h">Mistakes</span><button type="button" class="btn" data-a="edit">Edit applied migration 003</button><button type="button" class="btn" data-a="undo">Undo the edit</button><button type="button" class="btn" data-a="reset">Start again</button></div>
+    </div>
+    <div class="msg" data-k="msg" aria-live="polite"></div>
+    <div class="mg-cols">
+      <div class="mg-col"><div class="mg-h">Migrations in source control (develop)</div><ul data-k="repo"></ul></div>
+      <div class="mg-col"><div class="mg-h">History table (what ran on this database)</div><table class="data"><thead><tr><th>Migration</th><th>At</th><th>Sum</th></tr></thead><tbody data-k="hist"></tbody></table></div>
+      <div class="mg-col"><div class="mg-h">Schema now</div><div data-k="schema"></div><div class="mg-h" style="margin-top:.6rem">Backups</div><ul data-k="backups"></ul></div>
+    </div>
+    <div class="log" data-k="log"></div>
+  </div>
+  <style>
+    #migSim .mg-btns{display:flex;flex-direction:column;gap:.35rem}
+    #migSim .mg-btns>div{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+    #migSim .mg-h{font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);min-width:5.5rem}
+    #migSim .mg-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.7rem;align-items:start}
+    @media (min-width:1100px){#migSim .mg-cols{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,.9fr)}}
+    #migSim .mg-col{border:1px solid var(--rule);border-radius:8px;padding:.55rem .65rem;background:var(--surface);display:flex;flex-direction:column;gap:.35rem}
+    #migSim ul{list-style:none;margin:0;padding:0;max-width:none;display:flex;flex-direction:column;gap:.25rem}
+    #migSim li{margin:0;font-family:var(--f-mono);font-size:.74rem;display:flex;flex-wrap:wrap;gap:.3rem;align-items:center}
+    #migSim .chip{font-family:var(--f-display);font-size:.58rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;border:1px solid;border-radius:999px;padding:0 .4rem}
+    #migSim .chip.ok{color:var(--good);border-color:var(--good);background:var(--good-soft)}
+    #migSim .chip.pend{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+    #migSim .chip.bad{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+    #migSim .chip.k{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+    #migSim table{font-size:.72rem} #migSim td{font-family:var(--f-mono);padding:.25rem .35rem}
+    #migSim .tbl{font-family:var(--f-mono);font-size:.74rem;margin:.1rem 0}
+    #migSim .tbl b{font-family:var(--f-display)}
+  </style>
+  <script>
+  (function(){
+    var box=document.getElementById('migSim');if(!box)return;
+    var $=function(k){return box.querySelector('[data-k="'+k+'"]')};
+    var BASE=[
+      {n:1,name:'InitialCreate',note:'creates Products (Id, Name, Price)',ops:[['create','Products',['Id','Name','Price']]]},
+      {n:2,name:'AddSuppliers',note:'creates Suppliers, adds Products.SupplierId',ops:[['create','Suppliers',['Id','Name']],['add','Products','SupplierId']]},
+      {n:3,name:'AddProductSku',note:'adds Products.Sku (nullable)',ops:[['add','Products','Sku']]},
+      {n:4,name:'AddReorderLevel',note:'adds Products.ReorderLevel (default 0)',ops:[['add','Products','ReorderLevel']]}
+    ];
+    var S;
+    function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+    function pad(n){return String(n).padStart(3,'0')}
+    function mid(m){return pad(m.n)+'_'+m.name}
+    function sum(m){var t=m.name+(m.edited?'+edit':''),s=7;for(var i=0;i<t.length;i++)s=(s*31+t.charCodeAt(i))>>>0;return s.toString(16).slice(-4)}
+    function now(){S.t+=7;var d=new Date(Date.UTC(2026,11,14,9,0)+S.t*60000);return d.toISOString().slice(11,16)}
+    function copyHist(h){return h.map(function(e){return {n:e.n,name:e.name,ops:e.ops,sum:e.sum,at:e.at}})}
+    function isApplied(m){return S.hist.some(function(h){return h.name===m.name})}
+    function histOf(m){for(var i=0;i<S.hist.length;i++)if(S.hist[i].name===m.name)return S.hist[i];return null}
+    function byN(a,b){return a.n-b.n||a.order-b.order}
+    function maxN(){return S.repo.reduce(function(x,m){return Math.max(x,m.n)},0)}
+    function dups(){var seen={},d=[];S.repo.forEach(function(m){if(seen[m.n]&&d.indexOf(m.n)<0)d.push(m.n);seen[m.n]=1});return d}
+    function editedOne(){for(var i=0;i<S.repo.length;i++){var m=S.repo[i],h=histOf(m);if(h&&h.sum!==sum(m))return m}return null}
+    function schema(hist){
+      var t={},req={};
+      hist.forEach(function(h){h.ops.forEach(function(o){
+        if(o[0]==='create')t[o[1]]=o[2].slice();
+        else if(o[0]==='add')(t[o[1]]=t[o[1]]||[]).push(o[2]);
+        else if(o[0]==='required')req[o[1]+'.'+o[2]]=true;
+      })});
+      return {t:t,req:req};
+    }
+    function msg(cls,html){var m=$('msg');m.className='msg'+(cls?' '+cls:'');m.innerHTML=html}
+    function log(t){var d=document.createElement('div');d.textContent=t;$('log').appendChild(d);$('log').scrollTop=$('log').scrollHeight}
+    function add(m){m.order=++S.seq;S.repo.push(m)}
+    function reset(){
+      S={repo:[],hist:[],backups:[],t:0,seq:0,backed:false,yours:false,theirs:false,contract:false};
+      BASE.forEach(function(b){add({n:b.n,name:b.name,note:b.note,ops:b.ops})});
+      S.repo.slice(0,3).forEach(function(m){S.hist.push({n:m.n,name:m.name,ops:m.ops,sum:sum(m),at:now()})});
+      $('log').innerHTML='';
+      log('v1.2 shipped with 001-003. They ran on the shared database.');
+      log('004_AddReorderLevel is merged on develop for v1.3, not applied yet.');
+      msg('','The database is at <b>003</b>. Migration 004 is waiting. Good habit: <b>Back up now</b>, then <b>Apply pending migrations</b>.');
+      draw();
+    }
+    function draw(){
+      var d=dups(),ed=editedOne();
+      $('repo').innerHTML=S.repo.slice().sort(byN).map(function(m){
+        var chips='';
+        if(d.indexOf(m.n)>=0)chips+='<span class="chip bad">same number</span>';
+        if(ed===m)chips+='<span class="chip bad">edited after it ran</span>';
+        chips+=isApplied(m)?'<span class="chip ok">applied</span>':'<span class="chip pend">pending</span>';
+        if(m.contract)chips+='<span class="chip k">contract</span>';
+        return '<li>'+esc(mid(m))+' '+chips+'</li>';
+      }).join('');
+      $('hist').innerHTML=S.hist.map(function(h){return '<tr><td>'+esc(pad(h.n)+'_'+h.name)+'</td><td>'+h.at+'</td><td>'+h.sum+'</td></tr>'}).join('');
+      var sc=schema(S.hist);
+      $('schema').innerHTML=Object.keys(sc.t).map(function(k){return '<div class="tbl"><b>'+k+'</b> ('+sc.t[k].map(function(c){return sc.req[k+'.'+c]?c+' <span style="color:var(--bad)">NOT NULL</span>':c}).join(', ')+')</div>'}).join('');
+      $('backups').innerHTML=S.backups.length?S.backups.map(function(b){var last=b.hist[b.hist.length-1];return '<li>'+b.at+' &middot; at '+esc(pad(last.n)+'_'+last.name)+'</li>'}).join(''):'<li style="color:var(--ink-3)">none yet</li>';
+    }
+    var A={
+      backup:function(){
+        var at=now();S.backups.push({at:at,hist:copyHist(S.hist)});S.backed=true;
+        log('Backup taken at '+at+'.');
+        msg('ok','<b>Backup taken.</b> If the next migration fails halfway or does something you did not expect, <b>Restore last backup</b> puts the database back exactly as it is now.');
+      },
+      apply:function(){
+        var d=dups();
+        if(d.length){var names=S.repo.filter(function(m){return m.n===d[0]}).map(mid).join(' and ');
+          msg('no','<b>Refused: two migrations are numbered '+pad(d[0])+'</b> ('+esc(names)+'). Which runs first? On one machine it could be one order, on another the other, and the databases would differ. Press <b>Renumber the later one</b>.');return}
+        var ed=editedOne();
+        if(ed){msg('no','<b>Refused: checksum mismatch on '+esc(mid(ed))+'.</b> The file changed after it ran here (the history table holds '+histOf(ed).sum+', the file is now '+sum(ed)+'). A script runner stops at this point. EF Core does not check: it would skip the file because it already ran, so the edit never reaches this database, while new installs get the edited version. Same version number, different databases. Press <b>Undo the edit</b> and put the change in a new migration.');return}
+        var pend=S.repo.filter(function(m){return !isApplied(m)}).sort(byN);
+        if(!pend.length){var l=S.hist[S.hist.length-1];msg('','Nothing to apply: the database is already at <b>'+esc(pad(l.n)+'_'+l.name)+'</b>. The runner compared the files with the history table and found nothing missing.');return}
+        var warn=!S.backed;
+        pend.forEach(function(m){S.hist.push({n:m.n,name:m.name,ops:m.ops,sum:sum(m),at:now()});log('Applied '+mid(m)+': '+m.note+'.')});
+        S.backed=false;
+        var c=pend.some(function(m){return m.contract});
+        msg(warn?'warn':'ok','<b>Applied '+esc(pend.map(mid).join(', '))+'.</b> Each one ran in order and got a row in the history table. '+
+          (warn?'But <b>no backup was taken first</b>. It worked this time; if it had failed halfway, there would be no way back. Back up first, every time.':'A backup was taken first, so this can be undone.')+
+          (c?' The contract step ran: try <b>Run old app v1.2</b> to see who it hurts.':''));
+      },
+      restore:function(){
+        if(!S.backups.length){msg('no','<b>There is no backup to restore.</b> This is the day everyone wishes someone had pressed Back up.');return}
+        var b=S.backups[S.backups.length-1];S.hist=copyHist(b.hist);S.backed=true;
+        var l=S.hist[S.hist.length-1];log('Restored the backup from '+b.at+'.');
+        msg('ok','<b>Restored the backup from '+b.at+'.</b> The database is back at <b>'+esc(pad(l.n)+'_'+l.name)+'</b>, and its history table went back with it, so later migrations show as pending again. Anything users saved after the backup is gone: that is why the backup is taken right before migrating.');
+      },
+      yours:function(){
+        if(S.yours){msg('','Your branch is already merged.');return}
+        S.yours=true;add({n:5,name:'AddBarcode',note:'adds Products.Barcode',ops:[['add','Products','Barcode']]});
+        log('Merged your pull request: 005_AddBarcode.');
+        msg(dups().length?'no':'ok',dups().length?'<b>Merged, and now there are two 005s.</b> You and your teammate both cut your branches when 004 was the newest, so you both picked 005. Git saw two different file names and merged happily. The runner will not. Press <b>Renumber the later one</b>.':'<b>Merged 005_AddBarcode into develop.</b> You cut your branch when 004 was the newest, so you numbered yours 005. Now try merging the teammate\'s branch.');
+      },
+      theirs:function(){
+        if(S.theirs){msg('','The teammate\'s branch is already merged.');return}
+        S.theirs=true;add({n:5,name:'AddLocation',note:'adds Products.Location',ops:[['add','Products','Location']]});
+        log("Merged teammate's pull request: 005_AddLocation.");
+        msg(dups().length?'no':'ok',dups().length?'<b>Merged, and now there are two 005s.</b> Both branches were cut when 004 was the newest, so both picked 005. Git merged two different files without complaint. The runner will refuse. Press <b>Renumber the later one</b>.':'<b>Merged 005_AddLocation into develop.</b> Now try merging your own branch.');
+      },
+      renumber:function(){
+        var d=dups();if(!d.length){msg('','No two migrations share a number. Nothing to renumber.');return}
+        var same=S.repo.filter(function(m){return m.n===d[0]&&!isApplied(m)}).sort(function(a,b){return b.order-a.order});
+        var m=same[0],old=mid(m);m.n=maxN()+1;log('Renumbered '+old+' to '+mid(m)+'.');
+        msg('ok','<b>Renamed '+esc(old)+' to '+esc(mid(m))+'.</b> Safe, because it had never run on any database. The one merged later moves; one that already ran is never renamed. With EF Core the file names carry a timestamp, so they do not clash, but both branches change the model snapshot file and Git reports a conflict there. The fix is the same idea: remove your migration, take develop\'s snapshot, add your migration again.');
+      },
+      contract:function(){
+        if(S.contract){msg('','The contract step is already there.');return}
+        S.contract=true;add({n:maxN()+1,name:'MakeSkuRequired',note:'contract: Products.Sku becomes NOT NULL',ops:[['required','Products','Sku']],contract:true});
+        log('Added '+mid(S.repo[S.repo.length-1])+' (contract).');
+        msg('warn','<b>Added the contract step for v1.4.</b> It makes <code>Sku</code> required. v1.3 always fills Sku, but <b>v1.2 does not</b>. This is only safe once no PC runs v1.2 any more. Apply it, then press <b>Run old app v1.2</b>.');
+      },
+      old:function(){
+        var sc=schema(S.hist),t=sc.t;
+        var need=[['Products','Price'],['Products','Sku'],['Products','SupplierId'],['Suppliers','Name']];
+        var missing=need.filter(function(x){return !(t[x[0]]&&t[x[0]].indexOf(x[1])>=0)});
+        if(missing.length){msg('no','<b>v1.2 fails:</b> the database is older than v1.2 expects (missing '+missing.map(function(x){return x.join('.')}).join(', ')+'). Apply the migrations first.');return}
+        if(sc.req['Products.Sku']){
+          log('v1.2: SaveChanges failed: NOT NULL constraint failed: Products.Sku');
+          msg('no','<b>v1.2 opens, lists products, then every new product it saves fails:</b> <code>NOT NULL constraint failed: Products.Sku</code>. v1.2 never fills Sku. Someone had not updated yet. Contract steps wait until every copy of the app is new enough. A minimum-version check (see the how-to cards) would have stopped v1.2 at start-up with a clear "please update" message, if v1.2 already had that check built in.');return}
+        var unknown=S.hist.filter(function(h){return h.n>3});
+        if(unknown.length){msg('ok','<b>v1.2 still works.</b> The database has '+esc(unknown.map(function(h){return pad(h.n)+'_'+h.name}).join(', '))+', which v1.2 knows nothing about, but they only <b>added</b> things (expand). Old code ignores columns it never asks for, and the new columns allow empty values, so its saves still work.');return}
+        msg('ok','<b>v1.2 works:</b> the database is exactly the version it was built for.');
+      },
+      edit:function(){
+        var m=S.repo.filter(function(x){return x.n===3&&x.name==='AddProductSku'})[0];
+        if(!m||!isApplied(m)){msg('','Migration 003 has not run on this database, so editing it would be harmless here.');return}
+        if(m.edited){msg('','003 is already edited. Press <b>Apply pending migrations</b> to see the result, or <b>Undo the edit</b>.');return}
+        m.edited=true;log('Edited 003_AddProductSku after it had run (changed the column length).');
+        msg('warn','<b>You edited 003_AddProductSku after it ran</b> on this database, the testers\' databases and every user\'s. None of them will ever run it again, but a brand-new install will run the edited version. Press <b>Apply pending migrations</b> to see what a careful runner does.');
+      },
+      undo:function(){
+        var m=S.repo.filter(function(x){return x.edited})[0];
+        if(!m){msg('','Nothing to undo: no applied migration has been edited.');return}
+        m.edited=false;log('Reverted the edit to '+mid(m)+'.');
+        msg('ok','<b>Edit reverted.</b> The right way to change what 003 did: leave it alone and add a new migration (for example <code>ChangeSkuLength</code>). Every database then gets the same steps.');
+      },
+      reset:function(){reset()}
+    };
+    box.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b||!box.contains(b))return;A[b.getAttribute('data-a')]();draw()});
+    reset();
+  })();
+  </script>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Two decisions about migrations</h2>
+
+  <div class="choice2" id="dec-migration-tool">
+    <p class="cq">How do we write migrations: EF Core migrations or numbered SQL scripts?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>EF Core migrations</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>The app uses EF Core and owns its database</li><li>You want the migration generated from your model changes, in C#</li><li>Per-user SQLite databases upgrade themselves on start-up (<code>MigrateAsync</code>)</li></ul>
+      </div>
+      <div class="opt2"><h4>Numbered SQL scripts</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>A DBA reviews and approves the exact SQL that runs</li><li>Several apps share the database, or the app uses Dapper and no EF model</li><li>You want full control: <code>001_create_products.sql</code>, <code>002_…</code>, run in order by a small runner (or a library such as DbUp) that records each one</li></ul>
+      </div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> if EF Core owns the model, let EF Core own the migrations. If SQL is the source of truth, number the scripts. Never mix both on one database.</p>
+  </div><!--/choice2-->
+
+  <div class="choice2" id="dec-migrate-when">
+    <p class="cq">Who applies the migrations: the app when it starts, or a deploy step?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>The app, when it starts</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>The database belongs to this app on this PC (a per-user SQLite file)</li><li>There is nobody to run a deploy step on each user's PC</li><li>The app backs up the file first, every time</li></ul>
+      </div>
+      <div class="opt2"><h4>A deploy step, once</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>The database is shared (SQL Server, Azure SQL)</li><li>Many PCs would otherwise race to migrate it, each needing rights to change tables</li><li>Someone must back it up and choose the moment: before the new version is published</li></ul>
+      </div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> local and per-user → the app does it. Shared → a deploy step does it, never every client.</p>
+  </div><!--/choice2-->
+</section>
+
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="branches" class="deep">
+  <details>
+  <summary><div class="tnum">Team work</div><h2>When two branches both add a migration</h2></summary>
+  <p>It happens every week on a team. What you see depends on the tool:</p>
+  <table class="data">
+    <tr><th>Tool</th><th>What clashes</th><th>The fix</th></tr>
+    <tr><td>EF Core migrations</td><td>File names have timestamps, so they do not clash. Both branches change <code>…ModelSnapshot.cs</code>, so Git reports a conflict there.</td><td>On your branch: <code>dotnet ef migrations remove</code>, merge <code>develop</code> (take its snapshot), then <code>dotnet ef migrations add</code> again. Your migration now sits on top of theirs.</td></tr>
+    <tr><td>Numbered SQL scripts</td><td>Two files with the same number. Git merges them happily; the runner may refuse, or run them in an unpredictable order.</td><td>Renumber the one merged later, before it runs anywhere. A CI check that fails on duplicate numbers catches it in the pull request.</td></tr>
+  </table>
+  <div class="callout key"><span class="lbl">The habit that prevents most of it</span><p>Merge <code>develop</code> into your branch before you open the pull request, and add your migration last.</p></div>
+  </details>
+</section>
+
+<section id="sql-scripts" class="deep">
+  <details>
+  <summary><div class="tnum">Under the hood</div><h2>Numbered SQL scripts: what a runner does</h2></summary>
+  <p>If you go the SQL-script way, a runner is small. Use a library (such as DbUp) in real projects; this shows what it does: create a history table, run each new script in order inside a transaction, record it with a checksum, and refuse if an applied script has changed.</p>
+  <pre class="code" data-lang="sql" data-file="database/migrations/004_add_reorder_level.sql">ALTER TABLE Products ADD ReorderLevel int NOT NULL CONSTRAINT DF_Products_ReorderLevel DEFAULT 0;</pre>
+  <pre class="code" data-lang="cs" data-file="SchemaRunner.cs">public static async Task UpgradeAsync(string connectionString, string scriptsFolder)
+{
+    await using var conn = new SqlConnection(connectionString);
+    await conn.OpenAsync();
+
+    await new SqlCommand("""
+        IF OBJECT_ID('SchemaVersions') IS NULL
+            CREATE TABLE SchemaVersions (
+                ScriptName nvarchar(255) PRIMARY KEY,
+                Checksum   char(64)      NOT NULL,
+                AppliedUtc datetime2     NOT NULL);
+        """, conn).ExecuteNonQueryAsync();
+
+    var applied = new Dictionary&lt;string, string&gt;();
+    await using (var r = await new SqlCommand("SELECT ScriptName, Checksum FROM SchemaVersions", conn).ExecuteReaderAsync())
+        while (await r.ReadAsync()) applied[r.GetString(0)] = r.GetString(1);
+
+    foreach (var file in Directory.GetFiles(scriptsFolder, "*.sql").Order())
+    {
+        var name = Path.GetFileName(file);
+        var sql = (await File.ReadAllTextAsync(file)).ReplaceLineEndings("\n");   // same checksum on every PC
+        var checksum = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sql)));
+
+        if (applied.TryGetValue(name, out var old))
+        {
+            if (old != checksum) throw new InvalidOperationException($"{name} changed after it was applied.");
+            continue;
+        }
+
+        await using var tx = (SqlTransaction)await conn.BeginTransactionAsync();
+        await new SqlCommand(sql, conn, tx).ExecuteNonQueryAsync();
+
+        var record = new SqlCommand("INSERT INTO SchemaVersions VALUES (@name, @sum, SYSUTCDATETIME())", conn, tx);
+        record.Parameters.AddWithValue("@name", name);
+        record.Parameters.AddWithValue("@sum", checksum);
+        await record.ExecuteNonQueryAsync();
+
+        await tx.CommitAsync();
+    }
+}</pre>
+  <div class="callout warn"><span class="lbl">Two real-world traps</span><ul>
+    <li><b>Line endings.</b> Git can turn <code>\n</code> into <code>\r\n</code> on Windows, which changes the checksum of a script nobody touched. Normalize before hashing (as above), or pin it in <code>.gitattributes</code> with <code>*.sql text eol=lf</code>.</li>
+    <li><b>GO separators.</b> <code>GO</code> is a tool command, not SQL. A runner like this one cannot run scripts that contain it; split on it, or keep one batch per file.</li>
+  </ul></div>
+  </details>
+</section>
+
+<section id="rollback" class="deep">
+  <details>
+  <summary><div class="tnum">When it goes wrong</div><h2>Rolling back: why teams roll forward</h2></summary>
+  <p>Every EF Core migration has a <code>Down</code> method, and <code>dotnet ef database update &lt;EarlierMigration&gt;</code> runs them backwards. On your own PC that is handy. On real data it rarely helps:</p>
+  <ul>
+    <li><code>Down</code> can only undo the shape, not the data: a dropped column's values are gone.</li>
+    <li>Users have saved new data since the migration ran; going back can lose or break it.</li>
+    <li><code>Down</code> methods are almost never tested.</li>
+  </ul>
+  <p>So the plan for a bad migration on a real database is: if it failed and nothing was written since, <b>restore the backup taken just before it</b> (module {{link:backups|13}}). Otherwise, <b>roll forward</b>: write a new migration that fixes the problem and release it.</p>
+  </details>
+</section>

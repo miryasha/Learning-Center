@@ -1,0 +1,10 @@
+<!-- Which View shows which ViewModel. The Shell merges this dictionary; its ContentControl then finds the template. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:search="clr-namespace:ClinicSuite.Modules.Patients.Search"
+                    xmlns:register="clr-namespace:ClinicSuite.Modules.Patients.Register"
+                    xmlns:chart="clr-namespace:ClinicSuite.Modules.Patients.Chart">
+  <DataTemplate DataType="{x:Type search:PatientSearchViewModel}"><search:PatientSearchView /></DataTemplate>
+  <DataTemplate DataType="{x:Type register:PatientRegistrationViewModel}"><register:PatientRegistrationView /></DataTemplate>
+  <DataTemplate DataType="{x:Type chart:PatientChartViewModel}"><chart:PatientChartView /></DataTemplate>
+</ResourceDictionary>

@@ -1,0 +1,18 @@
+<!--
+  Application-wide resources: the colors and the styles. No StartupUri: App.xaml.cs builds the host first, then opens
+  the main window. App.xaml is a Page (see TimeLog.csproj) because Program.Main starts the app, so Velopack runs first.
+-->
+<Application x:Class="TimeLog.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <!-- [0] The colors. ThemeService replaces this one with Themes/Dark.xaml and back. -->
+        <ResourceDictionary Source="Themes/Light.xaml" />
+        <!-- [1] The styles. They use the colors through DynamicResource. -->
+        <ResourceDictionary Source="Themes/Styles.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

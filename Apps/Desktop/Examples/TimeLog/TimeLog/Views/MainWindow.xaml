@@ -1,0 +1,73 @@
+<Window x:Class="TimeLog.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:TimeLog.ViewModels"
+        xmlns:views="clr-namespace:TimeLog.Views"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
+        Title="{Binding Title}"
+        Width="1060" Height="720" MinWidth="860" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource PageBrush}" Foreground="{DynamicResource TextBrush}" FontSize="14"
+        AutomationProperties.AutomationId="MainWindow">
+
+  <!-- One DataTemplate per page ViewModel: WPF picks the View that draws whatever is in CurrentPage. -->
+  <Window.Resources>
+    <DataTemplate DataType="{x:Type vm:TimerViewModel}">
+      <views:TimerView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ReportViewModel}">
+      <views:ReportView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ProjectsViewModel}">
+      <views:ProjectsView />
+    </DataTemplate>
+  </Window.Resources>
+
+  <DockPanel>
+    <Menu DockPanel.Dock="Top" AutomationProperties.AutomationId="Menu">
+      <MenuItem Header="_File" AutomationProperties.AutomationId="FileMenu">
+        <MenuItem Header="_Back up my data..." Command="{Binding BackUpCommand}" AutomationProperties.AutomationId="BackUp" />
+      </MenuItem>
+      <MenuItem Header="_Help" AutomationProperties.AutomationId="HelpMenu">
+        <MenuItem Header="Open _log folder" Command="{Binding OpenLogFolderCommand}" AutomationProperties.AutomationId="OpenLogFolder" />
+        <Separator />
+        <MenuItem Header="_Check for updates" Command="{Binding CheckForUpdatesCommand}" AutomationProperties.AutomationId="CheckForUpdates" />
+        <MenuItem Header="_Install update and restart" Command="{Binding InstallUpdateCommand}" AutomationProperties.AutomationId="InstallUpdate" />
+      </MenuItem>
+    </Menu>
+
+    <Border DockPanel.Dock="Top" Background="{DynamicResource HeaderBrush}" Padding="20,10">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Left" Text="TimeLog" Foreground="{DynamicResource HeaderTextBrush}" FontSize="18"
+                   FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,24,0" />
+        <CheckBox DockPanel.Dock="Right" Content="Dar_k theme" IsChecked="{Binding IsDarkTheme}"
+                  Foreground="{DynamicResource HeaderTextBrush}" VerticalAlignment="Center"
+                  AutomationProperties.AutomationId="DarkTheme" />
+        <StackPanel Orientation="Horizontal">
+          <Button Content="Timer" Command="{Binding ShowTimerCommand}" Style="{StaticResource HeaderButton}"
+                  AutomationProperties.AutomationId="ShowTimer" />
+          <Button Content="Report" Command="{Binding ShowReportCommand}" Style="{StaticResource HeaderButton}"
+                  AutomationProperties.AutomationId="ShowReport" />
+          <Button Content="Projects" Command="{Binding ShowProjectsCommand}" Style="{StaticResource HeaderButton}"
+                  AutomationProperties.AutomationId="ShowProjects" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource StatusBrush}" Padding="20,6">
+      <DockPanel>
+        <!-- Busy while a backup runs: bound to the async command's IsRunning. -->
+        <ProgressBar DockPanel.Dock="Right" Width="140" IsIndeterminate="True" VerticalAlignment="Center"
+                     Visibility="{Binding BackUpCommand.IsRunning, Converter={StaticResource BoolToVisibility}}"
+                     AutomationProperties.AutomationId="BackUpBusy" />
+        <TextBlock Text="{Binding Status}" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis"
+                   AutomationProperties.AutomationId="Status" />
+      </DockPanel>
+    </Border>
+
+    <ContentControl Content="{Binding CurrentPage}" Margin="20" Focusable="False" />
+  </DockPanel>
+</Window>

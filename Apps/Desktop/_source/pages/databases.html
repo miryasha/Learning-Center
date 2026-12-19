@@ -1,0 +1,551 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>Where the data lives: three shapes, one question</h2>
+  <p>Almost every desktop app stores data in one of three shapes. Which one you need depends mostly on one question: <b>do several people share the same data?</b> Press <b>Next</b> to see each shape.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 770 270" role="img" aria-label="Three shapes: a SQLite file on one PC, a shared SQL Server on the office network, and a Web API in front of SQL Server">
+      <g data-on="1">
+        <rect class="zone" x="0" y="22" width="236" height="236"/>
+        <text class="zt" x="12" y="40">ONE PC, ONE USER</text>
+        <g class="d-in"><rect x="38" y="56" width="160" height="52"/></g><text class="t" x="118" y="78" text-anchor="middle">The app (WPF)</text><text class="s" x="118" y="96" text-anchor="middle">EF Core, in-process</text>
+        <path class="arrow acc" d="M118,108 L118,150" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="38" y="154" width="160" height="60"/></g><text class="t" x="118" y="176" text-anchor="middle">SQLite file</text><text class="m" x="118" y="194" text-anchor="middle">%LocalAppData%\…\app.db</text>
+        <text class="s" x="118" y="238" text-anchor="middle">no server, works offline</text>
+      </g>
+      <g data-on="2">
+        <rect class="zone" x="266" y="22" width="236" height="236"/>
+        <text class="zt" x="278" y="40">OFFICE NETWORK, A TEAM</text>
+        <g class="d-in"><rect x="280" y="56" width="62" height="44"/></g><text class="s" x="311" y="82" text-anchor="middle">PC 1</text>
+        <g class="d-in"><rect x="353" y="56" width="62" height="44"/></g><text class="s" x="384" y="82" text-anchor="middle">PC 2</text>
+        <g class="d-in"><rect x="426" y="56" width="62" height="44"/></g><text class="s" x="457" y="82" text-anchor="middle">PC 3</text>
+        <path class="arrow acc" d="M311,100 L370,150" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M384,100 L384,150" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M457,100 L398,150" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="304" y="154" width="160" height="60"/></g><text class="t" x="384" y="176" text-anchor="middle">SQL Server</text><text class="s" x="384" y="194" text-anchor="middle">Windows authentication</text>
+        <text class="s" x="384" y="238" text-anchor="middle">each app connects directly</text>
+      </g>
+      <g data-on="3">
+        <rect class="zone" x="532" y="22" width="236" height="236"/>
+        <text class="zt" x="544" y="40">ANYWHERE, MANY PEOPLE</text>
+        <g class="d-in"><rect x="546" y="56" width="62" height="40"/></g><text class="s" x="577" y="80" text-anchor="middle">office</text>
+        <g class="d-in"><rect x="619" y="56" width="62" height="40"/></g><text class="s" x="650" y="80" text-anchor="middle">home</text>
+        <g class="d-in"><rect x="692" y="56" width="62" height="40"/></g><text class="s" x="723" y="80" text-anchor="middle">site</text>
+        <path class="arrow acc" d="M577,96 L636,118" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M650,96 L650,116" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M723,96 L664,118" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="580" y="120" width="140" height="40"/></g><text class="t" x="650" y="144" text-anchor="middle">Web API (HTTPS)</text>
+        <path class="arrow acc" d="M650,160 L650,178" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="580" y="182" width="140" height="40"/></g><text class="t" x="650" y="206" text-anchor="middle">SQL Server</text>
+        <text class="s" x="650" y="242" text-anchor="middle">only the API touches the database</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>One PC, one user: a SQLite file.</b> The database is a single file in the user's profile folder. Nothing to install or run, it works offline, and EF Core talks to it directly from inside the app. This is the right shape for a personal tool such as the small example app, TimeLog.</li>
+      <li><b>A team on the office network: one SQL Server.</b> Everyone's app connects to the same database with their Windows login. People see each other's changes straight away, and IT backs up one place. The catch: every PC needs a network path to the database, and the business rules run inside each copy of the app.</li>
+      <li><b>Many people, anywhere: a Web API in front of SQL Server.</b> The app calls an API over HTTPS; only the API talks to the database. Rules, security and logging live in one place, and nobody's laptop needs a database connection. The choice between "directly" and "through an API" is covered in {{link:architecture}}.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>The app</span><span><i class="l-calc"></i>A server you write</span><span><i class="l-set"></i>The database</span></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule why"><span class="k">Why</span>One question picks the database: is the data shared? One person's data → a SQLite file. Shared data → SQL Server.</div>
+    <div class="rule do"><span class="k">Do</span>Create one short-lived <code>DbContext</code> per operation from <code>IDbContextFactory</code>, and dispose it straight away.</div>
+    <div class="rule never"><span class="k">Never</span>Never build SQL by gluing user input into a string. Use parameters; EF Core and Dapper do it for you.</div>
+    <div class="rule never"><span class="k">Never</span>No passwords in a connection string you ship. Use Windows authentication, or go through an API.</div>
+    <div class="rule do"><span class="k">Do</span>Every table has a primary key. Add an index for each column you search, sort or join on.</div>
+    <div class="rule do"><span class="k">Do</span>Money is <code>decimal</code> with a set precision. Dates are stored in UTC and shown in local time.</div>
+    <div class="rule watch"><span class="k">Watch out</span>Two people editing the same row: add a concurrency token so the second save is refused and told, not silently overwritten.</div>
+    <div class="rule tip"><span class="k">Tip</span>Read-only screens (lists, reports) use <code>AsNoTracking()</code> and select only the columns they show.</div>
+  </div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How to</div>
+  <h2>Set up the data layer of a desktop app</h2>
+  <p>The examples use the medium example app, InventoryDesk, with a <code>Products</code> table. The entities live in <code>src/InventoryDesk.Core</code>; the database code lives in <code>src/InventoryDesk.Data</code> (see {{link:three-apps#app-medium|the medium app's folders}}).</p>
+  <div class="tasks">
+
+    <details class="task" id="task-add-efcore"><summary><span class="tk">How to</span><h3>Add EF Core to the data project</h3></summary>
+      <ol>
+        <li>In the data project, add the provider for your database, plus the design package the migration tools need:</li>
+      </ol>
+      <pre class="code term" data-lang="sh"># SQLite (one user, one PC)
+dotnet add package Microsoft.EntityFrameworkCore.Sqlite --version 10.0.*
+
+# or SQL Server (shared data)
+dotnet add package Microsoft.EntityFrameworkCore.SqlServer --version 10.0.*
+
+# tools support for migrations (module 12)
+dotnet add package Microsoft.EntityFrameworkCore.Design --version 10.0.*</pre>
+      <div class="res"><b>Result:</b> you can write a <code>DbContext</code> and query with LINQ. Switching from SQLite to SQL Server later is mostly one line in the setup, plus a fresh set of migrations.</div>
+      <div class="note"><b>Why <code>--version 10.0.*</code>:</b> without a version, <code>dotnet add package</code> takes the newest release. Since .NET 11 shipped, that is EF Core 11, which needs .NET 11 and fails on a .NET 10 project with error <code>NU1202</code>. Keep Microsoft packages (EF Core, Microsoft.Extensions.*) on the same major version as your .NET: <code>10.0.*</code> means the newest 10.0 patch, so you still get security fixes. Mixed versions cause confusing build errors.</div>
+    </details>
+
+    <details class="task" id="task-entity-context"><summary><span class="tk">How to</span><h3>Write an entity and its DbContext</h3></summary>
+      <ol>
+        <li>The entity is a plain class in the Core project: no attributes needed.</li>
+        <li>The Data project says how each entity maps to a table: keys, required columns, lengths, indexes, precision. InventoryDesk keeps each entity's mapping in its own class under <code>Configurations/</code>, and the <code>DbContext</code> picks them all up.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Core/Products/Product.cs">public sealed class Product
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    public string Sku { get; set; } = "";              // required, unique, stored trimmed and in upper case
+    public int Quantity { get; set; }                  // on hand; never negative
+    public int ReorderLevel { get; set; }              // at or below this, the product is low on stock
+
+    // Get-only: EF Core does not store it. Queries use the two columns instead.
+    public bool IsLowStock =&gt; IsLow(Quantity, ReorderLevel);
+
+    public static bool IsLow(int quantity, int reorderLevel) =&gt; quantity &lt;= reorderLevel;
+}</pre>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Data/AppDbContext.cs">public sealed class AppDbContext(DbContextOptions&lt;AppDbContext&gt; options) : DbContext(options)
+{
+    public DbSet&lt;Product&gt; Products =&gt; Set&lt;Product&gt;();
+
+    public DbSet&lt;StockMovement&gt; StockMovements =&gt; Set&lt;StockMovement&gt;();
+
+    // Each entity's mapping is in its own class under Configurations/.
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+        =&gt; modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+}</pre>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Data/Configurations/ProductConfiguration.cs">public sealed class ProductConfiguration : IEntityTypeConfiguration&lt;Product&gt;
+{
+    public void Configure(EntityTypeBuilder&lt;Product&gt; builder)
+    {
+        // Id is the primary key by convention: no line needed.
+        builder.Property(p =&gt; p.Name).IsRequired().HasMaxLength(ProductService.NameMaxLength);   // 100
+        builder.Property(p =&gt; p.Sku).IsRequired().HasMaxLength(ProductService.SkuMaxLength);     // 32
+
+        // The service checks for duplicates to give a friendly message; this index is the guarantee.
+        builder.HasIndex(p =&gt; p.Sku).IsUnique();
+    }
+}</pre>
+      <div class="res"><b>Result:</b> EF Core knows the shape of the <code>Products</code> table. A migration (module {{link:migrations|12}}) turns that shape into a real table.</div>
+      <div class="note">InventoryDesk stores no prices. An app that does gives each money column a precision in its configuration: <code>builder.Property(p =&gt; p.UnitPrice).HasPrecision(18, 2);</code>. SQLite has no true decimal type, so EF Core stores <code>decimal</code> as text there. Saving, loading and equality work; sorting or summing a money column inside a SQLite query may not translate. If you need that, sum in C# after loading, or store cents in a <code>long</code>.</div>
+    </details>
+
+    <details class="task" id="task-register-factory"><summary><span class="tk">How to</span><h3>Register a context factory and use one context per operation</h3></summary>
+      <ol>
+        <li>Register a <b>factory</b>, not the context itself. A desktop app has no web request to scope a context to. In InventoryDesk, the host setup in <code>App.xaml.cs</code> makes one call into the Data project and passes it the database file's path:</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.App/App.xaml.cs (inside BuildHost)">// paths.DatabaseFile is %LocalAppData%\Contoso\InventoryDesk\inventory.db (AppPaths, module 10)
+builder.Services.AddInventoryData(services =&gt; new DatabaseOptions(
+    paths.DatabaseFile,
+    paths.BackupsFolder,
+    services.GetRequiredService&lt;IOptions&lt;InventoryOptions&gt;&gt;().Value.BackupsToKeep));</pre>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Data/DependencyInjection.cs (part of AddInventoryData)">services.AddSingleton(options);
+services.AddDbContextFactory&lt;AppDbContext&gt;(
+    (provider, o) =&gt; o.UseSqlite(provider.GetRequiredService&lt;DatabaseOptions&gt;().ConnectionString));
+
+// Repositories and queries hold no state (they create a context per call), so one instance is enough.
+services.AddSingleton&lt;IProductRepository, ProductRepository&gt;();
+services.AddSingleton&lt;IProductQueries, ProductQueries&gt;();</pre>
+      <ol start="2">
+        <li>In the repository, create a context for each operation and let <code>await using</code> dispose it.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Data/Repositories/ProductRepository.cs">public sealed class ProductRepository(IDbContextFactory&lt;AppDbContext&gt; factory) : IProductRepository
+{
+    public async Task&lt;Product?&gt; FindAsync(int id, CancellationToken ct = default)
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        return await db.Products.AsNoTracking().FirstOrDefaultAsync(p =&gt; p.Id == id, ct);
+    }
+
+    public async Task&lt;Product&gt; AddAsync(Product product, CancellationToken ct = default)
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        db.Products.Add(product);
+        await db.SaveChangesAsync(ct);
+        return product;   // EF Core filled in the new Id
+    }
+
+    // ... SkuExistsAsync, UpdateDetailsAsync
+}</pre>
+      <div class="res"><b>Result:</b> every operation gets a fresh, clean context. Two commands running at once never share one, and nothing goes stale while a screen stays open for hours.</div>
+      <div class="note">The repository can be a singleton because it keeps no context of its own, only the factory (which is a singleton too).</div>
+    </details>
+
+    <details class="task" id="task-connection-strings"><summary><span class="tk">How to</span><h3>Write a connection string without a password</h3></summary>
+      <ol>
+        <li><b>SQLite:</b> the connection string is just the file path, built in code under <code>%LocalAppData%</code> (previous card; InventoryDesk builds it in <code>DatabaseOptions.ConnectionString</code>). Never put the file next to the .exe: <code>Program Files</code> is read-only for normal users.</li>
+        <li><b>SQL Server on the office network:</b> use the user's Windows login (<code>Integrated Security</code>). The connection string then holds no secret and can sit in <code>appsettings.json</code>. InventoryDesk is SQLite only, so this is the day it moves to SQL Server (its <code>docs/adr/0002-sqlite-first-sql-server-later.md</code>):</li>
+      </ol>
+      <pre class="code" data-lang="json" data-file="appsettings.json (an app on SQL Server, not today's InventoryDesk)">{
+  "ConnectionStrings": {
+    "Inventory": "Server=sql01;Database=InventoryDesk;Integrated Security=true;Encrypt=true"
+  }
+}</pre>
+      <pre class="code" data-lang="cs">builder.Services.AddDbContextFactory&lt;AppDbContext&gt;(options =&gt;
+    options.UseSqlServer(builder.Configuration.GetConnectionString("Inventory")));</pre>
+      <ol start="3">
+        <li><b>On your own PC</b> while developing, use LocalDB, a small SQL Server for one developer, started on demand: <code>Server=(localdb)\\MSSQLLocalDB;Database=InventoryDesk;Integrated Security=true</code> (the backslash is doubled inside JSON).</li>
+        <li>LocalDB is <b>not</b> installed by default. Install it one of two ways. In the <b>Visual Studio Installer</b>: <b>Modify</b> → <b>Individual components</b> → search <code>LocalDB</code> → tick <b>SQL Server Express LocalDB</b> → <b>Modify</b> (it is often already there with the <i>ASP.NET and web development</i> workload). Without Visual Studio: download <b>SQL Server Express</b>, run it, choose <b>Download Media</b>, then <b>LocalDB</b>, and run the <code>SqlLocalDB.msi</code> it saves. Check it with <code>sqllocaldb versions</code>: it lists a version.</li>
+      </ol>
+      <div class="res"><b>Result:</b> nothing in the installed app can be read to get into the database. Access is granted to Windows users or groups on the server.</div>
+      <div class="note">InventoryDesk's real <code>src/InventoryDesk.App/appsettings.json</code> holds no connection string, only its own settings: <code>"Inventory": { "BackupsToKeep": 10, "LogFilesToKeep": 14 }</code>. ClinicSuite's API keeps its SQL Server connection string the way shown above: <code>ConnectionStrings:Clinic</code> in <code>src/Server/ClinicSuite.Api/appsettings.Development.json</code>, pointing at LocalDB with <code>Integrated Security=true</code>.</div>
+      <div class="note">Current SQL Server drivers encrypt the connection by default, so the server needs a certificate the PC trusts. <code>TrustServerCertificate=true</code> skips that check: acceptable on your own development PC, never in production. If users connect from outside the network, use an API instead of opening the database to them.</div>
+    </details>
+
+    <details class="task" id="task-read-fast"><summary><span class="tk">How to</span><h3>Load a list screen fast</h3></summary>
+      <ol>
+        <li>Filter and sort in the query, so the database does the work.</li>
+        <li>Select only the columns the screen shows, into a small record.</li>
+        <li>Use <code>AsNoTracking()</code>: the screen will not save these objects, so EF Core does not need to watch them.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Core/Products/ProductRow.cs">// Only the columns the grid shows.
+public sealed record ProductRow(int Id, string Sku, string Name, int OnHand, int ReorderLevel);</pre>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Data/Repositories/ProductQueries.cs">public async Task&lt;IReadOnlyList&lt;ProductRow&gt;&gt; ListAsync(string? search, bool lowStockOnly, CancellationToken ct = default)
+{
+    await using var db = await factory.CreateDbContextAsync(ct);
+    var query = db.Products.AsNoTracking();
+
+    // ... if search is not blank: a LIKE on Name or Sku
+
+    if (lowStockOnly)
+        query = query.Where(p =&gt; p.Quantity &lt;= p.ReorderLevel);   // Product.IsLow, as SQL: the columns, not a C# method
+
+    return await query
+        .OrderBy(p =&gt; p.Name)
+        .ThenBy(p =&gt; p.Sku)
+        .Select(p =&gt; new ProductRow(p.Id, p.Sku, p.Name, p.Quantity, p.ReorderLevel))
+        .ToListAsync(ct);
+}</pre>
+      <div class="res"><b>Result:</b> one SQL query that returns exactly the rows and columns the grid needs.</div>
+      <div class="note">The classic slow version: <code>(await db.Products.ToListAsync()).Where(…)</code>. That loads every product into memory and filters in C#. Keep <code>Where</code> before <code>ToListAsync</code>.</div>
+    </details>
+
+    <details class="task" id="task-transaction"><summary><span class="tk">How to</span><h3>Save several changes all-or-nothing</h3></summary>
+      <ol>
+        <li>All changes made in one context and saved with one <code>SaveChangesAsync</code> already run in one transaction: either all are saved or none.</li>
+      </ol>
+      <pre class="code" data-lang="cs">public async Task AdjustStockAsync(int productId, int change, string? note, CancellationToken ct = default)
+{
+    await using var db = await factory.CreateDbContextAsync(ct);
+
+    var product = await db.Products.SingleAsync(p =&gt; p.Id == productId, ct);
+    product.Quantity += change;
+
+    db.StockMovements.Add(new StockMovement
+    {
+        ProductId = productId, Change = change, Note = note, OccurredAtUtc = DateTime.UtcNow
+    });
+
+    await db.SaveChangesAsync(ct);   // both rows, or neither
+}</pre>
+      <ol start="2">
+        <li>Only when you must save more than once for one unit of work (two <code>SaveChangesAsync</code> calls, or an <code>ExecuteUpdateAsync</code> plus a <code>SaveChangesAsync</code>), wrap it in an explicit transaction:</li>
+      </ol>
+      <pre class="code" data-lang="cs">await using var tx = await db.Database.BeginTransactionAsync(ct);
+// ... first SaveChangesAsync, then work that needs its generated ids, then a second SaveChangesAsync
+await tx.CommitAsync(ct);   // without this, disposing the transaction rolls it back</pre>
+      <div class="res"><b>Result:</b> stock and its history never disagree, even if the app crashes halfway.</div>
+      <div class="note">InventoryDesk uses the explicit version, in <code>src/InventoryDesk.Data/Repositories/StockRepository.cs</code> (<code>RecordAsync</code>). Inside one transaction it changes the quantity with one <code>UPDATE … WHERE Quantity + change &gt;= 0</code> (so stock can never go below zero), adds the movement, reads the new quantity, and commits. If the <code>UPDATE</code> changed no row, it returns without committing, and nothing is saved.</div>
+    </details>
+
+    <details class="task" id="task-concurrency"><summary><span class="tk">How to</span><h3>Stop two people overwriting each other's changes</h3></summary>
+      <ol>
+        <li>Add a concurrency token to the entity. On SQL Server, a <code>rowversion</code> column changes by itself on every update:</li>
+      </ol>
+      <pre class="code" data-lang="cs">public class Product
+{
+    // ...
+    [Timestamp]                       // SQL Server rowversion: updated by the server on every change
+    public byte[] RowVersion { get; set; } = [];
+}</pre>
+      <ol start="2">
+        <li>SQLite has no <code>rowversion</code>: use a token you change yourself on every save.</li>
+      </ol>
+      <pre class="code" data-lang="cs">// in OnModelCreating:  p.Property(x =&gt; x.Version).IsConcurrencyToken();
+public Guid Version { get; set; }
+
+// in the repository, on every update:
+product.Version = Guid.NewGuid();</pre>
+      <ol start="3">
+        <li>When EF Core finds the row changed since it was loaded, it throws <code>DbUpdateConcurrencyException</code>. The repository turns it into a message the screen can show:</li>
+      </ol>
+      <pre class="code" data-lang="cs">try
+{
+    await db.SaveChangesAsync(ct);
+}
+catch (DbUpdateConcurrencyException)
+{
+    throw new BusinessRuleException(
+        "Someone else changed this product while you were editing it. Reload it and make your change again.");
+}</pre>
+      <div class="res"><b>Result:</b> the second person to save sees a clear message instead of silently erasing the first person's work.</div>
+      <div class="note">Only shared databases need this. A single-user SQLite app can skip it, and InventoryDesk does. ClinicSuite, where many people share one SQL Server, has a <code>RowVersion</code> on <code>Patient</code>, set up with <code>IsRowVersion()</code> in <code>src/Server/ClinicSuite.Data/Configurations/PatientConfiguration.cs</code> (the same thing as <code>[Timestamp]</code>, without an attribute on the entity).</div>
+    </details>
+
+    <details class="task" id="task-utc"><summary><span class="tk">How to</span><h3>Store dates in UTC, show them in local time</h3></summary>
+      <ol>
+        <li>Save UTC (<code>DateTime.UtcNow</code>), never <code>DateTime.Now</code>, and name the property so nobody guesses: <code>OccurredAtUtc</code>.</li>
+        <li>Convert only at the edge, when showing it to the user.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Core/Stock/StockService.cs (saving)">var newQuantity = await stock.RecordAsync(new StockMovement
+{
+    ProductId = productId,
+    Change = issuing ? -quantity : quantity,
+    Note = note,
+    OccurredAtUtc = clock.UtcNow,   // IClock: DateTime.UtcNow in the app, a fixed time in tests
+}, ct);</pre>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.App/Converters/UtcToLocalTimeConverter.cs (showing)">// SQLite hands back Kind = Unspecified, so mark the value as UTC first, then convert.
+public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    =&gt; value is DateTime utc ? DateTime.SpecifyKind(utc, DateTimeKind.Utc).ToLocalTime() : value;</pre>
+      <div class="res"><b>Result:</b> times stay correct across time zones, daylight-saving changes and users in different offices.</div>
+      <div class="note">EF Core reads a <code>DateTime</code> back with <code>Kind = Unspecified</code>. <code>ToLocalTime()</code> treats that as UTC, but <code>ToUniversalTime()</code> and <code>new DateTimeOffset(…)</code> treat it as local. So mark the value as UTC with <code>DateTime.SpecifyKind(value, DateTimeKind.Utc)</code>: where you show it (InventoryDesk's converter, above), or for every UTC column at once with an EF Core value converter.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Break a query on purpose: SQL injection</h2>
+  <p>The most common database security bug is still building SQL by joining strings. Both sides below search a <code>Customers</code> table for the name you type. The left one glues the text into the SQL; the right one sends it as a <b>parameter</b>. Try the buttons, then type your own input.</p>
+  <div class="tabs">
+    <div class="tab" data-t="Dangerous: string built" data-tone="bad">
+      <pre class="code" data-lang="cs">// The user's text becomes part of the SQL itself.
+var sql = "SELECT * FROM Customers WHERE Name = '" + name + "'";
+using var cmd = new SqliteCommand(sql, connection);</pre>
+      <p class="tabnote">Whatever the user types is read as SQL. A quote ends the string, and anything after it runs as a command.</p>
+    </div>
+    <div class="tab" data-t="Safe: parameters" data-tone="good">
+      <pre class="code" data-lang="cs">// EF Core: LINQ is always parameterized
+var found = await db.Customers.Where(c =&gt; c.Name == name).ToListAsync();
+
+// EF Core raw SQL: FromSql with an interpolated string is parameterized too
+var same = await db.Customers.FromSql($"SELECT * FROM Customers WHERE Name = {name}").ToListAsync();
+
+// Dapper: name the parameter, pass the value separately
+var rows = await connection.QueryAsync&lt;Customer&gt;(
+    "SELECT * FROM Customers WHERE Name = @name", new { name });</pre>
+      <p class="tabnote">The value travels next to the SQL, never inside it. It is only ever compared as text. Avoid <code>FromSqlRaw</code> with string concatenation: that is the dangerous version again.</p>
+    </div>
+  </div>
+  <div class="sim" id="sqliDemo">
+    <div class="sh">Live demo &middot; search customers by name</div>
+    <div class="ctl">
+      <input type="text" data-k="name" style="flex:1 1 16rem" value="Ada Lovelace" autocomplete="off" aria-label="Name to search for">
+      <button type="button" class="btn" data-p="Ada Lovelace">Ada Lovelace</button>
+      <button type="button" class="btn" data-p="Sean O'Brien">Sean O'Brien</button>
+      <button type="button" class="btn" data-p="' OR 1=1 --">' OR 1=1 --</button>
+      <button type="button" class="btn" data-p="x'; DROP TABLE Customers; --">x'; DROP TABLE Customers; --</button>
+    </div>
+    <div class="sqli-cols">
+      <div class="sqli-col bad">
+        <div class="h">String built</div>
+        <div class="sqli-sql" data-k="sqlA"></div>
+        <div class="msg" data-k="resA"></div>
+      </div>
+      <div class="sqli-col good">
+        <div class="h">Parameter</div>
+        <div class="sqli-sql" data-k="sqlB"></div>
+        <div class="msg" data-k="resB"></div>
+      </div>
+    </div>
+  </div>
+  <style>
+    #sqliDemo .sqli-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:.7rem}
+    #sqliDemo .sqli-col{border:1px solid var(--rule);border-radius:8px;padding:.6rem .7rem;display:flex;flex-direction:column;gap:.45rem;background:var(--surface)}
+    #sqliDemo .sqli-col.bad{border-color:var(--bad)} #sqliDemo .sqli-col.good{border-color:var(--good)}
+    #sqliDemo .sqli-col .h{font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+    #sqliDemo .sqli-col.bad .h{color:var(--bad)} #sqliDemo .sqli-col.good .h{color:var(--good)}
+    #sqliDemo .sqli-sql{font-family:var(--f-mono);font-size:.76rem;background:var(--code-bg);border:1px solid var(--rule);border-radius:5px;padding:.45rem .6rem;white-space:pre-wrap;word-break:break-word}
+    #sqliDemo .sqli-sql mark{background:var(--warn-soft);color:var(--ink);border-radius:2px;padding:0 1px}
+    #sqliDemo table{font-size:.78rem;margin-top:.3rem}
+    #sqliDemo .ctl .btn{font-family:var(--f-mono);font-size:.72rem}
+  </style>
+  <script>
+  (function(){
+    var box=document.getElementById('sqliDemo');if(!box)return;
+    var $=function(k){return box.querySelector('[data-k="'+k+'"]')};
+    var rows=[{Id:1,Name:'Ada Lovelace',Email:'ada@example.com'},{Id:2,Name:"Sean O'Brien",Email:'sean@example.com'},{Id:3,Name:'Grace Hopper',Email:'grace@example.com'},{Id:4,Name:'Alan Turing',Email:'alan@example.com'}];
+    function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+    function tbl(list){
+      if(!list.length)return '<div><b>0 rows.</b></div>';
+      return '<table class="data"><tr><th>Id</th><th>Name</th><th>Email</th></tr>'+list.map(function(r){return '<tr><td>'+r.Id+'</td><td>'+esc(r.Name)+'</td><td>'+esc(r.Email)+'</td></tr>'}).join('')+'</table>';
+    }
+    function run(){
+      var v=$('name').value;
+      $('sqlA').innerHTML="SELECT * FROM Customers\nWHERE Name = '<mark>"+esc(v)+"</mark>'";
+      $('sqlB').innerHTML="SELECT * FROM Customers\nWHERE Name = @name\n\n@name = <mark>"+esc(JSON.stringify(v))+"</mark>   (sent separately, as data)";
+      var quotes=(v.match(/'/g)||[]).length,a=$('resA');
+      if(/'\s*;\s*drop\s+table/i.test(v)){
+        a.className='msg no';a.innerHTML='<b>Your Customers table is gone.</b> The quote closed the string, the semicolon ended the statement, and <code>DROP TABLE</code> ran as a second statement. The <code>--</code> turned the leftover quote into a comment.';
+      }else if(/'\s*or\s+'?(\w+)'?\s*=\s*'?\1'?/i.test(v)){
+        a.className='msg no';a.innerHTML='<b>Every customer comes back ('+rows.length+' rows).</b> The quote closed the string and <code>OR 1=1</code> is true for every row; <code>--</code> hid the rest. On a login screen, this logs in without a password.'+tbl(rows);
+      }else if(quotes%2===1){
+        a.className='msg warn';a.innerHTML='<b>Syntax error.</b> The quote in the text ended the SQL string early. Even an honest name like O\'Brien breaks string-built SQL, and that is how attackers find it.';
+      }else{
+        var lit=v.replace(/''/g,"'");var f=rows.filter(function(r){return r.Name===lit});
+        a.className='msg';a.innerHTML=(f.length?'Works, this time.':'No match.')+' Nothing in this input breaks out of the string. Try a button with a quote in it.'+tbl(f);
+      }
+      var g=rows.filter(function(r){return r.Name===v}),b=$('resB');
+      b.className='msg ok';
+      b.innerHTML=(g.length?'<b>Correct result.</b> ':'<b>No customer has that exact name.</b> ')+'The database compared the whole text, quotes and all, as a value. It never ran it as SQL.'+tbl(g);
+    }
+    $('name').addEventListener('input',run);
+    box.querySelectorAll('[data-p]').forEach(function(b){b.addEventListener('click',function(){$('name').value=b.getAttribute('data-p');run()})});
+    run();
+  })();
+  </script>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Two decisions before the first table</h2>
+
+  <div class="choice2" id="dec-database">
+    <p class="cq">Which database: SQLite or SQL Server?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>SQLite</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>One person's data on one PC (a personal tool, a field app, a local cache)</li><li>The app must work offline</li><li>Nothing to install, run or pay for: the database is one file</li><li>Data stays modest (megabytes to a few gigabytes) with one writer at a time</li></ul>
+      </div>
+      <div class="opt2"><h4>SQL Server</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>Several people read and change the same data at the same time</li><li>The data must be backed up, secured and reported on centrally</li><li>IT runs the server; <b>Express</b> is free (with a cap on database size), <b>LocalDB</b> is for your own PC while developing, <b>Azure SQL</b> is the cloud version</li><li>The app may later get a web or mobile sibling</li></ul>
+      </div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> shared data → a server; one person's data → a file. If your company already runs PostgreSQL, it takes SQL Server's place here and everything in this module still applies.</p>
+  </div><!--/choice2-->
+
+  <div class="decide" data-a="SQLite" data-b="SQL Server" data-default="a">
+    <div class="dh">Answer for your app</div>
+    <div class="dq" data-yes="b" data-no="a" data-must="yes"><span>Do several people need to see or change the same data?</span>
+      <span data-why-yes>Shared data needs one server everyone reaches. A SQLite file belongs to one PC (never put it on a network share for several users).</span><span data-why-no>One person's data fits in a file next to their profile.</span></div>
+    <div class="dq" data-yes="b" data-no="a"><span>Must the data survive the PC being lost or replaced, without the user doing anything?</span>
+      <span data-why-yes>A server is backed up centrally. A file on a laptop is only as safe as its backups (module 13).</span><span data-why-no>Local data plus the app's own automatic backups is enough.</span></div>
+    <div class="dq" data-yes="a"><span>Must the app keep working with no network (on site, travelling)?</span>
+      <span data-why-yes>A local SQLite file works anywhere. (A team app that must work offline keeps a local copy and syncs later: an advanced design.)</span></div>
+    <div class="dq" data-yes="b"><span>Does someone need reports across everyone's data (a manager, finance)?</span>
+      <span data-why-yes>Reports across users need all the data in one place.</span></div>
+    <div class="dq" data-yes="a" data-no="b"><span>Is it a tool one person installs and runs, with no IT department involved?</span>
+      <span data-why-yes>No server to install or look after: SQLite is part of the app.</span><span data-why-no>An IT department can run and back up a server for you.</span></div>
+    <div class="dres"></div>
+  </div>
+
+  <div class="choice2" id="dec-data-access">
+    <p class="cq">How should C# talk to the database: EF Core or Dapper?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>EF Core</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>You want migrations to create and change the schema (module 12)</li><li>You want LINQ queries the compiler checks, and change tracking for edit screens</li><li>The app is mostly screens that create, read, update and delete rows (most business apps)</li></ul>
+      </div>
+      <div class="opt2"><h4>Dapper</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>You prefer to write the SQL yourself and want exactly that SQL to run</li><li>A read-heavy screen or report needs hand-tuned queries</li><li>You work against an existing database full of views and stored procedures</li></ul>
+      </div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> start with EF Core. For the few queries where hand-written SQL is clearly better, use Dapper (or EF Core's <code>SqlQuery</code>) inside the same repository. They mix well.</p>
+  </div><!--/choice2-->
+
+  <div class="tabs">
+    <div class="tab" data-t="The same query in EF Core">
+      <pre class="code" data-lang="cs">await using var db = await factory.CreateDbContextAsync(ct);
+var rows = await db.Products
+    .AsNoTracking()
+    .Where(p =&gt; p.Quantity &lt; threshold)
+    .OrderBy(p =&gt; p.Name)
+    .Select(p =&gt; new ProductRow(p.Id, p.Sku, p.Name, p.Quantity, p.ReorderLevel))
+    .ToListAsync(ct);</pre>
+    </div>
+    <div class="tab" data-t="… and in Dapper">
+      <pre class="code" data-lang="cs">await using var connection = new SqlConnection(connectionString);
+var rows = await connection.QueryAsync&lt;ProductRow&gt;(
+    """
+    SELECT Id, Sku, Name, Quantity AS OnHand, ReorderLevel
+    FROM Products
+    WHERE Quantity &lt; @threshold
+    ORDER BY Name
+    """,
+    new { threshold });</pre>
+      <p class="tabnote">Dapper fills a positional record through its constructor: column names, order and types must match the record's parameters (hence <code>Quantity AS OnHand</code>). You own the SQL: a renamed column is a runtime error, not a compile error.</p>
+    </div>
+  </div>
+</section>
+
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="indexes" class="deep">
+  <details>
+  <summary><div class="tnum">Speed</div><h2>Indexes in one picture</h2></summary>
+  <p>Without an index, finding one SKU means reading every row (a <b>scan</b>). An index is a sorted copy of one column with a pointer to each row, like the index at the back of a book: the database jumps straight to the right place (a <b>seek</b>).</p>
+  <svg class="diagram" viewBox="0 0 760 150" role="img" aria-label="A scan reads every row; an index seek jumps to the row">
+    <g class="d-warn"><rect x="0" y="20" width="350" height="100"/></g>
+    <text class="t" x="175" y="44" text-anchor="middle">No index: scan</text>
+    <text class="s" x="175" y="66" text-anchor="middle">WHERE Sku = 'BX-1042'</text>
+    <text class="s" x="175" y="86" text-anchor="middle">reads 1,000,000 rows to find 1</text>
+    <text class="m" x="175" y="106" text-anchor="middle">slower as the table grows</text>
+    <g class="d-tot"><rect x="410" y="20" width="350" height="100"/></g>
+    <text class="t" x="585" y="44" text-anchor="middle">Index on Sku: seek</text>
+    <text class="s" x="585" y="66" text-anchor="middle">same query</text>
+    <text class="s" x="585" y="86" text-anchor="middle">reads a handful of index pages</text>
+    <text class="m" x="585" y="106" text-anchor="middle">fast at any size</text>
+  </svg>
+  <ul>
+    <li><b>Index</b> columns you search, sort or join on, and every foreign key (<code>Order.CustomerId</code>). EF Core creates indexes for foreign keys for you.</li>
+    <li><b>Unique index</b> for business keys (SKU, invoice number, email): it guarantees the rule even when two saves race.</li>
+    <li><b>Do not</b> index everything: every index makes inserts and updates a little slower and uses space.</li>
+  </ul>
+  </details>
+</section>
+
+<section id="n-plus-one" class="deep">
+  <details>
+  <summary><div class="tnum">A classic</div><h2>The N+1 query problem</h2></summary>
+  <p>The screen shows 200 orders with their customer's name. One query loads the orders, then the code asks for each customer separately: 1 + 200 queries. It feels fine with 10 rows on your PC and crawls with real data over the network.</p>
+  <div class="tabs">
+    <div class="tab" data-t="N+1 (slow)" data-tone="bad">
+      <pre class="code" data-lang="cs">var orders = await db.Orders.AsNoTracking().ToListAsync(ct);
+foreach (var o in orders)
+{
+    var customer = await db.Customers.SingleAsync(c =&gt; c.Id == o.CustomerId, ct);   // one query per order
+    rows.Add(new OrderRow(o.Number, customer.Name, o.Total));
+}</pre>
+    </div>
+    <div class="tab" data-t="One query" data-tone="good">
+      <pre class="code" data-lang="cs">var rows = await db.Orders
+    .AsNoTracking()
+    .Select(o =&gt; new OrderRow(o.Number, o.Customer.Name, o.Total))   // a JOIN, in one query
+    .ToListAsync(ct);</pre>
+      <p class="tabnote">Projecting with <code>Select</code> lets EF Core write the join. When you need the whole related entity, use <code>Include(o =&gt; o.Customer)</code>.</p>
+    </div>
+  </div>
+  <p>To spot it, turn on EF Core's SQL logging while developing (it logs each command through <code>ILogger</code>) and watch for the same query repeating.</p>
+  </details>
+</section>
+
+<section id="one-context" class="deep">
+  <details>
+  <summary><div class="tnum">Why</div><h2>Why not one DbContext for the app's whole life?</h2></summary>
+  <p>On the web, a context lives for one request, so it is short-lived without you thinking about it. A desktop app runs for hours, so a context registered "for the app" lives for hours too. That breaks in four ways:</p>
+  <table class="data">
+    <tr><th>Problem</th><th>What the user sees</th></tr>
+    <tr><td>It tracks every entity it ever loaded</td><td>Memory grows all day; saves get slower</td></tr>
+    <tr><td>Tracked objects are not refreshed</td><td>A colleague's change never shows until the app restarts</td></tr>
+    <tr><td>It is not thread-safe</td><td>Two commands at once (load while saving) throw "A second operation was started on this context"</td></tr>
+    <tr><td>A failed save leaves bad changes tracked</td><td>Every later save fails again with the same error</td></tr>
+  </table>
+  <p>The fix is the pattern in the how-to cards: <code>AddDbContextFactory</code>, and one <code>await using var db = await factory.CreateDbContextAsync()</code> per operation.</p>
+  </details>
+</section>
+
+<section id="sqlite-notes" class="deep">
+  <details>
+  <summary><div class="tnum">SQLite</div><h2>Living with SQLite</h2></summary>
+  <ul>
+    <li><b>One writer at a time.</b> Many readers can read at once, but writes queue up. That is fine for one user; it is why SQLite is not for a team.</li>
+    <li><b>Never on a network share for several users.</b> File locking over network drives is unreliable, and the database can be corrupted. Shared data needs a server.</li>
+    <li><b>WAL mode</b> (write-ahead logging) lets reads continue while a write happens. EF Core already creates new SQLite files in WAL mode. Check a file with <code>PRAGMA journal_mode;</code> (it answers <code>wal</code>) and set it with <code>PRAGMA journal_mode=WAL;</code> for an older file or a restored copy: a <code>VACUUM INTO</code> copy is not in WAL mode. The setting is stored in the file, so you set it once. TimeLog checks it at every start (<code>TimeLog/Data/DatabaseUpgrader.cs</code>, tested in <code>DatabaseUpgraderTests</code>). In WAL mode, recent changes sit in a <code>-wal</code> file next to the database, which is why you never back up by copying only the <code>.db</code> file (module {{link:backups|13}}).</li>
+    <li><b>Its async methods run synchronously.</b> <code>await db.SaveChangesAsync()</code> on SQLite still runs on the calling thread. Quick queries are fine; for long work (an import, a big report) wrap the call in <code>Task.Run</code> so the window stays responsive (module {{link:desktop-essentials|10}}).</li>
+    <li><b>Types are loose.</b> SQLite stores what you give it. Let EF Core's configuration (required, max length) and your services do the checking.</li>
+  </ul>
+  </details>
+</section>

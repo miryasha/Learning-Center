@@ -1,0 +1,15 @@
+# Build output of the C# examples (each example also has its own .gitignore)
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+
+# Editors and the operating system
+.vscode/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Office lock files, made while a document is open
+~$*

@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Practice · Course 8 · VNet &amp; subnets for app developers</title>
+<meta name="description" content="Inbound vs outbound for a Web App: VNet integration, delegated subnets, private endpoints, access restrictions, private DNS, with a subnet sizing calculator.">
+<meta name="author" content="Miryasha Asgharpour">
+<meta name="copyright" content="Miryasha Asgharpour">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+  :root{--ground:#F4F7F9;--surface:#FFFFFF;--surface-2:#EDF2F5;--ink:#101A20;--ink-2:#3D515D;--ink-3:#6B808C;--rule:#D3DEE4;--rule-soft:#E4ECF0;--warn:#9A5B00;--warn-soft:#F8EBD5;--bad:#A33427;--bad-soft:#F8E3E0;--good:#1F6B45;--good-soft:#DEEEE4;--accent:#A62B6B;--accent-soft:#F8E4EF;--on-accent:#FFFFFF;--f-display:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--f-body:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;--wide:var(--page-wide,54rem);}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;--rule:#2A3B44;--rule-soft:#1E2C33;--warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;--accent:#F08CC0;--accent-soft:#3A1830;--on-accent:#2A0A1D;}}
+  :root[data-theme="dark"]{--ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;--rule:#2A3B44;--rule-soft:#1E2C33;--warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;--accent:#F08CC0;--accent-soft:#3A1830;--on-accent:#2A0A1D;}
+  :root{--page-wide:54rem}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .page{max-width:var(--wide);margin:0 auto;padding:3rem 1.5rem 6rem;display:flex;flex-direction:column;gap:2.4rem}
+  a{color:var(--accent);text-underline-offset:2px}
+  p,ul,ol{max-width:42rem}
+  .back{font-family:var(--f-display);font-size:.8rem;color:var(--ink-3);text-decoration:none}
+  .eyebrow{font-family:var(--f-display);font-size:.6875rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  h1{font-family:var(--f-display);font-size:clamp(1.9rem,5vw,2.6rem);font-weight:600;letter-spacing:-.025em;line-height:1.08;margin:.4rem 0 0}
+  .standfirst{font-size:1.15rem;color:var(--ink-2);max-width:40rem;margin:.9rem 0 0}
+  header.hd{display:flex;flex-direction:column;gap:.2rem}
+  .tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.8rem}
+  .tag{font-family:var(--f-display);font-size:.68rem;font-weight:500;letter-spacing:.04em;border:1px solid var(--rule);border-radius:999px;padding:.12rem .55rem;color:var(--ink-2);background:var(--surface)}
+  .tag.lv{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin:0}
+  .spec div{background:var(--surface);padding:.7rem .85rem}
+  .spec dt{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .spec dd{margin:.2rem 0 0;font-family:var(--f-mono);font-size:.8rem;color:var(--ink)}
+  h2{font-family:var(--f-display);font-size:1.4rem;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.2}
+  h3{font-family:var(--f-display);font-size:1.02rem;font-weight:600;margin:.5rem 0 0}
+  section{display:flex;flex-direction:column;gap:.9rem;border-top:1px solid var(--rule);padding-top:1.3rem}
+  .tnum{font-family:var(--f-mono);font-size:.75rem;color:var(--accent);letter-spacing:.04em}
+  .tnum .mode{display:inline-block;margin-left:.5rem;font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;border:1px solid currentColor;border-radius:3px;padding:.05rem .35rem;vertical-align:1px}
+  .tw{overflow-x:auto;max-width:100%}
+  .runsheet,table.data,table.fields{border-collapse:collapse;width:100%;font-family:var(--f-display);font-size:.9rem}
+  .runsheet th,.runsheet td,table.data th,table.data td,table.fields th,table.fields td{border-bottom:1px solid var(--rule);padding:.5rem .6rem;text-align:left;vertical-align:top}
+  .runsheet th,table.data th,table.fields th{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+  .runsheet td:first-child{font-family:var(--f-mono);color:var(--accent);white-space:nowrap}
+  table.fields td:first-child{font-weight:600;white-space:nowrap}
+  table.fields td:nth-child(2){font-family:var(--f-mono);font-size:.82rem}
+  code{font-family:var(--f-mono);font-size:.86em;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .3em}
+  .codewrap{position:relative;max-width:none}
+  pre{font-family:var(--f-mono);font-size:.8rem;line-height:1.55;background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:4px;padding:1rem 1.1rem;overflow:auto;max-width:none;margin:0}
+  pre .c{color:var(--ink-3)} pre .p{color:var(--accent)} pre .k{color:var(--accent);font-weight:600} pre .str{color:var(--good)}
+  .copy{position:absolute;top:.45rem;right:.45rem;font-family:var(--f-display);font-size:.68rem;border:1px solid var(--rule);background:var(--surface-2);color:var(--ink-2);border-radius:4px;padding:.15rem .5rem;cursor:pointer;opacity:.75}
+  .copy:hover{opacity:1;border-color:var(--accent)}
+  .callout{border:1px solid var(--rule);border-left:3px solid var(--ink-3);background:var(--surface);border-radius:4px;padding:.9rem 1.1rem;max-width:42rem}
+  .callout.good{border-left-color:var(--good);background:var(--good-soft)}
+  .callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .callout.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+  .callout.try{border-left-color:var(--accent);background:var(--accent-soft)}
+  .callout .lbl{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:.3rem}
+  .callout p{margin:.3rem 0 0}
+  details{border:1px solid var(--rule);border-radius:6px;background:var(--surface);padding:.6rem .9rem;max-width:44rem}
+  details summary{font-family:var(--f-display);font-weight:600;font-size:.92rem;cursor:pointer}
+  details[open] summary{margin-bottom:.5rem}
+  .path{display:inline-flex;flex-wrap:wrap;align-items:center;row-gap:.3rem;font-family:var(--f-display);font-size:.8rem;line-height:1.3}
+  .path b{font-weight:500;background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;padding:.08rem .45rem;position:relative}
+  .path b+b{margin-left:1.05rem}
+  .path b+b::before{content:"\203A";position:absolute;left:-.8rem;top:.02rem;color:var(--ink-3);font-weight:600}
+  ol.portal{display:flex;flex-direction:column;gap:1rem;padding-left:1.4rem;max-width:44rem}
+  ol.portal>li::marker{font-family:var(--f-mono);color:var(--accent);font-weight:500}
+  ol.portal>li>p:first-child{margin-top:0}
+  .twocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem}
+  .card{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.4rem}
+  .card h3{margin:0}
+  .card p{margin:0;font-size:.95rem;color:var(--ink-2)}
+  svg.diagram{width:100%;max-width:46rem;height:auto;display:block;margin:.2rem 0;overflow:visible}
+  .diagram text{fill:var(--ink);font-family:var(--f-display)} .diagram .t{font-size:12.5px;font-weight:600} .diagram .s{font-size:10px;fill:var(--ink-3)} .diagram .mono{font-family:var(--f-mono);font-size:10px;fill:var(--ink-3)}
+  .diagram .zt{font-size:9.5px;font-weight:600;letter-spacing:.1em;fill:var(--ink-3)}
+  .diagram .lbl{font-family:var(--f-mono);font-size:9.5px;fill:var(--ink-2)}
+  .diagram rect{rx:8} .d-accent rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5} .d-plain rect{fill:var(--surface);stroke:var(--rule);stroke-width:1.5}
+  .d-warn rect{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5} .d-good rect{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5} .d-surf rect{fill:var(--surface-2);stroke:var(--rule);stroke-width:1.5}
+  .d-bad rect{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+  .diagram rect.zone{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:5 4}
+  .diagram rect.zone.acc{stroke:var(--accent)}
+  .diagram .arrow{stroke:var(--ink-3);stroke-width:1.5;fill:none}
+  .diagram .arrow.acc{stroke:var(--accent)} .diagram .arrow.good{stroke:var(--good)} .diagram .arrow.bad{stroke:var(--bad)}
+  .diagram .flow{stroke-dasharray:6 5;animation:flow 1.1s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-22}}
+  .diagram .x{stroke:var(--bad);stroke-width:2.5;fill:none;stroke-linecap:round}
+  .stepper{display:flex;flex-direction:column;gap:.7rem;max-width:46rem}
+  .stepper [data-on]{transition:opacity .3s}
+  .stepper.js [data-on].off{opacity:.14}
+  .stepper.js .alt.off{opacity:0}
+  .stepper.js ol.steps{display:none}
+  .stepper .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;font-family:var(--f-display);font-size:.8rem;color:var(--ink-3)}
+  .stepper .cnt{min-width:6.5rem;text-align:center;font-family:var(--f-mono);font-size:.75rem}
+  .stepper .narr{border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--surface);border-radius:4px;padding:.75rem 1rem;min-height:3.6rem;font-size:.98rem}
+  .stepper .narr .sn{display:inline-block;font-family:var(--f-mono);font-size:.72rem;color:var(--on-accent);background:var(--accent);border-radius:999px;min-width:1.4rem;text-align:center;padding:.05rem .4rem;margin-right:.5rem;vertical-align:1px}
+  .btn{font-family:var(--f-display);font-size:.78rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.35rem .7rem;cursor:pointer;line-height:1.3}
+  .btn:hover{border-color:var(--accent)} .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .quiz{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;max-width:44rem;display:flex;flex-direction:column;gap:.6rem}
+  .quiz .q{font-family:var(--f-display);font-weight:600;margin:0;font-size:.98rem}
+  .quiz .opts{display:flex;flex-direction:column;gap:.4rem}
+  .quiz .opts button{text-align:left;font-family:var(--f-body);font-size:.95rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.5rem .75rem;cursor:pointer;line-height:1.4}
+  .quiz .opts button:hover{border-color:var(--accent)}
+  .quiz .opts button.right{border-color:var(--good);background:var(--good-soft)}
+  .quiz .opts button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .quiz .opts button.right::after{content:"  \2713";color:var(--good);font-weight:600}
+  .quiz .opts button.wrong::after{content:"  \2717";color:var(--bad);font-weight:600}
+  .quiz .why{display:none;margin:0;color:var(--ink-2);font-size:.95rem;border-top:1px dashed var(--rule);padding-top:.5rem}
+  .quiz.done .why{display:block}
+  .score{font-family:var(--f-mono);font-size:.8rem;color:var(--ink-3);margin:0}
+  .progress{position:relative;height:1.4rem;border:1px solid var(--rule);border-radius:999px;background:var(--surface);overflow:hidden;max-width:44rem}
+  .progress .fill{position:absolute;inset:0 auto 0 0;background:var(--good-soft);border-right:2px solid var(--good);transition:width .3s}
+  .progress span{position:relative;font-family:var(--f-mono);font-size:.72rem;color:var(--ink-2);padding-left:.7rem;line-height:1.35rem}
+  ul.checklist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.3rem;max-width:46rem}
+  ul.checklist li{border:1px solid var(--rule-soft);border-radius:6px;background:var(--surface);padding:.45rem .7rem}
+  ul.checklist label{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer;font-size:.95rem}
+  ul.checklist input{margin-top:.3rem;accent-color:var(--good);width:1rem;height:1rem;flex:none}
+  ul.checklist li:has(input:checked){background:var(--good-soft);border-color:var(--good)}
+  ul.checklist .cat{font-family:var(--f-display);font-size:.62rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-right:.35rem}
+  .widget{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.7rem;max-width:46rem;font-family:var(--f-display);font-size:.9rem}
+  .widget label{font-size:.8rem;color:var(--ink-2)}
+  .widget input[type=range]{accent-color:var(--accent);width:100%}
+  .widget select,.widget input[type=text],.widget input[type=number]{font-family:var(--f-mono);font-size:.85rem;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:.3rem .5rem}
+  .widget .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+  .widget .out{font-family:var(--f-mono);font-size:.82rem;background:var(--surface-2);border-radius:4px;padding:.6rem .75rem;white-space:pre-wrap}
+  .pill{display:inline-block;font-family:var(--f-mono);font-size:.72rem;border-radius:999px;padding:.08rem .5rem;border:1px solid var(--rule)}
+  .pill.ok{color:var(--good);border-color:var(--good);background:var(--good-soft)}
+  .pill.no{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+  .pill.mid{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+  figure.shot{margin:.2rem 0;max-width:46rem;display:flex;flex-direction:column;gap:.45rem}
+  figure.shot figcaption{font-family:var(--f-display);font-size:.82rem;color:var(--ink-2);line-height:1.9}
+  figure.shot figcaption .path{margin-right:.45rem;vertical-align:1px}
+  .shot-box{position:relative;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .shot-box img{display:none;width:100%;height:auto;cursor:zoom-in}
+  figure.shot.has .shot-box img{display:block}
+  .shot-ph{display:none}
+  figure.shot.loading .shot-box{min-height:4rem}
+  figure.shot.missing .shot-box{border:0;background:transparent}
+  figure.shot.missing .shot-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:10.5rem;padding:1rem;text-align:center;border:2px dashed var(--rule);border-radius:6px;background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--surface-2) 14px 28px);cursor:copy;font-family:var(--f-display)}
+  .shot-ph:focus{outline:none}
+  figure.shot.armed .shot-ph{border-color:var(--accent);background:var(--accent-soft)}
+  .shot-ph .ph-i{width:2.1rem;height:1.6rem;border:2px solid var(--ink-3);border-radius:5px;position:relative}
+  .shot-ph .ph-i::after{content:"";position:absolute;left:50%;top:50%;width:.6rem;height:.6rem;margin:-.3rem 0 0 -.3rem;border:2px solid var(--ink-3);border-radius:50%}
+  .shot-ph .ph-t{font-weight:600;font-size:.85rem;color:var(--ink-2)}
+  .shot-ph .ph-f{font-size:.72rem}
+  .shot-ph .ph-h{font-size:.72rem;color:var(--ink-3);opacity:0;transition:opacity .2s}
+  figure.shot.missing .shot-ph:hover .ph-h,figure.shot.armed .shot-ph .ph-h{opacity:1}
+  .shot-tools{display:none;gap:.4rem;flex-wrap:wrap;align-items:center}
+  figure.shot.pasted .shot-tools{display:flex}
+  .shot-tools .note{font-family:var(--f-display);font-size:.72rem;color:var(--warn)}
+  .lb{position:fixed;inset:0;background:rgba(5,10,14,.86);display:flex;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:1rem}
+  .lb img{max-width:96vw;max-height:94vh;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .topbar{position:fixed;top:1rem;right:1rem;display:flex;gap:.45rem;z-index:30;align-items:center}
+  .themebtn{font-family:var(--f-display);font-size:.75rem;background:var(--surface);color:var(--ink-2);border:1px solid var(--rule);border-radius:6px;padding:.4rem .7rem;cursor:pointer}
+  .stackswitch{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .stackswitch button,.tabhead button{font-family:var(--f-display);font-size:.75rem;border:0;background:transparent;color:var(--ink-2);padding:.4rem .65rem;cursor:pointer}
+  .stackswitch button[aria-pressed="true"],.tabhead button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+  .codetabs{display:flex;flex-direction:column;gap:.45rem;max-width:none}
+  .tabhead{display:inline-flex;align-self:flex-start;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .tabhead button{font-size:.7rem;padding:.25rem .6rem}
+  .codetabs>.only-node,.codetabs>.only-dotnet{display:flex;flex-direction:column;gap:.6rem}
+  html[data-stack="node"] .only-dotnet,html[data-stack="dotnet"] .only-node{display:none!important}
+  .stacknote{font-family:var(--f-display);font-size:.78rem;color:var(--ink-3)}
+  nav.pn{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:1.1rem;font-family:var(--f-display);font-size:.88rem}
+  nav.pn a{text-decoration:none;display:flex;flex-direction:column;gap:.1rem;max-width:48%}
+  nav.pn a span{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  nav.pn a.nx{text-align:right;margin-left:auto}
+  .foot{color:var(--ink-3);font-size:.8rem;font-family:var(--f-display);border-top:1px solid var(--rule);padding-top:1rem;display:flex;flex-direction:column;gap:.35rem}
+  .foot .own{color:var(--ink-2)}
+  .kbd{font-family:var(--f-mono);font-size:.78em;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:.02em .35em;background:var(--surface)}
+  @media (max-width:640px){
+    .topbar{position:static;justify-content:flex-end;padding:.75rem 1rem 0}
+    .page{padding-top:1.2rem;padding-left:1rem;padding-right:1rem}
+    nav.pn a{max-width:100%}
+  }
+  @media (prefers-reduced-motion:reduce){.diagram .flow{animation:none}}
+  @media print{
+    .topbar,.copy,.stepper .ctl,.shot-tools,.tabhead{display:none!important}
+    .stepper.js ol.steps{display:block} .stepper.js [data-on].off{opacity:1} .stepper .narr{display:none}
+    pre,section,svg,figure,.quiz,.callout{break-inside:avoid}
+    .quiz .why{display:block}
+    figure.shot.missing .shot-ph{min-height:5rem}
+  }
+  .part{display:flex;align-items:baseline;gap:1rem;border-top:2px solid var(--ink);padding-top:.7rem;margin-top:.6rem;flex-wrap:wrap}
+  .part-n{font-family:var(--f-mono);font-size:.75rem;color:var(--accent);letter-spacing:.1em}
+  .part-t{font-family:var(--f-display);font-size:1.125rem;font-weight:600}
+  .part-d{font-family:var(--f-display);font-size:.82rem;color:var(--ink-3)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem}
+  a.card{text-decoration:none;color:inherit}
+  a.card:hover{border-color:var(--accent)}
+  .card .no{font-family:var(--f-mono);font-size:.75rem;color:var(--accent)}
+  .card .ct{font-family:var(--f-display);font-weight:600;font-size:1.03rem;line-height:1.25}
+  .card .cd{font-size:.93rem;color:var(--ink-2)}
+  .card .meta{margin-top:auto;display:flex;gap:.3rem;flex-wrap:wrap;padding-top:.35rem}
+  .lane{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font-family:var(--f-display);font-size:.82rem}
+  .lane span{border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:.25rem .7rem}
+  .lane i{font-style:normal;color:var(--ink-3)}
+  ol.route{display:flex;flex-wrap:wrap;gap:.35rem;list-style:none;padding:0;margin:.3rem 0 0;max-width:none}
+  ol.route li{font-family:var(--f-display);font-size:.78rem}
+  ol.route li a{display:inline-block;text-decoration:none;border:1px solid var(--rule);border-radius:4px;padding:.15rem .5rem;background:var(--surface);color:var(--ink)}
+  ol.route li a:hover{border-color:var(--accent)}
+  ol.route li a b{font-weight:600;margin-right:.3rem}
+  .sb{display:inline-block;width:.6rem;height:.6rem;border-radius:2px;margin-right:.35rem;vertical-align:0}
+  .sb-scratch{background:#0E7C86}.sb-web{background:#1457B8}.sb-mobile{background:#6A3FB5}.sb-aip{background:#A62B6B}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="stackswitch" id="stackSwitch" hidden role="group" aria-label="Code stack"><button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button></div><button class="themebtn" id="themeBtn" type="button">&#9680; Theme</button></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--ink-3)"/></marker>
+  <marker id="aha" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--accent)"/></marker>
+  <marker id="ahg" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--good)"/></marker>
+  <marker id="ahb" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--bad)"/></marker>
+</defs></svg>
+<div class="page">
+<header class="hd">
+  <a class="back" href="../index.html">&larr; Azure in Practice</a>
+  <div class="eyebrow">Part IV · Network &amp; data security · Course 8</div>
+  <h1>VNet &amp; subnets for app developers</h1>
+  <p class="standfirst">Your API is public, but its database and Key Vault shouldn't be. This course builds the network that makes that
+    true: a VNet with three purpose-built subnets, VNet integration for the app's outbound calls, private endpoints for the services,
+    and the inbound controls that decide who can reach the app at all.</p>
+  <div class="tags"><span class="tag lv">Concept</span><span class="tag lv">Portal</span><span class="tag lv">CLI</span><span class="tag lv">Interactive</span><span class="tag">VNet</span><span class="tag">Private endpoints</span></div>
+</header>
+
+<dl class="spec">
+  <div><dt>Duration</dt><dd>40 min</dd></div>
+  <div><dt>Level</dt><dd>concept → portal</dd></div>
+  <div><dt>VNet</dt><dd>10.40.0.0/16</dd></div>
+  <div><dt>Prereq</dt><dd>Course 3 · admin Course 3</dd></div>
+  <div><dt>Outcome</dt><dd>private data paths</dd></div>
+</dl>
+
+<section>
+  <div class="tnum">AGENDA</div>
+  <h2>Forty minutes, blocked out</h2>
+  <table class="runsheet">
+    <tr><th>Time</th><th>Block</th><th>Goal</th></tr>
+    <tr><td>0–6</td><td>Inbound vs outbound</td><td>The confusion that causes most network tickets.</td></tr>
+    <tr><td>6–14</td><td>The address plan + subnet calculator</td><td>Three subnets, sized correctly, delegated.</td></tr>
+    <tr><td>14–22</td><td>A private call, step by step</td><td>App → DNS → integration subnet → database.</td></tr>
+    <tr><td>22–32</td><td>Build it in the portal</td><td>VNet, integration, private endpoint, inbound rules.</td></tr>
+    <tr><td>32–40</td><td>Verify, pitfalls, quiz</td><td>Prove the path is private.</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="tnum">0–6 MIN <span class="mode">CONCEPT</span></div>
+  <h2>Inbound and outbound are different features</h2>
+  <p>A Web App is not "in" your VNet the way a VM is. It runs on Microsoft's multi-tenant infrastructure and you attach network
+    features to each direction separately:</p>
+  <svg class="diagram" viewBox="0 0 720 260" role="img" aria-label="Inbound and outbound features of a Web App">
+    <text class="zt" x="10" y="16">INBOUND · WHO CAN REACH THE APP</text>
+    <g class="d-plain"><rect x="10" y="28" width="120" height="44"/></g><text class="t" x="70" y="55" text-anchor="middle">Users</text>
+    <g class="d-surf"><rect x="10" y="92" width="120" height="58"/></g><text class="t" x="70" y="116" text-anchor="middle">Access</text><text class="t" x="70" y="132" text-anchor="middle">restrictions</text>
+    <g class="d-surf"><rect x="10" y="170" width="120" height="58"/></g><text class="t" x="70" y="194" text-anchor="middle">Private</text><text class="t" x="70" y="210" text-anchor="middle">endpoint (app)</text>
+    <g class="d-accent"><rect x="280" y="80" width="160" height="96"/></g><text class="t" x="360" y="110" text-anchor="middle">app-orders-api-dev</text><text class="s" x="360" y="128" text-anchor="middle">multi-tenant workers,</text><text class="s" x="360" y="144" text-anchor="middle">not inside your VNet</text>
+    <path class="arrow" d="M130 50 C 200 50, 220 100, 278 104" marker-end="url(#ah)"/>
+    <path class="arrow" d="M130 121 H278" marker-end="url(#ah)"/>
+    <path class="arrow" d="M130 199 C 200 199, 220 160, 278 152" marker-end="url(#ah)"/>
+    <text class="lbl" x="200" y="114" text-anchor="middle">IP / tag rules</text>
+    <text class="lbl" x="200" y="206" text-anchor="middle">private IP in VNet</text>
+    <text class="zt" x="500" y="16">OUTBOUND · WHERE THE APP CAN GO</text>
+    <g class="d-good"><rect x="520" y="80" width="190" height="96"/></g><text class="t" x="615" y="106" text-anchor="middle">VNet integration</text><text class="s" x="615" y="124" text-anchor="middle">app's calls leave through</text><text class="s" x="615" y="140" text-anchor="middle">snet-app (delegated)</text><text class="s" x="615" y="156" text-anchor="middle">→ DB, Key Vault, ACR</text>
+    <path class="arrow good flow" d="M440 128 H518" marker-end="url(#ahg)"/>
+    <text class="mono" x="10" y="252">VNet integration never makes the app private, and a private endpoint never lets the app reach your database.</text>
+  </svg>
+  <table class="data">
+    <tr><th>Feature</th><th>Direction</th><th>Gives you</th></tr>
+    <tr><td><b>VNet integration</b></td><td>outbound</td><td>The app's calls (DB, Key Vault, ACR pulls) leave from a private IP in a delegated subnet, so it can reach private endpoints.</td></tr>
+    <tr><td><b>Access restrictions</b></td><td>inbound</td><td>Allow/deny rules by IP, service tag (e.g. only Front Door) or subnet. The app stays on a public address.</td></tr>
+    <tr><td><b>Private endpoint on the app</b></td><td>inbound</td><td>A private IP for the app inside your VNet; turn public access off and it's reachable only from the network.</td></tr>
+    <tr><td><b>Private endpoint on a service</b></td><td>inbound to that service</td><td>Key Vault / SQL / ACR / Storage get a private IP; disable their public access.</td></tr>
+  </table>
+  <div class="callout"><span class="lbl">What this means for our app</span> The React site and the React Native app call the API over the
+    internet, so the API stays publicly reachable (ideally only via Front Door or with access restrictions). Everything <em>behind</em>
+    the API goes private.</div>
+</section>
+
+<section>
+  <div class="tnum">6–14 MIN <span class="mode">INTERACTIVE</span></div>
+  <h2>The address plan, and sizing a subnet properly</h2>
+  <table class="data">
+    <tr><th>Subnet</th><th>Range</th><th>Purpose</th><th>Delegated to</th></tr>
+    <tr><td><code>snet-app</code></td><td>10.40.1.0/26</td><td>App Service VNet integration (outbound)</td><td><code>Microsoft.Web/serverFarms</code></td></tr>
+    <tr><td><code>snet-pep</code></td><td>10.40.2.0/24</td><td>Private endpoints: Key Vault, ACR, Storage, SQL, the app</td><td>none</td></tr>
+    <tr><td><code>snet-psql</code></td><td>10.40.3.0/27</td><td>PostgreSQL flexible server, private access</td><td><code>Microsoft.DBforPostgreSQL/flexibleServers</code></td></tr>
+  </table>
+  <p>A <b>delegated</b> subnet belongs to one service: nothing else can be placed in it. The integration subnet uses <b>one IP per plan
+    instance</b>, needs <b>double</b> while scaling or upgrading, and <b>can't be resized</b> once in use. Size it now:</p>
+  <div class="widget" id="calc">
+    <div class="row"><label for="c-pre">Subnet prefix</label><select id="c-pre"><option>/24</option><option>/25</option><option selected>/26</option><option>/27</option><option>/28</option><option>/29</option></select>
+      <label for="c-max">Max instances you'll scale to</label><input type="number" id="c-max" min="1" max="30" value="10" style="width:4.5rem">
+      <label for="c-plans">Plans sharing it</label><select id="c-plans"><option>1</option><option>2</option><option>3</option></select></div>
+    <div class="out" id="c-out"></div>
+  </div>
+  <script>
+  (function(){
+    var $=function(i){return document.getElementById(i)};
+    function run(){
+      var p=+$('c-pre').value.slice(1),max=Math.max(1,+$('c-max').value||1),plans=+$('c-plans').value;
+      var total=Math.pow(2,32-p),usable=total-5,need=max*plans,peak=need*2,lines=[];
+      lines.push('Addresses: '+total+'  minus 5 reserved by Azure  =  '+usable+' usable');
+      lines.push('Normal use: '+need+' (one per instance per plan)    while scaling/upgrading: up to '+peak);
+      var ok=true;
+      if(p>28){lines.push('✗ Too small: VNet integration needs at least /28.');ok=false}
+      else if(plans>1&&p>26){lines.push('✗ Several plans in one subnet (multi-plan join) needs at least /26.');ok=false}
+      else if(peak>usable){lines.push('✗ Not enough room to double during scale or upgrade. Pick a bigger subnet.');ok=false}
+      if(ok&&p===28)lines.push('! /28 only works if the subnet already exists; creating it from the portal integration screen needs /27 or larger.');
+      if(ok)lines.push('✓ Fits. Microsoft suggests planning for double your max scale; a /26 covers the maximum scale of one plan.');
+      $('c-out').textContent=lines.join('\n');
+    }
+    ['c-pre','c-max','c-plans'].forEach(function(i){$(i).addEventListener('input',run)});run();
+  })();
+  </script>
+</section>
+
+<section>
+  <div class="tnum">14–22 MIN <span class="mode">INTERACTIVE</span></div>
+  <h2>A private call from the app to the database, step by step</h2>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 320" role="img" aria-label="Private outbound path from the Web App to PostgreSQL">
+      <g data-on="1 2"><g class="d-accent"><rect x="8" y="110" width="140" height="76"/></g><text class="t" x="78" y="136" text-anchor="middle">app code</text><text class="s" x="78" y="154" text-anchor="middle">connect to psql-orders-</text><text class="s" x="78" y="170" text-anchor="middle">dev...azure.com:5432</text></g>
+      <rect class="zone acc" x="190" y="18" width="520" height="292"/>
+      <text class="zt" x="202" y="34">VNET-ORDERS-DEV · 10.40.0.0/16</text>
+      <g data-on="2 3"><g class="d-plain"><rect x="206" y="48" width="180" height="62"/></g><text class="t" x="296" y="72" text-anchor="middle">VNet DNS</text><text class="s" x="296" y="90" text-anchor="middle">Azure DNS + linked zones</text></g>
+      <g data-on="3"><g class="d-warn"><rect x="414" y="48" width="280" height="62"/></g><text class="t" x="554" y="72" text-anchor="middle">Private DNS zone</text><text class="s" x="554" y="90" text-anchor="middle">psql-orders-dev → 10.40.3.4</text></g>
+      <g data-on="4 5"><g class="d-surf"><rect x="206" y="150" width="200" height="72"/></g><text class="t" x="306" y="175" text-anchor="middle">snet-app 10.40.1.0/26</text><text class="s" x="306" y="193" text-anchor="middle">integration interface</text><text class="s" x="306" y="209" text-anchor="middle">source IP 10.40.1.x</text></g>
+      <g data-on="5"><g class="d-plain"><rect x="206" y="240" width="200" height="52"/></g><text class="t" x="306" y="262" text-anchor="middle">NSG (outbound)</text><text class="s" x="306" y="279" text-anchor="middle">allow 5432 to snet-psql</text></g>
+      <g data-on="6 7"><g class="d-good"><rect x="470" y="150" width="224" height="72"/></g><text class="t" x="582" y="175" text-anchor="middle">snet-psql 10.40.3.0/27</text><text class="s" x="582" y="193" text-anchor="middle">psql-orders-dev · 10.40.3.4</text><text class="s" x="582" y="209" text-anchor="middle">no public endpoint</text></g>
+      <g data-on="7"><g class="d-bad"><rect x="470" y="240" width="224" height="52"/></g><text class="t" x="582" y="262" text-anchor="middle">Internet</text><text class="s" x="582" y="279" text-anchor="middle">name resolves nowhere useful</text></g>
+      <path class="arrow acc" d="M148 130 C 170 130, 180 79, 204 79" marker-end="url(#aha)" data-on="2"/>
+      <path class="arrow acc" d="M386 79 H412" marker-end="url(#aha)" data-on="3"/>
+      <path class="arrow acc flow" d="M148 168 C 170 168, 180 186, 204 186" marker-end="url(#aha)" data-on="4"/>
+      <path class="arrow acc" d="M306 222 V238" marker-end="url(#aha)" data-on="5"/>
+      <path class="arrow good flow" d="M406 186 H468" marker-end="url(#ahg)" data-on="6"/>
+      <path class="x" d="M574 228 L590 238 M590 228 L574 238" data-on="7"/>
+    </svg>
+    <ol class="steps">
+      <li><b>The code connects by name.</b> Always the server's FQDN, never an IP: addresses can change, and the name is what makes
+        DNS do the routing for you.</li>
+      <li><b>DNS goes to the VNet's resolver.</b> With VNet integration, the app uses the VNet's DNS settings: Azure DNS plus every
+        private DNS zone linked to the VNet.</li>
+      <li><b>The private zone answers.</b> The zone created with the database (or the <code>privatelink.*</code> zone for a private
+        endpoint) returns <code>10.40.3.4</code>, not a public address. Most "can't connect" bugs live here.</li>
+      <li><b>Out through the integration subnet.</b> Traffic to private addresses leaves through <code>snet-app</code>, with a source IP
+        from that subnet. (With "route all" on, internet-bound calls go through the VNet too, e.g. to a NAT gateway.)</li>
+      <li><b>NSGs and routes apply.</b> An NSG on <code>snet-app</code> filters this <em>outbound</em> traffic. Inbound NSG rules on that
+        subnet do nothing for the app: inbound is controlled by access restrictions or private endpoints.</li>
+      <li><b>The database answers privately.</b> The server lives in its delegated subnet and has no public endpoint at all.</li>
+      <li><b>From the internet, there's nothing to attack.</b> Outside the VNet the name doesn't lead to a reachable server. A leaked
+        connection string is useless without network access too.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="tnum">22–32 MIN <span class="mode">IN THE PORTAL</span></div>
+  <h2>Build it in the portal</h2>
+  <ol class="portal">
+    <li><p><b>Virtual networks</b> → <b>+ Create</b>. Basics: <code>rg-orders-dev</code>, name <code>vnet-orders-dev</code>, East US
+      (the same region as the app). Leave the Security tab's paid options off for now.</p></li>
+    <li><p><b>IP addresses</b> tab: set the address space to <code>10.40.0.0/16</code>, delete the default subnet, and add the three
+      subnets from the table. For <code>snet-app</code> and <code>snet-psql</code> you can set <b>Subnet delegation</b> now, or let the
+      service delegate the empty subnet when you select it.</p>
+      <figure class="shot" data-src="screenshots/01-vnet-ip-addresses.png"><figcaption><span class="path"><b>Create virtual network</b><b>IP addresses</b></span> 10.40.0.0/16 with snet-app, snet-pep and snet-psql</figcaption></figure></li>
+    <li><p>On the Web App: <span class="path"><b>Settings</b><b>Networking</b></span> → <b>Outbound traffic configuration</b> →
+      <b>Virtual network integration</b> → <b>Add virtual network integration</b> → <code>vnet-orders-dev</code> / <code>snet-app</code>.</p>
+      <figure class="shot" data-src="screenshots/02-networking-blade.png"><figcaption><span class="path"><b>app-orders-api-dev</b><b>Settings</b><b>Networking</b></span> inbound and outbound sections of the Networking page</figcaption></figure>
+      <figure class="shot" data-src="screenshots/03-vnet-integration-added.png"><figcaption><span class="path"><b>Networking</b><b>Virtual network integration</b></span> connected to snet-app, with the outbound internet traffic setting</figcaption></figure></li>
+    <li><p>Private endpoint for Key Vault: <span class="path"><b>kv-orders-dev</b><b>Settings</b><b>Networking</b><b>Private endpoint connections</b><b>+ Create</b></span>.
+      Resource sub-resource <b>vault</b>, subnet <code>snet-pep</code>, <b>Integrate with private DNS zone: Yes</b>. Then on the
+      <b>Firewalls and virtual networks</b> tab set public access to <b>Disabled</b>.</p>
+      <figure class="shot" data-src="screenshots/04-kv-private-endpoint.png"><figcaption><span class="path"><b>kv-orders-dev</b><b>Networking</b><b>Private endpoint connections</b></span> an approved private endpoint in snet-pep</figcaption></figure></li>
+    <li><p>Inbound control for the API: <span class="path"><b>Networking</b><b>Inbound traffic configuration</b><b>Public network access</b></span>.
+      Either keep it public and add <b>access restriction</b> rules (for example allow only the <code>AzureFrontDoor.Backend</code>
+      service tag plus your Front Door ID header), or add a private endpoint and disable public access for internal-only APIs. The
+      SCM (Kudu) site has its own rule list: lock it down too.</p>
+      <figure class="shot" data-src="screenshots/05-access-restrictions.png"><figcaption><span class="path"><b>Networking</b><b>Public network access</b><b>Access restrictions</b></span> rules for the main site and the advanced tool (SCM) site</figcaption></figure></li>
+  </ol>
+<pre><span class="c"># VNet + three subnets (two delegated)</span>
+az network vnet create -g <span class="p">rg-orders-dev</span> -n <span class="p">vnet-orders-dev</span> -l eastus --address-prefixes 10.40.0.0/16
+az network vnet subnet create -g <span class="p">rg-orders-dev</span> --vnet-name <span class="p">vnet-orders-dev</span> -n snet-app  --address-prefixes 10.40.1.0/26 --delegations Microsoft.Web/serverFarms
+az network vnet subnet create -g <span class="p">rg-orders-dev</span> --vnet-name <span class="p">vnet-orders-dev</span> -n snet-pep  --address-prefixes 10.40.2.0/24
+az network vnet subnet create -g <span class="p">rg-orders-dev</span> --vnet-name <span class="p">vnet-orders-dev</span> -n snet-psql --address-prefixes 10.40.3.0/27 --delegations Microsoft.DBforPostgreSQL/flexibleServers
+
+<span class="c"># app outbound through the VNet (optionally all traffic, e.g. for a NAT gateway / firewall)</span>
+az webapp vnet-integration add -g <span class="p">rg-orders-dev</span> -n <span class="p">app-orders-api-dev</span> --vnet <span class="p">vnet-orders-dev</span> --subnet snet-app
+az webapp config set -g <span class="p">rg-orders-dev</span> -n <span class="p">app-orders-api-dev</span> --vnet-route-all-enabled true
+
+<span class="c"># Key Vault private endpoint + private DNS, then close the public door</span>
+KV_ID=$(az keyvault show -n <span class="p">kv-orders-dev</span> --query id -o tsv)
+az network private-endpoint create -g <span class="p">rg-orders-dev</span> -n pep-kv-orders-dev --vnet-name <span class="p">vnet-orders-dev</span> --subnet snet-pep \
+  --private-connection-resource-id $KV_ID --group-id vault --connection-name kv
+az network private-dns zone create -g <span class="p">rg-orders-dev</span> -n privatelink.vaultcore.azure.net
+az network private-dns link vnet create -g <span class="p">rg-orders-dev</span> -n link-kv --zone-name privatelink.vaultcore.azure.net \
+  --virtual-network <span class="p">vnet-orders-dev</span> --registration-enabled false
+az network private-endpoint dns-zone-group create -g <span class="p">rg-orders-dev</span> --endpoint-name pep-kv-orders-dev -n default \
+  --private-dns-zone privatelink.vaultcore.azure.net --zone-name vault
+az keyvault update -n <span class="p">kv-orders-dev</span> --public-network-access Disabled</pre>
+  <table class="data">
+    <tr><th>Service</th><th>Private endpoint sub-resource</th><th>Private DNS zone</th></tr>
+    <tr><td>Key Vault</td><td><code>vault</code></td><td><code>privatelink.vaultcore.azure.net</code></td></tr>
+    <tr><td>Azure SQL</td><td><code>sqlServer</code></td><td><code>privatelink.database.windows.net</code></td></tr>
+    <tr><td>Container Registry</td><td><code>registry</code></td><td><code>privatelink.azurecr.io</code></td></tr>
+    <tr><td>Blob Storage</td><td><code>blob</code></td><td><code>privatelink.blob.core.windows.net</code></td></tr>
+    <tr><td>Web App (inbound)</td><td><code>sites</code></td><td><code>privatelink.azurewebsites.net</code></td></tr>
+    <tr><td>PostgreSQL (private access)</td><td>none: lives in its delegated subnet</td><td>a zone ending in <code>postgres.database.azure.com</code>, created with the server</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="tnum">32–36 MIN <span class="mode">VERIFY</span></div>
+  <h2>Prove the path is private</h2>
+<pre><span class="c"># from the app's SSH session (Development Tools → SSH)</span>
+getent hosts kv-orders-dev.vault.azure.net         <span class="c"># expect 10.40.2.x, not a public IP</span>
+getent hosts psql-orders-dev.postgres.database.azure.com   <span class="c"># expect 10.40.3.x</span>
+echo $WEBSITE_PRIVATE_IP                            <span class="c"># this instance's address in snet-app</span>
+
+<span class="c"># from your laptop (outside the VNet)</span>
+nslookup kv-orders-dev.vault.azure.net             <span class="c"># public answer, but the vault refuses: public access disabled</span></pre>
+  <table class="data">
+    <tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr>
+    <tr><td>Name resolves to a public IP inside the app</td><td>Private DNS zone not linked to the VNet, or no zone group on the endpoint</td><td>Link the zone; add the DNS zone group.</td></tr>
+    <tr><td>Key Vault reference turns red after disabling public access</td><td>App has no VNet integration</td><td>Integrate the app into the VNet.</td></tr>
+    <tr><td>Image pull fails after making ACR private</td><td>Pulls still go the public route</td><td>Set <code>vnetImagePullEnabled</code> (Course 7).</td></tr>
+    <tr><td>"Subnet in use" when deleting the VNet</td><td>An app is still integrated</td><td>Disconnect the integration first.</td></tr>
+    <tr><td>Integration fails to add</td><td>Subnet too small, not empty, or delegated to another service</td><td>Use an empty /26 delegated to <code>Microsoft.Web/serverFarms</code>.</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="tnum">CHECK YOURSELF <span class="mode">QUIZ</span></div>
+  <h2>Four questions</h2>
+  <div class="quiz">
+    <p class="q">You turned on VNet integration. Is the Web App now private?</p>
+    <div class="opts">
+      <button>Yes, it's inside the VNet</button>
+      <button data-ok>No. Integration is outbound only; inbound needs access restrictions or a private endpoint</button>
+      <button>Only if route-all is on</button>
+    </div>
+    <p class="why">Integration lets the app reach into the VNet. Who can reach the app is a separate, inbound setting.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">You add an inbound NSG rule on <code>snet-app</code> to block a partner's IP from the API. Effect?</p>
+    <div class="opts">
+      <button>The partner is blocked</button>
+      <button data-ok>None: NSGs on the integration subnet only filter the app's outbound traffic</button>
+      <button>The app loses its VNet connection</button>
+    </div>
+    <p class="why">Use access restrictions for inbound IP rules on a Web App.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">The private endpoint for Key Vault exists, but the app still resolves the vault to a public IP. Most likely?</p>
+    <div class="opts">
+      <button data-ok>The <code>privatelink.vaultcore.azure.net</code> zone isn't linked to the app's VNet (or has no record)</button>
+      <button>Key Vault needs a restart</button>
+      <button>The endpoint needs a public IP too</button>
+    </div>
+    <p class="why">Private endpoints are a DNS story. No linked zone, no private answer.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">Why is <code>snet-app</code> a /26 and not a /28?</p>
+    <div class="opts">
+      <button>/28 isn't a valid Azure subnet</button>
+      <button data-ok>Each instance uses an IP, scaling temporarily doubles that, and the subnet can't be resized once in use</button>
+      <button>App Service needs 64 IPs minimum</button>
+    </div>
+    <p class="why">/28 works for small fixed apps, but a /26 covers the maximum scale of one plan with room for upgrades.</p>
+  </div>
+  <p class="score" id="quizScore"></p>
+</section>
+
+<section>
+  <div class="tnum">RECAP</div>
+  <h2>Recap &amp; try it yourself</h2>
+  <ul>
+    <li>Outbound: VNet integration through a delegated <code>snet-app</code> (/26). Inbound: access restrictions or a private endpoint.</li>
+    <li>Services go private with private endpoints + private DNS zones linked to the VNet, then public access off.</li>
+    <li>Integration-subnet NSGs filter outbound only; the SCM site has its own access rules.</li>
+    <li>Verify from inside: names must resolve to <code>10.40.x.x</code>.</li>
+  </ul>
+  <div class="callout try"><span class="lbl">Try it yourself</span> Make Key Vault private and watch a Key Vault reference on the app go
+    red. Add VNet integration and watch it turn green again. You've just seen the whole course in two clicks.</div>
+</section>
+<nav class="pn"><a class="pv" href="../Course 7 - Registry and Web App for Containers/index.html"><span>&larr; Course 7</span>Registering images &amp; running containers</a><a class="nx" href="../Course 9 - Securing the database/index.html"><span>Course 9 &rarr;</span>Securing the database</a></nav>
+<footer class="foot"><div class="own">&copy; 2026 Miryasha Asgharpour. Shared under CC BY-NC 4.0: share and adapt it with credit, not for money.</div><div>Azure portal labels and <code>az</code> flags change over time. Facts here were checked against Microsoft Learn in October 2026; confirm exact names in the current docs before relying on them.</div></footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement;
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+  /* theme */
+  var tb=document.getElementById('themeBtn');
+  if(tb)tb.addEventListener('click',function(){
+    var c=root.getAttribute('data-theme');
+    var dark=c?c==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme',dark?'light':'dark');
+  });
+
+  /* Node.js / .NET switch */
+  if(document.querySelector('.only-node,.only-dotnet')){
+    var sw=document.getElementById('stackSwitch');if(sw)sw.hidden=false;
+    document.querySelectorAll('.codetabs').forEach(function(ct){
+      var h=document.createElement('div');h.className='tabhead';h.setAttribute('role','group');h.setAttribute('aria-label','Code stack');
+      h.innerHTML='<button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button>';
+      ct.insertBefore(h,ct.firstChild);
+    });
+    var setStack=function(s){
+      root.setAttribute('data-stack',s);store('aip-stack',s);
+      document.querySelectorAll('[data-set-stack]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-set-stack')===s?'true':'false')});
+    };
+    document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-set-stack]');if(b)setStack(b.getAttribute('data-set-stack'))});
+    setStack(store('aip-stack')==='dotnet'?'dotnet':'node');
+  }
+
+  /* wide tables scroll on small screens */
+  document.querySelectorAll('table').forEach(function(t){
+    if(t.parentNode.classList&&t.parentNode.classList.contains('tw'))return;
+    var w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t);
+  });
+
+  /* copy buttons on code */
+  document.querySelectorAll('pre').forEach(function(p){
+    var w=document.createElement('div');w.className='codewrap';p.parentNode.insertBefore(w,p);w.appendChild(p);
+    var b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copy';
+    b.addEventListener('click',function(){
+      var t=p.innerText,done=function(m){b.textContent=m;setTimeout(function(){b.textContent='Copy'},1600)};
+      var fallback=function(){var r=document.createRange();r.selectNodeContents(p);var s=getSelection();s.removeAllRanges();s.addRange(r);done('Selected: Ctrl+C')};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done('Copied')},fallback);else fallback();
+    });
+    w.appendChild(b);
+  });
+
+  /* quizzes */
+  var quizzes=document.querySelectorAll('.quiz');
+  function score(){
+    var s=document.getElementById('quizScore');if(!s)return;
+    var ok=0,done=0;quizzes.forEach(function(q){if(q.dataset.result){done++;if(q.dataset.result==='ok')ok++}});
+    s.textContent=done?ok+' of '+quizzes.length+' correct'+(done<quizzes.length?' · '+(quizzes.length-done)+' to go':''):quizzes.length+' questions · click an answer';
+  }
+  quizzes.forEach(function(q){
+    var opts=q.querySelectorAll('.opts button');
+    opts.forEach(function(b){b.type='button';b.addEventListener('click',function(){
+      opts.forEach(function(x){x.classList.remove('right','wrong')});
+      var ok=b.hasAttribute('data-ok');b.classList.add(ok?'right':'wrong');
+      var r=q.querySelector('[data-ok]');if(r)r.classList.add('right');
+      q.classList.add('done');q.dataset.result=ok?'ok':'no';score();
+    })});
+  });
+  score();
+
+  /* step-by-step diagrams */
+  document.querySelectorAll('.stepper').forEach(function(st){
+    var items=st.querySelectorAll('ol.steps > li'),n=items.length,i=0,timer=null;if(!n)return;
+    st.classList.add('js');st.tabIndex=0;
+    var ol=st.querySelector('ol.steps');
+    var ctl=document.createElement('div');ctl.className='ctl';
+    ctl.innerHTML='<button type="button" class="btn" data-a="prev">◀ Back</button><span class="cnt"></span><button type="button" class="btn primary" data-a="next">Next ▶</button><button type="button" class="btn" data-a="play">▶ Play</button><button type="button" class="btn" data-a="reset">Start over</button>';
+    var narr=document.createElement('div');narr.className='narr';narr.setAttribute('aria-live','polite');
+    ol.parentNode.insertBefore(ctl,ol);ol.parentNode.insertBefore(narr,ol);
+    function show(k){
+      i=Math.max(0,Math.min(n-1,k));
+      narr.innerHTML='<span class="sn">'+(i+1)+'</span>'+items[i].innerHTML;
+      ctl.querySelector('.cnt').textContent='Step '+(i+1)+' of '+n;
+      ctl.querySelector('[data-a=prev]').disabled=i===0;ctl.querySelector('[data-a=next]').disabled=i===n-1;
+      st.querySelectorAll('[data-on]').forEach(function(el){
+        var on=el.getAttribute('data-on').split(/[\s,]+/).indexOf(String(i+1))>=0;
+        el.classList.toggle('on',on);el.classList.toggle('off',!on);
+      });
+    }
+    function stop(){clearInterval(timer);timer=null;ctl.querySelector('[data-a=play]').textContent='▶ Play'}
+    ctl.addEventListener('click',function(e){
+      var a=e.target.closest('[data-a]');if(!a)return;a=a.getAttribute('data-a');
+      if(a==='next'){stop();show(i+1)}else if(a==='prev'){stop();show(i-1)}else if(a==='reset'){stop();show(0)}
+      else if(a==='play'){if(timer){stop();return}if(i>=n-1)show(0);ctl.querySelector('[data-a=play]').textContent='❚❚ Pause';timer=setInterval(function(){if(i>=n-1){stop();return}show(i+1)},3200)}
+    });
+    st.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){stop();show(i+1);e.preventDefault()}if(e.key==='ArrowLeft'){stop();show(i-1);e.preventDefault()}});
+    show(0);
+  });
+
+  /* checklists that remember (this browser only) */
+  document.querySelectorAll('ul.checklist').forEach(function(cl){
+    var key='aip-check:'+location.pathname+':'+(cl.getAttribute('data-key')||'');
+    var saved={};try{saved=JSON.parse(store(key)||'{}')||{}}catch(e){saved={}}
+    var boxes=cl.querySelectorAll('input[type=checkbox]');
+    var bar=document.createElement('div');bar.className='progress';bar.innerHTML='<div class="fill"></div><span></span>';
+    var rs=document.createElement('button');rs.type='button';rs.className='btn';rs.textContent='Clear all ticks';rs.style.alignSelf='flex-start';
+    cl.parentNode.insertBefore(bar,cl);cl.parentNode.insertBefore(rs,cl.nextSibling);
+    function upd(){var c=0;boxes.forEach(function(b){if(b.checked)c++});bar.querySelector('.fill').style.width=(boxes.length?100*c/boxes.length:0)+'%';bar.querySelector('span').textContent=c+' of '+boxes.length+' done'}
+    boxes.forEach(function(b,ix){b.checked=!!saved[ix];b.addEventListener('change',function(){saved[ix]=b.checked;store(key,JSON.stringify(saved));upd()})});
+    rs.addEventListener('click',function(){saved={};boxes.forEach(function(b){b.checked=false});store(key,'{}');upd()});
+    upd();
+  });
+
+  /* image zoom */
+  function lightbox(src){
+    var d=document.createElement('div');d.className='lb';var im=document.createElement('img');im.src=src;im.alt='';d.appendChild(im);
+    var close=function(){d.remove();document.removeEventListener('keydown',esc)};
+    var esc=function(e){if(e.key==='Escape')close()};
+    d.addEventListener('click',close);document.addEventListener('keydown',esc);document.body.appendChild(d);
+  }
+
+  /* screenshot slots: shows screenshots/<file> when present; otherwise a slot you can paste (Ctrl+V) or drop an image into */
+  var DB=null,armed=null;
+  function db(){return new Promise(function(res,rej){if(DB)return res(DB);try{var r=indexedDB.open('aip-shots',1);r.onupgradeneeded=function(){r.result.createObjectStore('s')};r.onsuccess=function(){DB=r.result;res(DB)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
+  function idb(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var tx=d.transaction('s',mode),rq=fn(tx.objectStore('s'));tx.oncomplete=function(){res(rq&&rq.result)};tx.onerror=function(){rej(tx.error)}})})}
+  function saveBlob(blob,name){
+    if(!blob)return;
+    if(window.showSaveFilePicker){window.showSaveFilePicker({suggestedName:name,types:[{description:'Image',accept:{'image/png':['.png']}}]}).then(function(h){return h.createWritable()}).then(function(w){return w.write(blob).then(function(){return w.close()})}).catch(function(){});return}
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  }
+  function arm(f){if(armed&&armed!==f)armed.classList.remove('armed');armed=f;f.classList.add('armed')}
+  document.querySelectorAll('figure.shot').forEach(function(f){
+    var src=f.getAttribute('data-src'),name=src.split('/').pop(),key=location.pathname+'|'+src;
+    var cap=f.querySelector('figcaption');
+    var box=document.createElement('div');box.className='shot-box';
+    var img=document.createElement('img');img.alt=cap?cap.textContent.replace(/\s+/g,' ').trim():name;
+    var ph=document.createElement('div');ph.className='shot-ph';ph.tabIndex=0;ph.setAttribute('role','button');
+    ph.setAttribute('aria-label','Screenshot slot '+name+': click, then paste an image');
+    ph.innerHTML='<span class="ph-i" aria-hidden="true"></span><span class="ph-t">Screenshot</span><code class="ph-f"></code><span class="ph-h">Click here, then press Ctrl+V to paste, or drop an image file</span>';
+    ph.querySelector('.ph-f').textContent=src;
+    var tools=document.createElement('div');tools.className='shot-tools';
+    tools.innerHTML='<button type="button" class="btn" data-t="save"></button><button type="button" class="btn" data-t="del">Remove</button><span class="note">Pasted image is kept in this browser only. Save it into the screenshots folder to keep it with the page.</span>';
+    tools.querySelector('[data-t=save]').textContent='Save as '+name;
+    box.appendChild(img);box.appendChild(ph);f.insertBefore(box,f.firstChild);f.appendChild(tools);
+    f.classList.add('loading');
+    function showBlob(blob){f._blob=blob;img.onerror=null;img.src=URL.createObjectURL(blob);f.classList.remove('missing','loading','armed');f.classList.add('has','pasted')}
+    f._accept=function(blob){showBlob(blob);idb('readwrite',function(s){return s.put(blob,key)}).catch(function(){})};
+    img.onload=function(){f.classList.remove('loading','missing');f.classList.add('has')};
+    img.onerror=function(){
+      f.classList.remove('loading');f.classList.add('missing');
+      idb('readonly',function(s){return s.get(key)}).then(function(b){if(b)showBlob(b)}).catch(function(){});
+    };
+    img.addEventListener('click',function(){lightbox(img.src)});
+    ph.addEventListener('click',function(){arm(f)});ph.addEventListener('focus',function(){arm(f)});
+    ph.addEventListener('dragover',function(e){e.preventDefault();arm(f)});
+    ph.addEventListener('drop',function(e){e.preventDefault();var fl=e.dataTransfer&&e.dataTransfer.files[0];if(fl&&/^image\//.test(fl.type))f._accept(fl)});
+    tools.addEventListener('click',function(e){
+      var t=e.target.closest('[data-t]');if(!t)return;
+      if(t.getAttribute('data-t')==='save')saveBlob(f._blob,name);
+      else{idb('readwrite',function(s){return s.delete(key)}).catch(function(){});f._blob=null;img.removeAttribute('src');f.classList.remove('has','pasted');f.classList.add('missing')}
+    });
+    img.src=src;
+  });
+  document.addEventListener('paste',function(e){
+    if(!armed||!armed.classList.contains('missing'))return;
+    var items=(e.clipboardData&&e.clipboardData.items)||[];
+    for(var k=0;k<items.length;k++){if(items[k].type.indexOf('image/')===0){var b=items[k].getAsFile();if(b){e.preventDefault();armed._accept(b);armed=null}return}}
+  });
+  document.addEventListener('click',function(e){if(armed&&!e.target.closest('figure.shot')){armed.classList.remove('armed');armed=null}});
+})();
+</script>
+</body>
+</html>

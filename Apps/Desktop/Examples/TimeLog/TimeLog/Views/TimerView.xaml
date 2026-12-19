@@ -1,0 +1,90 @@
+<UserControl x:Class="TimeLog.Views.TimerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:TimeLog.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:TimerViewModel}"
+             d:DesignWidth="980" d:DesignHeight="560">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="240" />
+      <ColumnDefinition Width="24" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <!-- Left: the projects you can start a timer on. -->
+    <DockPanel Grid.Column="0">
+      <Label DockPanel.Dock="Top" Content="_Choose a project" Target="{Binding ElementName=ProjectList}" FontWeight="SemiBold" />
+      <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource MutedText}" Margin="0,8,0,0"
+                 Text="Add, rename or archive projects on the Projects page." />
+      <ListBox x:Name="ProjectList" ItemsSource="{Binding Projects}" SelectedItem="{Binding SelectedProject}"
+               AutomationProperties.AutomationId="ProjectList">
+        <ListBox.ItemContainerStyle>
+          <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+          </Style>
+        </ListBox.ItemContainerStyle>
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <StackPanel Orientation="Horizontal">
+              <Ellipse Width="10" Height="10" Fill="{Binding Color}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Name}" Margin="10,0,0,0" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+
+    <!-- Right: the timer, time you forgot, and the newest entries. -->
+    <DockPanel Grid.Column="2">
+      <StackPanel DockPanel.Dock="Top">
+        <TextBlock Text="{Binding Elapsed}" FontSize="44" FontWeight="Light" AutomationProperties.AutomationId="Elapsed" />
+        <TextBlock Text="{Binding RunningText}" Style="{StaticResource MutedText}" AutomationProperties.AutomationId="RunningText" />
+
+        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+          <Label Content="_Note" Target="{Binding ElementName=NoteBox}" />
+          <TextBox x:Name="NoteBox" Width="320" Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}"
+                   AutomationProperties.AutomationId="Note" />
+          <Button Content="Start" Command="{Binding StartCommand}" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0"
+                  AutomationProperties.AutomationId="Start" />
+          <Button Content="Stop" Command="{Binding StopCommand}" Margin="8,0,0,0" AutomationProperties.AutomationId="Stop" />
+        </StackPanel>
+
+        <TextBlock Text="Add time you forgot" Style="{StaticResource SectionTitle}" />
+        <StackPanel Orientation="Horizontal">
+          <Label Content="_Day" Target="{Binding ElementName=EntryDateBox}" />
+          <DatePicker x:Name="EntryDateBox" Width="170" SelectedDate="{Binding EntryDate}"
+                      AutomationProperties.AutomationId="EntryDate" />
+          <Label Content="F_rom" Target="{Binding ElementName=FromBox}" Margin="12,0,0,0" />
+          <TextBox x:Name="FromBox" Width="70" Text="{Binding EntryFrom, UpdateSourceTrigger=PropertyChanged}"
+                   AutomationProperties.AutomationId="EntryFrom" />
+          <Label Content="_To" Target="{Binding ElementName=ToBox}" Margin="12,0,0,0" />
+          <TextBox x:Name="ToBox" Width="70" Text="{Binding EntryTo, UpdateSourceTrigger=PropertyChanged}"
+                   AutomationProperties.AutomationId="EntryTo" />
+          <Button Content="Add entry" Command="{Binding AddEntryCommand}" Margin="12,0,0,0"
+                  AutomationProperties.AutomationId="AddEntry" />
+        </StackPanel>
+        <TextBlock Style="{StaticResource MutedText}" Margin="0,6,0,0"
+                   Text="On the chosen project, with the note above. Times round to the nearest few minutes (appsettings.json)." />
+
+        <TextBlock Text="{Binding Error}" Style="{StaticResource ErrorText}" AutomationProperties.AutomationId="Error" />
+        <TextBlock Text="{Binding Message}" Style="{StaticResource OkText}" AutomationProperties.AutomationId="Message" />
+
+        <TextBlock Text="Newest entries" Style="{StaticResource SectionTitle}" />
+      </StackPanel>
+
+      <DataGrid ItemsSource="{Binding Entries}" AutomationProperties.AutomationId="EntriesGrid">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Day" Width="120" Binding="{Binding Day}" />
+          <DataGridTextColumn Header="Project" Width="160" Binding="{Binding Project}" />
+          <DataGridTextColumn Header="From" Width="90" Binding="{Binding From}" />
+          <DataGridTextColumn Header="To" Width="90" Binding="{Binding To}" />
+          <DataGridTextColumn Header="Length" Width="80" Binding="{Binding Length}" ElementStyle="{StaticResource NumberCell}" />
+          <DataGridTextColumn Header="Note" Width="*" Binding="{Binding Note}" />
+        </DataGrid.Columns>
+      </DataGrid>
+    </DockPanel>
+  </Grid>
+</UserControl>

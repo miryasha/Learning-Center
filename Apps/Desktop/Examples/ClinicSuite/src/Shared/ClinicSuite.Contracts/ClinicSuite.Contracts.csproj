@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The shapes that travel over HTTP. Both the desktop and the server reference this project, so the two sides cannot
+    drift apart. Records only: no logic, no EF Core, no WPF.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Writes ClinicSuite.Contracts.xml next to the dll; every public type needs a /// comment or the build fails (module 14). -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+</Project>

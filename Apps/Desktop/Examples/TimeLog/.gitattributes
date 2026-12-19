@@ -1,0 +1,12 @@
+# Line endings. .editorconfig asks for CRLF in C# files, and CI runs `dotnet format --verify-no-changes`, which fails on
+# any other ending. Git stores text files with LF and writes these out with CRLF on every checkout, whatever the
+# machine's core.autocrlf setting, so the check passes on every PC and in CI.
+* text=auto
+*.cs text eol=crlf
+*.xaml text eol=crlf
+*.csproj text eol=crlf
+*.props text eol=crlf
+*.slnx text eol=crlf
+
+# Pictures are never text.
+*.png binary

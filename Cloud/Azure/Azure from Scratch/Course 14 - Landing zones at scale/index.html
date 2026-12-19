@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scratch · Course 14 · Landing zones at scale</title>
+<meta name="description" content="Tenant strategy, a management-group tree that stays usable, subscription vending, resource group design and deployment scopes, rolling out policy across an estate, naming and tags at scale, where the money goes, and what paid tiers and support plans buy.">
+<meta name="author" content="Miryasha Asgharpour">
+<meta name="copyright" content="Miryasha Asgharpour">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+  :root{--ground:#F4F7F9;--surface:#FFFFFF;--surface-2:#EDF2F5;--ink:#101A20;--ink-2:#3D515D;--ink-3:#6B808C;--rule:#D3DEE4;--rule-soft:#E4ECF0;--warn:#9A5B00;--warn-soft:#F8EBD5;--bad:#A33427;--bad-soft:#F8E3E0;--good:#1F6B45;--good-soft:#DEEEE4;--accent:#0E7C86;--accent-soft:#DCEFF0;--on-accent:#FFFFFF;--f-display:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--f-body:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;--wide:var(--page-wide,54rem);}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;--rule:#2A3B44;--rule-soft:#1E2C33;--warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;--accent:#46B8C0;--accent-soft:#12333A;--on-accent:#06191D;}}
+  :root[data-theme="dark"]{--ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;--rule:#2A3B44;--rule-soft:#1E2C33;--warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;--accent:#46B8C0;--accent-soft:#12333A;--on-accent:#06191D;}
+  :root{--page-wide:54rem}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .page{max-width:var(--wide);margin:0 auto;padding:3rem 1.5rem 6rem;display:flex;flex-direction:column;gap:2.4rem}
+  a{color:var(--accent);text-underline-offset:2px}
+  p,ul,ol{max-width:42rem}
+  .back{font-family:var(--f-display);font-size:.8rem;color:var(--ink-3);text-decoration:none}
+  .eyebrow{font-family:var(--f-display);font-size:.6875rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  h1{font-family:var(--f-display);font-size:clamp(1.9rem,5vw,2.6rem);font-weight:600;letter-spacing:-.025em;line-height:1.08;margin:.4rem 0 0}
+  .standfirst{font-size:1.15rem;color:var(--ink-2);max-width:40rem;margin:.9rem 0 0}
+  header.hd{display:flex;flex-direction:column;gap:.2rem}
+  .tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.8rem}
+  .tag{font-family:var(--f-display);font-size:.68rem;font-weight:500;letter-spacing:.04em;border:1px solid var(--rule);border-radius:999px;padding:.12rem .55rem;color:var(--ink-2);background:var(--surface)}
+  .tag.lv{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin:0}
+  .spec div{background:var(--surface);padding:.7rem .85rem}
+  .spec dt{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .spec dd{margin:.2rem 0 0;font-family:var(--f-mono);font-size:.8rem;color:var(--ink)}
+  h2{font-family:var(--f-display);font-size:1.4rem;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.2}
+  h3{font-family:var(--f-display);font-size:1.02rem;font-weight:600;margin:.5rem 0 0}
+  section{display:flex;flex-direction:column;gap:.9rem;border-top:1px solid var(--rule);padding-top:1.3rem}
+  .tnum{font-family:var(--f-mono);font-size:.75rem;color:var(--accent);letter-spacing:.04em}
+  .tnum .mode{display:inline-block;margin-left:.5rem;font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;border:1px solid currentColor;border-radius:3px;padding:.05rem .35rem;vertical-align:1px}
+  .tw{overflow-x:auto;max-width:100%}
+  .runsheet,table.data,table.fields{border-collapse:collapse;width:100%;font-family:var(--f-display);font-size:.9rem}
+  .runsheet th,.runsheet td,table.data th,table.data td,table.fields th,table.fields td{border-bottom:1px solid var(--rule);padding:.5rem .6rem;text-align:left;vertical-align:top}
+  .runsheet th,table.data th,table.fields th{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+  .runsheet td:first-child{font-family:var(--f-mono);color:var(--accent);white-space:nowrap}
+  table.fields td:first-child{font-weight:600;white-space:nowrap}
+  table.fields td:nth-child(2){font-family:var(--f-mono);font-size:.82rem}
+  code{font-family:var(--f-mono);font-size:.86em;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .3em}
+  .codewrap{position:relative;max-width:none}
+  pre{font-family:var(--f-mono);font-size:.8rem;line-height:1.55;background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:4px;padding:1rem 1.1rem;overflow:auto;max-width:none;margin:0}
+  pre .c{color:var(--ink-3)} pre .p{color:var(--accent)} pre .k{color:var(--accent);font-weight:600} pre .str{color:var(--good)}
+  .copy{position:absolute;top:.45rem;right:.45rem;font-family:var(--f-display);font-size:.68rem;border:1px solid var(--rule);background:var(--surface-2);color:var(--ink-2);border-radius:4px;padding:.15rem .5rem;cursor:pointer;opacity:.75}
+  .copy:hover{opacity:1;border-color:var(--accent)}
+  .callout{border:1px solid var(--rule);border-left:3px solid var(--ink-3);background:var(--surface);border-radius:4px;padding:.9rem 1.1rem;max-width:42rem}
+  .callout.good{border-left-color:var(--good);background:var(--good-soft)}
+  .callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .callout.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+  .callout.try{border-left-color:var(--accent);background:var(--accent-soft)}
+  .callout .lbl{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:.3rem}
+  .callout p{margin:.3rem 0 0}
+  details{border:1px solid var(--rule);border-radius:6px;background:var(--surface);padding:.6rem .9rem;max-width:44rem}
+  details summary{font-family:var(--f-display);font-weight:600;font-size:.92rem;cursor:pointer}
+  details[open] summary{margin-bottom:.5rem}
+  .path{display:inline-flex;flex-wrap:wrap;align-items:center;row-gap:.3rem;font-family:var(--f-display);font-size:.8rem;line-height:1.3}
+  .path b{font-weight:500;background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;padding:.08rem .45rem;position:relative}
+  .path b+b{margin-left:1.05rem}
+  .path b+b::before{content:"\203A";position:absolute;left:-.8rem;top:.02rem;color:var(--ink-3);font-weight:600}
+  ol.portal{display:flex;flex-direction:column;gap:1rem;padding-left:1.4rem;max-width:44rem}
+  ol.portal>li::marker{font-family:var(--f-mono);color:var(--accent);font-weight:500}
+  ol.portal>li>p:first-child{margin-top:0}
+  .twocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem}
+  .card{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.4rem}
+  .card h3{margin:0}
+  .card p{margin:0;font-size:.95rem;color:var(--ink-2)}
+  svg.diagram{width:100%;max-width:46rem;height:auto;display:block;margin:.2rem 0;overflow:visible}
+  .diagram text{fill:var(--ink);font-family:var(--f-display)} .diagram .t{font-size:12.5px;font-weight:600} .diagram .s{font-size:10px;fill:var(--ink-3)} .diagram .mono{font-family:var(--f-mono);font-size:10px;fill:var(--ink-3)}
+  .diagram .zt{font-size:9.5px;font-weight:600;letter-spacing:.1em;fill:var(--ink-3)}
+  .diagram .lbl{font-family:var(--f-mono);font-size:9.5px;fill:var(--ink-2)}
+  .diagram rect{rx:8} .d-accent rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5} .d-plain rect{fill:var(--surface);stroke:var(--rule);stroke-width:1.5}
+  .d-warn rect{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5} .d-good rect{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5} .d-surf rect{fill:var(--surface-2);stroke:var(--rule);stroke-width:1.5}
+  .d-bad rect{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+  .diagram rect.zone{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:5 4}
+  .diagram rect.zone.acc{stroke:var(--accent)}
+  .diagram .arrow{stroke:var(--ink-3);stroke-width:1.5;fill:none}
+  .diagram .arrow.acc{stroke:var(--accent)} .diagram .arrow.good{stroke:var(--good)} .diagram .arrow.bad{stroke:var(--bad)}
+  .diagram .flow{stroke-dasharray:6 5;animation:flow 1.1s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-22}}
+  .diagram .x{stroke:var(--bad);stroke-width:2.5;fill:none;stroke-linecap:round}
+  .stepper{display:flex;flex-direction:column;gap:.7rem;max-width:46rem}
+  .stepper [data-on]{transition:opacity .3s}
+  .stepper.js [data-on].off{opacity:.14}
+  .stepper.js .alt.off{opacity:0}
+  .stepper.js ol.steps{display:none}
+  .stepper .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;font-family:var(--f-display);font-size:.8rem;color:var(--ink-3)}
+  .stepper .cnt{min-width:6.5rem;text-align:center;font-family:var(--f-mono);font-size:.75rem}
+  .stepper .narr{border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--surface);border-radius:4px;padding:.75rem 1rem;min-height:3.6rem;font-size:.98rem}
+  .stepper .narr .sn{display:inline-block;font-family:var(--f-mono);font-size:.72rem;color:var(--on-accent);background:var(--accent);border-radius:999px;min-width:1.4rem;text-align:center;padding:.05rem .4rem;margin-right:.5rem;vertical-align:1px}
+  .btn{font-family:var(--f-display);font-size:.78rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.35rem .7rem;cursor:pointer;line-height:1.3}
+  .btn:hover{border-color:var(--accent)} .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .quiz{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;max-width:44rem;display:flex;flex-direction:column;gap:.6rem}
+  .quiz .q{font-family:var(--f-display);font-weight:600;margin:0;font-size:.98rem}
+  .quiz .opts{display:flex;flex-direction:column;gap:.4rem}
+  .quiz .opts button{text-align:left;font-family:var(--f-body);font-size:.95rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.5rem .75rem;cursor:pointer;line-height:1.4}
+  .quiz .opts button:hover{border-color:var(--accent)}
+  .quiz .opts button.right{border-color:var(--good);background:var(--good-soft)}
+  .quiz .opts button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .quiz .opts button.right::after{content:"  \2713";color:var(--good);font-weight:600}
+  .quiz .opts button.wrong::after{content:"  \2717";color:var(--bad);font-weight:600}
+  .quiz .why{display:none;margin:0;color:var(--ink-2);font-size:.95rem;border-top:1px dashed var(--rule);padding-top:.5rem}
+  .quiz.done .why{display:block}
+  .score{font-family:var(--f-mono);font-size:.8rem;color:var(--ink-3);margin:0}
+  .progress{position:relative;height:1.4rem;border:1px solid var(--rule);border-radius:999px;background:var(--surface);overflow:hidden;max-width:44rem}
+  .progress .fill{position:absolute;inset:0 auto 0 0;background:var(--good-soft);border-right:2px solid var(--good);transition:width .3s}
+  .progress span{position:relative;font-family:var(--f-mono);font-size:.72rem;color:var(--ink-2);padding-left:.7rem;line-height:1.35rem}
+  ul.checklist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.3rem;max-width:46rem}
+  ul.checklist li{border:1px solid var(--rule-soft);border-radius:6px;background:var(--surface);padding:.45rem .7rem}
+  ul.checklist label{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer;font-size:.95rem}
+  ul.checklist input{margin-top:.3rem;accent-color:var(--good);width:1rem;height:1rem;flex:none}
+  ul.checklist li:has(input:checked){background:var(--good-soft);border-color:var(--good)}
+  ul.checklist .cat{font-family:var(--f-display);font-size:.62rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-right:.35rem}
+  .widget{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.7rem;max-width:46rem;font-family:var(--f-display);font-size:.9rem}
+  .widget label{font-size:.8rem;color:var(--ink-2)}
+  .widget input[type=range]{accent-color:var(--accent);width:100%}
+  .widget select,.widget input[type=text],.widget input[type=number]{font-family:var(--f-mono);font-size:.85rem;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:.3rem .5rem}
+  .widget .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+  .widget .out{font-family:var(--f-mono);font-size:.82rem;background:var(--surface-2);border-radius:4px;padding:.6rem .75rem;white-space:pre-wrap}
+  .pill{display:inline-block;font-family:var(--f-mono);font-size:.72rem;border-radius:999px;padding:.08rem .5rem;border:1px solid var(--rule)}
+  .pill.ok{color:var(--good);border-color:var(--good);background:var(--good-soft)}
+  .pill.no{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+  .pill.mid{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+  figure.shot{margin:.2rem 0;max-width:46rem;display:flex;flex-direction:column;gap:.45rem}
+  figure.shot figcaption{font-family:var(--f-display);font-size:.82rem;color:var(--ink-2);line-height:1.9}
+  figure.shot figcaption .path{margin-right:.45rem;vertical-align:1px}
+  .shot-box{position:relative;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .shot-box img{display:none;width:100%;height:auto;cursor:zoom-in}
+  figure.shot.has .shot-box img{display:block}
+  .shot-ph{display:none}
+  figure.shot.loading .shot-box{min-height:4rem}
+  figure.shot.missing .shot-box{border:0;background:transparent}
+  figure.shot.missing .shot-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:10.5rem;padding:1rem;text-align:center;border:2px dashed var(--rule);border-radius:6px;background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--surface-2) 14px 28px);cursor:copy;font-family:var(--f-display)}
+  .shot-ph:focus{outline:none}
+  figure.shot.armed .shot-ph{border-color:var(--accent);background:var(--accent-soft)}
+  .shot-ph .ph-i{width:2.1rem;height:1.6rem;border:2px solid var(--ink-3);border-radius:5px;position:relative}
+  .shot-ph .ph-i::after{content:"";position:absolute;left:50%;top:50%;width:.6rem;height:.6rem;margin:-.3rem 0 0 -.3rem;border:2px solid var(--ink-3);border-radius:50%}
+  .shot-ph .ph-t{font-weight:600;font-size:.85rem;color:var(--ink-2)}
+  .shot-ph .ph-f{font-size:.72rem}
+  .shot-ph .ph-h{font-size:.72rem;color:var(--ink-3);opacity:0;transition:opacity .2s}
+  figure.shot.missing .shot-ph:hover .ph-h,figure.shot.armed .shot-ph .ph-h{opacity:1}
+  .shot-tools{display:none;gap:.4rem;flex-wrap:wrap;align-items:center}
+  figure.shot.pasted .shot-tools{display:flex}
+  .shot-tools .note{font-family:var(--f-display);font-size:.72rem;color:var(--warn)}
+  .lb{position:fixed;inset:0;background:rgba(5,10,14,.86);display:flex;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:1rem}
+  .lb img{max-width:96vw;max-height:94vh;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .topbar{position:fixed;top:1rem;right:1rem;display:flex;gap:.45rem;z-index:30;align-items:center}
+  .themebtn{font-family:var(--f-display);font-size:.75rem;background:var(--surface);color:var(--ink-2);border:1px solid var(--rule);border-radius:6px;padding:.4rem .7rem;cursor:pointer}
+  .stackswitch{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .stackswitch button,.tabhead button{font-family:var(--f-display);font-size:.75rem;border:0;background:transparent;color:var(--ink-2);padding:.4rem .65rem;cursor:pointer}
+  .stackswitch button[aria-pressed="true"],.tabhead button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+  .codetabs{display:flex;flex-direction:column;gap:.45rem;max-width:none}
+  .tabhead{display:inline-flex;align-self:flex-start;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .tabhead button{font-size:.7rem;padding:.25rem .6rem}
+  .codetabs>.only-node,.codetabs>.only-dotnet{display:flex;flex-direction:column;gap:.6rem}
+  html[data-stack="node"] .only-dotnet,html[data-stack="dotnet"] .only-node{display:none!important}
+  .stacknote{font-family:var(--f-display);font-size:.78rem;color:var(--ink-3)}
+  nav.pn{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:1.1rem;font-family:var(--f-display);font-size:.88rem}
+  nav.pn a{text-decoration:none;display:flex;flex-direction:column;gap:.1rem;max-width:48%}
+  nav.pn a span{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  nav.pn a.nx{text-align:right;margin-left:auto}
+  .foot{color:var(--ink-3);font-size:.8rem;font-family:var(--f-display);border-top:1px solid var(--rule);padding-top:1rem;display:flex;flex-direction:column;gap:.35rem}
+  .foot .own{color:var(--ink-2)}
+  .kbd{font-family:var(--f-mono);font-size:.78em;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:.02em .35em;background:var(--surface)}
+  @media (max-width:640px){
+    .topbar{position:static;justify-content:flex-end;padding:.75rem 1rem 0}
+    .page{padding-top:1.2rem;padding-left:1rem;padding-right:1rem}
+    nav.pn a{max-width:100%}
+  }
+  @media (prefers-reduced-motion:reduce){.diagram .flow{animation:none}}
+  @media print{
+    .topbar,.copy,.stepper .ctl,.shot-tools,.tabhead{display:none!important}
+    .stepper.js ol.steps{display:block} .stepper.js [data-on].off{opacity:1} .stepper .narr{display:none}
+    pre,section,svg,figure,.quiz,.callout{break-inside:avoid}
+    .quiz .why{display:block}
+    figure.shot.missing .shot-ph{min-height:5rem}
+  }
+  .part{display:flex;align-items:baseline;gap:1rem;border-top:2px solid var(--ink);padding-top:.7rem;margin-top:.6rem;flex-wrap:wrap}
+  .part-n{font-family:var(--f-mono);font-size:.75rem;color:var(--accent);letter-spacing:.1em}
+  .part-t{font-family:var(--f-display);font-size:1.125rem;font-weight:600}
+  .part-d{font-family:var(--f-display);font-size:.82rem;color:var(--ink-3)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem}
+  a.card{text-decoration:none;color:inherit}
+  a.card:hover{border-color:var(--accent)}
+  .card .no{font-family:var(--f-mono);font-size:.75rem;color:var(--accent)}
+  .card .ct{font-family:var(--f-display);font-weight:600;font-size:1.03rem;line-height:1.25}
+  .card .cd{font-size:.93rem;color:var(--ink-2)}
+  .card .meta{margin-top:auto;display:flex;gap:.3rem;flex-wrap:wrap;padding-top:.35rem}
+  .lane{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font-family:var(--f-display);font-size:.82rem}
+  .lane span{border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:.25rem .7rem}
+  .lane i{font-style:normal;color:var(--ink-3)}
+  ol.route{display:flex;flex-wrap:wrap;gap:.35rem;list-style:none;padding:0;margin:.3rem 0 0;max-width:none}
+  ol.route li{font-family:var(--f-display);font-size:.78rem}
+  ol.route li a{display:inline-block;text-decoration:none;border:1px solid var(--rule);border-radius:4px;padding:.15rem .5rem;background:var(--surface);color:var(--ink)}
+  ol.route li a:hover{border-color:var(--accent)}
+  ol.route li a b{font-weight:600;margin-right:.3rem}
+  .sb{display:inline-block;width:.6rem;height:.6rem;border-radius:2px;margin-right:.35rem;vertical-align:0}
+  .sb-scratch{background:#0E7C86}.sb-web{background:#1457B8}.sb-mobile{background:#6A3FB5}.sb-aip{background:#A62B6B}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="stackswitch" id="stackSwitch" hidden role="group" aria-label="Code stack"><button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button></div><button class="themebtn" id="themeBtn" type="button">&#9680; Theme</button></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--ink-3)"/></marker>
+  <marker id="aha" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--accent)"/></marker>
+  <marker id="ahg" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--good)"/></marker>
+  <marker id="ahb" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--bad)"/></marker>
+</defs></svg>
+<div class="page">
+<header class="hd">
+  <a class="back" href="../index.html">&larr; Azure from Scratch</a>
+  <div class="eyebrow">Part XIV · Governance at scale · Course 14</div>
+  <h1>Landing zones at scale</h1>
+  <p class="standfirst">One subscription with a few resource groups works until the second team arrives. This course is the shape that
+    scales: one tenant, a shallow management-group tree that carries policy, subscriptions vended already correct, resource groups drawn
+    around lifecycles, guard rails rolled out without breaking anyone, and a bill you can explain. It ends with what the paid tiers and
+    support plans actually buy.</p>
+  <div class="tags"><span class="tag lv">Concept</span><span class="tag lv">Portal</span><span class="tag lv">CLI</span><span class="tag lv">Interactive</span><span class="tag">Management groups</span><span class="tag">Azure Policy</span><span class="tag">Cost</span></div>
+</header>
+
+<dl class="spec">
+  <div><dt>Duration</dt><dd>40 min</dd></div>
+  <div><dt>Audience</dt><dd>platform team · tech leads</dd></div>
+  <div><dt>Prereq</dt><dd>Courses 7, 8 &amp; 11</dd></div>
+  <div><dt>You'll use</dt><dd>portal + az</dd></div>
+  <div><dt>Outcome</dt><dd>a landing-zone plan you can defend</dd></div>
+</dl>
+
+<section>
+  <div class="tnum">AGENDA</div>
+  <h2>Forty minutes, blocked out</h2>
+  <table class="runsheet">
+    <tr><th>Time</th><th>Block</th><th>Goal</th></tr>
+    <tr><td>0–4</td><td>The whole picture</td><td>What attaches at which level, and the two gaps.</td></tr>
+    <tr><td>4–8</td><td>One tenant</td><td>When a second tenant is justified, and when it isn't.</td></tr>
+    <tr><td>8–14</td><td>The management-group tree</td><td>The rules that keep it usable; portal and CLI.</td></tr>
+    <tr><td>14–21</td><td>Subscription vending (step by step)</td><td>A new subscription that is correct on day one.</td></tr>
+    <tr><td>21–24</td><td>Resource groups and deployment scopes</td><td>Lifecycle boundaries; where a template may deploy.</td></tr>
+    <tr><td>24–31</td><td>Policy at scale (step by step)</td><td>From an evaluate-only assignment to enforcement.</td></tr>
+    <tr><td>31–34</td><td>Naming and tags at scale</td><td>Conventions that survive forty subscriptions.</td></tr>
+    <tr><td>34–38</td><td>Where the money goes</td><td>Budgets at scale, the big levers, paid tiers, support plans.</td></tr>
+    <tr><td>38–40</td><td>Verify, tear down, quiz</td><td>Prove the estate is what you think it is.</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="tnum">0–4 MIN <span class="mode">CONCEPT</span></div>
+  <h2>The whole picture, and what attaches where</h2>
+  <p>One tenant holds identity. A management-group tree holds policy and broad access. Subscriptions are the unit you hand to a team.
+    Resource groups are the unit you delete. Everything above a resource is a place to attach governance, and it all flows down.</p>
+  <svg class="diagram" viewBox="0 0 720 350" role="img" aria-label="One Entra tenant containing the Tenant Root Group, an intermediate root mg-org, four management groups for platform, landing zones, sandbox and decommissioned subscriptions, a subscription under each, and two resource groups under the landing-zone subscription">
+    <rect class="zone" x="6" y="6" width="708" height="338"/>
+    <text class="zt" x="18" y="22">ENTRA TENANT · ONE IDENTITY BOUNDARY</text>
+    <g class="d-surf"><rect x="270" y="32" width="180" height="36"/></g><text class="t" x="360" y="55" text-anchor="middle">Tenant Root Group</text>
+    <text class="lbl" x="462" y="54">assign as little as possible here</text>
+    <path class="arrow" d="M360 68 V84"/>
+    <g class="d-accent"><rect x="285" y="86" width="150" height="36"/></g><text class="t" x="360" y="109" text-anchor="middle">mg-org</text>
+    <text class="lbl" x="447" y="108">intermediate root: org-wide policy</text>
+    <path class="arrow" d="M360 122 V132 M96 132 H624 M96 132 V140 M272 132 V140 M448 132 V140 M624 132 V140"/>
+    <g class="d-plain"><rect x="14" y="142" width="164" height="54"/></g><text class="t" x="96" y="166" text-anchor="middle">mg-platform</text><text class="s" x="96" y="183" text-anchor="middle">shared platform services</text>
+    <g class="d-plain"><rect x="190" y="142" width="164" height="54"/></g><text class="t" x="272" y="166" text-anchor="middle">mg-landingzones</text><text class="s" x="272" y="183" text-anchor="middle">corp · online workloads</text>
+    <g class="d-plain"><rect x="366" y="142" width="164" height="54"/></g><text class="t" x="448" y="166" text-anchor="middle">mg-sandbox</text><text class="s" x="448" y="183" text-anchor="middle">loose policy, tight budget</text>
+    <g class="d-plain"><rect x="542" y="142" width="164" height="54"/></g><text class="t" x="624" y="166" text-anchor="middle">mg-decommissioned</text><text class="s" x="624" y="183" text-anchor="middle">deny-all, then cancel</text>
+    <path class="arrow" d="M96 196 V212 M272 196 V212 M448 196 V212 M624 196 V212"/>
+    <g class="d-surf"><rect x="24" y="214" width="144" height="38"/></g><text class="t" x="96" y="238" text-anchor="middle">sub-connectivity</text>
+    <g class="d-accent"><rect x="200" y="214" width="144" height="38"/></g><text class="t" x="272" y="238" text-anchor="middle">sub-orders-prd</text>
+    <g class="d-surf"><rect x="376" y="214" width="144" height="38"/></g><text class="t" x="448" y="238" text-anchor="middle">sub-sandbox-alex</text>
+    <g class="d-surf"><rect x="552" y="214" width="144" height="38"/></g><text class="t" x="624" y="238" text-anchor="middle">sub-old-crm</text>
+    <path class="arrow" d="M200 233 H186 V319 H200 M186 283 H200"/>
+    <g class="d-plain"><rect x="200" y="268" width="144" height="30"/></g><text class="mono" x="272" y="287" text-anchor="middle">rg-orders-prd</text>
+    <g class="d-plain"><rect x="200" y="304" width="144" height="30"/></g><text class="mono" x="272" y="323" text-anchor="middle">rg-orders-data-prd</text>
+    <text class="lbl" x="24" y="282">subscription:</text><text class="lbl" x="24" y="298">billing, quota and</text><text class="lbl" x="24" y="314">blast-radius unit</text>
+    <text class="lbl" x="376" y="282">resource group:</text><text class="lbl" x="376" y="298">what you deploy and</text><text class="lbl" x="376" y="314">delete together</text>
+    <text class="lbl" x="552" y="282">policy and RBAC</text><text class="lbl" x="552" y="298">flow down;</text><text class="lbl" x="552" y="314">nothing flows up</text>
+  </svg>
+  <table class="data">
+    <tr><th>Attaches at</th><th>Root / management group</th><th>Subscription</th><th>Resource group</th><th>Resource</th></tr>
+    <tr><td>Role assignment</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td></tr>
+    <tr><td>Policy assignment</td><td>yes</td><td>yes</td><td>yes</td><td>possible; usually an exemption instead</td></tr>
+    <tr><td>Resource lock</td><td><b>no</b></td><td>yes</td><td>yes</td><td>yes</td></tr>
+    <tr><td>Budget</td><td>yes (not for MCA subscriptions)</td><td>yes</td><td>yes</td><td>no (filter a budget instead)</td></tr>
+    <tr><td>Tags</td><td><b>no</b></td><td>yes</td><td>yes</td><td>yes</td></tr>
+    <tr><td>Deployment target</td><td>yes (also the tenant)</td><td>yes</td><td>yes</td><td><b>no</b></td></tr>
+  </table>
+  <div class="callout warn"><span class="lbl">Two gaps do most of the damage</span> Locks can't be set on a management group, so "lock
+    everything in production" has to be applied per subscription, by vending or with a deployment stack's deny settings. And you can't
+    deploy <em>at</em> a resource: the smallest deployment target is a resource group, which is why a template that patches one resource
+    still runs as a resource-group deployment.</div>
+</section>
+
+<section>
+  <div class="tnum">4–8 MIN <span class="mode">CONCEPT</span></div>
+  <h2>One tenant, unless a regulator says otherwise</h2>
+  <p>Microsoft's landing-zone guidance is blunt: avoid creating several Microsoft Entra tenants for the same organisation unless there's a
+    specific business requirement. Every extra tenant duplicates Conditional Access, PIM, licences and break-glass accounts, and turns your
+    own staff into guests (Course 10) in the other one.</p>
+  <table class="data">
+    <tr><th>The reason someone gives</th><th>Second tenant?</th><th>Do this instead, or why it's fair</th></tr>
+    <tr><td>"Keep dev away from prod"</td><td>No</td><td>Separate subscriptions. Not even separate management groups: dev and prod of the same archetype share one, so they share the same policy.</td></tr>
+    <tr><td>"A clean set of users for this project"</td><td>No</td><td>Users live in the tenant; groups and role scopes do the separating.</td></tr>
+    <tr><td>A regulator demands hard separation, or a sovereign cloud</td><td>Yes</td><td>A genuine legal boundary.</td></tr>
+    <tr><td>An acquired company, not merged yet</td><td>For now</td><td>Cross-tenant access and B2B until identities are consolidated.</td></tr>
+    <tr><td>Testing tenant-wide settings (Conditional Access, root-level policy)</td><td>Maybe</td><td>A small test tenant, or a canary branch of the management-group tree for policy changes.</td></tr>
+  </table>
+  <div class="callout bad"><span class="lbl">Choose the tenant early</span> A subscription trusts exactly one tenant. Transferring it to
+    another directory permanently deletes all of its role assignments, and managed identities have to be recreated.</div>
+</section>
+
+<section>
+  <div class="tnum">8–14 MIN <span class="mode">IN THE PORTAL</span></div>
+  <h2>A management-group tree that stays usable</h2>
+  <p>The Azure landing zone reference shape separates the <em>platform</em> from the <em>workloads</em>, and gives internet-facing
+    workloads their own policy surface:</p>
+<pre>Tenant Root Group                 <span class="c"># ID = the tenant ID; keep assignments here to a minimum</span>
+└── mg-org                        <span class="c"># intermediate root: org-wide policy and platform roles</span>
+    ├── mg-platform
+    │   ├── mg-security           <span class="c"># SIEM and security tooling</span>
+    │   ├── mg-management         <span class="c"># Log Analytics, automation</span>
+    │   ├── mg-connectivity       <span class="c"># hub network, firewall, private DNS (Courses 12-13)</span>
+    │   └── mg-identity           <span class="c"># domain controllers, if you have any</span>
+    ├── mg-landingzones           <span class="c"># workload-agnostic guard rails</span>
+    │   ├── mg-corp               <span class="c"># internal, connected to the hub</span>
+    │   └── mg-online             <span class="c"># internet-facing</span>
+    ├── mg-sandbox                <span class="c"># loose policy, tight budget; default home for new subscriptions</span>
+    └── mg-decommissioned         <span class="c"># deny-all, waiting for cancellation</span></pre>
+  <table class="data">
+    <tr><th>Rule</th><th>Why</th></tr>
+    <tr><td>Keep it shallow: three or four levels. Azure allows six below the root.</td><td>Every level is one more place to look when someone asks "why can she do that?"</td></tr>
+    <tr><td>Model policy differences, not the org chart. No management groups for dev/test/prod, or per region unless data residency demands it.</td><td>Reorganisations happen every year; the policy a workload needs doesn't change with them.</td></tr>
+    <tr><td>Put almost nothing on Tenant Root Group; use an intermediate root such as <code>mg-org</code>.</td><td>The root covers every subscription the tenant will ever have, and changes there are hard to test.</td></tr>
+    <tr><td>Set a <b>default management group</b> for new subscriptions (e.g. <code>mg-sandbox</code>).</td><td>Otherwise new subscriptions land under the root and miss every landing-zone policy.</td></tr>
+    <tr><td>Require permission to create management groups.</td><td>By default, any user in the tenant can create one.</td></tr>
+    <tr><td>Give workload teams roles at subscription or resource-group scope, not on management groups; platform staff at management-group scope through PIM.</td><td>Inheritance at the top quietly over-permissions everything below.</td></tr>
+  </table>
+  <ul>
+    <li><b>The root is special.</b> Its display name is Tenant Root Group and its ID is the tenant ID. Nobody has access to it by default:
+      a Global Administrator first elevates (<b>Microsoft Entra ID</b> → <b>Properties</b> → <b>Access management for Azure resources</b>),
+      which grants User Access Administrator at <code>/</code>, assigns proper roles, then turns elevation off again.</li>
+    <li><b>The first management group</b> in a tenant can take up to 15 minutes to create, because the root is set up and existing
+      subscriptions are folded under it. The creator gets Owner on the new group.</li>
+    <li><b>Moving a subscription</b> needs Owner on the subscription and write access (Owner, Contributor or Management Group
+      Contributor, which is an Azure role) on both the current and the target parent; the root is exempt. ARM caches the hierarchy for up to
+      30 minutes, so the portal can lag behind a move.</li>
+    <li><b>A custom role defined on a management group</b> and assigned in a subscription can block moving that subscription to a branch
+      outside the role's assignable scope. Remove the assignment, or widen the role's scope, first.</li>
+  </ul>
+  <ol class="portal">
+    <li><p>Search <b>Management groups</b> → <b>+ Add management group</b> → <b>Create new</b>. The <b>Management group ID</b> is
+      permanent and used by the CLI and templates; the display name can change. Open a group and use its own add button to create a child,
+      and <b>Add subscription</b> (or <b>Move</b>) to place subscriptions.</p>
+      <figure class="shot" data-src="screenshots/01-management-groups-tree.png"><figcaption><span class="path"><b>Management groups</b></span> the hierarchy expanded: Tenant Root Group, mg-org and its four children, with their subscriptions</figcaption></figure></li>
+    <li><p>Open <b>Tenant Root Group</b> → <b>Settings</b>: <b>Change default management group</b> to <code>mg-sandbox</code>, and turn on
+      <b>Require write permissions for creating new management groups</b>. Changing these needs the Hierarchy Settings Administrator role
+      (or Owner) on the root.</p>
+      <figure class="shot" data-src="screenshots/02-hierarchy-settings.png"><figcaption><span class="path"><b>Management groups</b><b>Tenant Root Group</b><b>Settings</b></span> default management group mg-sandbox and the require-permissions toggle turned on</figcaption></figure></li>
+  </ol>
+<pre><span class="c"># the tree (the parent defaults to the root; --parent takes a group name or full ID)</span>
+az account management-group create --name mg-org --display-name "Org"
+az account management-group create --name mg-platform       --parent mg-org
+az account management-group create --name mg-landingzones   --parent mg-org
+az account management-group create --name mg-corp           --parent mg-landingzones
+az account management-group create --name mg-online         --parent mg-landingzones
+az account management-group create --name mg-sandbox        --parent mg-org
+az account management-group create --name mg-decommissioned --parent mg-org
+
+<span class="c"># place a subscription, and look at the whole tree</span>
+az account management-group subscription add --name mg-online --subscription <span class="p">&lt;sub-id&gt;</span>
+az account management-group show --name mg-org --expand --recurse -o json
+
+<span class="c"># root settings (the root's name is the tenant ID)</span>
+az account management-group hierarchy-settings create --name <span class="p">&lt;tenant-id&gt;</span> \
+  --default-management-group /providers/Microsoft.Management/managementGroups/mg-sandbox \
+  --require-authorization-for-group-creation true</pre>
+</section>
+
+<section>
+  <div class="tnum">14–21 MIN <span class="mode">INTERACTIVE</span></div>
+  <h2>Vending a subscription, step by step</h2>
+  <p>A subscription is three boundaries at once: <b>billing</b>, <b>quota</b> (Course 11) and <b>blast radius</b>. That's why "one big
+    subscription" stops working: one team fills the regional vCPU quota and the next team can't deploy.</p>
+  <table class="data">
+    <tr><th>Model</th><th>Fits</th><th>Costs you</th></tr>
+    <tr><td><b>One per environment</b> (<code>sub-dev</code>, <code>sub-prd</code>)</td><td>Small estates with one platform team</td><td>Teams share and compete for quota; access needs careful resource-group scoping.</td></tr>
+    <tr><td><b>One per app per environment</b></td><td>Most organisations; the Azure landing zone default</td><td>Many subscriptions, so creation must be automated. Worth it.</td></tr>
+    <tr><td><b>One per business unit</b></td><td>Federated cost ownership</td><td>Environment isolation falls back to resource groups, which is weaker.</td></tr>
+  </table>
+  <p>Past roughly ten subscriptions, creating them by hand stops working: not because creation is slow, but because everything that must
+    be true <em>about</em> a new subscription gets forgotten. <b>Subscription vending</b> is a pipeline that turns a request into a
+    subscription that is already correct. Click <b>Next</b> to walk one through.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 300" role="img" aria-label="Vending: a request goes to the vending pipeline, which creates sub-orders-prd in the default management group, moves it under mg-online, then registers providers, sets access, budget and tags, and connects a spoke network">
+      <g data-on="1"><g class="d-plain"><rect x="10" y="14" width="170" height="74"/></g>
+        <text class="t" x="95" y="40" text-anchor="middle">Request</text>
+        <text class="s" x="95" y="57" text-anchor="middle">orders · prd · online</text>
+        <text class="s" x="95" y="73" text-anchor="middle">owners: grp-orders-leads</text></g>
+      <path class="arrow acc" d="M95 88 V103" marker-end="url(#aha)" data-on="1"/>
+      <g class="d-accent"><rect x="10" y="106" width="170" height="184"/></g>
+      <text class="t" x="95" y="130" text-anchor="middle">Vending pipeline</text>
+      <text class="lbl" x="22" y="154" data-on="2">2 alias → subscription</text>
+      <text class="lbl" x="22" y="174" data-on="3">3 move to mg-online</text>
+      <text class="lbl" x="22" y="194" data-on="4">4 register providers</text>
+      <text class="lbl" x="22" y="214" data-on="5">5 RBAC: groups + id</text>
+      <text class="lbl" x="22" y="234" data-on="6">6 budget + tags</text>
+      <text class="lbl" x="22" y="254" data-on="7">7 spoke VNet + peering</text>
+      <text class="lbl" x="22" y="274" data-on="7">→ hand-off to the team</text>
+      <g class="d-surf"><rect x="246" y="14" width="180" height="36"/></g><text class="t" x="336" y="37" text-anchor="middle">Tenant Root Group</text>
+      <g class="d-surf"><rect x="271" y="64" width="130" height="36"/></g><text class="t" x="336" y="87" text-anchor="middle">mg-org</text>
+      <path class="arrow" d="M336 50 V62 M336 100 V110 H267 V118 M336 110 H411 V118"/>
+      <g data-on="2"><g class="d-plain"><rect x="200" y="120" width="134" height="54"/></g>
+        <text class="t" x="267" y="146" text-anchor="middle">mg-sandbox</text><text class="s" x="267" y="163" text-anchor="middle">default for new subs</text></g>
+      <g data-on="3 4 5 6 7"><g class="d-plain"><rect x="344" y="120" width="134" height="54"/></g>
+        <text class="t" x="411" y="146" text-anchor="middle">mg-online</text><text class="s" x="411" y="163" text-anchor="middle">internet-facing LZ</text></g>
+      <path class="arrow alt" d="M267 174 V194" data-on="2 3"/>
+      <path class="arrow alt" d="M411 174 V194" data-on="3 4 5 6 7"/>
+      <g class="alt" data-on="2 3"><g class="d-accent"><rect x="207" y="196" width="120" height="40"/></g><text class="t" x="267" y="221" text-anchor="middle">sub-orders-prd</text></g>
+      <g class="alt" data-on="3 4 5 6 7"><g class="d-accent"><rect x="351" y="196" width="120" height="40"/></g><text class="t" x="411" y="221" text-anchor="middle">sub-orders-prd</text></g>
+      <path class="arrow acc alt" d="M180 160 C 194 160, 196 216, 204 216" marker-end="url(#aha)" data-on="2"/>
+      <path class="arrow acc alt" d="M327 216 H348" marker-end="url(#aha)" data-on="3"/>
+      <text class="lbl alt" x="411" y="256" text-anchor="middle" data-on="3">inherits policy + RBAC</text>
+      <rect class="zone" x="490" y="10" width="222" height="280"/>
+      <text class="zt" x="502" y="26">INSIDE SUB-ORDERS-PRD</text>
+      <g data-on="4"><g class="d-plain"><rect x="500" y="36" width="202" height="54"/></g><text class="t" x="601" y="62" text-anchor="middle">Providers registered</text><text class="s" x="601" y="79" text-anchor="middle">baseline list from the repo</text></g>
+      <g data-on="5"><g class="d-plain"><rect x="500" y="100" width="202" height="54"/></g><text class="t" x="601" y="126" text-anchor="middle">Access</text><text class="s" x="601" y="143" text-anchor="middle">groups · deploy identity direct</text></g>
+      <g data-on="6"><g class="d-plain"><rect x="500" y="164" width="202" height="54"/></g><text class="t" x="601" y="190" text-anchor="middle">Budget + tags</text><text class="s" x="601" y="207" text-anchor="middle">actual + forecast alerts</text></g>
+      <g data-on="7"><g class="d-good"><rect x="500" y="228" width="202" height="54"/></g><text class="t" x="601" y="254" text-anchor="middle">Spoke VNet ↔ hub</text><text class="s" x="601" y="271" text-anchor="middle">range from the IP plan</text></g>
+      <path class="arrow acc alt" d="M471 210 C 486 210, 484 63, 497 63" marker-end="url(#aha)" data-on="4"/>
+      <path class="arrow acc alt" d="M471 213 C 486 213, 484 127, 497 127" marker-end="url(#aha)" data-on="5"/>
+      <path class="arrow acc alt" d="M471 216 C 486 216, 484 191, 497 191" marker-end="url(#aha)" data-on="6"/>
+      <path class="arrow good alt" d="M471 222 C 486 222, 484 255, 497 255" marker-end="url(#ahg)" data-on="7"/>
+    </svg>
+    <ol class="steps">
+      <li><b>A team asks.</b> The intake captures what the platform team needs to decide: workload (orders), environment (prd), archetype
+        (online, because it's internet-facing), the owners group, an expected monthly budget, and whether it needs a private network. Ideally
+        it's a form in your service-management tool that starts the pipeline.</li>
+      <li><b>The subscription is created.</b> The pipeline calls the subscription alias API (<code>az account alias create</code>, or the
+        Bicep and Terraform subscription-vending modules) against an Enterprise Agreement enrollment account or a Microsoft Customer Agreement
+        invoice section. The new subscription lands in the <b>default management group</b>: <code>mg-sandbox</code> here, because the
+        root's setting was changed. Without that setting it would land under Tenant Root Group.</li>
+      <li><b>It moves into its landing zone</b> before anything is deployed. Under <code>mg-online</code> it inherits every policy and role
+        assignment above it; subscription-level policy evaluation after a move takes around 30 minutes.</li>
+      <li><b>Providers are registered.</b> The baseline list from Course 11, using the vending identity's subscription-level rights, so the
+        team's first deployment can't fail on <code>MissingSubscriptionRegistration</code> and their deployment identity can stay narrow.</li>
+      <li><b>Access, the right way.</b> Groups get roles at subscription or resource-group scope: Reader for the team, write access on
+        production only through PIM. The app's deployment identity gets a narrow role directly (Course 11). Nobody gets standing Owner.</li>
+      <li><b>Money guard rails.</b> A budget with actual and forecast alerts to the owners group, and tags such as <code>CostCenter</code>
+        on the subscription. With Cost Management tag inheritance turned on, those tags also appear on every usage record below.</li>
+      <li><b>Network, then hand-off.</b> A spoke VNet with a range from the IP address plan, peered to the hub (Course 12). Diagnostic
+        settings and Defender plans arrive by policy, not by hand. The team receives a subscription that is already correct, and the
+        record goes into your inventory.</li>
+    </ol>
+  </div>
+<pre><span class="c"># step 2 by hand (account extension; needs an EA, MCA or partner billing account)</span>
+az account alias create --name sub-orders-prd --display-name "sub-orders-prd" --workload Production \
+  --billing-scope "/providers/Microsoft.Billing/billingAccounts/<span class="p">&lt;account&gt;</span>/billingProfiles/<span class="p">&lt;profile&gt;</span>/invoiceSections/<span class="p">&lt;section&gt;</span>"
+az account alias show --name sub-orders-prd --query properties.subscriptionId -o tsv
+<span class="c"># step 3</span>
+az account management-group subscription add --name mg-online --subscription <span class="p">&lt;new-sub-id&gt;</span></pre>
+  <p>A personal pay-as-you-go or free account can't create subscriptions programmatically; that still happens through the sign-up flow in
+    a browser. Everything after step 2 can be automated on any agreement. Microsoft publishes subscription-vending modules for Bicep
+    (<code>aka.ms/lz-vending/bicep</code>) and Terraform (<code>aka.ms/lz-vending/tf</code>).</p>
+  <div class="callout good"><span class="lbl">Where the access model gets applied</span> Course 9 walks a complete access model for an
+    estate like this one: who sits in which group, which role at which scope, and why nobody holds standing write access to production.
+    Vending is where it becomes real. Readers and PIM-eligible on-call groups are assigned per subscription or resource group as each
+    subscription is created, the deployment identity gets its narrow roles directly, and platform-wide readers (security, FinOps, audit)
+    sit once at <code>mg-org</code> or <code>mg-landingzones</code>.</div>
+</section>
+
+<section>
+  <div class="tnum">21–24 MIN <span class="mode">CONCEPT</span></div>
+  <h2>Resource groups and deployment scopes</h2>
+  <p>A resource group is a <b>lifecycle boundary</b>, not a folder. The test is one question: <em>would I delete all of these at the same
+    time?</em> If not, they belong in different groups.</p>
+  <table class="data">
+    <tr><th>Pattern</th><th>When</th></tr>
+    <tr><td>One resource group per app per environment</td><td>The default. Delete the group and the environment is gone.</td></tr>
+    <tr><td>A separate group for stateful resources (<code>rg-orders-data-prd</code>)</td><td>Databases and storage outlive app tiers; keeping them apart stops a rebuild from deleting the data.</td></tr>
+    <tr><td>A shared-services group</td><td>Key vaults, Log Analytics, registries that several apps use and nobody owns alone.</td></tr>
+    <tr><td>A networking group</td><td>VNets and peerings have their own lifecycle and different owners.</td></tr>
+  </table>
+  <ul>
+    <li><b>A resource group's location</b> is where its metadata is stored, and it routes control-plane calls for the group. Resources
+      inside can live in other regions. If that region is unavailable, ARM fails over to a backup region for control-plane operations, but
+      the resources themselves are only as available as their own regions: keep group and resources together.</li>
+    <li><b>Moving resources</b> between groups is supported per resource type. Both groups are locked during the move (up to four hours),
+      resource IDs change, anything that failed to move stays behind, and role assignments made directly on a moved resource don't follow
+      it.</li>
+    <li><b>Deleting a resource group isn't transactional.</b> Resources are deleted in dependency order; a lock, a subnet still in use
+      or a reference from outside can stop it part-way, leaving a half-empty group and no rollback.</li>
+  </ul>
+  <p>Every template also declares the scope it deploys <em>to</em>, and that decides what it may create and what rights the deploying
+    identity needs (Course 6 introduced the idea):</p>
+  <table class="data">
+    <tr><th>Bicep <code>targetScope</code></th><th>Deploy with</th><th>Typically creates</th><th>Identity needs rights on</th></tr>
+    <tr><td><code>'resourceGroup'</code> (default)</td><td><code>az deployment group create -g …</code></td><td>Resources</td><td>the resource group</td></tr>
+    <tr><td><code>'subscription'</code></td><td><code>az deployment sub create -l eastus …</code></td><td>Resource groups; policy and role assignments for the subscription</td><td>the subscription</td></tr>
+    <tr><td><code>'managementGroup'</code></td><td><code>az deployment mg create -m mg-org -l eastus …</code></td><td>Policy definitions and assignments, role assignments</td><td>the management group</td></tr>
+    <tr><td><code>'tenant'</code></td><td><code>az deployment tenant create -l eastus …</code></td><td>Management groups, subscription aliases</td><td>the tenant root (rare)</td></tr>
+  </table>
+<pre><span class="c">// main.bicep: the standard landing-zone pattern, a subscription-scope file that creates a group and deploys into it</span>
+targetScope = 'subscription'
+
+resource rg 'Microsoft.Resources/resourceGroups@2021-04-01' = {
+  name: 'rg-orders-prd'
+  location: 'eastus'
+  tags: { Environment: 'prd', Workload: 'orders', CostCenter: 'cc-1234' }
+}
+
+module app 'app.bicep' = {
+  name: 'orders-app'
+  scope: rg                      <span class="c">// the module runs at resource-group scope</span>
+  params: { location: rg.location }
+}</pre>
+  <div class="callout warn"><span class="lbl">The pipeline that works until it creates the group</span> A deployment identity with Contributor
+    on <code>rg-orders-prd</code> deploys resources happily, then fails the day the template creates the resource group itself: that's a
+    subscription-scope deployment, and it needs rights on the subscription. Subscription and management-group deployments also keep their
+    own history (800 entries per scope, pruned automatically), which deleting a resource group doesn't touch.</div>
+  <p>For a whole environment, a <b>deployment stack</b> manages the set as one unit and can protect it: its deny settings create the
+    deny assignment that Course 11 mentioned, the closest thing to a lock you can apply from a template.</p>
+<pre>az stack group create --name stack-orders-prd --resource-group rg-orders-prd --template-file main.bicep \
+  --action-on-unmanage deleteResources --deny-settings-mode denyDelete</pre>
+</section>
+
+<section>
+  <div class="tnum">24–31 MIN <span class="mode">INTERACTIVE</span></div>
+  <h2>Rolling out a guard rail across the estate</h2>
+  <p>Course 8 showed what Policy does with one request. At scale the questions change: where to assign, how to switch on enforcement
+    without breaking forty teams at once, and what to do about the exceptions. Assign <b>initiatives</b> (grouped policies) at management
+    groups, not single policies per subscription: one assignment at <code>mg-landingzones</code> stays correct for subscriptions created next
+    year, and keeps you far from the 200-assignments-per-scope limit. Click <b>Next</b> to roll one out.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 300" role="img" aria-label="An initiative assigned at mg-landingzones in evaluate-only mode, compliance results per subscription, an exemption for one resource group, gradual enforcement by region, denial of new violations, and a remediation task">
+      <g class="d-accent"><rect x="190" y="10" width="340" height="80"/></g>
+      <text class="t" x="360" y="35" text-anchor="middle">mg-landingzones</text>
+      <text class="s" x="360" y="52" text-anchor="middle">assignment: lz-baseline initiative</text>
+      <text class="lbl alt" x="360" y="74" text-anchor="middle" data-on="1 2 3 4">enforcement: Disabled (DoNotEnforce)</text>
+      <text class="lbl alt" x="360" y="74" text-anchor="middle" data-on="5">enforcement: Enabled · eastus first</text>
+      <text class="lbl alt" x="360" y="74" text-anchor="middle" data-on="6 7">enforcement: Enabled · all regions</text>
+      <path class="arrow" d="M360 90 V102 M92 102 H628 M92 102 V116 M270 102 V116 M450 102 V116 M628 102 V116"/>
+      <path class="arrow acc flow alt" d="M360 90 V102 M92 102 H628 M92 102 V116 M270 102 V116 M450 102 V116 M628 102 V116" data-on="1"/>
+      <g class="d-plain"><rect x="12" y="118" width="160" height="56"/></g>
+      <g class="d-plain"><rect x="190" y="118" width="160" height="56"/></g>
+      <g class="d-warn alt" data-on="2 3"><rect x="190" y="118" width="160" height="56"/></g>
+      <g class="d-plain"><rect x="370" y="118" width="160" height="56"/></g>
+      <g class="d-warn alt" data-on="2 3"><rect x="370" y="118" width="160" height="56"/></g>
+      <g class="d-surf alt" data-on="4 5 6 7"><rect x="370" y="118" width="160" height="56"/></g>
+      <g class="d-plain"><rect x="548" y="118" width="160" height="56"/></g>
+      <text class="t" x="92" y="142" text-anchor="middle">sub-orders-prd</text>
+      <text class="t" x="270" y="142" text-anchor="middle">sub-billing-prd</text>
+      <text class="t" x="450" y="142" text-anchor="middle">sub-legacy-prd</text>
+      <text class="t" x="628" y="142" text-anchor="middle">+ 37 subscriptions</text>
+      <text class="lbl alt" x="92" y="161" text-anchor="middle" data-on="1">not evaluated yet</text>
+      <text class="lbl alt" x="92" y="161" text-anchor="middle" data-on="2 3 4 5 6 7">compliant</text>
+      <text class="lbl alt" x="270" y="161" text-anchor="middle" data-on="1">not evaluated yet</text>
+      <text class="lbl alt" x="270" y="161" text-anchor="middle" data-on="2 3">2 non-compliant</text>
+      <text class="lbl alt" x="270" y="161" text-anchor="middle" data-on="4">team fixing them</text>
+      <text class="lbl alt" x="270" y="161" text-anchor="middle" data-on="5 6 7">compliant</text>
+      <text class="lbl alt" x="450" y="161" text-anchor="middle" data-on="1">not evaluated yet</text>
+      <text class="lbl alt" x="450" y="161" text-anchor="middle" data-on="2 3">1 non-compliant</text>
+      <text class="lbl alt" x="450" y="161" text-anchor="middle" data-on="4 5 6 7">exempt · Waiver</text>
+      <text class="lbl alt" x="628" y="161" text-anchor="middle" data-on="1">not evaluated yet</text>
+      <text class="lbl alt" x="628" y="161" text-anchor="middle" data-on="2 3 4 5 6 7">compliant</text>
+      <g data-on="2 3"><g class="d-plain"><rect x="12" y="196" width="240" height="74"/></g>
+        <text class="t" x="132" y="222" text-anchor="middle">Compliance</text>
+        <text class="s" x="132" y="239" text-anchor="middle">applies ~5 min after assigning,</text>
+        <text class="s" x="132" y="255" text-anchor="middle">then re-evaluated every 24 h</text></g>
+      <g data-on="4"><g class="d-surf"><rect x="268" y="196" width="184" height="74"/></g>
+        <text class="t" x="360" y="222" text-anchor="middle">Exemption</text>
+        <text class="s" x="360" y="239" text-anchor="middle">rg-legacy-prd · Waiver</text>
+        <text class="s" x="360" y="255" text-anchor="middle">expires 2027-03-31</text></g>
+      <g class="alt" data-on="5"><g class="d-accent"><rect x="468" y="196" width="240" height="74"/></g>
+        <text class="t" x="588" y="222" text-anchor="middle">Resource selector</text>
+        <text class="s" x="588" y="239" text-anchor="middle">enforce for eastus resources first,</text>
+        <text class="s" x="588" y="255" text-anchor="middle">widen after a quiet week</text></g>
+      <g class="alt" data-on="6"><g class="d-bad"><rect x="468" y="196" width="240" height="74"/></g>
+        <text class="t" x="588" y="222" text-anchor="middle">New violation: denied</text>
+        <text class="s" x="588" y="239" text-anchor="middle">RequestDisallowedByPolicy</text>
+        <text class="s" x="588" y="255" text-anchor="middle">+ your non-compliance message</text></g>
+      <g class="alt" data-on="7"><g class="d-good"><rect x="468" y="196" width="240" height="74"/></g>
+        <text class="t" x="588" y="222" text-anchor="middle">Remediation task</text>
+        <text class="s" x="588" y="239" text-anchor="middle">fixes resources that already existed,</text>
+        <text class="s" x="588" y="255" text-anchor="middle">as the assignment's managed identity</text></g>
+      <path class="arrow acc alt" d="M92 174 V193" marker-end="url(#aha)" data-on="2 3"/>
+      <path class="arrow acc alt" d="M440 174 V193" marker-end="url(#aha)" data-on="4"/>
+      <path class="arrow acc alt" d="M628 174 V193" marker-end="url(#aha)" data-on="5"/>
+      <path class="arrow bad alt" d="M628 174 V193" marker-end="url(#ahb)" data-on="6"/>
+      <path class="arrow good alt" d="M628 174 V193" marker-end="url(#ahg)" data-on="7"/>
+      <text class="mono" x="12" y="292">one assignment at mg-landingzones: 40 subscriptions today, and every one moved in later</text>
+    </svg>
+    <ol class="steps">
+      <li><b>One assignment, many subscriptions.</b> The platform team assigns the <code>lz-baseline</code> initiative once, at
+        <code>mg-landingzones</code>, with policy enforcement <b>Disabled</b> (<code>DoNotEnforce</code>). It covers the 40 subscriptions
+        there today and any moved in later. Nothing is blocked yet.</li>
+      <li><b>Evaluation runs anyway.</b> About five minutes after the assignment it applies to the scope and a compliance scan starts.
+        After that every assignment is re-evaluated once a day, or on demand with <code>az policy state trigger-scan</code>.
+        <code>DoNotEnforce</code> still evaluates; it just doesn't apply the effect or write deny entries.</li>
+      <li><b>Read the results before enforcing.</b> Most subscriptions are compliant. <code>sub-billing-prd</code> has two storage accounts
+        with public blob access; <code>sub-legacy-prd</code> has one that a vendor integration still needs. This is exactly the list that a
+        straight-to-Deny assignment would have broken.</li>
+      <li><b>Fix or exempt, deliberately.</b> The billing team fixes theirs. For <code>rg-legacy-prd</code> the platform team creates an
+        <b>exemption</b>: category Waiver, a written reason and an expiry date. Unlike an <b>exclusion</b> (<code>notScopes</code> on the
+        assignment), an exemption stays visible in compliance reports as Exempt, and it runs out.</li>
+      <li><b>Turn enforcement on gradually.</b> Switch enforcement to Enabled, but add a <b>resource selector</b> so it applies to eastus
+        resources first; or use <b>overrides</b> to change the effect of individual policies inside the initiative. Watch for a week,
+        then widen.</li>
+      <li><b>Now Deny works at request time.</b> A new non-compliant request fails with <code>RequestDisallowedByPolicy</code> and your
+        <b>non-compliance message</b> ("Public blob access isn't allowed in landing zones; see the storage guide"), which saves every team a
+        support ticket. Modify and DeployIfNotExists act on new and updated resources.</li>
+      <li><b>What already existed: remediation.</b> Modify and DeployIfNotExists don't touch existing resources until you start a
+        <b>remediation task</b>. It runs as the assignment's managed identity, which needs roles for whatever it changes or deploys. A new
+        subscription moved under the group gets the whole baseline automatically.</li>
+    </ol>
+  </div>
+  <ol class="portal">
+    <li><p><span class="path"><b>Policy</b><b>Authoring</b><b>Assignments</b><b>Assign initiative</b></span>. Basics: <b>Scope</b>
+      <code>mg-landingzones</code>, the initiative, a name, <b>Policy enforcement: Disabled</b>. The Parameters tab sets effects; the
+      Remediation tab creates the managed identity that Modify and DeployIfNotExists need; the Non-compliance messages tab is where the
+      helpful text goes.</p>
+      <figure class="shot" data-src="screenshots/03-assign-initiative-basics.png"><figcaption><span class="path"><b>Policy</b><b>Authoring</b><b>Assignments</b><b>Assign initiative</b></span> Basics tab with scope mg-landingzones and Policy enforcement set to Disabled</figcaption></figure></li>
+    <li><p><span class="path"><b>Policy</b><b>Compliance</b></span> → the assignment → a non-compliant resource group → <b>Create
+      exemption</b>: <b>Exemption category</b> Waiver, an expiration date and a description.</p>
+      <figure class="shot" data-src="screenshots/04-create-exemption.png"><figcaption><span class="path"><b>Policy</b><b>Compliance</b><b>lz-baseline</b><b>Create exemption</b></span> scope rg-legacy-prd, category Waiver, expiration date set</figcaption></figure></li>
+  </ol>
+<pre><span class="c"># 1. assign evaluate-only (the identity is for Modify / DeployIfNotExists)</span>
+az policy assignment create --name lz-baseline --display-name "Landing zone baseline" \
+  --scope /providers/Microsoft.Management/managementGroups/mg-landingzones \
+  --policy-set-definition <span class="p">&lt;initiative-id&gt;</span> --enforcement-mode DoNotEnforce \
+  --mi-system-assigned --location eastus
+
+<span class="c"># 2-3. results for the whole group, or force a scan of one subscription or group</span>
+az policy state summarize --management-group mg-landingzones
+az policy state trigger-scan --resource-group rg-legacy-prd
+
+<span class="c"># 4. a visible, temporary exception</span>
+az policy exemption create --name legacy-blob-waiver --exemption-category Waiver \
+  --policy-assignment /providers/Microsoft.Management/managementGroups/mg-landingzones/providers/Microsoft.Authorization/policyAssignments/lz-baseline \
+  --scope /subscriptions/<span class="p">&lt;sub-id&gt;</span>/resourceGroups/rg-legacy-prd \
+  --expires-on 2027-03-31T00:00:00Z --description "Vendor integration needs anonymous read until it moves"
+
+<span class="c"># 5-6. enforce</span>
+az policy assignment update --name lz-baseline --enforcement-mode Default \
+  --scope /providers/Microsoft.Management/managementGroups/mg-landingzones
+
+<span class="c"># 7. fix what already existed, for one policy inside the initiative</span>
+az policy remediation create --name lz-diag-fix --management-group mg-landingzones \
+  --policy-assignment lz-baseline --definition-reference-id <span class="p">&lt;reference-id&gt;</span></pre>
+  <table class="data">
+    <tr><th>Worth assigning early (built-in name)</th><th>Start with</th><th>Why</th></tr>
+    <tr><td>Allowed locations</td><td>Audit, then Deny</td><td>Data residency; keeps resources where you have quota and a network.</td></tr>
+    <tr><td>Allowed virtual machine size SKUs</td><td>Audit, then Deny</td><td>Stops the accidental GPU VM.</td></tr>
+    <tr><td>Not allowed resource types</td><td>Deny</td><td>Services the organisation has decided against; stronger than leaving a provider unregistered.</td></tr>
+    <tr><td>Require a tag on resource groups</td><td>Deny</td><td>No anonymous resource groups.</td></tr>
+    <tr><td>Inherit a tag from the resource group if missing</td><td>Modify</td><td>Tags reach the resources (existing ones need remediation).</td></tr>
+    <tr><td>Storage account public access should be disallowed</td><td>Audit, then Deny</td><td>The classic data leak (Course 8).</td></tr>
+    <tr><td>Secure transfer to storage accounts should be enabled</td><td>Audit, then Deny</td><td>HTTPS only.</td></tr>
+    <tr><td>The built-in "enable resource logging … to Log Analytics" initiatives</td><td>DeployIfNotExists</td><td>Diagnostic settings everywhere without hand work.</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="tnum">31–34 MIN <span class="mode">CONCEPT</span></div>
+  <h2>Naming and tags at scale</h2>
+  <p>The Cloud Adoption Framework convention puts the resource type first, so an alphabetical list groups itself by type:</p>
+<pre>&lt;type&gt;-&lt;workload&gt;-&lt;env&gt;[-&lt;region&gt;][-&lt;instance&gt;]
+rg-orders-prd            rg-orders-prd-weu-002      <span class="c"># region and instance only once you need them</span>
+kv-orders-prd            <span class="c"># Key Vault: 3-24 letters, digits and hyphens, globally unique</span>
+stordersprd001           <span class="c"># storage: 3-24 lowercase letters and digits, no hyphens, globally unique</span>
+vnet-orders-prd-eus      app-orders-api-prd         grp-orders-prd-readers</pre>
+  <p>Microsoft publishes recommended abbreviations for resource types; region codes (<code>eus</code>, <code>weu</code>) and environment
+    codes (<code>dev</code>, <code>tst</code>, <code>prd</code>, <code>sbx</code>) are your own convention, so write them down once.</p>
+  <table class="data">
+    <tr><th>Tag</th><th>Example</th><th>Answers</th></tr>
+    <tr><td><code>Environment</code></td><td>prd</td><td>Can I safely delete this?</td></tr>
+    <tr><td><code>Workload</code></td><td>orders</td><td>What is it part of?</td></tr>
+    <tr><td><code>Owner</code></td><td>grp-orders-leads (a group, not a person)</td><td>Who do I ask?</td></tr>
+    <tr><td><code>CostCenter</code></td><td>cc-1234</td><td>Who pays?</td></tr>
+    <tr><td><code>ManagedBy</code></td><td>bicep: orders-infra repo</td><td>Will my manual change be overwritten?</td></tr>
+  </table>
+  <ul>
+    <li><b>Tags don't inherit.</b> A tag on a resource group isn't copied to its resources. Use the Modify policy above, or set tags in IaC.</li>
+    <li><b>For cost reports only</b>, Cost Management <b>tag inheritance</b> (Enterprise Agreement, Microsoft Customer Agreement and partner
+      Azure plan subscriptions) applies subscription and resource-group tags to the usage records below them, without touching the
+      resources. It takes about 8–24 hours and applies to the current month.</li>
+    <li><b>Tags aren't secret.</b> Anyone with Reader sees them. Up to 50 per resource, names up to 512 characters, values up to 256.</li>
+    <li><b>A tag that's optional is missing</b> exactly where the spending is unexplained. Enforce the ones finance needs.</li>
+  </ul>
+  <figure class="shot" data-src="screenshots/05-cost-tag-inheritance.png"><figcaption><span class="path"><b>Cost Management</b><b>Settings</b><b>Manage subscription</b><b>Tag inheritance</b></span> Automatically apply subscription and resource group tags to new data selected</figcaption></figure>
+</section>
+
+<section>
+  <div class="tnum">34–38 MIN <span class="mode">INTERACTIVE</span></div>
+  <h2>Where the money goes, and what paid tiers buy</h2>
+  <p>Course 7 covered budgets and why they only warn. At scale, the question is where to put them:</p>
+  <table class="data">
+    <tr><th>Budget at</th><th>Good for</th><th>Watch out for</th></tr>
+    <tr><td>a management group</td><td>The organisation-wide view</td><td>Not supported for Microsoft Customer Agreement subscriptions' cost features; can't trigger action groups; every subscription below must share one currency.</td></tr>
+    <tr><td>a subscription (set at vending)</td><td>The owning team</td><td>Evaluated daily against data that is 8–24 hours old.</td></tr>
+    <tr><td>a resource group</td><td>One app in one environment</td><td>Same delay; like subscription budgets, can call an action group.</td></tr>
+    <tr><td>billing scopes (EA enrollment, MCA billing profile)</td><td>Finance</td><td>Different roles; check which scopes your agreement offers.</td></tr>
+  </table>
+  <p>Alert on <b>forecast</b> as well as actual cost, so the warning arrives while there's still time to act; add a cost <b>anomaly
+    alert</b> to catch a sudden jump. <b>Credit alerts</b> exist only for Enterprise Agreement prepayment (they fire automatically at 90% and
+    100%); a pay-as-you-go or free account can't set a "credit remaining" alert, so use a budget.</p>
+  <h3>The five places the money actually goes</h3>
+  <ul>
+    <li><b>Commitments not made.</b> Reservations (a specific size and region, deepest discount) and savings plans (an hourly spend
+      commitment that applies across eligible compute or databases) for one or three years. The biggest lever, and often unused because
+      nobody produced a usage forecast. Advisor recommends amounts. Savings plans can't be cancelled or refunded.</li>
+    <li><b>Oversized resources.</b> Azure Advisor lists underused VMs, plans and databases. Most estates are over-provisioned.</li>
+    <li><b>Orphans.</b> Unattached disks, unassociated public IPs, empty App Service plans, idle gateways: they bill while looking like
+      nothing.</li>
+    <li><b>Log ingestion.</b> Often the largest surprise. Diagnostic settings applied estate-wide by policy are cheap per resource and
+      expensive in total: choose log categories deliberately, and use cheaper table plans for logs you rarely query.</li>
+    <li><b>Non-production running all night.</b> Try the numbers:</li>
+  </ul>
+  <div class="widget" id="c14">
+    <div class="row"><label for="c14-h">Hours on per working day</label><input type="number" id="c14-h" min="0" max="24" value="12" style="width:4.5rem">
+      <label for="c14-d">Days a week</label><input type="number" id="c14-d" min="0" max="7" value="5" style="width:4.5rem">
+      <label for="c14-m">Always-on monthly cost</label><input type="number" id="c14-m" min="0" value="600" style="width:6rem"></div>
+    <div class="out" id="c14-out"></div>
+  </div>
+  <script>
+  (function(){
+    var $=function(i){return document.getElementById(i)};
+    function run(){
+      var h=Math.min(24,Math.max(0,+$('c14-h').value||0)),d=Math.min(7,Math.max(0,+$('c14-d').value||0)),m=Math.max(0,+$('c14-m').value||0);
+      var on=h*d,pct=on/168;
+      $('c14-out').textContent=[
+        'Running '+on+' of 168 hours a week = '+Math.round(pct*100)+'% of always-on.',
+        'Compute billed per running hour: about '+Math.round(m*pct)+' a month instead of '+m+' (saves about '+Math.round(m*(1-pct))+').',
+        'Applies to what stops billing when stopped: deallocated VMs and scale sets, apps scaled to zero.',
+        'Still billing while "off": App Service plans (even with the app stopped), disks, public IPs, gateways, stored logs.'
+      ].join('\n');
+    }
+    ['c14-h','c14-d','c14-m'].forEach(function(i){$(i).addEventListener('input',run)});
+    run();
+  })();
+  </script>
+  <h3>Monitoring at scale</h3>
+  <p>Start with one central Log Analytics workspace in the management subscription, and split only when data residency, access separation
+    or retention rules require it. With resource-context access, teams see the logs of the resources they can already read, without access
+    to the whole workspace. Workload teams can still keep their own workspace for app-specific logs. Diagnostic settings arrive by policy,
+    never by hand, or coverage is partial and you won't know which part.</p>
+  <table class="data">
+    <tr><th>Layer</th><th>Tool</th><th>What drives its cost</th></tr>
+    <tr><td>Application traces, dependencies, failures</td><td>Application Insights (workspace-based)</td><td>Ingested data: sample.</td></tr>
+    <tr><td>Platform and resource logs</td><td>Log Analytics, via diagnostic settings</td><td>Categories collected, table plan, retention.</td></tr>
+    <tr><td>Metric and log alerts</td><td>Azure Monitor alerts → action groups</td><td>Per alert rule and signal.</td></tr>
+    <tr><td>Security posture and detections</td><td>Microsoft Defender for Cloud</td><td>Paid plans per protected resource.</td></tr>
+    <tr><td>SIEM and correlation</td><td>Microsoft Sentinel</td><td>Data ingested: what you send is the cost control.</td></tr>
+  </table>
+  <h3>What the paid tiers buy</h3>
+  <p>Entra ID P1 and P2 are covered in Course 9. Beyond identity:</p>
+  <table class="data">
+    <tr><th>Service</th><th>Free or base tier</th><th>What paying more adds</th></tr>
+    <tr><td>Microsoft Defender for Cloud</td><td>Foundational CSPM: secure score and recommendations</td><td>Defender CSPM and per-resource plans (servers, storage, SQL, containers, Key Vault, App Service…): threat detection and deeper posture.</td></tr>
+    <tr><td>Azure Firewall</td><td>Basic / Standard: stateful rules, FQDN filtering, threat intelligence</td><td>Premium: TLS inspection, IDPS, URL filtering (Course 13).</td></tr>
+    <tr><td>Application Gateway</td><td>Standard v2</td><td>WAF v2: managed rule sets against common web attacks, bot protection.</td></tr>
+    <tr><td>Azure Front Door</td><td>Standard: global entry, caching, custom WAF rules</td><td>Premium: Private Link to origins, managed rule sets, bot protection (Course 13).</td></tr>
+    <tr><td>DDoS protection</td><td>Infrastructure protection, always on, free</td><td>DDoS Network Protection: adaptive tuning, attack telemetry, cost protection and rapid-response support. IP Protection, priced per protected IP, has the same mitigation without those last two (Course 13).</td></tr>
+    <tr><td>App Service</td><td>Basic / Standard</td><td>Premium v3 (or v4): more memory per core, zone redundancy. Isolated v2: a dedicated environment in your VNet; only for genuine isolation needs.</td></tr>
+    <tr><td>AKS</td><td>Free tier control plane</td><td>Standard: a financially backed uptime SLA for the API server. Premium: adds long-term support for Kubernetes versions.</td></tr>
+    <tr><td>Private Link</td><td>none</td><td>Per endpoint-hour plus per GB processed; usually mandatory once a security review happens.</td></tr>
+  </table>
+  <h3>Support plans</h3>
+  <table class="data">
+    <tr><th>Plan</th><th>Technical support</th><th>Fits</th></tr>
+    <tr><td><b>Basic</b> (included)</td><td>None. Billing, subscription and quota requests, documentation, community.</td><td>Sandboxes.</td></tr>
+    <tr><td><b>Developer</b></td><td>Business hours, through prioritised answers on Microsoft Q&amp;A; minimal-impact first response within 8 business hours.</td><td>Trial and non-production.</td></tr>
+    <tr><td><b>Standard</b></td><td>24/7 by email, phone and chat; critical (Sev A) first response within 1 hour.</td><td>The realistic minimum once production runs on Azure.</td></tr>
+    <tr><td><b>Professional Direct</b></td><td>As Standard, with faster responses at lower severities, plus a delivery manager and operational guidance.</td><td>Business-critical estates.</td></tr>
+    <tr><td><b>Unified</b> (enterprise)</td><td>Account-managed, across Microsoft products, negotiated.</td><td>Large organisations.</td></tr>
+  </table>
+  <p class="stacknote">Plan names, response targets and prices change; check the Azure support plans page before you buy.</p>
+</section>
+
+<section>
+  <div class="tnum">38–40 MIN <span class="mode">VERIFY</span></div>
+  <h2>Verify the estate, then tear down the sandbox</h2>
+<pre><span class="c"># first, be sure which tenant and subscription you're looking at</span>
+az account show --query "{tenant:tenantId, subscription:name}" -o table
+az login --tenant <span class="p">&lt;tenant-id&gt;</span> --allow-no-subscriptions   <span class="c"># a tenant with no subscription yet, e.g. a new test tenant</span>
+az login --use-device-code                                  <span class="c"># sign in from another device, or when the browser picks the wrong account</span>
+
+<span class="c"># the tree, and where each subscription sits</span>
+az account management-group show --name mg-org --expand --recurse --query "children[].{name:name, type:type}" -o table
+
+<span class="c"># who holds what in this subscription, including assignments inherited from management groups</span>
+az role assignment list --all --include-inherited -o table
+
+<span class="c"># people with direct assignments (should only be break-glass accounts)</span>
+az role assignment list --all --query "[?principalType=='User'].{who:principalName, role:roleDefinitionName, scope:scope}" -o table
+
+<span class="c"># orphans: the principal was deleted, the assignment wasn't</span>
+az role assignment list --all --query "[?principalName==''].{id:id, role:roleDefinitionName, scope:scope}" -o table
+
+<span class="c"># guard rails and money</span>
+az policy state summarize --management-group mg-landingzones --query "results.nonCompliantResources"
+az consumption budget list -o table</pre>
+  <table class="data">
+    <tr><th>Tearing down</th><th>What actually happens</th></tr>
+    <tr><td>Delete an Entra group (or user, or managed identity)</td><td>Its Azure role assignments are <b>not</b> removed. They show as "Identity not found", still count toward the 5,000, and grant nothing. Remove assignments first: <code>az role assignment list --all --assignee &lt;object-id&gt;</code>, then <code>az role assignment delete --ids …</code>.</td></tr>
+    <tr><td>Delete a user</td><td>Restorable for 30 days (<b>Entra admin center</b> → <b>Users</b> → <b>Deleted users</b>). After that, a new user with the same UPN is a different object with none of the old access.</td></tr>
+    <tr><td>Delete a resource group</td><td>Everything in it goes, without further prompting; locks or outside references can stop it part-way.</td></tr>
+    <tr><td>Retire a subscription</td><td>Move it to <code>mg-decommissioned</code> (deny-all policy) first, then cancel it. A cancelled subscription can be reactivated for a while before Azure deletes it.</td></tr>
+    <tr><td>Delete a management group</td><td>Only when it's empty; the root can't be deleted.</td></tr>
+    <tr><td>Recreate a Key Vault with the same name</td><td>Blocked by the soft-deleted vault until it's purged or the retention ends (Course 11).</td></tr>
+  </table>
+  <table class="data">
+    <tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr>
+    <tr><td>A new subscription ignores the landing-zone policy</td><td>It landed under Tenant Root Group</td><td>Set the default management group; move subscriptions in vending.</td></tr>
+    <tr><td>Can't lock a whole management group</td><td>Locks don't exist at that scope</td><td>Locks per subscription from vending, or deployment-stack deny settings.</td></tr>
+    <tr><td>A management-group budget never fires for some subscriptions</td><td>MCA subscriptions aren't supported for management-group cost features; or mixed currencies</td><td>Budgets per subscription or billing profile.</td></tr>
+    <tr><td>Existing resources still untagged after a Modify policy</td><td>Modify acts on new and updated resources</td><td>Run a remediation task.</td></tr>
+    <tr><td>A resource vanished from compliance reports</td><td>Someone added it to the assignment's exclusions (<code>notScopes</code>)</td><td>Prefer exemptions: visible, reasoned, expiring.</td></tr>
+    <tr><td>Moving a subscription fails with a role-definition error</td><td>A custom role from the old branch is assigned in it</td><td>Remove the assignment or widen the role's assignable scope.</td></tr>
+    <tr><td>The portal doesn't show a move you just made</td><td>ARM caches the hierarchy for up to 30 minutes</td><td>Wait; check with the CLI.</td></tr>
+    <tr><td>The pipeline fails only when the template creates the resource group</td><td>That's a subscription-scope deployment</td><td>Rights on the subscription, or create groups in vending.</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="tnum">CHECK YOURSELF <span class="mode">QUIZ</span></div>
+  <h2>Four questions</h2>
+  <div class="quiz">
+    <p class="q">A team created a subscription through the portal and it sits under Tenant Root Group, so the landing-zone initiative at
+      <code>mg-landingzones</code> doesn't apply. What stops this happening again?</p>
+    <div class="opts">
+      <button>Assign the landing-zone initiative at Tenant Root Group instead</button>
+      <button data-ok>Set the root's default management group (e.g. mg-sandbox), and place subscriptions during vending</button>
+      <button>Require write permissions for creating new management groups</button>
+    </div>
+    <p class="why">New subscriptions land in the default management group, which is the root unless you change it. The
+      create-permission setting is about creating groups, not subscriptions.</p>
+  </div>
+  <div class="quiz">
+    <p class="q"><code>rg-legacy-prd</code> must keep public blob access until March while Deny applies everywhere else. What do you use?</p>
+    <div class="opts">
+      <button data-ok>An exemption (Waiver) on that resource group with an expiry date</button>
+      <button>Add the resource group to the assignment's exclusions</button>
+      <button>Give the team Owner so the policy doesn't apply to them</button>
+    </div>
+    <p class="why">An exemption stays visible in compliance reports with its reason, and it expires. An exclusion hides the group; a role
+      never bypasses policy.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">A management-group budget is set to call an action group that stops VMs at 100%. Nothing happens. Why?</p>
+    <div class="opts">
+      <button>Budgets only evaluate once a month</button>
+      <button>The VMs need the Cost Management Contributor role</button>
+      <button data-ok>Action groups are supported only on subscription and resource-group budgets</button>
+    </div>
+    <p class="why">Management-group budgets can email but not trigger action groups. And any budget only notifies: stopping things is
+      automation you wire up yourself.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">Why separate dev and prod with subscriptions in one tenant rather than a separate dev tenant?</p>
+    <div class="opts">
+      <button>Subscriptions are cheaper than tenants</button>
+      <button data-ok>Subscriptions give billing, quota and access isolation; a second tenant duplicates every identity control and makes developers guests</button>
+      <button>A tenant can only hold one subscription</button>
+    </div>
+    <p class="why">Tenants are identity boundaries. Environments need resource isolation, which subscriptions and policy already give,
+      with the same identities.</p>
+  </div>
+  <p class="score" id="quizScore"></p>
+</section>
+
+<section>
+  <div class="tnum">RECAP</div>
+  <h2>Recap &amp; try it yourself</h2>
+  <ul>
+    <li>One tenant. A shallow tree under an intermediate root: platform, landing zones (corp, online), sandbox, decommissioned.</li>
+    <li>Set the default management group and require permission to create groups; assign little at the root.</li>
+    <li>Vend subscriptions: create, place, register providers, grant groups, budget and tag, connect, hand off.</li>
+    <li>Resource groups are lifecycles; templates deploy to a scope, and the identity needs rights there.</li>
+    <li>Roll policy out as initiatives at management groups: evaluate, exempt deliberately, enforce gradually, remediate.</li>
+    <li>Tags power cost reports only if enforced; commitments, right-sizing, orphans, logs and schedules are where money goes.</li>
+  </ul>
+  <div class="callout try"><span class="lbl">Try it yourself</span> In a sandbox tenant, create <code>mg-org</code> with
+    <code>mg-landingzones</code> and <code>mg-sandbox</code> under it, set <code>mg-sandbox</code> as the default management group, and move
+    your subscription into <code>mg-landingzones</code>. Assign the built-in <b>Allowed locations</b> policy there with enforcement Disabled,
+    run <code>az policy state trigger-scan</code>, and read the compliance result before you switch it on.</div>
+</section>
+<nav class="pn"><a class="pv" href="../Course 13 - Edge, egress and firewall/index.html"><span>&larr; Course 13</span>Edge, egress &amp; firewall</a><a class="nx" href="../index.html"><span>Series &rarr;</span>Back to Azure from Scratch</a></nav>
+<footer class="foot"><div class="own">&copy; 2026 Miryasha Asgharpour. Shared under CC BY-NC 4.0: share and adapt it with credit, not for money.</div><div>Azure portal labels and <code>az</code> flags change over time. Facts here were checked against Microsoft Learn in October 2026; confirm exact names in the current docs before relying on them.</div></footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement;
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+  /* theme */
+  var tb=document.getElementById('themeBtn');
+  if(tb)tb.addEventListener('click',function(){
+    var c=root.getAttribute('data-theme');
+    var dark=c?c==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme',dark?'light':'dark');
+  });
+
+  /* Node.js / .NET switch */
+  if(document.querySelector('.only-node,.only-dotnet')){
+    var sw=document.getElementById('stackSwitch');if(sw)sw.hidden=false;
+    document.querySelectorAll('.codetabs').forEach(function(ct){
+      var h=document.createElement('div');h.className='tabhead';h.setAttribute('role','group');h.setAttribute('aria-label','Code stack');
+      h.innerHTML='<button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button>';
+      ct.insertBefore(h,ct.firstChild);
+    });
+    var setStack=function(s){
+      root.setAttribute('data-stack',s);store('aip-stack',s);
+      document.querySelectorAll('[data-set-stack]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-set-stack')===s?'true':'false')});
+    };
+    document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-set-stack]');if(b)setStack(b.getAttribute('data-set-stack'))});
+    setStack(store('aip-stack')==='dotnet'?'dotnet':'node');
+  }
+
+  /* wide tables scroll on small screens */
+  document.querySelectorAll('table').forEach(function(t){
+    if(t.parentNode.classList&&t.parentNode.classList.contains('tw'))return;
+    var w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t);
+  });
+
+  /* copy buttons on code */
+  document.querySelectorAll('pre').forEach(function(p){
+    var w=document.createElement('div');w.className='codewrap';p.parentNode.insertBefore(w,p);w.appendChild(p);
+    var b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copy';
+    b.addEventListener('click',function(){
+      var t=p.innerText,done=function(m){b.textContent=m;setTimeout(function(){b.textContent='Copy'},1600)};
+      var fallback=function(){var r=document.createRange();r.selectNodeContents(p);var s=getSelection();s.removeAllRanges();s.addRange(r);done('Selected: Ctrl+C')};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done('Copied')},fallback);else fallback();
+    });
+    w.appendChild(b);
+  });
+
+  /* quizzes */
+  var quizzes=document.querySelectorAll('.quiz');
+  function score(){
+    var s=document.getElementById('quizScore');if(!s)return;
+    var ok=0,done=0;quizzes.forEach(function(q){if(q.dataset.result){done++;if(q.dataset.result==='ok')ok++}});
+    s.textContent=done?ok+' of '+quizzes.length+' correct'+(done<quizzes.length?' · '+(quizzes.length-done)+' to go':''):quizzes.length+' questions · click an answer';
+  }
+  quizzes.forEach(function(q){
+    var opts=q.querySelectorAll('.opts button');
+    opts.forEach(function(b){b.type='button';b.addEventListener('click',function(){
+      opts.forEach(function(x){x.classList.remove('right','wrong')});
+      var ok=b.hasAttribute('data-ok');b.classList.add(ok?'right':'wrong');
+      var r=q.querySelector('[data-ok]');if(r)r.classList.add('right');
+      q.classList.add('done');q.dataset.result=ok?'ok':'no';score();
+    })});
+  });
+  score();
+
+  /* step-by-step diagrams */
+  document.querySelectorAll('.stepper').forEach(function(st){
+    var items=st.querySelectorAll('ol.steps > li'),n=items.length,i=0,timer=null;if(!n)return;
+    st.classList.add('js');st.tabIndex=0;
+    var ol=st.querySelector('ol.steps');
+    var ctl=document.createElement('div');ctl.className='ctl';
+    ctl.innerHTML='<button type="button" class="btn" data-a="prev">◀ Back</button><span class="cnt"></span><button type="button" class="btn primary" data-a="next">Next ▶</button><button type="button" class="btn" data-a="play">▶ Play</button><button type="button" class="btn" data-a="reset">Start over</button>';
+    var narr=document.createElement('div');narr.className='narr';narr.setAttribute('aria-live','polite');
+    ol.parentNode.insertBefore(ctl,ol);ol.parentNode.insertBefore(narr,ol);
+    function show(k){
+      i=Math.max(0,Math.min(n-1,k));
+      narr.innerHTML='<span class="sn">'+(i+1)+'</span>'+items[i].innerHTML;
+      ctl.querySelector('.cnt').textContent='Step '+(i+1)+' of '+n;
+      ctl.querySelector('[data-a=prev]').disabled=i===0;ctl.querySelector('[data-a=next]').disabled=i===n-1;
+      st.querySelectorAll('[data-on]').forEach(function(el){
+        var on=el.getAttribute('data-on').split(/[\s,]+/).indexOf(String(i+1))>=0;
+        el.classList.toggle('on',on);el.classList.toggle('off',!on);
+      });
+    }
+    function stop(){clearInterval(timer);timer=null;ctl.querySelector('[data-a=play]').textContent='▶ Play'}
+    ctl.addEventListener('click',function(e){
+      var a=e.target.closest('[data-a]');if(!a)return;a=a.getAttribute('data-a');
+      if(a==='next'){stop();show(i+1)}else if(a==='prev'){stop();show(i-1)}else if(a==='reset'){stop();show(0)}
+      else if(a==='play'){if(timer){stop();return}if(i>=n-1)show(0);ctl.querySelector('[data-a=play]').textContent='❚❚ Pause';timer=setInterval(function(){if(i>=n-1){stop();return}show(i+1)},3200)}
+    });
+    st.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){stop();show(i+1);e.preventDefault()}if(e.key==='ArrowLeft'){stop();show(i-1);e.preventDefault()}});
+    show(0);
+  });
+
+  /* checklists that remember (this browser only) */
+  document.querySelectorAll('ul.checklist').forEach(function(cl){
+    var key='aip-check:'+location.pathname+':'+(cl.getAttribute('data-key')||'');
+    var saved={};try{saved=JSON.parse(store(key)||'{}')||{}}catch(e){saved={}}
+    var boxes=cl.querySelectorAll('input[type=checkbox]');
+    var bar=document.createElement('div');bar.className='progress';bar.innerHTML='<div class="fill"></div><span></span>';
+    var rs=document.createElement('button');rs.type='button';rs.className='btn';rs.textContent='Clear all ticks';rs.style.alignSelf='flex-start';
+    cl.parentNode.insertBefore(bar,cl);cl.parentNode.insertBefore(rs,cl.nextSibling);
+    function upd(){var c=0;boxes.forEach(function(b){if(b.checked)c++});bar.querySelector('.fill').style.width=(boxes.length?100*c/boxes.length:0)+'%';bar.querySelector('span').textContent=c+' of '+boxes.length+' done'}
+    boxes.forEach(function(b,ix){b.checked=!!saved[ix];b.addEventListener('change',function(){saved[ix]=b.checked;store(key,JSON.stringify(saved));upd()})});
+    rs.addEventListener('click',function(){saved={};boxes.forEach(function(b){b.checked=false});store(key,'{}');upd()});
+    upd();
+  });
+
+  /* image zoom */
+  function lightbox(src){
+    var d=document.createElement('div');d.className='lb';var im=document.createElement('img');im.src=src;im.alt='';d.appendChild(im);
+    var close=function(){d.remove();document.removeEventListener('keydown',esc)};
+    var esc=function(e){if(e.key==='Escape')close()};
+    d.addEventListener('click',close);document.addEventListener('keydown',esc);document.body.appendChild(d);
+  }
+
+  /* screenshot slots: shows screenshots/<file> when present; otherwise a slot you can paste (Ctrl+V) or drop an image into */
+  var DB=null,armed=null;
+  function db(){return new Promise(function(res,rej){if(DB)return res(DB);try{var r=indexedDB.open('aip-shots',1);r.onupgradeneeded=function(){r.result.createObjectStore('s')};r.onsuccess=function(){DB=r.result;res(DB)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
+  function idb(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var tx=d.transaction('s',mode),rq=fn(tx.objectStore('s'));tx.oncomplete=function(){res(rq&&rq.result)};tx.onerror=function(){rej(tx.error)}})})}
+  function saveBlob(blob,name){
+    if(!blob)return;
+    if(window.showSaveFilePicker){window.showSaveFilePicker({suggestedName:name,types:[{description:'Image',accept:{'image/png':['.png']}}]}).then(function(h){return h.createWritable()}).then(function(w){return w.write(blob).then(function(){return w.close()})}).catch(function(){});return}
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  }
+  function arm(f){if(armed&&armed!==f)armed.classList.remove('armed');armed=f;f.classList.add('armed')}
+  document.querySelectorAll('figure.shot').forEach(function(f){
+    var src=f.getAttribute('data-src'),name=src.split('/').pop(),key=location.pathname+'|'+src;
+    var cap=f.querySelector('figcaption');
+    var box=document.createElement('div');box.className='shot-box';
+    var img=document.createElement('img');img.alt=cap?cap.textContent.replace(/\s+/g,' ').trim():name;
+    var ph=document.createElement('div');ph.className='shot-ph';ph.tabIndex=0;ph.setAttribute('role','button');
+    ph.setAttribute('aria-label','Screenshot slot '+name+': click, then paste an image');
+    ph.innerHTML='<span class="ph-i" aria-hidden="true"></span><span class="ph-t">Screenshot</span><code class="ph-f"></code><span class="ph-h">Click here, then press Ctrl+V to paste, or drop an image file</span>';
+    ph.querySelector('.ph-f').textContent=src;
+    var tools=document.createElement('div');tools.className='shot-tools';
+    tools.innerHTML='<button type="button" class="btn" data-t="save"></button><button type="button" class="btn" data-t="del">Remove</button><span class="note">Pasted image is kept in this browser only. Save it into the screenshots folder to keep it with the page.</span>';
+    tools.querySelector('[data-t=save]').textContent='Save as '+name;
+    box.appendChild(img);box.appendChild(ph);f.insertBefore(box,f.firstChild);f.appendChild(tools);
+    f.classList.add('loading');
+    function showBlob(blob){f._blob=blob;img.onerror=null;img.src=URL.createObjectURL(blob);f.classList.remove('missing','loading','armed');f.classList.add('has','pasted')}
+    f._accept=function(blob){showBlob(blob);idb('readwrite',function(s){return s.put(blob,key)}).catch(function(){})};
+    img.onload=function(){f.classList.remove('loading','missing');f.classList.add('has')};
+    img.onerror=function(){
+      f.classList.remove('loading');f.classList.add('missing');
+      idb('readonly',function(s){return s.get(key)}).then(function(b){if(b)showBlob(b)}).catch(function(){});
+    };
+    img.addEventListener('click',function(){lightbox(img.src)});
+    ph.addEventListener('click',function(){arm(f)});ph.addEventListener('focus',function(){arm(f)});
+    ph.addEventListener('dragover',function(e){e.preventDefault();arm(f)});
+    ph.addEventListener('drop',function(e){e.preventDefault();var fl=e.dataTransfer&&e.dataTransfer.files[0];if(fl&&/^image\//.test(fl.type))f._accept(fl)});
+    tools.addEventListener('click',function(e){
+      var t=e.target.closest('[data-t]');if(!t)return;
+      if(t.getAttribute('data-t')==='save')saveBlob(f._blob,name);
+      else{idb('readwrite',function(s){return s.delete(key)}).catch(function(){});f._blob=null;img.removeAttribute('src');f.classList.remove('has','pasted');f.classList.add('missing')}
+    });
+    img.src=src;
+  });
+  document.addEventListener('paste',function(e){
+    if(!armed||!armed.classList.contains('missing'))return;
+    var items=(e.clipboardData&&e.clipboardData.items)||[];
+    for(var k=0;k<items.length;k++){if(items[k].type.indexOf('image/')===0){var b=items[k].getAsFile();if(b){e.preventDefault();armed._accept(b);armed=null}return}}
+  });
+  document.addEventListener('click',function(e){if(armed&&!e.target.closest('figure.shot')){armed.classList.remove('armed');armed=null}});
+})();
+</script>
+</body>
+</html>

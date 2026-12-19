@@ -1,0 +1,75 @@
+<UserControl x:Class="InventoryDesk.App.Stock.StockMovementView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:stock="clr-namespace:InventoryDesk.App.Stock"
+             xmlns:conv="clr-namespace:InventoryDesk.App.Converters"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=stock:StockMovementViewModel}"
+             d:DesignWidth="900" d:DesignHeight="500">
+  <UserControl.Resources>
+    <conv:UtcToLocalTimeConverter x:Key="UtcToLocal" />
+  </UserControl.Resources>
+
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top">
+      <TextBlock Style="{StaticResource PageTitle}">
+        <Run Text="Stock:" /> <Run Text="{Binding ProductName, Mode=OneWay}" />
+        <Run Text="{Binding Sku, Mode=OneWay}" Foreground="{StaticResource MutedBrush}" />
+      </TextBlock>
+
+      <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+        <TextBlock Text="On hand" VerticalAlignment="Bottom" Margin="0,0,8,4" Foreground="{StaticResource MutedBrush}" />
+        <TextBlock Text="{Binding OnHand}" FontSize="28" FontWeight="SemiBold" AutomationProperties.AutomationId="OnHand" />
+        <TextBlock VerticalAlignment="Bottom" Margin="16,0,0,4" Foreground="{StaticResource MutedBrush}">
+          <Run Text="Reorder level" /> <Run Text="{Binding ReorderLevel, Mode=OneWay}" />
+        </TextBlock>
+        <Border Margin="16,0,0,2" Padding="8,2" CornerRadius="4" VerticalAlignment="Bottom" Background="{StaticResource LowStockBrush}">
+          <Border.Style>
+            <Style TargetType="Border">
+              <Setter Property="Visibility" Value="Collapsed" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsLowStock}" Value="True">
+                  <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Border.Style>
+          <TextBlock Text="Low stock" Foreground="{StaticResource WarnTextBrush}" />
+        </Border>
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal">
+        <Label Content="_Amount" Target="{Binding ElementName=AmountBox}" />
+        <TextBox x:Name="AmountBox" Width="90" Text="{Binding Amount, UpdateSourceTrigger=PropertyChanged}"
+                 AutomationProperties.AutomationId="Amount" />
+        <Label Content="N_ote" Target="{Binding ElementName=NoteBox}" Margin="12,0,0,0" />
+        <TextBox x:Name="NoteBox" Width="280" Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}"
+                 AutomationProperties.AutomationId="Note" />
+        <Button Content="Receive" Command="{Binding ReceiveCommand}" Margin="12,0,0,0" Style="{StaticResource PrimaryButton}"
+                AutomationProperties.AutomationId="Receive" />
+        <Button Content="Issue" Command="{Binding IssueCommand}" Margin="8,0,0,0" AutomationProperties.AutomationId="Issue" />
+      </StackPanel>
+
+      <TextBlock Text="{Binding Error}" Style="{StaticResource ErrorText}" AutomationProperties.AutomationId="Error" />
+      <TextBlock Text="{Binding Message}" Style="{StaticResource OkText}" AutomationProperties.AutomationId="Message" />
+
+      <TextBlock Text="History (newest first)" FontWeight="SemiBold" Margin="0,16,0,6" />
+    </StackPanel>
+
+    <Button DockPanel.Dock="Bottom" Content="Back to products" Command="{Binding BackCommand}" HorizontalAlignment="Left"
+            Margin="0,12,0,0" AutomationProperties.AutomationId="Back" />
+
+    <DataGrid ItemsSource="{Binding History}" AutoGenerateColumns="False" IsReadOnly="True"
+              AutomationProperties.AutomationId="HistoryGrid">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="When" Width="180"
+                            Binding="{Binding OccurredAtUtc, Converter={StaticResource UtcToLocal}, StringFormat=g}" />
+        <DataGridTextColumn Header="Change" Width="100" Binding="{Binding Change, StringFormat={}{0:+#;-#;0}}"
+                            ElementStyle="{StaticResource NumberCell}" />
+        <DataGridTextColumn Header="Note" Width="*" Binding="{Binding Note}" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

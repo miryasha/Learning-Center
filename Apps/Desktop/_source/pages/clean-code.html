@@ -1,0 +1,543 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>One method, cleaned up in five moves</h2>
+  <p>Here is a real-looking method from an order screen. It works, and it is hard to read, hard to change and easy to break. Press <b>Next</b> to apply one habit at a time and watch it turn into code a teammate can trust at a glance.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 770 92" role="img" aria-label="Five clean-code habits applied one after another">
+      <g data-on="1 2 3 4 5 6"><g class="d-warn"><rect x="0" y="18" width="118" height="60"/></g><text class="t" x="59" y="44" text-anchor="middle">As found</text><text class="s" x="59" y="62" text-anchor="middle">works, hard to read</text></g>
+      <g data-on="2 3 4 5 6"><g class="d-in"><rect x="130" y="18" width="118" height="60"/></g><text class="t" x="189" y="44" text-anchor="middle">1 &#183; Names</text><text class="s" x="189" y="62" text-anchor="middle">say what it is</text></g>
+      <g data-on="3 4 5 6"><g class="d-in"><rect x="260" y="18" width="118" height="60"/></g><text class="t" x="319" y="44" text-anchor="middle">2 &#183; Guard clauses</text><text class="s" x="319" y="62" text-anchor="middle">fail early, no nesting</text></g>
+      <g data-on="4 5 6"><g class="d-in"><rect x="390" y="18" width="118" height="60"/></g><text class="t" x="449" y="44" text-anchor="middle">3 &#183; No magic</text><text class="s" x="449" y="62" text-anchor="middle">constants and enums</text></g>
+      <g data-on="5 6"><g class="d-in"><rect x="520" y="18" width="118" height="60"/></g><text class="t" x="579" y="44" text-anchor="middle">4 &#183; Small methods</text><text class="s" x="579" y="62" text-anchor="middle">one job each</text></g>
+      <g data-on="6"><g class="d-tot"><rect x="650" y="18" width="118" height="60"/></g><text class="t" x="709" y="44" text-anchor="middle">5 &#183; Why-comment</text><text class="s" x="709" y="62" text-anchor="middle">what code cannot say</text></g>
+      <path data-on="2 3 4 5 6" class="arrow acc" d="M118,48 L126,48" marker-end="url(#aha)"/>
+      <path data-on="3 4 5 6" class="arrow acc" d="M248,48 L256,48" marker-end="url(#aha)"/>
+      <path data-on="4 5 6" class="arrow acc" d="M378,48 L386,48" marker-end="url(#aha)"/>
+      <path data-on="5 6" class="arrow acc" d="M508,48 L516,48" marker-end="url(#aha)"/>
+      <path data-on="6" class="arrow acc" d="M638,48 L646,48" marker-end="url(#aha)"/>
+    </svg>
+    <ol class="steps">
+      <li><b>As found.</b> What is <code>l</code>? What is <code>c</code>? Why <code>0.1m</code>, <code>500</code>, <code>25</code>? What happens when <code>l</code> is null? You have to run it in your head to know.
+<pre class="code" data-lang="cs">public decimal calc(List&lt;Item&gt; l, string c)
+{
+    decimal t = 0;
+    if (l != null)
+    {
+        foreach (var i in l)
+        {
+            t += i.p * i.q;
+        }
+        if (c == "GOLD")
+        {
+            t = t - t * 0.1m;
+        }
+        if (t &gt; 500)
+        {
+            t = t - 25;
+        }
+    }
+    return t;
+}</pre></li>
+      <li><b>Names.</b> Every name now says what it holds. The method name is a verb phrase in PascalCase. Nothing else changed, and it is already twice as readable.
+<pre class="code" data-lang="cs">public decimal CalculateOrderTotal(List&lt;OrderLine&gt; lines, string customerTier)
+{
+    decimal total = 0;
+    if (lines != null)
+    {
+        foreach (var line in lines)
+        {
+            total += line.UnitPrice * line.Quantity;
+        }
+        if (customerTier == "GOLD")
+        {
+            total = total - total * 0.1m;
+        }
+        if (total &gt; 500)
+        {
+            total = total - 25;
+        }
+    }
+    return total;
+}</pre></li>
+      <li><b>Guard clauses.</b> A missing list is a bug in the caller, so say so at the door instead of quietly returning 0. The happy path is no longer nested. With nullable reference types on, the compiler also warns any caller that might pass null.
+<pre class="code" data-lang="cs">public decimal CalculateOrderTotal(IReadOnlyList&lt;OrderLine&gt; lines, string customerTier)
+{
+    ArgumentNullException.ThrowIfNull(lines);
+
+    decimal total = 0;
+    foreach (var line in lines)
+        total += line.UnitPrice * line.Quantity;
+
+    if (customerTier == "GOLD")
+        total -= total * 0.1m;
+
+    if (total &gt; 500)
+        total -= 25;
+
+    return total;
+}</pre></li>
+      <li><b>No magic.</b> Numbers and strings with a business meaning get names. A typo in <code>"GOLD"</code> was invisible; a typo in <code>CustomerTier.Gold</code> does not compile. When Sales changes the threshold, there is one obvious place to change it.
+<pre class="code" data-lang="cs">private const decimal GoldDiscountRate = 0.10m;
+private const decimal LargeOrderThreshold = 500m;
+private const decimal LargeOrderDiscount = 25m;
+
+public decimal CalculateOrderTotal(IReadOnlyList&lt;OrderLine&gt; lines, CustomerTier tier)
+{
+    ArgumentNullException.ThrowIfNull(lines);
+
+    decimal total = 0;
+    foreach (var line in lines)
+        total += line.UnitPrice * line.Quantity;
+
+    if (tier == CustomerTier.Gold)
+        total -= total * GoldDiscountRate;
+
+    if (total &gt; LargeOrderThreshold)
+        total -= LargeOrderDiscount;
+
+    return total;
+}</pre></li>
+      <li><b>Small methods.</b> Each step has a name, so the main method reads like the sentence a salesperson would say: subtotal, tier discount, large-order discount. Each small method can be read, named and changed on its own, and the public method's tests cover them all.
+<pre class="code" data-lang="cs">public decimal CalculateOrderTotal(IReadOnlyList&lt;OrderLine&gt; lines, CustomerTier tier)
+{
+    ArgumentNullException.ThrowIfNull(lines);
+
+    var total = Subtotal(lines);
+    total = ApplyTierDiscount(total, tier);
+    return ApplyLargeOrderDiscount(total);
+}
+
+private static decimal Subtotal(IReadOnlyList&lt;OrderLine&gt; lines) =&gt;
+    lines.Sum(line =&gt; line.UnitPrice * line.Quantity);
+
+private static decimal ApplyTierDiscount(decimal total, CustomerTier tier) =&gt;
+    tier == CustomerTier.Gold ? total * (1 - GoldDiscountRate) : total;
+
+private static decimal ApplyLargeOrderDiscount(decimal total) =&gt;
+    total &gt; LargeOrderThreshold ? total - LargeOrderDiscount : total;</pre></li>
+      <li><b>A comment that says why.</b> The code already says <i>what</i> happens. The one thing it cannot say is why the order of the two discounts matters, so that, and only that, gets a comment.
+<pre class="code" data-lang="cs">public decimal CalculateOrderTotal(IReadOnlyList&lt;OrderLine&gt; lines, CustomerTier tier)
+{
+    ArgumentNullException.ThrowIfNull(lines);
+
+    var total = Subtotal(lines);
+    total = ApplyTierDiscount(total, tier);
+
+    // Sales applies the large-order discount after the tier discount,
+    // so a Gold order must pass the threshold on its discounted total.
+    return ApplyLargeOrderDiscount(total);
+}</pre></li>
+    </ol>
+  </div>
+  <div class="callout info"><span class="lbl">Notice</span><p>The behavior is the same at every step, except one deliberate change: a missing list now fails loudly instead of returning 0. Cleaning code is not rewriting it. Make one small change, build, run the tests, repeat. Module {{link:testing|05}} shows the tests that make this safe.</p></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule why"><span class="k">Why</span>Code is read far more often than it is written. Write for the next reader, who is often you in six months.</div>
+    <div class="rule do"><span class="k">Do</span>Names say what a thing is or does: <code>CalculateOrderTotal</code>, not <code>Calc</code>; <code>isActive</code>, not <code>flag</code>.</div>
+    <div class="rule do"><span class="k">Do</span>Small methods that do one thing. Return early with guard clauses instead of nesting <code>if</code>s.</div>
+    <div class="rule never"><span class="k">Never</span>No magic numbers or strings with a business meaning: name them with a <code>const</code> or an <code>enum</code>.</div>
+    <div class="rule never"><span class="k">Never</span>Never swallow an exception (an empty <code>catch</code>). Catch only what you can handle; rethrow with <code>throw;</code>.</div>
+    <div class="rule watch"><span class="k">Watch out</span>Async all the way: no <code>.Result</code>, no <code>.Wait()</code>, no <code>async void</code> except event handlers.</div>
+    <div class="rule do"><span class="k">Do</span>Nullable on and warnings as errors from day one, set once for every project in <code>Directory.Build.props</code>.</div>
+    <div class="rule tip"><span class="k">Tip</span>Let tools keep the style (<code>.editorconfig</code>, <code>dotnet format</code>, analyzers) so reviews talk about logic, not spaces.</div>
+  </div>
+</section>
+
+<section id="naming">
+  <div class="tnum">Naming</div>
+  <h2>How C# names things</h2>
+  <p>These are the .NET conventions, used by Microsoft's own libraries and nearly every team. Follow them and your code looks like the code around it.</p>
+  <table class="data">
+    <tr><th>What</th><th>Style</th><th>Good</th><th>Avoid</th></tr>
+    <tr><td>Class, record, enum, struct</td><td>PascalCase noun</td><td><code>CustomerService</code>, <code>OrderLine</code></td><td><code>customerservice</code>, <code>CustSvc</code></td></tr>
+    <tr><td>Interface</td><td><code>I</code> + PascalCase</td><td><code>ICustomerRepository</code></td><td><code>CustomerRepositoryInterface</code></td></tr>
+    <tr><td>Method</td><td>PascalCase verb</td><td><code>CalculateTotal</code>, <code>LoadCustomers</code></td><td><code>Total</code>, <code>DoIt</code>, <code>Process2</code></td></tr>
+    <tr><td>Async method</td><td>ends in <code>Async</code></td><td><code>SaveAsync</code></td><td><code>Save</code> returning a <code>Task</code></td></tr>
+    <tr><td>Property, constant</td><td>PascalCase</td><td><code>UnitPrice</code>, <code>MaxRetries</code></td><td><code>unit_price</code>, <code>MAX_RETRIES</code></td></tr>
+    <tr><td>Private field</td><td><code>_camelCase</code></td><td><code>_customers</code>, <code>_logger</code></td><td><code>m_customers</code>, <code>customersField</code></td></tr>
+    <tr><td>Local variable, parameter</td><td>camelCase</td><td><code>orderTotal</code>, <code>customerId</code></td><td><code>ot</code>, <code>x</code>, <code>temp2</code></td></tr>
+    <tr><td>Boolean</td><td>reads as a yes/no question</td><td><code>IsActive</code>, <code>HasErrors</code>, <code>CanSave</code></td><td><code>Active</code>, <code>Flag</code>, <code>Check</code></td></tr>
+    <tr><td>Anything</td><td>whole words</td><td><code>customer</code>, <code>quantity</code></td><td><code>cust</code>, <code>qty</code>, <code>mgr</code></td></tr>
+  </table>
+  <div class="callout key"><span class="lbl">The test</span><p>Read the name aloud to a teammate without showing the code. If they can guess what it holds or does, it is a good name. If you need a comment to explain a name, change the name.</p></div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How to</div>
+  <h2>Habits, one card each</h2>
+  <div class="tasks">
+
+    <details class="task" id="task-safety-switches"><summary><span class="tk">How to</span><h3>Turn on the safety switches for every project</h3></summary>
+      <ol>
+        <li>Create <code>Directory.Build.props</code> next to the solution file. Every project below that folder picks it up automatically.</li>
+      </ol>
+      <pre class="code" data-lang="xml" data-file="Directory.Build.props">&lt;Project&gt;
+  &lt;PropertyGroup&gt;
+    &lt;Nullable&gt;enable&lt;/Nullable&gt;
+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
+    &lt;TreatWarningsAsErrors&gt;true&lt;/TreatWarningsAsErrors&gt;
+    &lt;AnalysisLevel&gt;latest-recommended&lt;/AnalysisLevel&gt;
+    &lt;EnforceCodeStyleInBuild&gt;true&lt;/EnforceCodeStyleInBuild&gt;
+  &lt;/PropertyGroup&gt;
+&lt;/Project&gt;</pre>
+      <div class="res"><b>Result:</b> a possible null, an unused variable or a risky API call is a build error, not a warning nobody reads. The build server enforces it too.</div>
+      <div class="note">On an old project with hundreds of warnings, turn this on one project at a time and fix as you go. On a new project, turn it on before the first line of code.</div>
+    </details>
+
+    <details class="task" id="task-editorconfig"><summary><span class="tk">How to</span><h3>Share style rules with .editorconfig and dotnet format</h3></summary>
+      <ol>
+        <li>Run <code>dotnet new editorconfig</code> in the solution folder for a full default file, or start from these lines:</li>
+      </ol>
+      <pre class="code" data-file=".editorconfig">root = true
+
+[*]
+indent_style = space
+insert_final_newline = true
+
+[*.cs]
+indent_size = 4
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_style_var_when_type_is_apparent = true:suggestion
+dotnet_sort_system_directives_first = true
+
+[*.{xaml,csproj,props,json}]
+indent_size = 2</pre>
+      <ol start="2"><li>Fix the whole solution to match, and check it in the pipeline:</li></ol>
+      <pre class="code term" data-lang="sh">dotnet format                        # fixes what it can
+dotnet format --verify-no-changes    # in CI: fails if anything is off</pre>
+      <div class="res"><b>Result:</b> Visual Studio formats to the team's rules as you type, and nobody argues about tabs in a review again.</div>
+      <div class="note">InventoryDesk's {{root:Examples/InventoryDesk/.editorconfig|.editorconfig}} starts with these lines and adds more: the <code>_camelCase</code> rule for private fields, and a short reason for every analyzer rule it turns down. Its {{root:Examples/InventoryDesk/Directory.Build.props|Directory.Build.props}} has the five safety switches above, plus the company, product and version.</div>
+    </details>
+
+    <details class="task" id="task-guard"><summary><span class="tk">How to</span><h3>Replace nesting with guard clauses</h3></summary>
+      <div class="tabs">
+        <div class="tab" data-t="Before" data-tone="bad"><pre class="code" data-lang="cs">public void Ship(Order? order)
+{
+    if (order != null)
+    {
+        if (order.Lines.Count &gt; 0)
+        {
+            if (!order.IsShipped)
+            {
+                // ...the real work, four levels deep...
+            }
+        }
+    }
+}</pre><p class="tabnote">The real work hides at the bottom, and bad input is silently ignored.</p></div>
+        <div class="tab" data-t="After" data-tone="good"><pre class="code" data-lang="cs">public void Ship(Order order)
+{
+    ArgumentNullException.ThrowIfNull(order);
+    if (order.Lines.Count == 0)
+        throw new BusinessRuleException("An order with no lines cannot be shipped.");
+    if (order.IsShipped)
+        return;   // already done: nothing to do
+
+    // ...the real work, at the top level...
+}</pre><p class="tabnote">Each bad case is handled at the door. What is left is the happy path, unindented.</p></div>
+      </div>
+      <div class="note">.NET has one-line guards: <code>ArgumentNullException.ThrowIfNull(x)</code>, <code>ArgumentException.ThrowIfNullOrWhiteSpace(name)</code>, <code>ArgumentOutOfRangeException.ThrowIfNegative(quantity)</code>.</div>
+    </details>
+
+    <details class="task" id="task-exceptions"><summary><span class="tk">How to</span><h3>Handle exceptions honestly</h3></summary>
+      <div class="tabs">
+        <div class="tab" data-t="Swallowed" data-tone="bad"><pre class="code" data-lang="cs">try
+{
+    await _repository.SaveAsync(order);
+}
+catch (Exception)
+{
+    // ignore
+}</pre><p class="tabnote">The save failed and nobody will ever know: not the user, not the log, not you.</p></div>
+        <div class="tab" data-t="Stack lost" data-tone="bad"><pre class="code" data-lang="cs">catch (Exception ex)
+{
+    _logger.LogError(ex, "Save failed");
+    throw ex;   // resets the stack trace to this line
+}</pre><p class="tabnote"><code>throw ex;</code> throws the same exception but forgets where it really came from.</p></div>
+        <div class="tab" data-t="Honest" data-tone="good"><pre class="code" data-lang="cs">// In the service: a broken business rule gets a clear, user-safe message
+if (await _repository.EmailExistsAsync(email))
+    throw new BusinessRuleException("A customer with this email already exists.");
+
+// Somewhere you CAN do something about a specific failure:
+try
+{
+    settings = await _settingsFile.ReadAsync();
+}
+catch (IOException ex)
+{
+    _logger.LogWarning(ex, "Settings file unreadable; using defaults.");
+    settings = AppSettings.Defaults;
+}
+// Everything else: let it go up to the global handler, which logs it (module 10).</pre><p class="tabnote">Catch narrowly, where you can recover. Everything unexpected bubbles up and is logged once, in one place.</p></div>
+      </div>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Core/Common/BusinessRuleException.cs">namespace InventoryDesk.Core.Common;
+
+/// &lt;summary&gt;
+/// A business rule was broken. The message is written for the user and is safe to show on screen.
+/// Services throw it; ViewModels catch it and show Message. Anything else is a bug and is logged.
+/// &lt;/summary&gt;
+public sealed class BusinessRuleException : Exception
+{
+    public BusinessRuleException(string message) : base(message) { }
+
+    // The two other standard exception constructors
+    public BusinessRuleException() { }
+
+    public BusinessRuleException(string message, Exception innerException) : base(message, innerException) { }
+}</pre>
+      <div class="res"><b>Result:</b> users see clear messages for rules they broke; developers see full stack traces for everything else.</div>
+      <div class="note">If you must rethrow after logging, use <code>throw;</code> on its own: it keeps the original stack trace.</div>
+    </details>
+
+    <details class="task" id="task-dispose"><summary><span class="tk">How to</span><h3>Dispose what you open</h3></summary>
+      <ol><li>Files, database contexts, streams and HTTP responses hold resources until disposed. A <code>using</code> declaration disposes at the end of the block, even if an exception is thrown.</li></ol>
+      <pre class="code" data-lang="cs">public async Task&lt;string&gt; ReadNotesAsync(string path)
+{
+    using var reader = new StreamReader(path);           // disposed at the end of the method
+    return await reader.ReadToEndAsync();
+}
+
+public async Task&lt;int&gt; CountCustomersAsync()
+{
+    await using var db = await _factory.CreateDbContextAsync();   // async disposal
+    return await db.Customers.CountAsync();
+}</pre>
+      <div class="res"><b>Result:</b> no locked files and no leaked database connections, which is exactly the class of bug that only shows up on a user's PC after hours of use.</div>
+    </details>
+
+    <details class="task" id="task-async"><summary><span class="tk">How to</span><h3>Go async all the way</h3></summary>
+      <div class="tabs">
+        <div class="tab" data-t="Blocking" data-tone="bad"><pre class="code" data-lang="cs">public void LoadCustomers()
+{
+    // Blocks the UI thread. The window freezes, and in WPF this can deadlock forever.
+    var customers = _service.GetCustomersAsync().Result;
+    ShowCustomers(customers);
+}
+
+public async void SaveAsync()   // async void: nobody can await it or catch its errors
+{
+    await _service.SaveAsync(Current);
+}</pre></div>
+        <div class="tab" data-t="Async all the way" data-tone="good"><pre class="code" data-lang="cs">public async Task LoadCustomersAsync(CancellationToken cancellationToken = default)
+{
+    var customers = await _service.GetCustomersAsync(cancellationToken);
+    ShowCustomers(customers);
+}
+
+public Task SaveAsync() =&gt; _service.SaveAsync(Current);
+
+// The ONE place async void is allowed: an event handler
+private async void Window_Loaded(object sender, RoutedEventArgs e)
+{
+    try { await _viewModel.LoadCustomersAsync(); }
+    catch (Exception ex) { _logger.LogError(ex, "Could not load customers"); }
+}</pre></div>
+      </div>
+      <div class="res"><b>Result:</b> the window stays responsive while data loads, and errors reach your handlers.</div>
+      <div class="note">In app code (ViewModels, services), plain <code>await</code> is right: it returns to the UI thread so you can update the screen. <code>ConfigureAwait(false)</code> is for shared libraries. Module {{link:desktop-essentials|10}} has a live demo of a frozen window.</div>
+    </details>
+
+    <details class="task" id="task-records"><summary><span class="tk">How to</span><h3>Use records for data that does not change</h3></summary>
+      <pre class="code" data-lang="cs">public sealed record Money(decimal Amount, string Currency);
+public sealed record DateRange(DateOnly From, DateOnly To);
+
+var price = new Money(19.99m, "USD");
+var discounted = price with { Amount = 17.99m };   // a copy; price is unchanged
+
+Console.WriteLine(price == new Money(19.99m, "USD"));   // True: compared by value</pre>
+      <div class="res"><b>Result:</b> small value types that cannot be changed by accident, compare by value, and print nicely in logs and the debugger.</div>
+      <div class="note">Use records for values, messages and results. EF Core entities (things with an identity that change over time, like a Customer) stay ordinary classes.</div>
+    </details>
+
+    <details class="task" id="task-comments"><summary><span class="tk">How to</span><h3>Write comments that earn their place</h3></summary>
+      <div class="tabs">
+        <div class="tab" data-t="Noise" data-tone="bad"><pre class="code" data-lang="cs">// increment i
+i++;
+
+// get the customer
+var customer = await _repository.GetAsync(id);
+
+// fixed bug 2024-03-04 by J.
+if (total &lt; 0) total = 0;</pre><p class="tabnote">The first two repeat the code. The third belongs in the commit message, where Git keeps it with the change.</p></div>
+        <div class="tab" data-t="Worth it" data-tone="good"><pre class="code" data-lang="cs">// The supplier's API returns totals in cents for EU accounts only.
+var total = account.Region == Region.Eu ? raw / 100m : raw;
+
+/// &lt;summary&gt;Reserves stock for an order. Throws &lt;see cref="BusinessRuleException"/&gt;
+/// when any line asks for more than is in stock.&lt;/summary&gt;
+public Task ReserveStockAsync(Order order);</pre><p class="tabnote">A comment for the <b>why</b> the code cannot express, and XML doc comments on public APIs (module {{link:documentation|14}}).</p></div>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Spot the smell</h2>
+  <p>A "code smell" is a sign that something is likely to cause trouble. Here are twelve lines from real code reviews. For each, say what is wrong, or that it is fine.</p>
+  <div class="sorter" id="sort-smells">
+    <div class="sh"><span>What is wrong with it?</span></div>
+    <div class="bins">
+      <button type="button" data-bin="name">Bad name</button>
+      <button type="button" data-bin="long">Does too much</button>
+      <button type="button" data-bin="magic">Magic number</button>
+      <button type="button" data-bin="swallow">Swallowed error</button>
+      <button type="button" data-bin="async">Blocks / async misuse</button>
+      <button type="button" data-bin="fine">It's fine</button>
+    </div>
+    <ol class="items">
+      <li data-bin="name"><pre class="code" data-lang="cs">int d;   // elapsed time in days</pre><div class="why">The comment is doing the name's job. Call it <code>elapsedDays</code> and delete the comment.</div></li>
+      <li data-bin="swallow"><pre class="code" data-lang="cs">try { File.Delete(tempPath); }
+catch (Exception) { }</pre><div class="why">Any failure, including ones you never imagined, disappears. Catch the specific exception you expect (<code>IOException</code>) and at least log it.</div></li>
+      <li data-bin="magic"><pre class="code" data-lang="cs">if (customer.Status == 3) { ... }</pre><div class="why">What is 3? Use an enum: <code>customer.Status == CustomerStatus.Suspended</code>.</div></li>
+      <li data-bin="async"><pre class="code" data-lang="cs">var orders = _orderService.GetOrdersAsync().Result;</pre><div class="why"><code>.Result</code> blocks the thread until the task finishes. On the UI thread that freezes the window and can deadlock. <code>await</code> it.</div></li>
+      <li data-bin="long"><pre class="code" data-lang="cs">public void SaveAndEmailAndPrintInvoice(Order order)</pre><div class="why">The name admits three jobs. Split it so each can change, fail and be tested on its own.</div></li>
+      <li data-bin="fine"><pre class="code" data-lang="cs">public async Task&lt;Customer?&gt; FindByEmailAsync(string email, CancellationToken cancellationToken)</pre><div class="why">A clear verb, the <code>Async</code> suffix, a nullable result that says "might not exist", and a cancellation token. Nothing to fix.</div></li>
+      <li data-bin="name"><pre class="code" data-lang="cs">private bool flag;</pre><div class="why">A flag for what? A boolean name should read as a question: <code>_hasUnsavedChanges</code>.</div></li>
+      <li data-bin="async"><pre class="code" data-lang="cs">Thread.Sleep(2000);   // wait for the export to finish</pre><div class="why">Sleeping blocks the thread and guesses at timing. Await the export itself (or <code>await Task.Delay</code> if you truly must wait).</div></li>
+      <li data-bin="fine"><pre class="code" data-lang="cs">catch (IOException ex)
+{
+    _logger.LogWarning(ex, "Settings file locked; using defaults.");
+    return AppSettings.Defaults;
+}</pre><div class="why">A specific exception, logged, and a sensible recovery. This is how catching should look.</div></li>
+      <li data-bin="long">A 140-line <code>LoadScreen()</code> method that reads settings, queries the database, builds the grid columns and checks the license.<div class="why">Four jobs in one method. Each belongs in its own method, and most of them in different classes (module {{link:mvvm|07}}).</div></li>
+      <li data-bin="magic"><pre class="code" data-lang="cs">var tax = subtotal * 0.0825m;</pre><div class="why">A tax rate changes, and this one is probably copied in five places. Name it (<code>SalesTaxRate</code>), or better, read it from settings.</div></li>
+      <li data-bin="async"><pre class="code" data-lang="cs">public async void RefreshAsync() { await LoadAsync(); }</pre><div class="why"><code>async void</code> cannot be awaited and its exceptions crash the app. Return <code>Task</code>. Only event handlers may be <code>async void</code>.</div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Two small decisions you make every day</h2>
+
+  <div class="choice2" id="dec-error-handling">
+    <p class="cq">When something goes wrong in a method, should it throw an exception or return a result?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Throw an exception</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>A business rule is broken: throw <code>BusinessRuleException</code> with a message the user can read</li><li>Something unexpected happened (disk full, database down): let it bubble up to the global handler</li><li>The caller passed bad arguments: a guard clause throws</li></ul>
+      </div>
+      <div class="opt2"><h4>Return a result</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>"Not found" is a normal answer: return <code>null</code> from <code>FindAsync</code> (the type says <code>Customer?</code>)</li><li>Trying is normal and failing is common: a <code>TryParse</code>-style <code>bool TryX(out …)</code></li><li>The caller will check the answer on the very next line</li></ul>
+      </div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> if the caller treats it as a normal outcome, return it; if it means a rule was broken or something failed, throw.</p>
+  </div><!--/choice2-->
+
+  <div class="choice2" id="dec-var">
+    <p class="cq">Should a local variable use <code>var</code> or spell out its type?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4><code>var</code></h4>
+        <span class="when">Choose it when</span>
+        <ul><li>The type is visible on the same line: <code>var order = new Order();</code></li><li>The method name makes it obvious: <code>var customers = await repository.ListAsync();</code></li><li>The exact type is long and adds nothing (LINQ results)</li></ul>
+      </div>
+      <div class="opt2"><h4>Explicit type</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>The type is not obvious and matters: <code>decimal total = GetTotal();</code> (not a double!)</li><li>You want a different type than the right side gives (an interface, a nullable)</li><li>The reader would otherwise have to hover to understand the line</li></ul>
+      </div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> if the type is visible on the line, use <code>var</code>; if the reader would have to guess, write it out. Put the choice in <code>.editorconfig</code> so the team agrees.</p>
+  </div><!--/choice2-->
+</section>
+
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="principles" class="deep">
+  <details>
+  <summary><div class="tnum">Three short principles</div><h2>DRY, KISS and YAGNI</h2></summary>
+  <table class="data">
+    <tr><th>Principle</th><th>Means</th><th>Watch out</th></tr>
+    <tr><td>DRY: Don't Repeat Yourself</td><td>Each rule lives in one place. The tax rate is in one constant, the discount rule in one method.</td><td>Two pieces of code that look alike but change for different reasons are not repetition. Wait for the third copy before you merge them (the "rule of three").</td></tr>
+    <tr><td>KISS: Keep It Simple</td><td>The simplest code that does the job wins. A clear <code>if</code> beats a clever pattern.</td><td>Simple is not the same as short. A readable ten lines beats an unreadable one-liner.</td></tr>
+    <tr><td>YAGNI: You Aren't Gonna Need It</td><td>Build what is needed now. No "just in case" settings, layers or plugin systems.</td><td>It does not mean ignoring obvious next steps; it means not building them yet.</td></tr>
+  </table>
+  </details>
+</section>
+
+<section id="layout" class="deep">
+  <details>
+  <summary><div class="tnum">Files</div><h2>How to lay out a C# file</h2></summary>
+  <ul>
+    <li><b>One type per file</b>, and the file is named after it: <code>CustomerService.cs</code> holds <code>CustomerService</code>.</li>
+    <li><b>The namespace follows the folder</b>: <code>Shop.Core/Customers/CustomerService.cs</code> is in <code>Shop.Core.Customers</code>. InventoryDesk does the same: <code>src/InventoryDesk.Core/Products/ProductService.cs</code> is in <code>InventoryDesk.Core.Products</code>.</li>
+    <li><b>File-scoped namespaces</b> (<code>namespace Shop.Core.Customers;</code>) save a level of indentation in every file.</li>
+    <li><b>Member order</b>: constants and fields, constructor, properties, public methods, private methods. The reader finds the public face first.</li>
+  </ul>
+  <pre class="code" data-lang="cs" data-file="Shop.Core/Customers/CustomerService.cs">namespace Shop.Core.Customers;
+
+public sealed class CustomerService : ICustomerService
+{
+    private readonly ICustomerRepository _repository;
+
+    public CustomerService(ICustomerRepository repository) =&gt; _repository = repository;
+
+    public async Task&lt;Customer&gt; CreateAsync(string name, string email)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        await EnsureEmailIsFreeAsync(email);
+        return await _repository.AddAsync(new Customer { Name = name.Trim(), Email = email });
+    }
+
+    private async Task EnsureEmailIsFreeAsync(string email)
+    {
+        if (await _repository.EmailExistsAsync(email))
+            throw new BusinessRuleException("A customer with this email already exists.");
+    }
+}</pre>
+  </details>
+</section>
+
+<section id="modern-csharp" class="deep">
+  <details>
+  <summary><div class="tnum">Modern C#</div><h2>Small features that make code read better</h2></summary>
+  <div class="tabs">
+    <div class="tab" data-t="Older style" data-tone="bad"><pre class="code" data-lang="cs">if (customer == null) return "unknown";
+
+string label;
+switch (order.Status)
+{
+    case OrderStatus.Open: label = "Open"; break;
+    case OrderStatus.Shipped: label = "On its way"; break;
+    default: label = "Other"; break;
+}
+
+var names = new List&lt;string&gt;();
+names.Add("Ada");
+names.Add("Grace");
+
+var message = "Order " + order.Number + " for " + customer.Name;</pre></div>
+    <div class="tab" data-t="Modern" data-tone="good"><pre class="code" data-lang="cs">if (customer is null) return "unknown";
+
+var label = order.Status switch
+{
+    OrderStatus.Open    =&gt; "Open",
+    OrderStatus.Shipped =&gt; "On its way",
+    _                   =&gt; "Other",
+};
+
+List&lt;string&gt; names = ["Ada", "Grace"];
+
+var message = $"Order {order.Number} for {customer.Name}";</pre><p class="tabnote">Pattern matching, switch expressions, collection expressions and string interpolation. Use them when they make the line clearer, not to show off.</p></div>
+  </div>
+  </details>
+</section>
+
+<section id="review-eye" class="deep">
+  <details>
+  <summary><div class="tnum">Code review</div><h2>What a reviewer looks for first</h2></summary>
+  <ol class="steps-plain">
+    <li><b>Does it do what the pull request says,</b> and nothing else?</li>
+    <li><b>Is each piece in the right place?</b> Rules in services, screen state in ViewModels, queries in repositories (module {{link:mvvm|07}}).</li>
+    <li><b>Can I read it without the author?</b> Names, small methods, no magic numbers.</li>
+    <li><b>What happens when it fails?</b> Guard clauses, specific catches, nothing swallowed, nothing blocking.</li>
+    <li><b>Is it tested?</b> New rules have tests (module {{link:testing|05}}).</li>
+  </ol>
+  <p>The full checklist your pull requests are reviewed against is in the capstone, module {{link:capstone|16}}.</p>
+  </details>
+</section>

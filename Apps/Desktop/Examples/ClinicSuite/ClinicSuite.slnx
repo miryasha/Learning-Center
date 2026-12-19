@@ -1,0 +1,27 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Desktop/">
+    <Project Path="src/Desktop/ClinicSuite.ApiClient/ClinicSuite.ApiClient.csproj" />
+    <Project Path="src/Desktop/ClinicSuite.Modules.Billing/ClinicSuite.Modules.Billing.csproj" />
+    <Project Path="src/Desktop/ClinicSuite.Modules.Patients/ClinicSuite.Modules.Patients.csproj" />
+    <Project Path="src/Desktop/ClinicSuite.Modules.Scheduling/ClinicSuite.Modules.Scheduling.csproj" />
+    <Project Path="src/Desktop/ClinicSuite.Shared.UI/ClinicSuite.Shared.UI.csproj" />
+    <Project Path="src/Desktop/ClinicSuite.Shell/ClinicSuite.Shell.csproj" />
+  </Folder>
+  <Folder Name="/src/Server/">
+    <Project Path="src/Server/ClinicSuite.Api/ClinicSuite.Api.csproj" />
+    <Project Path="src/Server/ClinicSuite.Data/ClinicSuite.Data.csproj" />
+    <Project Path="src/Server/ClinicSuite.Domain/ClinicSuite.Domain.csproj" />
+  </Folder>
+  <Folder Name="/src/Shared/">
+    <Project Path="src/Shared/ClinicSuite.Contracts/ClinicSuite.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ClinicSuite.Api.Tests/ClinicSuite.Api.Tests.csproj" />
+    <Project Path="tests/ClinicSuite.Domain.Tests/ClinicSuite.Domain.Tests.csproj" />
+    <Project Path="tests/ClinicSuite.Modules.Billing.Tests/ClinicSuite.Modules.Billing.Tests.csproj" />
+    <Project Path="tests/ClinicSuite.Modules.Patients.Tests/ClinicSuite.Modules.Patients.Tests.csproj" />
+    <Project Path="tests/ClinicSuite.Modules.Scheduling.Tests/ClinicSuite.Modules.Scheduling.Tests.csproj" />
+    <Project Path="tests/ClinicSuite.Shell.Tests/ClinicSuite.Shell.Tests.csproj" />
+  </Folder>
+</Solution>

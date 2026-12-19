@@ -1,0 +1,128 @@
+# Makes a GitHub Release when a version tag is pushed (module 15):
+#   1. rename "Unreleased" in CHANGELOG.md to the new version and set <Version> in Directory.Build.props,
+#   2. commit, then: git tag v1.1.0 && git push origin v1.1.0
+# Two things ship: the API (with its database migrations) for the server, and the desktop app for reception PCs.
+# docs/runbooks/release.md says what to do with them, in which order. Nothing here needs a secret: GitHub gives the
+# job its own token, and the test SQL Server lives only inside the job.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  # The API's tests need SQL Server: on Linux, GitHub can run one in a container next to the job (as in api-ci.yml).
+  test-api:
+    runs-on: ubuntu-latest
+    services:
+      sql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: 'Y'
+          MSSQL_SA_PASSWORD: Ci_Only_Passw0rd
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P Ci_Only_Passw0rd -C -Q 'SELECT 1'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      CLINICSUITE_TEST_SQL: Server=localhost,1433;User Id=sa;Password=Ci_Only_Passw0rd;TrustServerCertificate=true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Test the API
+        run: dotnet test tests/ClinicSuite.Api.Tests --configuration Release
+
+  build:
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      # The tag, the version both programs show (title bar, /api/me, logs) and the CHANGELOG must agree.
+      - name: Check the tag matches the version
+        shell: pwsh
+        run: |
+          $version = (Select-Xml -Path Directory.Build.props -XPath '//Version').Node.InnerText
+          if ($env:TAG -ne "v$version") {
+            throw "The tag is $env:TAG but Directory.Build.props says <Version>$version</Version>. Make them the same."
+          }
+
+      - name: Test the desktop side
+        shell: pwsh
+        run: |
+          foreach ($name in 'Domain', 'Modules.Patients', 'Modules.Scheduling', 'Modules.Billing', 'Shell') {
+            dotnet test "tests/ClinicSuite.$name.Tests" --configuration Release --filter "Category!=UI"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      # The API needs the ASP.NET Core runtime on the server (the Hosting Bundle, for IIS); the desktop app carries
+      # its own runtime (self-contained), so reception PCs install nothing first.
+      - name: Publish
+        run: |
+          dotnet publish src/Server/ClinicSuite.Api --configuration Release --runtime win-x64 --self-contained false --output publish/api
+          dotnet publish src/Desktop/ClinicSuite.Shell --configuration Release --runtime win-x64 --self-contained true --output publish/desktop
+
+      # efbundle.exe upgrades a database without the SDK; migrate.sql is the same change as a script, for a DBA to read.
+      - name: Migration bundle and script
+        run: |
+          dotnet tool restore
+          dotnet ef migrations bundle --project src/Server/ClinicSuite.Data --startup-project src/Server/ClinicSuite.Api --configuration Release --self-contained --target-runtime win-x64 --output artifacts/efbundle.exe
+          dotnet ef migrations script --idempotent --project src/Server/ClinicSuite.Data --startup-project src/Server/ClinicSuite.Api --output artifacts/migrate.sql
+
+      # This is where signing would go (signtool on publish\desktop\ClinicSuite.Shell.exe), before the files are packed.
+      - name: Zip
+        shell: pwsh
+        run: |
+          Compress-Archive -Path publish/api/* -DestinationPath "artifacts/ClinicSuite-Api-$env:TAG-win-x64.zip"
+          Compress-Archive -Path publish/desktop/* -DestinationPath "artifacts/ClinicSuite-Desktop-$env:TAG-win-x64.zip"
+
+      - name: Release notes from the CHANGELOG
+        shell: pwsh
+        run: |
+          $version = $env:TAG.TrimStart('v')
+          $lines = Get-Content CHANGELOG.md
+          $start = [Array]::FindIndex($lines, [Predicate[string]] { param($l) $l -like "## ``[$version``]*" })
+          if ($start -lt 0) { throw "CHANGELOG.md has no '## [$version]' section. Rename Unreleased to it first." }
+          $end = [Array]::FindIndex($lines, $start + 1, [Predicate[string]] { param($l) $l.StartsWith('## ') })
+          if ($end -lt 0) { $end = $lines.Count }
+          if ($end -le $start + 1 -or -not ($lines[($start + 1)..($end - 1)] -join '').Trim()) {
+            throw "The '## [$version]' section of CHANGELOG.md is empty."
+          }
+          $lines[($start + 1)..($end - 1)] | Set-Content release-notes.md -Encoding utf8
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: release
+          path: |
+            artifacts/
+            release-notes.md
+
+  # Only when both jobs passed: one release, with everything the runbook needs.
+  publish:
+    needs: [test-api, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # needed to create the release
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: release
+          path: dist
+
+      - name: Create the GitHub release
+        run: gh release create "$GITHUB_REF_NAME" dist/artifacts/* --repo "$GITHUB_REPOSITORY" --title "ClinicSuite $GITHUB_REF_NAME" --notes-file dist/release-notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}

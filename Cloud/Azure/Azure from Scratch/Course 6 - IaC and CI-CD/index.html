@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Course 6 · IaC &amp; CI/CD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+  :root{
+    --ground:#F4F7F9;--surface:#FFFFFF;--surface-2:#EDF2F5;--ink:#101A20;--ink-2:#3D515D;--ink-3:#6B808C;
+    --rule:#D3DEE4;--rule-soft:#E4ECF0;--accent:#0E7C86;--accent-soft:#DCEFF0;--on-accent:#FFFFFF;
+    --warn:#9A5B00;--warn-soft:#F8EBD5;--bad:#A33427;--bad-soft:#F8E3E0;--good:#1F6B45;--good-soft:#DEEEE4;
+    --f-display:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--f-body:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;
+    --wide:54rem;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;
+    --rule:#2A3B44;--rule-soft:#1E2C33;--accent:#46B8C0;--accent-soft:#12333A;--on-accent:#06191D;
+    --warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;}}
+  :root[data-theme="dark"]{
+    --ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;
+    --rule:#2A3B44;--rule-soft:#1E2C33;--accent:#46B8C0;--accent-soft:#12333A;--on-accent:#06191D;
+    --warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .page{max-width:var(--wide);margin:0 auto;padding:3rem 1.5rem 6rem;display:flex;flex-direction:column;gap:2.4rem}
+  a{color:var(--accent);text-underline-offset:2px}
+  p,ul,ol{max-width:40rem}
+  .back{font-family:var(--f-display);font-size:.8rem;color:var(--ink-3);text-decoration:none}
+  .eyebrow{font-family:var(--f-display);font-size:.6875rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  h1{font-family:var(--f-display);font-size:clamp(1.9rem,5vw,2.6rem);font-weight:600;letter-spacing:-.025em;line-height:1.08;margin:.4rem 0 0}
+  .standfirst{font-size:1.15rem;color:var(--ink-2);max-width:38rem;margin:.9rem 0 0}
+  .spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+  .spec div{background:var(--surface);padding:.7rem .85rem}
+  .spec dt{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .spec dd{margin:.2rem 0 0;font-family:var(--f-mono);font-size:.8rem;color:var(--ink)}
+  h2{font-family:var(--f-display);font-size:1.4rem;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.2}
+  h3{font-family:var(--f-display);font-size:1.02rem;font-weight:600;margin:.4rem 0 0}
+  section{display:flex;flex-direction:column;gap:.9rem;border-top:1px solid var(--rule);padding-top:1.3rem}
+  .tnum{font-family:var(--f-mono);font-size:.75rem;color:var(--accent)}
+  .runsheet,table.data{border-collapse:collapse;width:100%;font-family:var(--f-display);font-size:.9rem}
+  .runsheet th,.runsheet td,table.data th,table.data td{border-bottom:1px solid var(--rule);padding:.5rem .6rem;text-align:left;vertical-align:top}
+  .runsheet th,table.data th{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+  .runsheet td:first-child{font-family:var(--f-mono);color:var(--accent);white-space:nowrap}
+  code{font-family:var(--f-mono);font-size:.86em;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .3em}
+  pre{font-family:var(--f-mono);font-size:.8rem;line-height:1.55;background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:4px;padding:1rem 1.1rem;overflow:auto;max-width:none}
+  pre .c{color:var(--ink-3)} pre .p{color:var(--accent)} pre .k{color:var(--accent);font-weight:600}
+  .callout{border:1px solid var(--rule);border-left:3px solid var(--ink-3);background:var(--surface);border-radius:4px;padding:.9rem 1.1rem;max-width:40rem}
+  .callout.good{border-left-color:var(--good);background:var(--good-soft)}
+  .callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .callout.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+  .callout.demo{border-left-color:var(--accent);background:var(--accent-soft)}
+  .callout .lbl{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:.3rem}
+  svg.diagram{width:100%;max-width:42rem;height:auto;display:block;margin:.2rem 0}
+  .diagram text{fill:var(--ink);font-family:var(--f-display)} .diagram .t{font-size:12.5px;font-weight:600} .diagram .s{font-size:10px;fill:var(--ink-3)} .diagram .mono{font-family:var(--f-mono);font-size:10px;fill:var(--ink-3)}
+  .diagram rect{rx:8} .d-accent rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5} .d-plain rect{fill:var(--surface);stroke:var(--rule);stroke-width:1.5}
+  .d-warn rect{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5} .d-good rect{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5} .d-surf rect{fill:var(--surface-2);stroke:var(--rule);stroke-width:1.5}
+  .diagram .arrow{stroke:var(--ink-3);stroke-width:1.5;fill:none}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-family:var(--f-display);font-size:.85rem;margin:.3rem 0}
+  .flow .n{border:1px solid var(--rule);background:var(--surface);border-radius:6px;padding:.4rem .6rem}
+  .flow .a{color:var(--accent);font-weight:700}
+  .themebtn{position:fixed;top:1rem;right:1rem;font-family:var(--f-display);font-size:.75rem;background:var(--surface);color:var(--ink-2);border:1px solid var(--rule);border-radius:6px;padding:.4rem .7rem;cursor:pointer}
+  .foot{color:var(--ink-3);font-size:.8rem;font-family:var(--f-display);border-top:1px solid var(--rule);padding-top:1rem}
+  @media print{.themebtn{display:none} pre,section,svg{break-inside:avoid}}
+  .tnum .mode{display:inline-block;margin-left:.5rem;font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;border:1px solid currentColor;border-radius:3px;padding:.05rem .35rem;vertical-align:1px}
+  .tw{overflow-x:auto;max-width:100%}
+  .codewrap{position:relative;max-width:none}
+  .copy{position:absolute;top:.45rem;right:.45rem;font-family:var(--f-display);font-size:.68rem;border:1px solid var(--rule);background:var(--surface-2);color:var(--ink-2);border-radius:4px;padding:.15rem .5rem;cursor:pointer;opacity:.75}
+  .copy:hover{opacity:1;border-color:var(--accent)}
+  .callout.try{border-left-color:var(--accent);background:var(--accent-soft)}
+  details{border:1px solid var(--rule);border-radius:6px;background:var(--surface);padding:.6rem .9rem;max-width:44rem}
+  details summary{font-family:var(--f-display);font-weight:600;font-size:.92rem;cursor:pointer}
+  details[open] summary{margin-bottom:.5rem}
+  .path{display:inline-flex;flex-wrap:wrap;align-items:center;row-gap:.3rem;font-family:var(--f-display);font-size:.8rem;line-height:1.3}
+  .path b{font-weight:500;background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;padding:.08rem .45rem;position:relative}
+  .path b+b{margin-left:1.05rem}
+  .path b+b::before{content:"\203A";position:absolute;left:-.8rem;top:.02rem;color:var(--ink-3);font-weight:600}
+  .twocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem}
+  svg.diagram{width:100%;max-width:46rem;height:auto;display:block;margin:.2rem 0;overflow:visible}
+  .diagram .zt{font-size:9.5px;font-weight:600;letter-spacing:.1em;fill:var(--ink-3)}
+  .diagram .lbl{font-family:var(--f-mono);font-size:9.5px;fill:var(--ink-2)}
+  .d-bad rect{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+  .diagram rect.zone{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:5 4}
+  .diagram rect.zone.acc{stroke:var(--accent)}
+  .diagram .arrow.acc{stroke:var(--accent)} .diagram .arrow.good{stroke:var(--good)} .diagram .arrow.bad{stroke:var(--bad)}
+  .diagram .flow{stroke-dasharray:6 5;animation:flow 1.1s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-22}}
+  .diagram .x{stroke:var(--bad);stroke-width:2.5;fill:none;stroke-linecap:round}
+  .stepper{display:flex;flex-direction:column;gap:.7rem;max-width:46rem}
+  .stepper [data-on]{transition:opacity .3s}
+  .stepper.js [data-on].off{opacity:.14}
+  .stepper.js .alt.off{opacity:0}
+  .stepper.js ol.steps{display:none}
+  .stepper .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;font-family:var(--f-display);font-size:.8rem;color:var(--ink-3)}
+  .stepper .cnt{min-width:6.5rem;text-align:center;font-family:var(--f-mono);font-size:.75rem}
+  .stepper .narr{border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--surface);border-radius:4px;padding:.75rem 1rem;min-height:3.6rem;font-size:.98rem}
+  .stepper .narr .sn{display:inline-block;font-family:var(--f-mono);font-size:.72rem;color:var(--on-accent);background:var(--accent);border-radius:999px;min-width:1.4rem;text-align:center;padding:.05rem .4rem;margin-right:.5rem;vertical-align:1px}
+  .btn{font-family:var(--f-display);font-size:.78rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.35rem .7rem;cursor:pointer;line-height:1.3}
+  .btn:hover{border-color:var(--accent)} .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .quiz{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;max-width:44rem;display:flex;flex-direction:column;gap:.6rem}
+  .quiz .q{font-family:var(--f-display);font-weight:600;margin:0;font-size:.98rem}
+  .quiz .opts{display:flex;flex-direction:column;gap:.4rem}
+  .quiz .opts button{text-align:left;font-family:var(--f-body);font-size:.95rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.5rem .75rem;cursor:pointer;line-height:1.4}
+  .quiz .opts button:hover{border-color:var(--accent)}
+  .quiz .opts button.right{border-color:var(--good);background:var(--good-soft)}
+  .quiz .opts button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .quiz .opts button.right::after{content:"  \2713";color:var(--good);font-weight:600}
+  .quiz .opts button.wrong::after{content:"  \2717";color:var(--bad);font-weight:600}
+  .quiz .why{display:none;margin:0;color:var(--ink-2);font-size:.95rem;border-top:1px dashed var(--rule);padding-top:.5rem}
+  .quiz.done .why{display:block}
+  .score{font-family:var(--f-mono);font-size:.8rem;color:var(--ink-3);margin:0}
+  .progress{position:relative;height:1.4rem;border:1px solid var(--rule);border-radius:999px;background:var(--surface);overflow:hidden;max-width:44rem}
+  .progress .fill{position:absolute;inset:0 auto 0 0;background:var(--good-soft);border-right:2px solid var(--good);transition:width .3s}
+  .progress span{position:relative;font-family:var(--f-mono);font-size:.72rem;color:var(--ink-2);padding-left:.7rem;line-height:1.35rem}
+  ul.checklist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.3rem;max-width:46rem}
+  ul.checklist li{border:1px solid var(--rule-soft);border-radius:6px;background:var(--surface);padding:.45rem .7rem}
+  ul.checklist label{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer;font-size:.95rem}
+  ul.checklist input{margin-top:.3rem;accent-color:var(--good);width:1rem;height:1rem;flex:none}
+  ul.checklist li:has(input:checked){background:var(--good-soft);border-color:var(--good)}
+  ul.checklist .cat{font-family:var(--f-display);font-size:.62rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-right:.35rem}
+  .widget{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.7rem;max-width:46rem;font-family:var(--f-display);font-size:.9rem}
+  .widget label{font-size:.8rem;color:var(--ink-2)}
+  .widget input[type=range]{accent-color:var(--accent);width:100%}
+  .widget select,.widget input[type=text],.widget input[type=number]{font-family:var(--f-mono);font-size:.85rem;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:.3rem .5rem}
+  .widget .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+  .widget .out{font-family:var(--f-mono);font-size:.82rem;background:var(--surface-2);border-radius:4px;padding:.6rem .75rem;white-space:pre-wrap}
+  .pill{display:inline-block;font-family:var(--f-mono);font-size:.72rem;border-radius:999px;padding:.08rem .5rem;border:1px solid var(--rule)}
+  .pill.ok{color:var(--good);border-color:var(--good);background:var(--good-soft)}
+  .pill.no{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+  .pill.mid{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+  figure.shot{margin:.2rem 0;max-width:46rem;display:flex;flex-direction:column;gap:.45rem}
+  figure.shot figcaption{font-family:var(--f-display);font-size:.82rem;color:var(--ink-2);line-height:1.9}
+  figure.shot figcaption .path{margin-right:.45rem;vertical-align:1px}
+  .shot-box{position:relative;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .shot-box img{display:none;width:100%;height:auto;cursor:zoom-in}
+  figure.shot.has .shot-box img{display:block}
+  .shot-ph{display:none}
+  figure.shot.loading .shot-box{min-height:4rem}
+  figure.shot.missing .shot-box{border:0;background:transparent}
+  figure.shot.missing .shot-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:10.5rem;padding:1rem;text-align:center;border:2px dashed var(--rule);border-radius:6px;background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--surface-2) 14px 28px);cursor:copy;font-family:var(--f-display)}
+  .shot-ph:focus{outline:none}
+  figure.shot.armed .shot-ph{border-color:var(--accent);background:var(--accent-soft)}
+  .shot-ph .ph-i{width:2.1rem;height:1.6rem;border:2px solid var(--ink-3);border-radius:5px;position:relative}
+  .shot-ph .ph-i::after{content:"";position:absolute;left:50%;top:50%;width:.6rem;height:.6rem;margin:-.3rem 0 0 -.3rem;border:2px solid var(--ink-3);border-radius:50%}
+  .shot-ph .ph-t{font-weight:600;font-size:.85rem;color:var(--ink-2)}
+  .shot-ph .ph-f{font-size:.72rem}
+  .shot-ph .ph-h{font-size:.72rem;color:var(--ink-3);opacity:0;transition:opacity .2s}
+  figure.shot.missing .shot-ph:hover .ph-h,figure.shot.armed .shot-ph .ph-h{opacity:1}
+  .shot-tools{display:none;gap:.4rem;flex-wrap:wrap;align-items:center}
+  figure.shot.pasted .shot-tools{display:flex}
+  .shot-tools .note{font-family:var(--f-display);font-size:.72rem;color:var(--warn)}
+  .lb{position:fixed;inset:0;background:rgba(5,10,14,.86);display:flex;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:1rem}
+  .lb img{max-width:96vw;max-height:94vh;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .kbd{font-family:var(--f-mono);font-size:.78em;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:.02em .35em;background:var(--surface)}
+  .codewrap pre{margin:0}
+  .foot .own{display:block;margin-bottom:.4rem;color:var(--ink-2)}
+  @media (prefers-reduced-motion:reduce){.diagram .flow{animation:none}}
+  @media print{.copy,.stepper .ctl,.shot-tools{display:none!important}.stepper.js ol.steps{display:block}.stepper.js [data-on].off{opacity:1}.stepper.js .alt.off{opacity:0}.stepper .narr{display:none}.quiz .why{display:block}figure.shot.missing .shot-ph{min-height:5rem}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <marker id="aha" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--accent)"/></marker>
+  <marker id="ahg" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--good)"/></marker>
+  <marker id="ahb" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--bad)"/></marker>
+</defs></svg>
+<button class="themebtn" id="themeBtn">◐ Theme</button>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ink-3)"/></marker>
+</defs></svg>
+<div class="page">
+
+  <header style="display:flex;flex-direction:column;gap:.2rem">
+    <a class="back" href="../index.html">← Azure from Scratch</a>
+    <div class="eyebrow">Part VI · Delivery · Course 6</div>
+    <h1>Infrastructure as code &amp; CI/CD</h1>
+    <p class="standfirst">In 30 minutes: why infrastructure belongs in git, Bicep vs Terraform, and a GitHub Actions
+      pipeline that deploys to Azure <b>with no stored secrets</b> using OIDC.</p>
+  </header>
+
+  <dl class="spec">
+    <div><dt>Duration</dt><dd>30 min</dd></div>
+    <div><dt>Audience</dt><dd>devs</dd></div>
+    <div><dt>Prereq</dt><dd>Courses 1–4</dd></div>
+    <div><dt>You'll show</dt><dd>Bicep + a pipeline</dd></div>
+    <div><dt>Outcome</dt><dd>deploy from a PR</dd></div>
+  </dl>
+
+  <section>
+    <div class="tnum">RUN SHEET</div>
+    <h2>Thirty minutes, blocked out</h2>
+    <table class="runsheet">
+      <tr><th>Time</th><th>Block</th><th>Goal</th></tr>
+      <tr><td>0–3</td><td>Why IaC</td><td>Click-ops doesn't scale or review.</td></tr>
+      <tr><td>3–9</td><td>Declarative + the tools</td><td>Bicep vs Terraform vs ARM; scopes.</td></tr>
+      <tr><td>9–15</td><td>A Bicep file (live)</td><td>Author + <code>what-if</code> + deploy.</td></tr>
+      <tr><td>15–24</td><td>CI/CD with OIDC (live)</td><td>GitHub → Azure, no secrets.</td></tr>
+      <tr><td>24–29</td><td>Environments &amp; best practice</td><td>Promote dev→prod; guard rails.</td></tr>
+      <tr><td>29–30</td><td>Recap &amp; action</td><td>One stack into git this week.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <div class="tnum">0–3 MIN</div>
+    <h2>Why infrastructure belongs in git</h2>
+    <p>Clicking resources in the portal is fine to learn, terrible to run: nobody can review it, you can't recreate it, and
+      "what changed?" has no answer. <b>Infrastructure as code</b> makes the environment a file in the repo — reviewed in a
+      PR, versioned, repeatable in every environment, and diffable before it applies.</p>
+    <div class="callout demo"><span class="lbl">The big idea</span> "If prod vanished, could we rebuild it exactly by
+      Friday? With IaC the answer is yes, from the repo. That's the whole pitch."</div>
+  </section>
+
+  <section>
+    <div class="tnum">3–9 MIN</div>
+    <h2>Declarative, and the three tools</h2>
+    <p>IaC is <b>declarative</b>: you describe the <em>desired end state</em>, the engine computes the diff and makes reality
+      match. You don't write "create then configure then…", you write "this is what should exist".</p>
+    <table class="data">
+      <tr><th>Tool</th><th>What</th><th>Use when</th></tr>
+      <tr><td><b>Bicep</b></td><td>Azure-native DSL over ARM</td><td>Azure-only; cleanest Azure authoring. Our default.</td></tr>
+      <tr><td><b>Terraform</b></td><td>Multi-cloud, HCL + state</td><td>Multi-cloud, or the team already knows it.</td></tr>
+      <tr><td><b>ARM JSON</b></td><td>The raw template Bicep compiles to</td><td>Rarely by hand now; good to recognise.</td></tr>
+    </table>
+    <h3>Deployment scopes</h3>
+    <p>A deployment targets a scope from the Course 1 tree — most commonly a <b>resource group</b>, but you can deploy at
+      <b>subscription</b> (to create RGs/policy) or <b>management group</b> (governance).</p>
+    <div class="flow">
+      <span class="n">Bicep/Terraform file</span><span class="a">→ deploy at →</span><span class="n">RG scope</span><span class="a">·</span><span class="n">Subscription scope</span><span class="a">·</span><span class="n">Mgmt-group scope</span>
+    </div>
+  </section>
+
+  <section>
+    <div class="tnum">9–15 MIN</div>
+    <h2>A Bicep file, start to deploy</h2>
+    <p>Readable, parameterised, and you can <b>preview</b> exactly what will change before anything happens.</p>
+<pre><span class="c">// main.bicep — a storage account, parameterised by environment</span>
+<span class="k">param</span> location string = resourceGroup().location
+<span class="k">param</span> env string
+
+<span class="k">resource</span> sa <span class="str">'Microsoft.Storage/storageAccounts@2023-01-01'</span> = {
+  name: <span class="str">'st${env}${uniqueString(resourceGroup().id)}'</span>   <span class="c">// storage names: 3–24 lowercase letters/digits</span>
+  location: location
+  sku: { name: <span class="str">'Standard_LRS'</span> }
+  kind: <span class="str">'StorageV2'</span>
+  properties: { allowBlobPublicAccess: false, minimumTlsVersion: <span class="str">'TLS1_2'</span> }
+  tags: { env: env, managedBy: <span class="str">'bicep'</span> }
+}
+<span class="k">output</span> accountName string = sa.name</pre>
+<pre>az deployment group what-if -g <span class="p">rg-platform-dev</span> -f main.bicep -p env=dev   <span class="c"># preview the diff</span>
+az deployment group create  -g <span class="p">rg-platform-dev</span> -f main.bicep -p env=dev   <span class="c"># apply it</span></pre>
+    <div class="callout good"><span class="lbl">Always what-if first</span> <code>what-if</code> prints exactly what will be
+      created/changed/deleted. Make it a habit and in the pipeline — it's your "are you sure?" before prod.</div>
+  </section>
+
+  <section>
+    <div class="tnum">15–24 MIN</div>
+    <h2>CI/CD that deploys with no stored secrets</h2>
+    <p>The old way put a service-principal secret in GitHub. The modern way is <b>OIDC / workload identity federation</b>:
+      GitHub proves which repo+branch is running, Entra trusts that proof and issues a short-lived token. <b>Nothing secret
+      is stored anywhere.</b></p>
+    <svg class="diagram" viewBox="0 0 720 190" role="img" aria-label="GitHub Actions OIDC to Azure">
+      <g class="d-surf"><rect x="20" y="60" width="200" height="70"/></g><text class="t" x="120" y="88" text-anchor="middle">GitHub Actions</text><text class="s" x="120" y="106" text-anchor="middle">workflow on main</text>
+      <g class="d-accent"><rect x="280" y="60" width="180" height="70"/></g><text class="t" x="370" y="82" text-anchor="middle">Entra ID</text><text class="s" x="370" y="100" text-anchor="middle">app reg + federated</text><text class="s" x="370" y="114" text-anchor="middle">credential (trusts repo)</text>
+      <g class="d-good"><rect x="520" y="60" width="180" height="70"/></g><text class="t" x="610" y="88" text-anchor="middle">Azure resources</text><text class="s" x="610" y="106" text-anchor="middle">RBAC on the RG</text>
+      <path class="arrow" d="M220 85 H280" marker-end="url(#ah)"/><text class="mono" x="250" y="76" text-anchor="middle">OIDC proof</text>
+      <path class="arrow" d="M280 112 H224" marker-end="url(#ah)"/><text class="mono" x="250" y="150" text-anchor="middle">short-lived token</text>
+      <path class="arrow" d="M460 95 H520" marker-end="url(#ah)"/><text class="mono" x="490" y="86" text-anchor="middle">deploy</text>
+    </svg>
+<pre><span class="c"># one-time: an app registration + a federated credential tied to repo+branch</span>
+az ad app create --display-name "gh-platform-deploy"
+<span class="c"># create the SP, grant it Contributor on the target RG (Course 2), then add the trust:</span>
+az ad app federated-credential create --id <span class="p">&lt;appId&gt;</span> --parameters '{
+  "name":"gh-main",
+  "issuer":"https://token.actions.githubusercontent.com",
+  "subject":"repo:<span class="p">myorg/platform</span>:ref:refs/heads/main",
+  "audiences":["api://AzureADTokenExchange"] }'</pre>
+<pre><span class="c"># .github/workflows/deploy.yml</span>
+on: { push: { branches: [main] } }
+permissions: { id-token: write, contents: read }   <span class="c"># id-token:write enables OIDC</span>
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4                    <span class="c"># main.bicep comes from the repo</span>
+      - uses: azure/login@v2
+        with: { client-id: ${{ vars.AZURE_CLIENT_ID }}, tenant-id: ${{ vars.AZURE_TENANT_ID }}, subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }} }
+      - run: az deployment group create -g rg-platform-prod -f main.bicep -p env=prod</pre>
+    <div class="callout bad"><span class="lbl">Retire the secret</span> If a pipeline still uses <code>creds:</code> with a JSON
+      secret, that's a long-lived credential in GitHub. Replace it with OIDC — the <code>id-token: write</code> permission +
+      a federated credential, and the secret is gone.</div>
+  </section>
+
+<section>
+  <div class="tnum">STEP BY STEP <span class="mode">INTERACTIVE</span></div>
+  <h2>How GitHub gets into Azure with no stored secret</h2>
+  <p>"No secret" sounds like magic until you see who signs what. GitHub vouches for the run, Entra ID checks that promise
+    against a rule you wrote, and Azure only ever sees a token that expires on its own. Click <b>Next</b> to walk it.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 302" role="img" aria-label="GitHub Actions OIDC sign-in: GitHub signs a JWT, Entra ID matches it to a federated credential and returns a short-lived token, Resource Manager checks RBAC and deploys">
+      <g class="d-surf"><rect x="14" y="14" width="170" height="58"/></g>
+      <text class="t" x="99" y="40" text-anchor="middle">GitHub OIDC provider</text>
+      <text class="s" x="99" y="57" text-anchor="middle">signs a JWT for this run</text>
+
+      <g data-on="2 3 4">
+        <g class="d-warn"><rect x="214" y="14" width="330" height="88"/></g>
+        <text class="t" x="228" y="36">The JWT's claims</text>
+        <text class="mono" x="228" y="54">iss https://token.actions.githubusercontent.com</text>
+        <text class="mono" x="228" y="70">sub repo:myorg/platform:ref:refs/heads/main</text>
+        <text class="mono" x="228" y="86">aud api://AzureADTokenExchange</text>
+        <path class="arrow" style="stroke-dasharray:3 3" d="M231 102 V131"/>
+      </g>
+
+      <g data-on="1 7">
+        <g class="d-good"><rect x="558" y="14" width="148" height="88"/></g>
+        <text class="t" x="632" y="40" text-anchor="middle">Stored in GitHub</text>
+        <text class="mono" x="632" y="57" text-anchor="middle">AZURE_CLIENT_ID</text>
+        <text class="s" x="632" y="73" text-anchor="middle">+ tenant, subscription</text>
+        <text class="s" x="632" y="89" text-anchor="middle">IDs. No secret.</text>
+      </g>
+
+      <g class="d-plain"><rect x="14" y="126" width="170" height="80"/></g>
+      <text class="t" x="99" y="152" text-anchor="middle">GitHub Actions job</text>
+      <text class="mono" x="99" y="169" text-anchor="middle">id-token: write</text>
+      <text class="s" x="99" y="186" text-anchor="middle">azure/login@v2, az CLI</text>
+
+      <g data-on="2">
+        <path class="arrow acc" d="M64 126 V74" marker-end="url(#aha)"/>
+        <text class="lbl" x="70" y="103">ask</text>
+        <path class="arrow acc flow" d="M134 72 V124" marker-end="url(#aha)"/>
+        <text class="lbl" x="140" y="103">JWT</text>
+      </g>
+
+      <g class="d-accent"><rect x="280" y="126" width="200" height="80"/></g>
+      <text class="t" x="380" y="152" text-anchor="middle">Entra ID</text>
+      <text class="s" x="380" y="169" text-anchor="middle">app reg gh-platform-deploy</text>
+      <text class="s" x="380" y="186" text-anchor="middle">+ federated credential</text>
+
+      <g data-on="3">
+        <path class="arrow acc flow" d="M184 150 H278" marker-end="url(#aha)"/>
+        <text class="lbl" x="231" y="143" text-anchor="middle">JWT</text>
+      </g>
+
+      <g class="alt" data-on="4">
+        <path class="arrow bad" d="M480 166 H514" marker-end="url(#ahb)"/>
+        <g class="d-bad"><rect x="516" y="126" width="190" height="80"/></g>
+        <text class="t" x="611" y="152" text-anchor="middle">Other branch: refused</text>
+        <text class="mono" x="611" y="169" text-anchor="middle">…:ref:refs/heads/feature-x</text>
+        <text class="s" x="611" y="186" text-anchor="middle">no exact match, no token</text>
+      </g>
+
+      <g data-on="5">
+        <path class="arrow good flow" d="M280 190 H186" marker-end="url(#ahg)"/>
+        <text class="lbl" x="233" y="204" text-anchor="middle">ARM token</text>
+      </g>
+
+      <g class="d-surf"><rect x="280" y="232" width="200" height="58"/></g>
+      <text class="t" x="380" y="258" text-anchor="middle">Azure Resource Manager</text>
+      <text class="s" x="380" y="275" text-anchor="middle">checks the SP's role on the RG</text>
+      <g class="d-good"><rect x="516" y="232" width="190" height="58"/></g>
+      <text class="t" x="611" y="258" text-anchor="middle">rg-platform-prod</text>
+      <text class="s" x="611" y="275" text-anchor="middle">SP holds Contributor here</text>
+
+      <g data-on="6">
+        <path class="arrow acc flow" d="M99 206 V261 H278" marker-end="url(#aha)"/>
+        <text class="lbl" x="110" y="253">az deployment group create</text>
+        <path class="arrow acc flow" d="M480 261 H514" marker-end="url(#aha)"/>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>The job may ask for an identity token.</b> <code>permissions: id-token: write</code> lets the runner request an
+        OIDC token for this job. GitHub stores only three IDs as variables (client, tenant, subscription), and none of them
+        is a secret.</li>
+      <li><b>GitHub signs a JWT for this run.</b> <code>azure/login</code> asks GitHub's OIDC provider for a token with audience
+        <code>api://AzureADTokenExchange</code>. The signed JWT states who is running: issuer
+        <code>https://token.actions.githubusercontent.com</code> and subject <code>repo:myorg/platform:ref:refs/heads/main</code>
+        (or <code>repo:myorg/platform:environment:prod</code> when the job uses a GitHub Environment).</li>
+      <li><b>The JWT goes to Entra ID instead of a password.</b> <code>azure/login</code> presents it as a client assertion for
+        the app registration's client ID (<code>AZURE_CLIENT_ID</code>). The JWT is the proof; the request carries no client
+        secret at all.</li>
+      <li><b>Entra checks the federated credential.</b> It verifies GitHub's signature, then looks for a federated credential on
+        <code>gh-platform-deploy</code> whose issuer, subject and audience match the JWT exactly. A run from another branch
+        carries a different <code>sub</code>, finds no match and gets no token (error AADSTS70021).</li>
+      <li><b>Entra returns a short-lived access token.</b> It is a token for Azure Resource Manager, issued to the app's service
+        principal, and it expires on its own. Nothing long-lived is created or stored.</li>
+      <li><b>ARM checks RBAC, then deploys.</b> <code>az deployment group create</code> calls Resource Manager with that token.
+        ARM checks that the service principal holds a role (Contributor) on <code>rg-platform-prod</code> and runs the
+        deployment. Point it at any other resource group and ARM answers 403 <code>AuthorizationFailed</code>.</li>
+      <li><b>Nothing is left to leak.</b> When the job ends, the tokens simply expire. The three IDs are useless on their own:
+        Entra only trusts a JWT that GitHub signed for this exact repo and branch (or environment).</li>
+    </ol>
+  </div>
+  <figure class="shot" data-src="screenshots/01-federated-credentials.png"><figcaption><span class="path"><b>Microsoft Entra ID</b><b>App registrations</b><b>gh-platform-deploy</b><b>Certificates &amp; secrets</b><b>Federated credentials</b></span> the <code>gh-main</code> credential with its issuer, subject <code>repo:myorg/platform:ref:refs/heads/main</code> and audience <code>api://AzureADTokenExchange</code></figcaption></figure>
+  <div class="callout warn"><span class="lbl">One credential per subject</span> The subject must match exactly, so add a federated
+    credential for every way a workflow signs in: <code>…:ref:refs/heads/main</code> for pushes to main,
+    <code>…:environment:prod</code> for a job that declares <code>environment: prod</code>, and <code>…:pull_request</code> for
+    PR checks. A job that names an environment presents the environment subject, not the branch one.</div>
+</section>
+
+
+  <section>
+    <div class="tnum">24–29 MIN</div>
+    <h2>Environments, promotion &amp; best practice</h2>
+    <ul>
+      <li><b>One Bicep, many environments</b>: a <code>dev</code>/<code>prod</code> parameter file each; same template, so dev
+        really does mirror prod.</li>
+      <li><b>GitHub Environments</b> with required reviewers on <code>prod</code>: the same artifact promotes dev → prod,
+        with a human gate.</li>
+      <li><b>App code</b> uses App Service <b>slots</b> (Course 4) for zero-downtime; <b>infra</b> uses what-if + review.</li>
+      <li><b>Least-privilege deploy identity</b>: scope the pipeline's SP to the RGs it deploys, nothing wider.</li>
+      <li><b>PR checks</b>: run <code>bicep build</code>/<code>what-if</code> (or <code>terraform plan</code>) on every PR so
+        reviewers see the infra diff.</li>
+    </ul>
+    <div class="callout good"><span class="lbl">The shape to aim for</span> Merge to <code>main</code> → pipeline authenticates
+      via OIDC → <code>what-if</code> → deploy to dev → (reviewer approves) → deploy to prod. All in the repo, all reviewable,
+      no secrets.</div>
+  </section>
+
+<section>
+  <div class="tnum">STEP BY STEP <span class="mode">INTERACTIVE</span></div>
+  <h2>One template, promoted from PR to prod</h2>
+  <p>"Dev mirrors prod" only holds if the exact same template travels the whole way and a person looks at the diff before it
+    touches prod. Here is that path, one gate at a time. Click <b>Next</b> to walk it.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 262" role="img" aria-label="Promotion: pull request, PR checks with what-if, merge, deploy to dev, approval gate on the prod environment, deploy to prod with the same template">
+      <g class="d-plain"><rect x="14" y="14" width="200" height="72"/></g>
+      <text class="t" x="114" y="40" text-anchor="middle">Pull request</text>
+      <text class="s" x="114" y="57" text-anchor="middle">changes main.bicep or a</text>
+      <text class="s" x="114" y="73" text-anchor="middle">.bicepparam file</text>
+
+      <path class="arrow acc" d="M214 50 H252" marker-end="url(#aha)" data-on="2 3 4 5 6"/>
+      <g data-on="2 3 4 5 6">
+        <g class="d-surf"><rect x="254" y="14" width="200" height="72"/></g>
+        <text class="t" x="354" y="40" text-anchor="middle">PR checks</text>
+        <text class="mono" x="354" y="57" text-anchor="middle">bicep build · what-if</text>
+        <text class="s" x="354" y="73" text-anchor="middle">diff posted on the PR</text>
+      </g>
+
+      <path class="arrow acc" d="M454 50 H492" marker-end="url(#aha)" data-on="3 4 5 6"/>
+      <g data-on="3 4 5 6">
+        <g class="d-plain"><rect x="494" y="14" width="200" height="72"/></g>
+        <text class="t" x="594" y="40" text-anchor="middle">Merge to main</text>
+        <text class="s" x="594" y="57" text-anchor="middle">reviewers read the code</text>
+        <text class="s" x="594" y="73" text-anchor="middle">and the what-if diff</text>
+      </g>
+
+      <path class="arrow acc" d="M594 86 V110 H114 V132" marker-end="url(#aha)" data-on="4 5 6"/>
+      <g data-on="4 5 6">
+        <g class="d-accent"><rect x="14" y="134" width="200" height="88"/></g>
+        <text class="t" x="114" y="160" text-anchor="middle">Deploy to dev</text>
+        <text class="mono" x="114" y="177" text-anchor="middle">main.bicep + dev.bicepparam</text>
+        <text class="s" x="114" y="194" text-anchor="middle">what-if, then create</text>
+        <text class="s" x="114" y="210" text-anchor="middle">→ rg-platform-dev</text>
+      </g>
+
+      <rect class="zone acc" x="242" y="124" width="462" height="126"/>
+      <text class="zt" x="254" y="242">GITHUB ENVIRONMENT · PROD</text>
+
+      <path class="arrow acc" d="M214 178 H252" marker-end="url(#aha)" data-on="5 6"/>
+      <g data-on="5 6">
+        <g class="d-warn"><rect x="254" y="134" width="200" height="88"/></g>
+        <text class="t" x="354" y="160" text-anchor="middle">Approval gate</text>
+        <text class="mono" x="354" y="177" text-anchor="middle">environment: prod</text>
+        <text class="s" x="354" y="194" text-anchor="middle">job paused until a</text>
+        <text class="s" x="354" y="210" text-anchor="middle">required reviewer approves</text>
+      </g>
+
+      <path class="arrow acc flow" d="M454 178 H492" marker-end="url(#aha)" data-on="6"/>
+      <g data-on="6">
+        <g class="d-good"><rect x="494" y="134" width="200" height="88"/></g>
+        <text class="t" x="594" y="160" text-anchor="middle">Deploy to prod</text>
+        <text class="mono" x="594" y="177" text-anchor="middle">main.bicep + prod.bicepparam</text>
+        <text class="s" x="594" y="194" text-anchor="middle">what-if, then create</text>
+        <text class="s" x="594" y="210" text-anchor="middle">→ rg-platform-prod</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>A pull request changes the infrastructure.</b> Someone edits <code>main.bicep</code> (or <code>dev.bicepparam</code> /
+        <code>prod.bicepparam</code>) on a branch and opens a PR. Nothing in Azure has changed yet.</li>
+      <li><b>The pipeline checks it.</b> A PR workflow runs <code>az bicep build</code> (does it compile, what does the linter
+        say?) and <code>az deployment group what-if</code> against dev, then posts the predicted creates, changes and deletes on
+        the PR. To sign in from a PR run, the app needs a federated credential with subject
+        <code>repo:myorg/platform:pull_request</code>.</li>
+      <li><b>People review the code and the diff.</b> Reviewers read the Bicep change next to the what-if output, where "this
+        deletes a storage account" is hard to miss, and merge to <code>main</code>.</li>
+      <li><b>Deploy to dev.</b> The push to <code>main</code> starts the deploy workflow. It runs what-if, then
+        <code>az deployment group create</code> with <code>main.bicep</code> + <code>dev.bicepparam</code> into
+        <code>rg-platform-dev</code>.</li>
+      <li><b>The prod job waits for a person.</b> The prod job declares <code>environment: prod</code>, and that environment has a
+        required reviewer, so GitHub pauses the job until someone approves. Because it names the environment, its OIDC subject
+        is <code>repo:myorg/platform:environment:prod</code>.</li>
+      <li><b>Same template, prod values.</b> After approval the job runs what-if again and deploys the same
+        <code>main.bicep</code>, from the same commit, with <code>prod.bicepparam</code> into <code>rg-platform-prod</code>. Dev
+        and prod differ only in parameter values, so every dev deploy is a rehearsal for prod.</li>
+    </ol>
+  </div>
+  <figure class="shot" data-src="screenshots/02-deployment-history.png"><figcaption><span class="path"><b>Resource groups</b><b>rg-platform-dev</b><b>Settings</b><b>Deployments</b></span> one row per pipeline deployment with name, status and time; open one to see its inputs, outputs and template</figcaption></figure>
+</section>
+
+<section>
+  <div class="tnum">CHECK YOURSELF <span class="mode">QUIZ</span></div>
+  <h2>Three quick questions</h2>
+  <div class="quiz">
+    <p class="q">A workflow run on branch <code>feature-x</code> uses the same <code>AZURE_CLIENT_ID</code> as main. What happens at
+      <code>azure/login</code>?</p>
+    <div class="opts">
+      <button>It signs in: the client ID and tenant ID are what Entra checks, and both are correct</button>
+      <button data-ok>Entra refuses: the JWT's subject ends in <code>refs/heads/feature-x</code> and no federated credential matches it</button>
+      <button>GitHub refuses to sign a JWT, because <code>id-token: write</code> only works on the default branch</button>
+    </div>
+    <p class="why">GitHub signs a JWT for any run that has <code>id-token: write</code>. The check happens in Entra, which compares
+      issuer, subject and audience with the app's federated credentials. No exact match, no token.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">You add <code>environment: prod</code> to the prod deploy job, and sign-in now fails with "no matching federated
+      identity record". Why?</p>
+    <div class="opts">
+      <button>Jobs that use an environment must sign in with a client secret stored in that environment</button>
+      <button>Adding an environment silently removes the job's <code>id-token: write</code> permission</button>
+      <button data-ok>The JWT's subject is now <code>repo:myorg/platform:environment:prod</code>, and no federated credential has that subject</button>
+    </div>
+    <p class="why">A job that names an environment presents the environment subject, not the branch subject. Add a federated
+      credential for <code>…:environment:prod</code> and the same job signs in.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">What does <code>az deployment group what-if</code> change in Azure?</p>
+    <div class="opts">
+      <button data-ok>Nothing. Resource Manager only predicts the creates, changes and deletes</button>
+      <button>It deploys to a temporary copy of the resource group, then deletes the copy</button>
+      <button>It applies the safe changes now and holds back only the deletes</button>
+    </div>
+    <p class="why">what-if is a read-only preview computed by Resource Manager. That's why it is safe to run on every PR and again
+      right before prod.</p>
+  </div>
+  <p class="score" id="quizScore"></p>
+</section>
+
+
+
+  <section>
+    <div class="tnum">29–30 MIN</div>
+    <h2>Recap &amp; one action</h2>
+    <ul>
+      <li><b>IaC</b> makes infra reviewable, versioned, repeatable; it's <b>declarative</b> (desired state).</li>
+      <li><b>Bicep</b> is our default; always <code>what-if</code> before apply.</li>
+      <li><b>OIDC federation</b> removes stored deploy secrets; environments + reviewers gate prod.</li>
+    </ul>
+    <div class="callout"><span class="lbl">Action before Course 7</span> Pick one small existing resource group and capture it as
+      Bicep (<code>az group export</code> gives ARM JSON; <code>az bicep decompile</code> turns it into a Bicep starting point), open a PR, and run <code>what-if</code>.</div>
+    <p style="margin-top:1rem"><b>Hands-on:</b> Azure in Practice <a href="../../Azure in Practice/Course 12 - Pipeline options/index.html">Course 12 (pipeline options)</a>, <a href="../../Azure in Practice/Course 13 - A production pipeline end to end/index.html">Course 13 (a production pipeline)</a>.<br><b>Go deeper:</b> <a href="../../Azure from Scratch/Course 14 - Landing zones at scale/index.html">Course 14 (subscription vending, policy at scale)</a> and <a href="../../Azure from Scratch/Course 11 - Roles, providers and quotas/index.html">Course 11 (resource providers, deployment identity)</a>.</p>
+  </section>
+
+  <div class="foot"><span class="own">&copy; 2026 Miryasha Asgharpour. Shared under CC BY-NC 4.0: share and adapt it with credit, not for money.</span>Course 6 of “Azure from Scratch”. Action/CLI syntax changes; verify against current Microsoft Learn and GitHub docs before a live demo.</div>
+</div>
+<script>
+(function(){
+  var root=document.documentElement;
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+  /* theme */
+  var tb=document.getElementById('themeBtn');
+  if(tb)tb.addEventListener('click',function(){
+    var c=root.getAttribute('data-theme');
+    var dark=c?c==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme',dark?'light':'dark');
+  });
+
+  /* Node.js / .NET switch */
+  if(document.querySelector('.only-node,.only-dotnet')){
+    var sw=document.getElementById('stackSwitch');if(sw)sw.hidden=false;
+    document.querySelectorAll('.codetabs').forEach(function(ct){
+      var h=document.createElement('div');h.className='tabhead';h.setAttribute('role','group');h.setAttribute('aria-label','Code stack');
+      h.innerHTML='<button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button>';
+      ct.insertBefore(h,ct.firstChild);
+    });
+    var setStack=function(s){
+      root.setAttribute('data-stack',s);store('aip-stack',s);
+      document.querySelectorAll('[data-set-stack]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-set-stack')===s?'true':'false')});
+    };
+    document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-set-stack]');if(b)setStack(b.getAttribute('data-set-stack'))});
+    setStack(store('aip-stack')==='dotnet'?'dotnet':'node');
+  }
+
+  /* wide tables scroll on small screens */
+  document.querySelectorAll('table').forEach(function(t){
+    if(t.parentNode.classList&&t.parentNode.classList.contains('tw'))return;
+    var w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t);
+  });
+
+  /* copy buttons on code */
+  document.querySelectorAll('pre').forEach(function(p){
+    var w=document.createElement('div');w.className='codewrap';p.parentNode.insertBefore(w,p);w.appendChild(p);
+    var b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copy';
+    b.addEventListener('click',function(){
+      var t=p.innerText,done=function(m){b.textContent=m;setTimeout(function(){b.textContent='Copy'},1600)};
+      var fallback=function(){var r=document.createRange();r.selectNodeContents(p);var s=getSelection();s.removeAllRanges();s.addRange(r);done('Selected: Ctrl+C')};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done('Copied')},fallback);else fallback();
+    });
+    w.appendChild(b);
+  });
+
+  /* quizzes */
+  var quizzes=document.querySelectorAll('.quiz');
+  function score(){
+    var s=document.getElementById('quizScore');if(!s)return;
+    var ok=0,done=0;quizzes.forEach(function(q){if(q.dataset.result){done++;if(q.dataset.result==='ok')ok++}});
+    s.textContent=done?ok+' of '+quizzes.length+' correct'+(done<quizzes.length?' · '+(quizzes.length-done)+' to go':''):quizzes.length+' questions · click an answer';
+  }
+  quizzes.forEach(function(q){
+    var opts=q.querySelectorAll('.opts button');
+    opts.forEach(function(b){b.type='button';b.addEventListener('click',function(){
+      opts.forEach(function(x){x.classList.remove('right','wrong')});
+      var ok=b.hasAttribute('data-ok');b.classList.add(ok?'right':'wrong');
+      var r=q.querySelector('[data-ok]');if(r)r.classList.add('right');
+      q.classList.add('done');q.dataset.result=ok?'ok':'no';score();
+    })});
+  });
+  score();
+
+  /* step-by-step diagrams */
+  document.querySelectorAll('.stepper').forEach(function(st){
+    var items=st.querySelectorAll('ol.steps > li'),n=items.length,i=0,timer=null;if(!n)return;
+    st.classList.add('js');st.tabIndex=0;
+    var ol=st.querySelector('ol.steps');
+    var ctl=document.createElement('div');ctl.className='ctl';
+    ctl.innerHTML='<button type="button" class="btn" data-a="prev">◀ Back</button><span class="cnt"></span><button type="button" class="btn primary" data-a="next">Next ▶</button><button type="button" class="btn" data-a="play">▶ Play</button><button type="button" class="btn" data-a="reset">Start over</button>';
+    var narr=document.createElement('div');narr.className='narr';narr.setAttribute('aria-live','polite');
+    ol.parentNode.insertBefore(ctl,ol);ol.parentNode.insertBefore(narr,ol);
+    function show(k){
+      i=Math.max(0,Math.min(n-1,k));
+      narr.innerHTML='<span class="sn">'+(i+1)+'</span>'+items[i].innerHTML;
+      ctl.querySelector('.cnt').textContent='Step '+(i+1)+' of '+n;
+      ctl.querySelector('[data-a=prev]').disabled=i===0;ctl.querySelector('[data-a=next]').disabled=i===n-1;
+      st.querySelectorAll('[data-on]').forEach(function(el){
+        var on=el.getAttribute('data-on').split(/[\s,]+/).indexOf(String(i+1))>=0;
+        el.classList.toggle('on',on);el.classList.toggle('off',!on);
+      });
+    }
+    function stop(){clearInterval(timer);timer=null;ctl.querySelector('[data-a=play]').textContent='▶ Play'}
+    ctl.addEventListener('click',function(e){
+      var a=e.target.closest('[data-a]');if(!a)return;a=a.getAttribute('data-a');
+      if(a==='next'){stop();show(i+1)}else if(a==='prev'){stop();show(i-1)}else if(a==='reset'){stop();show(0)}
+      else if(a==='play'){if(timer){stop();return}if(i>=n-1)show(0);ctl.querySelector('[data-a=play]').textContent='❚❚ Pause';timer=setInterval(function(){if(i>=n-1){stop();return}show(i+1)},3200)}
+    });
+    st.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){stop();show(i+1);e.preventDefault()}if(e.key==='ArrowLeft'){stop();show(i-1);e.preventDefault()}});
+    show(0);
+  });
+
+  /* checklists that remember (this browser only) */
+  document.querySelectorAll('ul.checklist').forEach(function(cl){
+    var key='aip-check:'+location.pathname+':'+(cl.getAttribute('data-key')||'');
+    var saved={};try{saved=JSON.parse(store(key)||'{}')||{}}catch(e){saved={}}
+    var boxes=cl.querySelectorAll('input[type=checkbox]');
+    var bar=document.createElement('div');bar.className='progress';bar.innerHTML='<div class="fill"></div><span></span>';
+    var rs=document.createElement('button');rs.type='button';rs.className='btn';rs.textContent='Clear all ticks';rs.style.alignSelf='flex-start';
+    cl.parentNode.insertBefore(bar,cl);cl.parentNode.insertBefore(rs,cl.nextSibling);
+    function upd(){var c=0;boxes.forEach(function(b){if(b.checked)c++});bar.querySelector('.fill').style.width=(boxes.length?100*c/boxes.length:0)+'%';bar.querySelector('span').textContent=c+' of '+boxes.length+' done'}
+    boxes.forEach(function(b,ix){b.checked=!!saved[ix];b.addEventListener('change',function(){saved[ix]=b.checked;store(key,JSON.stringify(saved));upd()})});
+    rs.addEventListener('click',function(){saved={};boxes.forEach(function(b){b.checked=false});store(key,'{}');upd()});
+    upd();
+  });
+
+  /* image zoom */
+  function lightbox(src){
+    var d=document.createElement('div');d.className='lb';var im=document.createElement('img');im.src=src;im.alt='';d.appendChild(im);
+    var close=function(){d.remove();document.removeEventListener('keydown',esc)};
+    var esc=function(e){if(e.key==='Escape')close()};
+    d.addEventListener('click',close);document.addEventListener('keydown',esc);document.body.appendChild(d);
+  }
+
+  /* screenshot slots: shows screenshots/<file> when present; otherwise a slot you can paste (Ctrl+V) or drop an image into */
+  var DB=null,armed=null;
+  function db(){return new Promise(function(res,rej){if(DB)return res(DB);try{var r=indexedDB.open('aip-shots',1);r.onupgradeneeded=function(){r.result.createObjectStore('s')};r.onsuccess=function(){DB=r.result;res(DB)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
+  function idb(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var tx=d.transaction('s',mode),rq=fn(tx.objectStore('s'));tx.oncomplete=function(){res(rq&&rq.result)};tx.onerror=function(){rej(tx.error)}})})}
+  function saveBlob(blob,name){
+    if(!blob)return;
+    if(window.showSaveFilePicker){window.showSaveFilePicker({suggestedName:name,types:[{description:'Image',accept:{'image/png':['.png']}}]}).then(function(h){return h.createWritable()}).then(function(w){return w.write(blob).then(function(){return w.close()})}).catch(function(){});return}
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  }
+  function arm(f){if(armed&&armed!==f)armed.classList.remove('armed');armed=f;f.classList.add('armed')}
+  document.querySelectorAll('figure.shot').forEach(function(f){
+    var src=f.getAttribute('data-src'),name=src.split('/').pop(),key=location.pathname+'|'+src;
+    var cap=f.querySelector('figcaption');
+    var box=document.createElement('div');box.className='shot-box';
+    var img=document.createElement('img');img.alt=cap?cap.textContent.replace(/\s+/g,' ').trim():name;
+    var ph=document.createElement('div');ph.className='shot-ph';ph.tabIndex=0;ph.setAttribute('role','button');
+    ph.setAttribute('aria-label','Screenshot slot '+name+': click, then paste an image');
+    ph.innerHTML='<span class="ph-i" aria-hidden="true"></span><span class="ph-t">Screenshot</span><code class="ph-f"></code><span class="ph-h">Click here, then press Ctrl+V to paste, or drop an image file</span>';
+    ph.querySelector('.ph-f').textContent=src;
+    var tools=document.createElement('div');tools.className='shot-tools';
+    tools.innerHTML='<button type="button" class="btn" data-t="save"></button><button type="button" class="btn" data-t="del">Remove</button><span class="note">Pasted image is kept in this browser only. Save it into the screenshots folder to keep it with the page.</span>';
+    tools.querySelector('[data-t=save]').textContent='Save as '+name;
+    box.appendChild(img);box.appendChild(ph);f.insertBefore(box,f.firstChild);f.appendChild(tools);
+    f.classList.add('loading');
+    function showBlob(blob){f._blob=blob;img.onerror=null;img.src=URL.createObjectURL(blob);f.classList.remove('missing','loading','armed');f.classList.add('has','pasted')}
+    f._accept=function(blob){showBlob(blob);idb('readwrite',function(s){return s.put(blob,key)}).catch(function(){})};
+    img.onload=function(){f.classList.remove('loading','missing');f.classList.add('has')};
+    img.onerror=function(){
+      f.classList.remove('loading');f.classList.add('missing');
+      idb('readonly',function(s){return s.get(key)}).then(function(b){if(b)showBlob(b)}).catch(function(){});
+    };
+    img.addEventListener('click',function(){lightbox(img.src)});
+    ph.addEventListener('click',function(){arm(f)});ph.addEventListener('focus',function(){arm(f)});
+    ph.addEventListener('dragover',function(e){e.preventDefault();arm(f)});
+    ph.addEventListener('drop',function(e){e.preventDefault();var fl=e.dataTransfer&&e.dataTransfer.files[0];if(fl&&/^image\//.test(fl.type))f._accept(fl)});
+    tools.addEventListener('click',function(e){
+      var t=e.target.closest('[data-t]');if(!t)return;
+      if(t.getAttribute('data-t')==='save')saveBlob(f._blob,name);
+      else{idb('readwrite',function(s){return s.delete(key)}).catch(function(){});f._blob=null;img.removeAttribute('src');f.classList.remove('has','pasted');f.classList.add('missing')}
+    });
+    img.src=src;
+  });
+  document.addEventListener('paste',function(e){
+    if(!armed||!armed.classList.contains('missing'))return;
+    var items=(e.clipboardData&&e.clipboardData.items)||[];
+    for(var k=0;k<items.length;k++){if(items[k].type.indexOf('image/')===0){var b=items[k].getAsFile();if(b){e.preventDefault();armed._accept(b);armed=null}return}}
+  });
+  document.addEventListener('click',function(e){if(armed&&!e.target.closest('figure.shot')){armed.classList.remove('armed');armed=null}});
+})();
+</script>
+</body>
+</html>

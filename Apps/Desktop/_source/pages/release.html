@@ -1,0 +1,411 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>From a commit to every user's PC</h2>
+  <p>The top row runs for <b>every change</b>; the bottom row runs for <b>every release</b>. Nothing in this picture happens on a developer's own PC, and that is the point. Press <b>Next</b> to follow version 2.4.0 from a commit to the users.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 760 236" role="img" aria-label="Release pipeline: commit, pull request, CI, merge, release pull request, tag, publish, sign and package, GitHub release, users update">
+      <text class="zt" x="0" y="20">EVERY CHANGE</text>
+      <g data-on="1"><g class="d-in"><rect x="0" y="30" width="136" height="66"/></g><text class="t" x="68" y="52" text-anchor="middle">Commit &amp; push</text><text class="s" x="68" y="69" text-anchor="middle">on feat/low-stock</text><text class="m" x="68" y="85" text-anchor="middle">git push</text></g>
+      <g data-on="2"><g class="d-in"><rect x="156" y="30" width="136" height="66"/></g><text class="t" x="224" y="52" text-anchor="middle">Pull request</text><text class="s" x="224" y="69" text-anchor="middle">into develop</text><text class="m" x="224" y="85" text-anchor="middle">PR #42</text></g>
+      <g data-on="3"><g class="d-warn"><rect x="312" y="30" width="136" height="66"/></g><text class="t" x="380" y="52" text-anchor="middle">CI checks</text><text class="s" x="380" y="69" text-anchor="middle">build, analyzers, tests</text><text class="m" x="380" y="85" text-anchor="middle">ci.yml: green</text></g>
+      <g data-on="4"><g class="d-calc"><rect x="468" y="30" width="136" height="66"/></g><text class="t" x="536" y="52" text-anchor="middle">Review &amp; merge</text><text class="s" x="536" y="69" text-anchor="middle">one approval, squash</text><text class="m" x="536" y="85" text-anchor="middle">develop</text></g>
+      <g data-on="5"><g class="d-calc"><rect x="624" y="30" width="136" height="66"/></g><text class="t" x="692" y="52" text-anchor="middle">Release PR</text><text class="s" x="692" y="69" text-anchor="middle">develop into main</text><text class="m" x="692" y="85" text-anchor="middle">main</text></g>
+      <path data-on="2" class="arrow acc" d="M136,63 L152,63" marker-end="url(#aha)"/>
+      <path data-on="3" class="arrow acc" d="M292,63 L308,63" marker-end="url(#aha)"/>
+      <path data-on="4" class="arrow acc" d="M448,63 L464,63" marker-end="url(#aha)"/>
+      <path data-on="5" class="arrow acc" d="M604,63 L620,63" marker-end="url(#aha)"/>
+      <path data-on="6" class="arrow acc" d="M692,96 L692,146" marker-end="url(#aha)"/>
+      <text class="zt" x="0" y="140">EVERY RELEASE</text>
+      <g data-on="6"><g class="d-set"><rect x="624" y="150" width="136" height="66"/></g><text class="t" x="692" y="172" text-anchor="middle">Tag</text><text class="s" x="692" y="189" text-anchor="middle">marks the exact commit</text><text class="m" x="692" y="205" text-anchor="middle">v2.4.0</text></g>
+      <g data-on="7"><g class="d-set"><rect x="468" y="150" width="136" height="66"/></g><text class="t" x="536" y="172" text-anchor="middle">Publish</text><text class="s" x="536" y="189" text-anchor="middle">Release, win-x64</text><text class="m" x="536" y="205" text-anchor="middle">dotnet publish</text></g>
+      <g data-on="8"><g class="d-set"><rect x="312" y="150" width="136" height="66"/></g><text class="t" x="380" y="172" text-anchor="middle">Sign &amp; package</text><text class="s" x="380" y="189" text-anchor="middle">MSIX or Velopack</text><text class="m" x="380" y="205" text-anchor="middle">signed installer</text></g>
+      <g data-on="9"><g class="d-tot"><rect x="156" y="150" width="136" height="66"/></g><text class="t" x="224" y="172" text-anchor="middle">GitHub Release</text><text class="s" x="224" y="189" text-anchor="middle">notes from CHANGELOG</text><text class="m" x="224" y="205" text-anchor="middle">gh release</text></g>
+      <g data-on="10"><g class="d-tot"><rect x="0" y="150" width="136" height="66"/></g><text class="t" x="68" y="172" text-anchor="middle">Users update</text><text class="s" x="68" y="189" text-anchor="middle">backup, migrate, run</text><text class="m" x="68" y="205" text-anchor="middle">2.3.1 → 2.4.0</text></g>
+      <path data-on="7" class="arrow acc" d="M624,183 L608,183" marker-end="url(#aha)"/>
+      <path data-on="8" class="arrow acc" d="M468,183 L452,183" marker-end="url(#aha)"/>
+      <path data-on="9" class="arrow acc" d="M312,183 L296,183" marker-end="url(#aha)"/>
+      <path data-on="10" class="arrow acc" d="M156,183 L140,183" marker-end="url(#aha)"/>
+    </svg>
+    <ol class="steps">
+      <li><b>Commit and push.</b> You work on a <code>feat/…</code> branch cut from <code>develop</code>, commit small steps, and push. Nothing reaches anyone else yet.</li>
+      <li><b>Pull request.</b> You open a pull request into <code>develop</code> and fill in the template: what changed, how you tested it, CHANGELOG and docs updated.</li>
+      <li><b>CI checks.</b> GitHub Actions restores, builds (analyzers on, warnings as errors) and runs every test on a clean Windows machine. A red check blocks the merge: "it works on my PC" is not enough.</li>
+      <li><b>Review and merge.</b> A teammate reviews; when the check is green and the review approves, the pull request is squash-merged into <code>develop</code>. The branch is deleted.</li>
+      <li><b>Release pull request.</b> When <code>develop</code> holds what the next version should contain, a pull request merges it into <code>main</code>. <code>main</code> only ever holds released code.</li>
+      <li><b>Tag.</b> The merge commit on <code>main</code> gets a tag, <code>v2.4.0</code>. The tag is the single source of truth for "what is in 2.4.0", forever.</li>
+      <li><b>Publish.</b> A release workflow, triggered by the tag, runs the tests again and calls <code>dotnet publish</code> in Release mode for <code>win-x64</code>.</li>
+      <li><b>Sign and package.</b> The workflow signs the executables with the company's code-signing key (held in a secret store, never in the repo) and builds the installer: an MSIX package or a Velopack release.</li>
+      <li><b>GitHub Release.</b> The workflow creates a release for the tag, attaches the installer, and pastes the 2.4.0 section of the CHANGELOG as release notes.</li>
+      <li><b>Users update.</b> Each PC installs 2.4.0, through its auto-update or through IT. On first start the app logs its version, backs up its database, and applies the migrations. If something fails, it logs the error, tells the user where the backup is, and closes, so nothing runs on half-updated data.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>Your work</span><span><i class="l-calc"></i>Team gates</span><span><i class="l-set"></i>Release automation</span><span><i class="l-tot"></i>Reaches users</span></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule why"><span class="k">Why</span>Users never run the build on your PC; they run what the pipeline builds. Make the pipeline the only way a release is made.</div>
+    <div class="rule do"><span class="k">Do</span>CI builds and tests every pull request, and branch protection blocks the merge until the check is green.</div>
+    <div class="rule do"><span class="k">Do</span>Give every release a semantic version and a Git tag (<code>v2.4.0</code>). The tag says exactly what shipped.</div>
+    <div class="rule never"><span class="k">Never</span>Never put a signing key, a password or a token in the repo. Use GitHub's encrypted secrets or a key vault.</div>
+    <div class="rule do"><span class="k">Do</span>Sign every executable and installer you ship. Unsigned apps trigger warnings and lose users' trust.</div>
+    <div class="rule watch"><span class="k">Watch out</span>An update changes users' data: back up before migrating, and keep older versions working until everyone has updated.</div>
+    <div class="rule tip"><span class="k">Tip</span>Release notes are the CHANGELOG's "Unreleased" section, renamed to the new version.</div>
+    <div class="rule never"><span class="k">Never</span>Never change a released version's files. Fix forward with a new version (2.4.1), and keep the old installer available.</div>
+  </div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How to</div>
+  <h2>Set up the path from pull request to installer</h2>
+  <p>Open the cards in order the first time. Paths assume the InventoryDesk layout from {{link:three-apps|module 09}}; change them to match your solution.</p>
+  <div class="tasks">
+
+    <details class="task" id="task-ci"><summary><span class="tk">How to</span><h3>Build and test every pull request with GitHub Actions</h3></summary>
+      <ol>
+        <li>Create <code>.github/workflows/ci.yml</code> in the repository. WPF needs Windows, so the job runs on <code>windows-latest</code>.</li>
+        <li>Commit it on a branch and open a pull request: the check appears on the pull request page within a minute.</li>
+      </ol>
+      <pre class="code" data-file=".github/workflows/ci.yml"># Builds and tests every pull request and every push to main and develop, on a clean Windows machine.
+# A red check blocks the merge (set "require status checks" in the branch ruleset).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json   # the same SDK the developers use
+
+      - name: Restore
+        run: dotnet restore
+
+      # Fails if any file is not formatted as .editorconfig says. To fix: run `dotnet format` and commit the result.
+      - name: Check formatting
+        run: dotnet format --verify-no-changes --no-restore
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+      # The UI tests need a signed-in desktop; run them locally before a release (see README).
+      - name: Test
+        run: dotnet test --configuration Release --no-build --filter "Category!=UI" --logger trx --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: test-results
+          path: TestResults</pre>
+      <div class="res"><b>Result:</b> every pull request shows a <b>build-and-test</b> check, green or red, built on a clean machine from what is in the repository.</div>
+      <div class="note"><code>--filter "Category!=UI"</code> skips the UI tests (module {{link:testing|05}}): they click through a real window, and a CI machine has no signed-in desktop. Run them on your PC before every release.</div>
+      <div class="note">Turn on <code>&lt;TreatWarningsAsErrors&gt;true&lt;/TreatWarningsAsErrors&gt;</code> in <code>Directory.Build.props</code> (module {{link:clean-code|03}}) so CI also fails on new warnings.</div>
+      <div class="note">Actions move on: use the newest major version of each one (the <code>@v5</code> above was current when this was written), and let Dependabot propose the upgrades.</div>
+    </details>
+
+    <details class="task" id="task-protect"><summary><span class="tk">How to</span><h3>Block merges until the check is green</h3></summary>
+      <ol>
+        <li><span class="path"><b>Repository</b><b>Settings</b><b>Rules</b><b>Rulesets</b><b>New branch ruleset</b></span> (older repositories: <span class="path"><b>Settings</b><b>Branches</b><b>Add rule</b></span>).</li>
+        <li>Target the branches <code>main</code> and <code>develop</code>.</li>
+        <li>Turn on: <span class="ui">Require a pull request before merging</span> (with 1 approval), <span class="ui">Require status checks to pass</span> (pick <b>build-and-test</b>), and <span class="ui">Block force pushes</span>.</li>
+      </ol>
+      <div class="res"><b>Result:</b> nobody, including you, can push straight to <code>main</code> or merge red code. The rule protects the team on its busiest day.</div>
+      <div class="note">The check only appears in the list after the workflow has run at least once, so set up the workflow first.</div>
+    </details>
+
+    <details class="task" id="task-version"><summary><span class="tk">How to</span><h3>Give the app a version number</h3></summary>
+      <ol>
+        <li>Pick the number with semantic versioning, <b>MAJOR.MINOR.PATCH</b>: a fix only → PATCH; a new feature that breaks nothing → MINOR; anything that breaks existing users (a removed feature, a file or database old versions cannot read, a new minimum Windows version) → MAJOR.</li>
+        <li>Simplest way: type it once in <code>Directory.Build.props</code> at the repository root; every project below it picks it up.</li>
+      </ol>
+      <pre class="code" data-lang="xml" data-file="Directory.Build.props">&lt;Project&gt;
+  &lt;PropertyGroup&gt;
+    &lt;!-- ... Nullable, warnings as errors and the analyzers (module 03) --&gt;
+    &lt;Company&gt;Contoso&lt;/Company&gt;
+    &lt;Product&gt;InventoryDesk&lt;/Product&gt;
+    &lt;Copyright&gt;Contoso&lt;/Copyright&gt;
+    &lt;!-- The release version. CI can override it from the Git tag: dotnet build -p:Version=1.2.3 --&gt;
+    &lt;Version&gt;1.0.0&lt;/Version&gt;
+  &lt;/PropertyGroup&gt;
+&lt;/Project&gt;</pre>
+      <p>InventoryDesk is at 1.0.0. For the 2.4.0 release in this module's story, you would type <code>2.4.0</code> here.</p>
+      <ol start="3">
+        <li>Or let the Git tag decide, so the number is never typed by hand. One tool for this is <b>MinVer</b>: add its package to the projects, set <code>&lt;MinVerTagPrefix&gt;v&lt;/MinVerTagPrefix&gt;</code>, and the build reads the version from the newest <code>v…</code> tag. In CI, check out with <code>fetch-depth: 0</code> so the tags are there.</li>
+        <li>Show the version in the app (an About box, the window title, every log file):</li>
+      </ol>
+      <pre class="code" data-lang="cs">var version = Assembly.GetEntryAssembly()?
+    .GetCustomAttribute&lt;AssemblyInformationalVersionAttribute&gt;()?
+    .InformationalVersion;   // e.g. "2.4.0+3f2c1ab" (recent SDKs add the commit)</pre>
+      <div class="res"><b>Result:</b> every bug report and every log line can say exactly which version the user ran.</div>
+    </details>
+
+    <details class="task" id="task-tag"><summary><span class="tk">How to</span><h3>Tag a release</h3></summary>
+      <ol>
+        <li>Merge the release pull request (<code>develop</code> into <code>main</code>).</li>
+        <li>Move the CHANGELOG's <b>Unreleased</b> section under <b>[2.4.0] - today's date</b>, and set <code>&lt;Version&gt;2.4.0&lt;/Version&gt;</code> in <code>Directory.Build.props</code> (in that pull request, or just before it). InventoryDesk's release workflow stops if the tag, the version and the CHANGELOG do not agree.</li>
+        <li>Tag the merge commit on <code>main</code> and push the tag:</li>
+      </ol>
+      <pre class="code term" data-lang="sh">git checkout main
+git pull
+git tag -a v2.4.0 -m "Release 2.4.0"
+git push origin v2.4.0</pre>
+      <div class="res"><b>Result:</b> the tag triggers the release workflow (next card), and <code>v2.4.0</code> points at the exact code users get, for good.</div>
+      <div class="note">Never move or reuse a tag. If 2.4.0 was wrong, the fix is 2.4.1.</div>
+    </details>
+
+    <details class="task" id="task-publish"><summary><span class="tk">How to</span><h3>Publish the app for Windows</h3></summary>
+      <ol>
+        <li><code>dotnet publish</code> collects everything the app needs into one folder, built in Release mode for a target runtime.</li>
+      </ol>
+      <pre class="code term" data-lang="sh"># self-contained: the .NET runtime ships inside the app (nothing to install first)
+dotnet publish src/InventoryDesk.App --configuration Release --runtime win-x64 --self-contained true --output publish
+
+# framework-dependent: smaller, needs the .NET Desktop Runtime on the PC
+dotnet publish src/InventoryDesk.App --configuration Release --runtime win-x64 --self-contained false --output publish</pre>
+      <div class="res"><b>Result:</b> a <code>publish</code> folder with <code>InventoryDesk.App.exe</code> and its files, ready to sign and package.</div>
+      <div class="note">Trimming (removing unused code to shrink the app) is not supported for WPF, so do not turn it on. Single-file publishing exists; try it once the pipeline works.</div>
+    </details>
+
+    <details class="task" id="task-sign"><summary><span class="tk">How to</span><h3>Sign the app in CI</h3></summary>
+      <ol>
+        <li><b>Why:</b> Windows SmartScreen warns about, and companies often block, unsigned programs. A signature proves the files came from you and were not changed.</li>
+        <li><b>Get a key:</b> buy a code-signing certificate from a certificate authority, or use a cloud signing service. Code-signing keys are now issued on protected hardware or in cloud key services, not as files to copy around.</li>
+        <li><b>Store access in secrets:</b> <span class="path"><b>Settings</b><b>Secrets and variables</b><b>Actions</b></span>. The workflow reads them as <code>${{ secrets.NAME }}</code>; they never appear in the repo or the logs.</li>
+        <li><b>Sign with a timestamp</b> (Windows SDK's <code>signtool</code>, or your signing service's tool), so the signature stays valid after the certificate expires:</li>
+      </ol>
+      <pre class="code term" data-lang="sh">signtool sign /fd SHA256 /tr &lt;timestamp-server-url&gt; /td SHA256 &lt;how your key is selected&gt; publish\InventoryDesk.App.exe</pre>
+      <div class="res"><b>Result:</b> installed apps show your company as the publisher, and fewer warnings stand between users and your app.</div>
+      <div class="note">Sign the executable first, then the installer or package that contains it. Both MSIX and Velopack have options to call your signing step.</div>
+    </details>
+
+    <details class="task" id="task-release-workflow"><summary><span class="tk">How to</span><h3>Release automatically when a tag is pushed</h3></summary>
+      <ol>
+        <li>Create <code>.github/workflows/release.yml</code>. It runs only for tags that start with <code>v</code>.</li>
+        <li>It checks that the tag matches the version, tests, publishes, zips the <code>publish</code> folder, then creates the GitHub Release with the zip attached and the version's CHANGELOG section as its notes.</li>
+      </ol>
+      <pre class="code" data-file=".github/workflows/release.yml">name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write   # needed to create the release
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      # The tag, the app's version (title bar, log, file properties) and the CHANGELOG must agree, or users get confused.
+      - name: Check the tag matches the version
+        shell: pwsh
+        run: |
+          $version = (Select-Xml -Path Directory.Build.props -XPath '//Version').Node.InnerText
+          if ($env:TAG -ne "v$version") {
+            throw "The tag is $env:TAG but Directory.Build.props says &lt;Version&gt;$version&lt;/Version&gt;. Make them the same."
+          }
+
+      - name: Test
+        run: dotnet test --configuration Release --filter "Category!=UI"   # the UI tests need a signed-in desktop
+
+      # Self-contained: the .NET runtime ships inside the app, so users install nothing first.
+      - name: Publish
+        run: dotnet publish src/InventoryDesk.App --configuration Release --runtime win-x64 --self-contained true --output publish
+
+      # This is where signing would go (signtool on publish\InventoryDesk.App.exe), before the files are packed.
+      - name: Zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          Compress-Archive -Path publish/* -DestinationPath "artifacts/InventoryDesk-$env:TAG-win-x64.zip"
+
+      - name: Release notes from the CHANGELOG
+        shell: pwsh
+        run: |
+          # ... copies the "## [version]" section of CHANGELOG.md into release-notes.md,
+          #     and stops the release if that section is missing or empty
+
+      - name: Create the GitHub release
+        run: gh release create $env:TAG (Get-ChildItem artifacts/*.zip).FullName --title "InventoryDesk $env:TAG" --notes-file release-notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}</pre>
+      <div class="res"><b>Result:</b> <code>git push origin v2.4.0</code> is the whole release. The same steps run the same way every time.</div>
+      <div class="note">InventoryDesk ships a plain zip, and nothing in its workflow needs a secret: GitHub gives the job its own token. For a real product, add your signing step where the comment says (with the key in a secret, as in the card above), and replace the Zip step with MSIX or Velopack packaging. TimeLog packs with Velopack in {{root:Examples/TimeLog/build/release.ps1|build/release.ps1}}.</div>
+    </details>
+
+    <details class="task" id="task-update-safely"><summary><span class="tk">How to</span><h3>Keep users' data safe when they update</h3></summary>
+      <ol>
+        <li>On the first start of a new version, if the database needs migrations, <b>back it up</b> first ({{link:backups}}).</li>
+        <li>Then <b>apply the migrations</b> ({{link:migrations}}). If they fail, log the error, tell the user in plain words where the backup is, and close the app: nothing runs on half-updated data, and support can copy the backup back. InventoryDesk's <code>DatabaseUpgrader</code> and <code>App.xaml.cs</code> do exactly this.</li>
+        <li>For a shared database, remember that PCs update at different times: a change must not break the version still running next door. Add first, remove later (expand, then contract).</li>
+        <li>Keep the previous installer available, so support can put a PC back on the last good version while the fix is made.</li>
+      </ol>
+      <div class="res"><b>Result:</b> a bad release costs an afternoon, not the customer's data.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Pick the next version</h2>
+  <p>The app is at <b>2.3.1</b>. For each release below, pick the next version number. The rule: the biggest change in the release decides.</p>
+  <div class="sorter" id="sort-semver">
+    <div class="sh"><span>Current version: 2.3.1</span></div>
+    <div class="bins">
+      <button type="button" data-bin="patch">2.3.2 &middot; patch</button>
+      <button type="button" data-bin="minor">2.4.0 &middot; minor</button>
+      <button type="button" data-bin="major">3.0.0 &middot; major</button>
+    </div>
+    <ol class="items">
+      <li data-bin="patch">Fixed: the app crashed when saving a product with an empty name.<div class="why">A bug fix that changes nothing else is a PATCH.</div></li>
+      <li data-bin="minor">Added: a new Suppliers screen.<div class="why">A new feature that breaks nothing existing is a MINOR version. PATCH resets to 0.</div></li>
+      <li data-bin="major">Removed: the old CSV import format; files from version 1 no longer open.<div class="why">Something users relied on stops working. That is a breaking change: MAJOR.</div></li>
+      <li data-bin="minor">Added: export to PDF. Fixed: two small bugs.<div class="why">The biggest change wins. A feature plus fixes is MINOR.</div></li>
+      <li data-bin="patch">Changed: updated a library to get a security fix; nothing looks different.<div class="why">No new feature, nothing breaks: PATCH. Ship it quickly.</div></li>
+      <li data-bin="major">Changed: the shared database is restructured; version 2.x can no longer connect, so every PC must update at once.<div class="why">Old versions stop working against the new data. Breaking: MAJOR, and plan the rollout carefully.</div></li>
+      <li data-bin="minor">Added: products can have a photo (a new optional column; older versions simply ignore it).<div class="why">An additive change that older versions survive is a new feature, not a break: MINOR.</div></li>
+      <li data-bin="major">Changed: the app now needs Windows 11; Windows 10 is no longer supported.<div class="why">Some users can no longer run it at all. That breaks them: MAJOR.</div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Two decisions before the first release</h2>
+
+  <div class="choice2" id="dec-installer">
+    <p class="cq">Should the app be installed and updated with MSIX or with Velopack?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Velopack</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>You give users a download link (a website, a GitHub release, a file share)</li><li>The app should update itself quickly, without admin rights or IT</li><li>You want a plain installer and small delta updates with little setup</li></ul>
+      </div>
+      <div class="opt2"><h4>MSIX</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>IT deploys apps to managed company PCs (for example through Intune)</li><li>You publish in the Microsoft Store</li><li>A clean, Windows-managed install and uninstall matters more than update speed</li></ul>
+      </div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> if IT or the Store hands out the app, MSIX; if you hand it out yourself, Velopack.</p>
+  </div><!--/choice2-->
+
+  <div class="choice2" id="dec-publish-mode">
+    <p class="cq">Should the app be published self-contained or framework-dependent?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Self-contained</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>You hand the app to users whose PCs you do not control</li><li>It must run on day one with nothing else to install</li><li>You can ship a new build when .NET releases a security fix</li></ul>
+      </div>
+      <div class="opt2"><h4>Framework-dependent</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>IT installs and patches the .NET Desktop Runtime on every PC</li><li>Download size matters (it is much smaller)</li><li>Several of your apps share one runtime on the same PCs</li></ul>
+      </div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> if you cannot be sure the right runtime is on the PC, ship it inside the app.</p>
+  </div><!--/choice2-->
+</section>
+
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="velopack" class="deep">
+  <details>
+  <summary><div class="tnum">Installer</div><h2>Velopack in practice</h2></summary>
+  <p>Velopack is an open-source installer and update framework (the successor to Squirrel). It installs per user without admin rights, and updates in the background with small delta packages. In outline (check its documentation for the current details):</p>
+  <ol class="steps-plain">
+    <li>Add the <b>Velopack</b> NuGet package to the app, and call it first thing at start-up. In WPF that means your own <code>Main</code>: change <code>App.xaml</code>'s build action from <i>ApplicationDefinition</i> to <i>Page</i> so WPF stops generating one.</li>
+    <li>Package the <code>publish</code> folder with the <code>vpk</code> command-line tool; upload its output (installer + update files) to a release or a web folder.</li>
+    <li>In the app, check that location for updates now and then.</li>
+  </ol>
+  <p>TimeLog, the small example, does all of this. Its start-up code:</p>
+  <pre class="code" data-lang="xml" data-file="TimeLog/TimeLog.csproj (part, in Examples/TimeLog)">&lt;PropertyGroup&gt;
+  &lt;!-- Program.Main starts the app, so Velopack can run first (module 15). --&gt;
+  &lt;StartupObject&gt;TimeLog.Program&lt;/StartupObject&gt;
+&lt;/PropertyGroup&gt;
+
+&lt;ItemGroup&gt;
+  &lt;!-- App.xaml is a Page, not the ApplicationDefinition: WPF must not generate its own Main. --&gt;
+  &lt;ApplicationDefinition Remove="App.xaml" /&gt;
+  &lt;Page Include="App.xaml" /&gt;
+&lt;/ItemGroup&gt;</pre>
+  <pre class="code" data-lang="cs" data-file="TimeLog/Program.cs (in Examples/TimeLog)">using Velopack;
+
+namespace TimeLog;
+
+public static class Program
+{
+    [STAThread]
+    public static void Main(string[] args)
+    {
+        VelopackApp.Build().SetArgs(args).Run();   // must run before anything else
+        var app = new App();
+        app.InitializeComponent();
+        app.Run();
+    }
+}</pre>
+  <p>Checking for updates looks like this (TimeLog's version, with messages for each case, is <code>TimeLog/Services/UpdateService.cs</code>):</p>
+  <pre class="code" data-lang="cs">// The address comes from TimeLog:UpdateSource in appsettings.json: the folder or web address of your releases.
+var updates = new UpdateManager("https://downloads.example.com/timelog");
+var newVersion = await updates.CheckForUpdatesAsync();
+if (newVersion is not null)
+{
+    await updates.DownloadUpdatesAsync(newVersion);
+    updates.ApplyUpdatesAndRestart(newVersion);   // ask the user first in a real app
+}</pre>
+  <p>And packing a release (TimeLog's <code>build/release.ps1</code> runs this after <code>dotnet publish</code>):</p>
+  <pre class="code term" data-lang="sh">dotnet vpk pack --packId TimeLog --packVersion 1.1.0 --packDir publish --mainExe TimeLog.exe --runtime win-x64 --outputDir releases</pre>
+  </details>
+</section>
+
+<section id="msix" class="deep">
+  <details>
+  <summary><div class="tnum">Installer</div><h2>MSIX in practice</h2></summary>
+  <p>MSIX is Windows' own package format. Windows installs it cleanly into a managed location and removes every trace on uninstall. For a WPF app, add a <b>Windows Application Packaging Project</b> to the solution in Visual Studio and reference the app from it.</p>
+  <ul>
+    <li><b>Signing is required.</b> Windows only installs an MSIX whose signature it trusts, so plan your certificate before your first release.</li>
+    <li><b>Updates:</b> through the Microsoft Store, through IT's deployment tools, or with an <code>.appinstaller</code> file on a web or file share that Windows checks for new versions.</li>
+    <li><b>Know the limits:</b> a packaged app writes to its own data folders, and some writes to shared locations are redirected. Apps that already follow the course's file rules ({{link:desktop-essentials}}) rarely notice.</li>
+  </ul>
+  </details>
+</section>
+
+<section id="hotfix" class="deep">
+  <details>
+  <summary><div class="tnum">Urgent fixes</div><h2>A hotfix when develop is not ready to ship</h2></summary>
+  <p><code>develop</code> already holds half-finished work for 2.5, but 2.4.0 needs a fix today. Fix it from <code>main</code> instead:</p>
+  <ol class="steps-plain">
+    <li>Cut <code>fix/save-crash</code> from <code>main</code>.</li>
+    <li>Fix, test, open a pull request into <code>main</code>, get it reviewed and green.</li>
+    <li>Merge, tag <code>v2.4.1</code>, and the release workflow ships it.</li>
+    <li>Merge <code>main</code> back into <code>develop</code>, so the fix is not lost in 2.5.</li>
+  </ol>
+  </details>
+</section>
+
+<section id="rings" class="deep">
+  <details>
+  <summary><div class="tnum">Risk</div><h2>Release to a few people first</h2></summary>
+  <p>Before every user gets a version, give it to a small pilot group (a few friendly users, or the support team) for a few days. Velopack supports separate update <b>channels</b> (for example a beta channel), and MSIX deployments can point a pilot group at a different <code>.appinstaller</code> file. Bugs found by five people are cheaper than bugs found by five hundred.</p>
+  </details>
+</section>

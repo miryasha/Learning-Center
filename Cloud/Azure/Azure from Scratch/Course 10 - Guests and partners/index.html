@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scratch · Course 10 · Guests &amp; partners (B2B)</title>
+<meta name="description" content="B2B collaboration in Microsoft Entra: members versus guests, the invitation and redemption flow, external collaboration settings, guests in Azure RBAC, cross-tenant access and MFA trust, and the guest lifecycle.">
+<meta name="author" content="Miryasha Asgharpour">
+<meta name="copyright" content="Miryasha Asgharpour">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+  :root{--ground:#F4F7F9;--surface:#FFFFFF;--surface-2:#EDF2F5;--ink:#101A20;--ink-2:#3D515D;--ink-3:#6B808C;--rule:#D3DEE4;--rule-soft:#E4ECF0;--warn:#9A5B00;--warn-soft:#F8EBD5;--bad:#A33427;--bad-soft:#F8E3E0;--good:#1F6B45;--good-soft:#DEEEE4;--accent:#0E7C86;--accent-soft:#DCEFF0;--on-accent:#FFFFFF;--f-display:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--f-body:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;--wide:var(--page-wide,54rem);}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;--rule:#2A3B44;--rule-soft:#1E2C33;--warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;--accent:#46B8C0;--accent-soft:#12333A;--on-accent:#06191D;}}
+  :root[data-theme="dark"]{--ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;--rule:#2A3B44;--rule-soft:#1E2C33;--warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;--accent:#46B8C0;--accent-soft:#12333A;--on-accent:#06191D;}
+  :root{--page-wide:54rem}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .page{max-width:var(--wide);margin:0 auto;padding:3rem 1.5rem 6rem;display:flex;flex-direction:column;gap:2.4rem}
+  a{color:var(--accent);text-underline-offset:2px}
+  p,ul,ol{max-width:42rem}
+  .back{font-family:var(--f-display);font-size:.8rem;color:var(--ink-3);text-decoration:none}
+  .eyebrow{font-family:var(--f-display);font-size:.6875rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  h1{font-family:var(--f-display);font-size:clamp(1.9rem,5vw,2.6rem);font-weight:600;letter-spacing:-.025em;line-height:1.08;margin:.4rem 0 0}
+  .standfirst{font-size:1.15rem;color:var(--ink-2);max-width:40rem;margin:.9rem 0 0}
+  header.hd{display:flex;flex-direction:column;gap:.2rem}
+  .tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.8rem}
+  .tag{font-family:var(--f-display);font-size:.68rem;font-weight:500;letter-spacing:.04em;border:1px solid var(--rule);border-radius:999px;padding:.12rem .55rem;color:var(--ink-2);background:var(--surface)}
+  .tag.lv{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin:0}
+  .spec div{background:var(--surface);padding:.7rem .85rem}
+  .spec dt{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .spec dd{margin:.2rem 0 0;font-family:var(--f-mono);font-size:.8rem;color:var(--ink)}
+  h2{font-family:var(--f-display);font-size:1.4rem;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.2}
+  h3{font-family:var(--f-display);font-size:1.02rem;font-weight:600;margin:.5rem 0 0}
+  section{display:flex;flex-direction:column;gap:.9rem;border-top:1px solid var(--rule);padding-top:1.3rem}
+  .tnum{font-family:var(--f-mono);font-size:.75rem;color:var(--accent);letter-spacing:.04em}
+  .tnum .mode{display:inline-block;margin-left:.5rem;font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;border:1px solid currentColor;border-radius:3px;padding:.05rem .35rem;vertical-align:1px}
+  .tw{overflow-x:auto;max-width:100%}
+  .runsheet,table.data,table.fields{border-collapse:collapse;width:100%;font-family:var(--f-display);font-size:.9rem}
+  .runsheet th,.runsheet td,table.data th,table.data td,table.fields th,table.fields td{border-bottom:1px solid var(--rule);padding:.5rem .6rem;text-align:left;vertical-align:top}
+  .runsheet th,table.data th,table.fields th{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+  .runsheet td:first-child{font-family:var(--f-mono);color:var(--accent);white-space:nowrap}
+  table.fields td:first-child{font-weight:600;white-space:nowrap}
+  table.fields td:nth-child(2){font-family:var(--f-mono);font-size:.82rem}
+  code{font-family:var(--f-mono);font-size:.86em;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .3em}
+  .codewrap{position:relative;max-width:none}
+  pre{font-family:var(--f-mono);font-size:.8rem;line-height:1.55;background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:4px;padding:1rem 1.1rem;overflow:auto;max-width:none;margin:0}
+  pre .c{color:var(--ink-3)} pre .p{color:var(--accent)} pre .k{color:var(--accent);font-weight:600} pre .str{color:var(--good)}
+  .copy{position:absolute;top:.45rem;right:.45rem;font-family:var(--f-display);font-size:.68rem;border:1px solid var(--rule);background:var(--surface-2);color:var(--ink-2);border-radius:4px;padding:.15rem .5rem;cursor:pointer;opacity:.75}
+  .copy:hover{opacity:1;border-color:var(--accent)}
+  .callout{border:1px solid var(--rule);border-left:3px solid var(--ink-3);background:var(--surface);border-radius:4px;padding:.9rem 1.1rem;max-width:42rem}
+  .callout.good{border-left-color:var(--good);background:var(--good-soft)}
+  .callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .callout.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+  .callout.try{border-left-color:var(--accent);background:var(--accent-soft)}
+  .callout .lbl{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:.3rem}
+  .callout p{margin:.3rem 0 0}
+  details{border:1px solid var(--rule);border-radius:6px;background:var(--surface);padding:.6rem .9rem;max-width:44rem}
+  details summary{font-family:var(--f-display);font-weight:600;font-size:.92rem;cursor:pointer}
+  details[open] summary{margin-bottom:.5rem}
+  .path{display:inline-flex;flex-wrap:wrap;align-items:center;row-gap:.3rem;font-family:var(--f-display);font-size:.8rem;line-height:1.3}
+  .path b{font-weight:500;background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;padding:.08rem .45rem;position:relative}
+  .path b+b{margin-left:1.05rem}
+  .path b+b::before{content:"\203A";position:absolute;left:-.8rem;top:.02rem;color:var(--ink-3);font-weight:600}
+  ol.portal{display:flex;flex-direction:column;gap:1rem;padding-left:1.4rem;max-width:44rem}
+  ol.portal>li::marker{font-family:var(--f-mono);color:var(--accent);font-weight:500}
+  ol.portal>li>p:first-child{margin-top:0}
+  .twocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem}
+  .card{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.4rem}
+  .card h3{margin:0}
+  .card p{margin:0;font-size:.95rem;color:var(--ink-2)}
+  svg.diagram{width:100%;max-width:46rem;height:auto;display:block;margin:.2rem 0;overflow:visible}
+  .diagram text{fill:var(--ink);font-family:var(--f-display)} .diagram .t{font-size:12.5px;font-weight:600} .diagram .s{font-size:10px;fill:var(--ink-3)} .diagram .mono{font-family:var(--f-mono);font-size:10px;fill:var(--ink-3)}
+  .diagram .zt{font-size:9.5px;font-weight:600;letter-spacing:.1em;fill:var(--ink-3)}
+  .diagram .lbl{font-family:var(--f-mono);font-size:9.5px;fill:var(--ink-2)}
+  .diagram rect{rx:8} .d-accent rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5} .d-plain rect{fill:var(--surface);stroke:var(--rule);stroke-width:1.5}
+  .d-warn rect{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5} .d-good rect{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5} .d-surf rect{fill:var(--surface-2);stroke:var(--rule);stroke-width:1.5}
+  .d-bad rect{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+  .diagram rect.zone{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:5 4}
+  .diagram rect.zone.acc{stroke:var(--accent)}
+  .diagram .arrow{stroke:var(--ink-3);stroke-width:1.5;fill:none}
+  .diagram .arrow.acc{stroke:var(--accent)} .diagram .arrow.good{stroke:var(--good)} .diagram .arrow.bad{stroke:var(--bad)}
+  .diagram .flow{stroke-dasharray:6 5;animation:flow 1.1s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-22}}
+  .diagram .x{stroke:var(--bad);stroke-width:2.5;fill:none;stroke-linecap:round}
+  .stepper{display:flex;flex-direction:column;gap:.7rem;max-width:46rem}
+  .stepper [data-on]{transition:opacity .3s}
+  .stepper.js [data-on].off{opacity:.14}
+  .stepper.js .alt.off{opacity:0}
+  .stepper.js ol.steps{display:none}
+  .stepper .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;font-family:var(--f-display);font-size:.8rem;color:var(--ink-3)}
+  .stepper .cnt{min-width:6.5rem;text-align:center;font-family:var(--f-mono);font-size:.75rem}
+  .stepper .narr{border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--surface);border-radius:4px;padding:.75rem 1rem;min-height:3.6rem;font-size:.98rem}
+  .stepper .narr .sn{display:inline-block;font-family:var(--f-mono);font-size:.72rem;color:var(--on-accent);background:var(--accent);border-radius:999px;min-width:1.4rem;text-align:center;padding:.05rem .4rem;margin-right:.5rem;vertical-align:1px}
+  .btn{font-family:var(--f-display);font-size:.78rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.35rem .7rem;cursor:pointer;line-height:1.3}
+  .btn:hover{border-color:var(--accent)} .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .quiz{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;max-width:44rem;display:flex;flex-direction:column;gap:.6rem}
+  .quiz .q{font-family:var(--f-display);font-weight:600;margin:0;font-size:.98rem}
+  .quiz .opts{display:flex;flex-direction:column;gap:.4rem}
+  .quiz .opts button{text-align:left;font-family:var(--f-body);font-size:.95rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.5rem .75rem;cursor:pointer;line-height:1.4}
+  .quiz .opts button:hover{border-color:var(--accent)}
+  .quiz .opts button.right{border-color:var(--good);background:var(--good-soft)}
+  .quiz .opts button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .quiz .opts button.right::after{content:"  \2713";color:var(--good);font-weight:600}
+  .quiz .opts button.wrong::after{content:"  \2717";color:var(--bad);font-weight:600}
+  .quiz .why{display:none;margin:0;color:var(--ink-2);font-size:.95rem;border-top:1px dashed var(--rule);padding-top:.5rem}
+  .quiz.done .why{display:block}
+  .score{font-family:var(--f-mono);font-size:.8rem;color:var(--ink-3);margin:0}
+  .progress{position:relative;height:1.4rem;border:1px solid var(--rule);border-radius:999px;background:var(--surface);overflow:hidden;max-width:44rem}
+  .progress .fill{position:absolute;inset:0 auto 0 0;background:var(--good-soft);border-right:2px solid var(--good);transition:width .3s}
+  .progress span{position:relative;font-family:var(--f-mono);font-size:.72rem;color:var(--ink-2);padding-left:.7rem;line-height:1.35rem}
+  ul.checklist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.3rem;max-width:46rem}
+  ul.checklist li{border:1px solid var(--rule-soft);border-radius:6px;background:var(--surface);padding:.45rem .7rem}
+  ul.checklist label{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer;font-size:.95rem}
+  ul.checklist input{margin-top:.3rem;accent-color:var(--good);width:1rem;height:1rem;flex:none}
+  ul.checklist li:has(input:checked){background:var(--good-soft);border-color:var(--good)}
+  ul.checklist .cat{font-family:var(--f-display);font-size:.62rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-right:.35rem}
+  .widget{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.7rem;max-width:46rem;font-family:var(--f-display);font-size:.9rem}
+  .widget label{font-size:.8rem;color:var(--ink-2)}
+  .widget input[type=range]{accent-color:var(--accent);width:100%}
+  .widget select,.widget input[type=text],.widget input[type=number]{font-family:var(--f-mono);font-size:.85rem;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:.3rem .5rem}
+  .widget .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+  .widget .out{font-family:var(--f-mono);font-size:.82rem;background:var(--surface-2);border-radius:4px;padding:.6rem .75rem;white-space:pre-wrap}
+  .pill{display:inline-block;font-family:var(--f-mono);font-size:.72rem;border-radius:999px;padding:.08rem .5rem;border:1px solid var(--rule)}
+  .pill.ok{color:var(--good);border-color:var(--good);background:var(--good-soft)}
+  .pill.no{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+  .pill.mid{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+  figure.shot{margin:.2rem 0;max-width:46rem;display:flex;flex-direction:column;gap:.45rem}
+  figure.shot figcaption{font-family:var(--f-display);font-size:.82rem;color:var(--ink-2);line-height:1.9}
+  figure.shot figcaption .path{margin-right:.45rem;vertical-align:1px}
+  .shot-box{position:relative;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .shot-box img{display:none;width:100%;height:auto;cursor:zoom-in}
+  figure.shot.has .shot-box img{display:block}
+  .shot-ph{display:none}
+  figure.shot.loading .shot-box{min-height:4rem}
+  figure.shot.missing .shot-box{border:0;background:transparent}
+  figure.shot.missing .shot-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:10.5rem;padding:1rem;text-align:center;border:2px dashed var(--rule);border-radius:6px;background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--surface-2) 14px 28px);cursor:copy;font-family:var(--f-display)}
+  .shot-ph:focus{outline:none}
+  figure.shot.armed .shot-ph{border-color:var(--accent);background:var(--accent-soft)}
+  .shot-ph .ph-i{width:2.1rem;height:1.6rem;border:2px solid var(--ink-3);border-radius:5px;position:relative}
+  .shot-ph .ph-i::after{content:"";position:absolute;left:50%;top:50%;width:.6rem;height:.6rem;margin:-.3rem 0 0 -.3rem;border:2px solid var(--ink-3);border-radius:50%}
+  .shot-ph .ph-t{font-weight:600;font-size:.85rem;color:var(--ink-2)}
+  .shot-ph .ph-f{font-size:.72rem}
+  .shot-ph .ph-h{font-size:.72rem;color:var(--ink-3);opacity:0;transition:opacity .2s}
+  figure.shot.missing .shot-ph:hover .ph-h,figure.shot.armed .shot-ph .ph-h{opacity:1}
+  .shot-tools{display:none;gap:.4rem;flex-wrap:wrap;align-items:center}
+  figure.shot.pasted .shot-tools{display:flex}
+  .shot-tools .note{font-family:var(--f-display);font-size:.72rem;color:var(--warn)}
+  .lb{position:fixed;inset:0;background:rgba(5,10,14,.86);display:flex;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:1rem}
+  .lb img{max-width:96vw;max-height:94vh;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .topbar{position:fixed;top:1rem;right:1rem;display:flex;gap:.45rem;z-index:30;align-items:center}
+  .themebtn{font-family:var(--f-display);font-size:.75rem;background:var(--surface);color:var(--ink-2);border:1px solid var(--rule);border-radius:6px;padding:.4rem .7rem;cursor:pointer}
+  .stackswitch{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .stackswitch button,.tabhead button{font-family:var(--f-display);font-size:.75rem;border:0;background:transparent;color:var(--ink-2);padding:.4rem .65rem;cursor:pointer}
+  .stackswitch button[aria-pressed="true"],.tabhead button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+  .codetabs{display:flex;flex-direction:column;gap:.45rem;max-width:none}
+  .tabhead{display:inline-flex;align-self:flex-start;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .tabhead button{font-size:.7rem;padding:.25rem .6rem}
+  .codetabs>.only-node,.codetabs>.only-dotnet{display:flex;flex-direction:column;gap:.6rem}
+  html[data-stack="node"] .only-dotnet,html[data-stack="dotnet"] .only-node{display:none!important}
+  .stacknote{font-family:var(--f-display);font-size:.78rem;color:var(--ink-3)}
+  nav.pn{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:1.1rem;font-family:var(--f-display);font-size:.88rem}
+  nav.pn a{text-decoration:none;display:flex;flex-direction:column;gap:.1rem;max-width:48%}
+  nav.pn a span{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  nav.pn a.nx{text-align:right;margin-left:auto}
+  .foot{color:var(--ink-3);font-size:.8rem;font-family:var(--f-display);border-top:1px solid var(--rule);padding-top:1rem;display:flex;flex-direction:column;gap:.35rem}
+  .foot .own{color:var(--ink-2)}
+  .kbd{font-family:var(--f-mono);font-size:.78em;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:.02em .35em;background:var(--surface)}
+  @media (max-width:640px){
+    .topbar{position:static;justify-content:flex-end;padding:.75rem 1rem 0}
+    .page{padding-top:1.2rem;padding-left:1rem;padding-right:1rem}
+    nav.pn a{max-width:100%}
+  }
+  @media (prefers-reduced-motion:reduce){.diagram .flow{animation:none}}
+  @media print{
+    .topbar,.copy,.stepper .ctl,.shot-tools,.tabhead{display:none!important}
+    .stepper.js ol.steps{display:block} .stepper.js [data-on].off{opacity:1} .stepper .narr{display:none}
+    pre,section,svg,figure,.quiz,.callout{break-inside:avoid}
+    .quiz .why{display:block}
+    figure.shot.missing .shot-ph{min-height:5rem}
+  }
+  .part{display:flex;align-items:baseline;gap:1rem;border-top:2px solid var(--ink);padding-top:.7rem;margin-top:.6rem;flex-wrap:wrap}
+  .part-n{font-family:var(--f-mono);font-size:.75rem;color:var(--accent);letter-spacing:.1em}
+  .part-t{font-family:var(--f-display);font-size:1.125rem;font-weight:600}
+  .part-d{font-family:var(--f-display);font-size:.82rem;color:var(--ink-3)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem}
+  a.card{text-decoration:none;color:inherit}
+  a.card:hover{border-color:var(--accent)}
+  .card .no{font-family:var(--f-mono);font-size:.75rem;color:var(--accent)}
+  .card .ct{font-family:var(--f-display);font-weight:600;font-size:1.03rem;line-height:1.25}
+  .card .cd{font-size:.93rem;color:var(--ink-2)}
+  .card .meta{margin-top:auto;display:flex;gap:.3rem;flex-wrap:wrap;padding-top:.35rem}
+  .lane{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font-family:var(--f-display);font-size:.82rem}
+  .lane span{border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:.25rem .7rem}
+  .lane i{font-style:normal;color:var(--ink-3)}
+  ol.route{display:flex;flex-wrap:wrap;gap:.35rem;list-style:none;padding:0;margin:.3rem 0 0;max-width:none}
+  ol.route li{font-family:var(--f-display);font-size:.78rem}
+  ol.route li a{display:inline-block;text-decoration:none;border:1px solid var(--rule);border-radius:4px;padding:.15rem .5rem;background:var(--surface);color:var(--ink)}
+  ol.route li a:hover{border-color:var(--accent)}
+  ol.route li a b{font-weight:600;margin-right:.3rem}
+  .sb{display:inline-block;width:.6rem;height:.6rem;border-radius:2px;margin-right:.35rem;vertical-align:0}
+  .sb-scratch{background:#0E7C86}.sb-web{background:#1457B8}.sb-mobile{background:#6A3FB5}.sb-aip{background:#A62B6B}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="stackswitch" id="stackSwitch" hidden role="group" aria-label="Code stack"><button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button></div><button class="themebtn" id="themeBtn" type="button">&#9680; Theme</button></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--ink-3)"/></marker>
+  <marker id="aha" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--accent)"/></marker>
+  <marker id="ahg" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--good)"/></marker>
+  <marker id="ahb" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--bad)"/></marker>
+</defs></svg>
+<div class="page">
+<header class="hd">
+  <a class="back" href="../index.html">&larr; Azure from Scratch</a>
+  <div class="eyebrow">Part X · External identities · Course 10</div>
+  <h1>Guests &amp; partners (B2B)</h1>
+  <p class="standfirst">Contractors, auditors and partner engineers need access to your Azure resources, but you shouldn't be the one
+    holding their passwords. B2B collaboration puts a <em>guest object</em> in your directory that groups and roles attach to, while
+    the person keeps signing in with their own account. This course covers who should be a guest and who a member, how an invitation
+    becomes a first sign-in, who may invite whom, what guests can see, and whose MFA counts.</p>
+  <div class="tags"><span class="tag lv">Concept</span><span class="tag lv">Portal</span><span class="tag lv">CLI</span><span class="tag lv">Interactive</span><span class="tag">B2B collaboration</span><span class="tag">External Identities</span><span class="tag">Cross-tenant access</span></div>
+</header>
+
+<dl class="spec">
+  <div><dt>Duration</dt><dd>35 min</dd></div>
+  <div><dt>Audience</dt><dd>tenant admins, team leads who onboard partners</dd></div>
+  <div><dt>Prereq</dt><dd>Course 2 · Course 9</dd></div>
+  <div><dt>You'll use</dt><dd>Entra admin center, az rest, Graph</dd></div>
+  <div><dt>Outcome</dt><dd>a least-privilege guest with an end date</dd></div>
+</dl>
+
+<section>
+  <div class="tnum">AGENDA</div>
+  <h2>Thirty-five minutes, blocked out</h2>
+  <table class="runsheet">
+    <tr><th>Time</th><th>Block</th><th>Goal</th></tr>
+    <tr><td>0–6</td><td>Member or guest</td><td>Two separate properties, one decision table.</td></tr>
+    <tr><td>6–13</td><td>One invitation, invite to first sign-in (interactive)</td><td>Object, staging, redemption, consent.</td></tr>
+    <tr><td>13–18</td><td>Invite in the portal and from the CLI</td><td>Assign groups during the invite.</td></tr>
+    <tr><td>18–23</td><td>What guests see, who invites, which domains</td><td>External collaboration settings.</td></tr>
+    <tr><td>23–26</td><td>Guests and Azure RBAC</td><td>Same roles, different directory.</td></tr>
+    <tr><td>26–32</td><td>Cross-tenant access (interactive)</td><td>Whose policy applies, whose MFA counts.</td></tr>
+    <tr><td>32–35</td><td>Lifecycle, pitfalls, quiz</td><td>Guests don't expire on their own.</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="tnum">0–6 MIN <span class="mode">CONCEPT</span></div>
+  <h2>Member or guest: two separate questions</h2>
+  <p>"Guest" sounds like one thing, but a user object answers two independent questions. <b>UserType</b> (Member or Guest) states the
+    person's relationship to your organisation and sets their default directory permissions. <b>Identities</b> says where they
+    authenticate: your tenant, or somewhere else.</p>
+  <table class="data">
+    <tr><th></th><th>Account lives in <em>your</em> tenant</th><th>Account lives <em>elsewhere</em> (another tenant, Microsoft account, email passcode)</th></tr>
+    <tr><td><b>UserType: Member</b></td><td><b>Internal member</b>: employees, test users you create.</td><td><b>External member</b>: people from a sister tenant in a multi-tenant organisation. Also your own account, if you signed up for Azure with a personal Microsoft account.</td></tr>
+    <tr><td><b>UserType: Guest</b></td><td><b>Internal guest</b>: old-style partner accounts you created and marked Guest. Better re-invited through B2B.</td><td><b>External guest</b>: the usual B2B guest, such as a contractor, auditor or partner engineer.</td></tr>
+  </table>
+  <p>An external guest looks like this in your directory:</p>
+<pre><span class="c"># sam@partner.example, invited into yourtenant.onmicrosoft.com</span>
+userPrincipalName   sam_partner.example<span class="k">#EXT#</span>@yourtenant.onmicrosoft.com
+mail                sam@partner.example
+userType            <span class="k">Guest</span>
+externalUserState   PendingAcceptance  →  Accepted
+identities          yourtenant.onmicrosoft.com  →  ExternalAzureAD   <span class="c"># updated at redemption</span>
+sponsors            the inviter, by default</pre>
+  <p>The <code>#EXT#</code> marker is how you spot an external identity at a glance. There's no password on the object:
+    authentication happens at Sam's identity provider.</p>
+  <table class="data">
+    <tr><th></th><th>Member (you create the account)</th><th>Guest (B2B invitation)</th></tr>
+    <tr><td><b>Credentials</b></td><td>In your tenant: you own the password and MFA reset</td><td>At their home provider: you own nothing</td></tr>
+    <tr><td><b>Sign-in name</b></td><td><code>alias@yourtenant.onmicrosoft.com</code> (or a verified custom domain)</td><td>their own address, behind <code>#EXT#</code></td></tr>
+    <tr><td><b>Created with</b></td><td><code>az ad user create</code>, or New user › Create new user</td><td><code>POST /invitations</code>, or New user › Invite external user</td></tr>
+    <tr><td><b>E-mail sent</b></td><td>never</td><td>only if you ask for the invitation message</td></tr>
+    <tr><td><b>Directory visibility</b></td><td>full member defaults</td><td>limited or restricted by the guest access level</td></tr>
+    <tr><td><b>Azure RBAC</b></td><td>normal</td><td>normal: no difference</td></tr>
+    <tr><td><b>When they leave</b></td><td>you must remember to disable them</td><td>if their employer disables the home account, they can no longer sign in to you either</td></tr>
+    <tr><td><b>Right for</b></td><td>employees, test users, people with no other identity</td><td>contractors, clients, auditors, partners</td></tr>
+  </table>
+  <p>For learning and testing, members win: you control the password, so you can actually sign in as "a Reader" and see what they see.
+    For real people who already have an identity elsewhere, guests win on offboarding alone.</p>
+  <h3>Member users: the rules people trip over</h3>
+  <ul>
+    <li><b>The UPN must use a domain verified in your tenant.</b> <code>someone@gmail.com</code> can't be a member's sign-in name.
+      Use <code>someone@yourtenant.onmicrosoft.com</code> and store the real address as a contact e-mail (<code>otherMails</code>,
+      under Contact information). If the person should sign in with their <em>own</em> account, that's a guest invitation: a
+      different kind of object, not a different spelling.</li>
+    <li><b>No e-mail goes out.</b> Creating a member with a password notifies nobody. You hand over the one-time password yourself,
+      and <i>force change at next sign-in</i> makes it single use.</li>
+  </ul>
+<pre><span class="c"># a test member. On Windows az is a .cmd wrapper:</span>
+<span class="c"># keep &amp; | &lt; &gt; ^ % ! out of passwords you pass on the command line</span>
+az ad user create --display-name "Sam Test" --user-principal-name sam.test@<span class="p">yourtenant</span>.onmicrosoft.com \
+  --password "<span class="p">&lt;generated&gt;</span>" --force-change-password-next-sign-in true</pre>
+  <table class="data">
+    <tr><th>Action</th><th>E-mail sent?</th></tr>
+    <tr><td>Member created with a password</td><td>No</td></tr>
+    <tr><td>Guest invited with <b>Send invite message</b> (portal) or <code>sendInvitationMessage: true</code> (Graph; the default is false)</td><td>Yes, from Microsoft Invitations on behalf of your tenant</td></tr>
+    <tr><td>Guest invited without the message</td><td>No. You send them a link yourself.</td></tr>
+    <tr><td>Setting a contact e-mail (<code>otherMails</code>)</td><td>No. It's just an attribute.</td></tr>
+  </table>
+  <div class="callout"><span class="lbl">The password-reset trap</span> Recording a contact address feels like setting up recovery, but
+    it isn't. Self-service <em>reset</em> uses the methods a user has registered, and for cloud users it needs Entra ID P1/P2 (or a
+    Microsoft 365 plan that includes it, such as Business Standard). The Free tier only lets users <em>change</em> a password they
+    know. Without the licence, an admin resets it under <span class="path"><b>Entra ID</b><b>Users</b><b>(user)</b><b>Reset password</b></span>.</div>
+  <div class="callout good"><span class="lbl">Testing as two people with one inbox</span> Many mail providers support plus-addressing:
+    <code>you+alex@…</code> and <code>you+sam@…</code> both land in your inbox, but Entra treats them as different addresses, so two
+    guest invitations arrive and can be redeemed separately.</div>
+</section>
+
+<section>
+  <div class="tnum">6–13 MIN <span class="mode">INTERACTIVE</span></div>
+  <h2>One invitation, from invite to first sign-in</h2>
+  <p>Alex, who has the Guest Inviter role, invites Sam from a partner company whose staff use Entra ID. Watch what exists when, and
+    whose sign-in page Sam sees. Click <b>Next</b> to walk it.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 324" role="img" aria-label="B2B invitation: the guest object is created, access is staged, Sam receives a link, Entra finds his home directory, he signs in at home, consents, and your policies issue the token">
+      <rect class="zone acc" x="8" y="12" width="704" height="206"/>
+      <text class="zt" x="20" y="28">YOUR TENANT · THE RESOURCE TENANT</text>
+      <rect class="zone" x="8" y="232" width="704" height="84"/>
+      <text class="zt" x="20" y="309">PARTNER.EXAMPLE · SAM'S HOME</text>
+      <g data-on="1 3"><g class="d-plain"><rect x="18" y="36" width="104" height="56"/></g><text class="t" x="70" y="62" text-anchor="middle">Alex</text><text class="s" x="70" y="79" text-anchor="middle">Guest Inviter</text></g>
+      <g data-on="1 2 6"><g class="d-accent"><rect x="140" y="36" width="196" height="112"/></g><text class="t" x="238" y="62" text-anchor="middle">Guest object</text>
+        <text class="mono" x="152" y="82">sam_partner.example#EXT#</text>
+        <text class="mono" x="152" y="100">userType: Guest</text>
+        <text class="mono alt" x="152" y="118" data-on="1 2 3 4 5">state: PendingAcceptance</text>
+        <text class="mono alt" x="152" y="118" data-on="6 7">state: Accepted</text>
+        <text class="mono alt" x="152" y="136" data-on="1 2 3 4 5">issuer: yourtenant</text>
+        <text class="mono alt" x="152" y="136" data-on="6 7">issuer: ExternalAzureAD</text></g>
+      <g data-on="2 7"><g class="d-good"><rect x="140" y="160" width="196" height="52"/></g><text class="t" x="238" y="183" text-anchor="middle">grp-platform-dev-readers</text><text class="s" x="238" y="200" text-anchor="middle">Reader on rg-platform-dev</text></g>
+      <g data-on="4"><g class="d-surf"><rect x="352" y="36" width="168" height="134"/></g><text class="t" x="436" y="62" text-anchor="middle">Find Sam's home</text>
+        <text class="mono alt" x="364" y="84" data-on="1 2 3">1 Entra tenant</text>
+        <text class="mono alt" x="364" y="84" data-on="4 5 6 7">1 Entra tenant ✓</text>
+        <text class="mono" x="364" y="102">2 SAML/WS-Fed IdP</text>
+        <text class="mono" x="364" y="120">3 Google federation</text>
+        <text class="mono" x="364" y="138">4 Microsoft account</text>
+        <text class="mono" x="364" y="156">5 email passcode</text></g>
+      <g data-on="7"><g class="d-accent"><rect x="536" y="36" width="166" height="88"/></g><text class="t" x="619" y="62" text-anchor="middle">Your policies</text><text class="s" x="619" y="79" text-anchor="middle">CA: MFA for guests</text><text class="s" x="619" y="96" text-anchor="middle">cross-tenant inbound</text><text class="s" x="619" y="113" text-anchor="middle">token from your tenant</text></g>
+      <g data-on="6"><g class="d-warn"><rect x="536" y="140" width="166" height="70"/></g><text class="t" x="619" y="166" text-anchor="middle">Consent</text><text class="s" x="619" y="183" text-anchor="middle">privacy statement</text><text class="s" x="619" y="199" text-anchor="middle">terms of use, if set</text></g>
+      <g data-on="3 4 5"><g class="d-plain"><rect x="140" y="246" width="196" height="52"/></g><text class="t" x="238" y="272" text-anchor="middle">Sam</text><text class="s" x="238" y="289" text-anchor="middle">sam@partner.example</text></g>
+      <g data-on="5"><g class="d-plain"><rect x="536" y="246" width="166" height="52"/></g><text class="t" x="619" y="272" text-anchor="middle">Home sign-in</text><text class="s" x="619" y="289" text-anchor="middle">password + home MFA</text></g>
+      <path class="arrow acc" d="M122 64 H138" marker-end="url(#aha)" data-on="1"/>
+      <path class="arrow acc" d="M238 148 V158" marker-end="url(#aha)" data-on="2"/>
+      <path class="arrow acc flow" d="M70 92 V272 H138" marker-end="url(#aha)" data-on="3"/>
+      <text class="lbl alt" x="78" y="170" data-on="3">invite</text>
+      <text class="lbl alt" x="78" y="182" data-on="3">email/link</text>
+      <path class="arrow acc" d="M336 262 C 400 262, 436 230, 436 172" marker-end="url(#aha)" data-on="4"/>
+      <path class="arrow acc flow" d="M336 282 H534" marker-end="url(#aha)" data-on="5"/>
+      <text class="lbl alt" x="436" y="273" text-anchor="middle" data-on="5">redirected home</text>
+      <path class="arrow acc" d="M619 246 V212" marker-end="url(#aha)" data-on="6"/>
+      <path class="arrow good" d="M619 140 V126" marker-end="url(#ahg)" data-on="7"/>
+    </svg>
+    <ol class="steps">
+      <li><b>The invitation creates the object at once.</b> Alex invites <code>sam@partner.example</code> (portal or
+        <code>POST /invitations</code>). Your directory gets a guest user straight away: UPN with <code>#EXT#</code>, userType Guest,
+        state <i>PendingAcceptance</i>, Alex as sponsor, and no credential. Your allow/deny domain list, your cross-tenant settings and
+        the "who can invite" setting are all checked at this moment.</li>
+      <li><b>Stage the access now.</b> Alex adds the guest to <code>grp-platform-dev-readers</code>, which already holds Reader on
+        <code>rg-platform-dev</code>. Membership and role assignments work before redemption; they only start to matter once Sam
+        signs in. That's how you prepare access for someone who starts on Monday.</li>
+      <li><b>Sam gets a way in.</b> Either the invitation e-mail ("Microsoft Invitations on behalf of your organisation") with
+        <b>Accept invitation</b>, or any <em>tenant-specific</em> link you send, such as <code>https://myapps.microsoft.com/?tenantid=&lt;id&gt;</code>
+        or the redeem URL Graph returned. The first sign-in through any of these redeems the invitation. Treat the redeem URL like a
+        password-reset link.</li>
+      <li><b>Entra finds Sam's home directory.</b> The default redemption order: an Entra tenant that holds his address, a SAML/WS-Fed
+        provider you've federated for his domain, Google federation for Gmail, an existing Microsoft account, then a one-time passcode
+        sent to the address (on by default). Only if passcodes are off is he asked to create a Microsoft account. Here, partner.example
+        is an Entra tenant.</li>
+      <li><b>Sam signs in at home.</b> He's redirected to his own organisation's sign-in page, with their branding and URL, and uses
+        his own password and MFA. Your tenant never sees his password, and his employer stays responsible for it.</li>
+      <li><b>Consent once, then Accepted.</b> Back in your tenant, Sam reviews what's shared (name, photo, e-mail), your privacy
+        statement, and your terms of use if you set any. The object flips to <i>Accepted</i> and its issuer to
+        <code>ExternalAzureAD</code>. These pages don't appear again.</li>
+      <li><b>Your policies decide; your tenant issues the token.</b> Your Conditional Access (for example MFA for guests) and your inbound
+        cross-tenant settings apply, then your tenant issues the token. Sam switches the portal to your directory and sees
+        <code>rg-platform-dev</code> as a Reader. The sign-in is logged in <em>both</em> tenants.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="tnum">13–18 MIN <span class="mode">IN THE PORTAL</span></div>
+  <h2>Invite in the portal, and from the CLI</h2>
+  <ol class="portal">
+    <li><p><span class="path"><b>Entra ID</b><b>Users</b><b>New user</b><b>Invite external user</b></span> (you need at least the
+      Guest Inviter role). On <b>Basics</b>, enter the <b>Email</b> and <b>Display name</b>. Tick <b>Send invite message</b> for an
+      e-mail with an optional note and Cc, or leave it unticked and send Sam a tenant-specific link yourself.</p>
+      <figure class="shot" data-src="screenshots/01-invite-external-user.png"><figcaption><span class="path"><b>Entra ID</b><b>Users</b><b>New user</b><b>Invite external user</b></span> the Basics tab with Email, Display name and the Send invite message checkbox</figcaption></figure></li>
+    <li><p><b>Properties</b>: User type is <b>Guest</b>. Add job and contact details if you track sponsors or end dates there.</p></li>
+    <li><p><b>Assignments</b>: <b>+ Add group</b> → <code>grp-platform-dev-readers</code>. This is the tab people skip. Doing it here
+      takes one step; doing it later means finding the user again, which is when people reach for a direct role assignment
+      instead. (External users can't be added to an administrative unit.)</p></li>
+    <li><p><b>Review + invite</b> → <b>Invite</b>. Open the new user: the <b>B2B collaboration</b> card shows the invitation state and a
+      <b>Resend invitation</b> link while it's pending.</p>
+      <figure class="shot" data-src="screenshots/02-guest-pending.png"><figcaption><span class="path"><b>Entra ID</b><b>Users</b><b>(guest)</b><b>Overview</b></span> the #EXT# user principal name, User type Guest and the B2B collaboration card showing Pending acceptance</figcaption></figure></li>
+  </ol>
+  <h3>The same invitation from the command line</h3>
+  <p>There's no <code>az ad</code> command for invitations, so call Microsoft Graph with <code>az rest</code>. Keep the body in a file:
+    on Windows, <code>az</code> is a <code>.cmd</code> wrapper and <code>cmd.exe</code> mangles inline JSON quoting.</p>
+<pre><span class="c">// invite.json</span>
+{
+  "invitedUserEmailAddress": "<span class="p">sam@partner.example</span>",
+  "invitedUserDisplayName":  "<span class="p">Sam (partner.example)</span>",
+  "inviteRedirectUrl":       "https://myapps.microsoft.com/?tenantid=<span class="p">&lt;your-tenant-id&gt;</span>",
+  "sendInvitationMessage":   false
+}</pre>
+<pre><span class="c"># create the guest (returns at once, state PendingAcceptance)</span>
+az rest --method post --url https://graph.microsoft.com/v1.0/invitations --body "@invite.json" \
+  --query "{guestId:invitedUser.id, state:status, redeemUrl:inviteRedeemUrl}"
+
+<span class="c"># stage access before redemption</span>
+az ad group member add --group <span class="p">grp-platform-dev-readers</span> --member-id <span class="p">&lt;guestId&gt;</span>
+
+<span class="c"># Graph PowerShell equivalent of the invite</span>
+Connect-MgGraph -Scopes "User.Invite.All"
+New-MgInvitation -BodyParameter @{
+  invitedUserEmailAddress = "<span class="p">sam@partner.example</span>"
+  inviteRedirectUrl       = "https://myapps.microsoft.com/?tenantid=<span class="p">&lt;your-tenant-id&gt;</span>"
+  sendInvitationMessage   = $false
+}</pre>
+  <p class="stacknote">The required fields are <code>invitedUserEmailAddress</code> and <code>inviteRedirectUrl</code>. Add
+    <code>"invitedUserType": "Member"</code> only for an external <em>member</em> (multi-tenant organisations). If a guest redeemed
+    with the wrong account, or their address changed, re-send with <code>"resetRedemption": true</code> and the existing
+    <code>invitedUser.id</code>: the object and its access stay, and the next redemption chooses the identity again.</p>
+</section>
+
+<section>
+  <div class="tnum">18–23 MIN <span class="mode">IN THE PORTAL</span></div>
+  <h2>What guests can see, who can invite, which domains</h2>
+  <p>All of this is on one page: <span class="path"><b>Entra ID</b><b>External Identities</b><b>External collaboration settings</b></span>.</p>
+  <h3>Guest user access: pick the most restrictive that works</h3>
+  <table class="data">
+    <tr><th>Option (portal wording)</th><th>What the guest can see</th></tr>
+    <tr><td>Guest users have the same access as members (most inclusive)</td><td>Everything a member can: every user and group in your directory. Almost never right.</td></tr>
+    <tr><td>Guest users have limited access to properties and memberships of directory objects <b>(default)</b></td><td>Can't list the directory, but can look up other users and see the members of non-hidden groups. Still more than most guests need.</td></tr>
+    <tr><td>Guest user access is restricted to properties and memberships of their own directory objects (most restrictive) <b>(recommended)</b></td><td>Only their own profile and memberships. They can't browse your directory at all.</td></tr>
+  </table>
+  <div class="callout warn"><span class="lbl">Restricted has a real cost</span> Restricted guests can't use the people picker, so they
+    can't search for your colleagues when sharing something. When a guest reports that "sharing is broken", this is usually why.
+    The fix is to accept it, not to loosen the setting for every guest. (Guests can still be given admin roles regardless of this
+    setting, so don't.)</div>
+  <h3>Who can invite</h3>
+  <p>The default is the first option below, which quietly makes every employee, and every guest, an administrator of your external
+    access. The four options:</p>
+  <table class="data">
+    <tr><th>Guest invite settings</th><th>Verdict</th></tr>
+    <tr><td>Anyone in the organization can invite guest users including guests and non-admins (most inclusive) <b>(default)</b></td><td>External access spreads without you.</td></tr>
+    <tr><td>Member users and users assigned to specific admin roles can invite guest users including guests with member permissions</td><td>Better, but still every employee.</td></tr>
+    <tr><td><b>Only users assigned to specific admin roles can invite guest users</b></td><td><b>Recommended.</b> Then give the narrow <i>Guest Inviter</i> role to the few people who onboard partners.</td></tr>
+    <tr><td>No one in the organization can invite guest users including admins (most restrictive)</td><td>For tenants that must have no external users at all.</td></tr>
+  </table>
+  <h3>Which domains: collaboration restrictions</h3>
+  <ul>
+    <li><b>Deny invitations to the specified domains</b>: block a few (consumer mail domains, competitors). <b>Allow invitations only to
+      the specified domains (most restrictive)</b>: a named partner list. The default allows any domain.</li>
+    <li>One list per tenant, allow <em>or</em> deny, never both. Switching type discards the old list. The policy is capped at 25 KB,
+      roughly 1,600 domains of 15 characters.</li>
+    <li>It's checked when an invitation is <b>sent</b>, alongside cross-tenant access settings. It doesn't remove guests who already
+      redeemed, but a <em>pending</em> invitation to a newly blocked domain fails at redemption.</li>
+    <li>It's separate from SharePoint and OneDrive's own sharing domain lists.</li>
+  </ul>
+  <p>The same page also has <b>External user leave settings</b> (whether guests can remove themselves; it needs your privacy information
+    filled in under the tenant's properties) and the self-service sign-up switch for apps you build.</p>
+  <figure class="shot" data-src="screenshots/03-external-collaboration.png"><figcaption><span class="path"><b>Entra ID</b><b>External Identities</b><b>External collaboration settings</b></span> guest access restricted, invitations limited to specific admin roles, and the collaboration restrictions section</figcaption></figure>
+<pre><span class="c"># the same two switches through Graph PowerShell</span>
+<span class="c"># (they live in the tenant's authorization policy, see Course 9)</span>
+Connect-MgGraph -Scopes "Policy.ReadWrite.Authorization"
+Update-MgPolicyAuthorizationPolicy -BodyParameter @{
+  allowInvitesFrom = "adminsAndGuestInviters"                <span class="c"># admin roles + Guest Inviter</span>
+  guestUserRoleId  = "2af84b1e-32c8-42b7-82bc-daa82404023b"  <span class="c"># Restricted Guest User</span>
+}</pre>
+</section>
+
+<section>
+  <div class="tnum">23–26 MIN <span class="mode">CONCEPT</span></div>
+  <h2>Guests and Azure RBAC</h2>
+  <p>In Azure, a guest is just another principal. Reader or Contributor on a resource group behaves exactly as it does for a member,
+    and the decision steps from Course 2 are the same. The differences are all in the <em>directory</em>: what the guest can see
+    (the access level above), whether they can invite (the invite setting), and the fact that guests can't register applications.</p>
+  <ul>
+    <li><b>Grant through groups</b>, just like for members: <code>grp-audit-readers</code> holds Reader on <code>mg-landingzones</code>,
+      and the auditor's guest object is a member of it.</li>
+    <li><b>Getting to your resources.</b> In the portal Sam switches directory (<b>Settings</b> › <b>Directories + subscriptions</b>) or
+      uses a link that includes your tenant. From the CLI: <code>az login --tenant yourtenant.onmicrosoft.com</code>. Otherwise he
+      lands in his home directory and "sees nothing".</li>
+    <li><b>MFA still applies.</b> Azure's mandatory MFA covers guests: the MFA happens in your tenant, or is accepted from their home
+      tenant if you trust it (next section).</li>
+  </ul>
+  <div class="callout good"><span class="lbl">Why B2B is worth it</span> When the contractor's employer disables their account, they
+    can no longer sign in to you either. There's no password in your tenant to forget about. A member account you created for the same
+    person survives their departure until <em>you</em> notice.</div>
+  <div class="callout warn"><span class="lbl">But the object stays</span> A disabled home account blocks sign-in. It doesn't delete
+    the guest object, its group memberships or any role assignment made directly to it. Guests on personal Microsoft accounts or
+    one-time passcodes have no employer to switch them off at all. Lifecycle (below) is still your job. And if you delete a guest who
+    had <em>direct</em> Azure role assignments, those assignments stay behind as "Identity not found" entries. One more reason to grant
+    through groups.</div>
+</section>
+
+<section>
+  <div class="tnum">26–32 MIN <span class="mode">INTERACTIVE</span></div>
+  <h2>Cross-tenant access: whose policy applies when a guest signs in</h2>
+  <p><b>Cross-tenant access settings</b> govern collaboration with <em>other Entra tenants</em>, and only them. They do nothing for
+    guests on Gmail, personal Microsoft accounts or one-time passcodes, which is why settings sometimes "have no effect". Follow Sam,
+    whose home is the Entra tenant partner.example, signing in to your Azure portal. Your CA requires MFA for guests. Click
+    <b>Next</b> to walk it.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 312" role="img" aria-label="Cross-tenant sign-in: Entra evaluates your Conditional Access and both tenants' cross-tenant settings, then either accepts the home tenant's MFA claim or challenges MFA in your tenant">
+      <text class="zt" x="20" y="17">PARTNER.EXAMPLE · HOME</text>
+      <rect class="zone" x="8" y="24" width="254" height="228"/>
+      <text class="zt" x="468" y="17">YOUR TENANT · RESOURCE</text>
+      <rect class="zone acc" x="456" y="24" width="256" height="228"/>
+      <g data-on="1 7"><g class="d-plain"><rect x="22" y="40" width="226" height="54"/></g><text class="t" x="135" y="66" text-anchor="middle">Sam</text><text class="s" x="135" y="83" text-anchor="middle">sam@partner.example</text></g>
+      <g data-on="2 7"><g class="d-surf"><rect x="22" y="108" width="226" height="54"/></g><text class="t" x="135" y="134" text-anchor="middle">Outbound settings</text><text class="s" x="135" y="151" text-anchor="middle">may Sam collaborate out?</text></g>
+      <g data-on="4 5 7"><g class="d-good"><rect x="22" y="176" width="226" height="62"/></g><text class="t" x="135" y="202" text-anchor="middle">Home sign-in + MFA</text><text class="s" x="135" y="219" text-anchor="middle">his methods, his devices</text></g>
+      <g data-on="1 2 3"><g class="d-accent"><rect x="280" y="40" width="160" height="54"/></g><text class="t" x="360" y="66" text-anchor="middle">Entra sign-in</text><text class="s" x="360" y="83" text-anchor="middle">one service, two tenants</text></g>
+      <g data-on="3 4 6 7"><g class="d-warn"><rect x="280" y="176" width="160" height="62"/></g><text class="t" x="360" y="202" text-anchor="middle">Trust their MFA?</text>
+        <text class="s alt" x="360" y="219" text-anchor="middle" data-on="1 2 3">your inbound trust</text>
+        <text class="s alt" x="360" y="219" text-anchor="middle" data-on="4 5">yes: read home claim</text>
+        <text class="s alt" x="360" y="219" text-anchor="middle" data-on="6">no: MFA in your tenant</text>
+        <text class="s alt" x="360" y="219" text-anchor="middle" data-on="7">your choice, per partner</text></g>
+      <g data-on="5 6 7"><g class="d-good"><rect x="280" y="250" width="160" height="54"/></g><text class="t" x="360" y="276" text-anchor="middle">Access</text><text class="s" x="360" y="293" text-anchor="middle">token from your tenant</text></g>
+      <g data-on="2 7"><g class="d-accent"><rect x="470" y="40" width="228" height="54"/></g><text class="t" x="584" y="66" text-anchor="middle">Your Conditional Access</text><text class="s" x="584" y="83" text-anchor="middle">MFA required for guests</text></g>
+      <g data-on="2 7"><g class="d-surf"><rect x="470" y="108" width="228" height="54"/></g><text class="t" x="584" y="134" text-anchor="middle">Inbound settings</text><text class="s" x="584" y="151" text-anchor="middle">partner users → which apps?</text></g>
+      <g data-on="6"><g class="d-warn"><rect x="470" y="176" width="228" height="62"/></g><text class="t" x="584" y="202" text-anchor="middle">MFA in your tenant</text><text class="s" x="584" y="219" text-anchor="middle">Sam registers methods here</text></g>
+      <path class="arrow acc" d="M248 67 H278" marker-end="url(#aha)" data-on="1"/>
+      <path class="arrow acc" d="M440 67 H468" marker-end="url(#aha)" data-on="2"/>
+      <path class="arrow acc" d="M280 80 C 266 80, 264 135, 250 135" marker-end="url(#aha)" data-on="2"/>
+      <path class="arrow acc" d="M440 80 C 454 80, 456 135, 468 135" marker-end="url(#aha)" data-on="2"/>
+      <path class="arrow acc" d="M360 94 V174" marker-end="url(#aha)" data-on="3"/>
+      <path class="arrow acc" d="M280 207 H250" marker-end="url(#aha)" data-on="4"/>
+      <path class="arrow good flow" d="M135 238 C 135 277, 200 277, 278 277" marker-end="url(#ahg)" data-on="5"/>
+      <path class="arrow acc" d="M440 207 H468" marker-end="url(#aha)" data-on="6"/>
+      <path class="arrow good flow" d="M584 238 C 584 277, 520 277, 442 277" marker-end="url(#ahg)" data-on="6"/>
+    </svg>
+    <ol class="steps">
+      <li><b>Sam starts a sign-in to your resource.</b> He uses a link that names your tenant (or <b>Sign-in options</b> › <b>Sign in to
+        an organization</b> on a common URL). One Entra sign-in service serves both tenants, and it knows Sam's home is partner.example.</li>
+      <li><b>Your policies, and both doors.</b> Entra evaluates <em>your</em> Conditional Access and the cross-tenant settings on both
+        sides: partner.example's <b>outbound</b> settings (may their users collaborate with you, in this app?) and your <b>inbound</b>
+        settings (may their users come in, to which of your apps?). Either side can block. What's <em>required</em> comes from your CA,
+        not theirs.</li>
+      <li><b>Do you trust their claims?</b> Your inbound <b>trust settings</b> decide whether your CA accepts MFA, compliant-device and
+        hybrid-joined claims from partner.example. By default nothing is trusted. Trust can be set as a default or per partner, and it
+        needs Entra ID P1 in your tenant.</li>
+      <li><b>Trust on: read the home claim.</b> Entra looks in Sam's authentication session for proof that he completed MFA at home
+        (and device claims, if trusted). He did MFA when he started work this morning, so your requirement is already met.</li>
+      <li><b>Missing claim? Challenge at home.</b> If MFA is required and the claim isn't there, the challenge happens in Sam's home
+        tenant, with methods he already has. Once satisfied, your tenant issues the token. No second set of MFA methods.</li>
+      <li><b>Trust off: MFA in your tenant.</b> Sam must register an MFA method <em>with your tenant</em> and use it, even though he
+        did MFA at home. That means a second registration, and a second thing for him to lose. A policy requiring a compliant device
+        blocks him outright: your tenant can't judge a device managed by someone else unless you trust their device claims.</li>
+      <li><b>Who owns what.</b> His home tenant owns his password, his MFA methods, his account's lifecycle and whether he may collaborate
+        outward. You own what's required (CA), who may come in, and whether to trust their MFA and devices. Both tenants log the sign-in.</li>
+    </ol>
+  </div>
+  <h3>Will Sam be asked for MFA, and where?</h3>
+  <div class="widget" id="s10w">
+    <div class="row"><label for="s10-acct">Sam's account</label><select id="s10-acct"><option value="entra">a work account in another Entra tenant</option><option value="otp">an address with no Microsoft account (email passcode)</option><option value="msa">a personal Microsoft account</option><option value="google">Gmail, with Google federation set up</option></select></div>
+    <div class="row"><label for="s10-ca">Your CA requires for guests</label><select id="s10-ca"><option value="mfa">MFA</option><option value="dev">a compliant device</option><option value="none">nothing</option></select>
+      <label for="s10-trust">Your inbound trust</label><select id="s10-trust"><option value="none">nothing (default)</option><option value="mfa">MFA</option><option value="both">MFA and compliant devices</option></select></div>
+    <div class="row"><label for="s10-home">At home, Sam has</label><select id="s10-home"><option value="mfa">done MFA, unmanaged laptop</option><option value="mfadev">done MFA, compliant laptop</option><option value="no">not done MFA yet</option></select></div>
+    <div class="out" id="s10-out"></div>
+  </div>
+  <script>
+  (function(){
+    var $=function(i){return document.getElementById(i)};
+    function run(){
+      var a=$('s10-acct').value,ca=$('s10-ca').value,t=$('s10-trust').value,h=$('s10-home').value,L=[];
+      var entra=a==='entra';
+      if(!entra&&t!=='none')L.push('Note: trust settings apply only to Entra tenants, so they are ignored for this guest.');
+      if(ca==='none'){
+        L.push('Result: no CA requirement. Sam signs in with his own account and gets in.');
+        L.push('(Azure\'s mandatory MFA still applies if he manages Azure resources.)');
+      }else if(ca==='mfa'){
+        if(!entra)L.push('Result: MFA in YOUR tenant. For non-Entra guests the resource tenant is always responsible for MFA, so Sam registers a method with you.');
+        else if(t==='none')L.push('Result: MFA in YOUR tenant. MFA done at home is not trusted, so Sam must register a method with you as well.');
+        else if(h==='no')L.push('Result: MFA challenge in Sam\'s HOME tenant, with the methods he already has. The claim then satisfies your policy.');
+        else L.push('Result: no prompt. Your tenant accepts the MFA claim from his home tenant.');
+      }else{
+        if(!entra)L.push('Result: BLOCKED. A non-Entra guest can\'t present a compliant-device claim.');
+        else if(t!=='both')L.push('Result: BLOCKED. Without trusting their compliant-device claims, your tenant can\'t evaluate a device it doesn\'t manage.');
+        else if(h==='mfadev')L.push('Result: allowed. The home tenant\'s compliant-device claim is trusted.');
+        else L.push('Result: BLOCKED. The laptop isn\'t compliant in his home tenant.');
+      }
+      if(entra&&t!=='none')L.push('Trusting another tenant\'s claims needs Entra ID P1 in your tenant.');
+      $('s10-out').textContent=L.join('\n');
+    }
+    ['s10-acct','s10-ca','s10-trust','s10-home'].forEach(function(i){$(i).addEventListener('change',run)});run();
+  })();
+  </script>
+  <h3>The settings themselves</h3>
+  <table class="data">
+    <tr><th>Setting</th><th>Controls</th><th>Default</th></tr>
+    <tr><td><b>Inbound</b> · B2B collaboration</td><td>Which external tenants' users and groups can be invited, and which of your applications they may reach</td><td>allowed for all</td></tr>
+    <tr><td><b>Outbound</b> · B2B collaboration</td><td>Whether <em>your</em> users can be invited into other tenants, and to which of their apps. The direction people forget exists.</td><td>allowed for all</td></tr>
+    <tr><td><b>Trust settings</b> (inbound)</td><td>Accept MFA, compliant-device and hybrid-joined claims from the guest's home tenant</td><td>nothing trusted</td></tr>
+    <tr><td><b>B2B direct connect</b></td><td>Mutual trust for Teams shared channels, with no guest object. Both sides must enable it, and if your CA requires MFA you must trust their MFA.</td><td>blocked both ways</td></tr>
+    <tr><td><b>Automatic redemption</b> (per organisation)</td><td>Skip the consent prompt. Only works if their outbound <em>and</em> your inbound both tick it.</td><td>off</td></tr>
+  </table>
+  <p><b>Default settings</b> apply to every Entra tenant you haven't named. <b>Organizational settings</b> override them per partner,
+    and that's where an allow-list model belongs once you have more than a handful. Targeting specific users, groups or apps, and trust
+    settings, need P1 in the tenant you configure. You need at least the Security Administrator role, and every change is audited
+    (audit log category <code>CrossTenantAccessSettings</code>).</p>
+  <ol class="portal">
+    <li><p><span class="path"><b>Entra ID</b><b>External Identities</b><b>Cross-tenant access settings</b><b>Organizational settings</b><b>Add organization</b></span>:
+      type the partner's domain or tenant ID. It starts by inheriting your defaults.</p></li>
+    <li><p>Select the link in its <b>Inbound access</b> column → <b>Trust settings</b> → <b>Customize settings</b> → tick
+      <b>Trust multifactor authentication from Microsoft Entra tenants</b> (and the device options if you rely on them) → <b>Save</b>.</p>
+      <figure class="shot" data-src="screenshots/04-cross-tenant-trust.png"><figcaption><span class="path"><b>Cross-tenant access settings</b><b>Organizational settings</b><b>partner.example</b><b>Inbound access</b><b>Trust settings</b></span> Trust multifactor authentication from Microsoft Entra tenants ticked for one partner</figcaption></figure></li>
+  </ol>
+<pre><span class="c"># read the policy (Graph Explorer or Graph PowerShell; needs Policy.Read.All)</span>
+GET https://graph.microsoft.com/v1.0/policies/crossTenantAccessPolicy/default
+GET https://graph.microsoft.com/v1.0/policies/crossTenantAccessPolicy/partners/<span class="p">&lt;partner-tenant-id&gt;</span></pre>
+  <div class="callout"><span class="lbl">The setting worth knowing</span> Without MFA trust, a guest who already did MFA at their
+    employer is challenged again by you and has to register a second method in your tenant. Turning trust on for a partner you know
+    removes a real adoption barrier without weakening anything: you rely on an MFA that demonstrably happened. If you trust MFA, also
+    exclude external users from any ID Protection MFA <em>registration</em> policy, or they can't satisfy both.</div>
+</section>
+
+<section>
+  <div class="tnum">32–34 MIN <span class="mode">IN THE PORTAL</span></div>
+  <h2>Lifecycle: the part everyone skips</h2>
+  <p>Guests never expire on their own. A five-year-old tenant with nobody watching collects them. You have three tools:</p>
+  <ul>
+    <li><b>Access reviews</b> (classic features with P2, the newer ones with Entra ID Governance): recurring campaigns that ask an owner to
+      confirm each guest still needs access, and act when nobody answers.</li>
+    <li><b>Without those licences</b>: a recurring calendar reminder and the audit commands below.</li>
+    <li><b>Removal</b>: delete the guest. It sits in <b>Deleted users</b> for 30 days and can be restored in that window.</li>
+  </ul>
+  <ol class="portal">
+    <li><p><span class="path"><b>ID Governance</b><b>Access Reviews</b><b>New access review</b></span> → <b>Review access to a resource
+      type</b> → <b>Teams + Groups</b> → select <code>grp-audit-readers</code>. Scope: <b>Guest users only</b>.</p></li>
+    <li><p><b>Reviews</b>: Group owner(s), with a fallback reviewer; recurrence quarterly.</p></li>
+    <li><p><b>Settings</b>: <b>Auto apply results to resource</b>; <b>If reviewers don't respond</b>: Remove access;
+      <b>Action to apply on denied guest users</b>: <i>Block user from signing-in for 30 days, then remove user from the tenant</i>.</p>
+      <figure class="shot" data-src="screenshots/05-access-review-guests.png"><figcaption><span class="path"><b>ID Governance</b><b>Access Reviews</b><b>New access review</b><b>Settings</b></span> Upon completion settings with auto apply, remove access on no response, and the block-then-remove action for denied guests</figcaption></figure></li>
+  </ol>
+<pre><span class="c"># every guest</span>
+<span class="c"># (az ad user list returns only Graph's default properties: no userType, no state)</span>
+az ad user list --filter "userType eq 'Guest'" \
+  --query "[].{name:displayName, mail:mail, upn:userPrincipalName}" -o table
+
+<span class="c"># with invitation state and creation date</span>
+<span class="c"># (bash quoting; in PowerShell write '$filter=userType eq ''Guest''' and so on)</span>
+az rest --method get --url https://graph.microsoft.com/v1.0/users \
+  --url-parameters "\$filter=userType eq 'Guest'" "\$top=999" \
+    "\$select=displayName,mail,externalUserState,createdDateTime" \
+  --query "value[].{name:displayName, state:externalUserState, created:createdDateTime}" \
+  -o table
+
+<span class="c"># remove one (soft delete: restorable for 30 days)</span>
+az ad user delete --id <span class="p">&lt;guest-object-id&gt;</span></pre>
+  <p class="stacknote">Last sign-in times come from the Graph <code>signInActivity</code> property, which needs Entra ID P1 or P2 and
+    the AuditLog.Read.All permission. Entra ID Governance adds an inactive guest accounts report and reviews scoped only to inactive
+    users. Access reviews can't manage members of restricted management administrative units.</p>
+</section>
+
+<section>
+  <div class="tnum">PITFALLS <span class="mode">VERIFY</span></div>
+  <h2>When guests misbehave</h2>
+  <table class="data">
+    <tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr>
+    <tr><td>A cross-tenant setting has no effect on a Gmail guest</td><td>Cross-tenant access only governs Entra tenants</td><td>Use external collaboration settings and CA for guests.</td></tr>
+    <tr><td>The guest is asked to register MFA again in your tenant</td><td>No inbound MFA trust for their tenant</td><td>Trust MFA for that organisation (P1).</td></tr>
+    <tr><td>The invitation fails with a blocked-domain message</td><td>Allow/deny list or cross-tenant settings, both checked at invite time</td><td>Add the domain or the organisation, then invite again.</td></tr>
+    <tr><td>The guest logs in and sees no subscriptions</td><td>Signed in to their home directory</td><td>Switch directory in the portal, or <code>az login --tenant</code>.</td></tr>
+    <tr><td>The guest can't find colleagues when sharing</td><td>Restricted guest access level</td><td>Expected. Let a member do the sharing, or accept the limit.</td></tr>
+    <tr><td>They redeemed with a personal account instead of their work one</td><td>Redemption order matched an existing Microsoft account</td><td>Reset redemption status; turn off the Microsoft account fallback in the redemption order if needed.</td></tr>
+    <tr><td>The invitation e-mail never arrives</td><td>Spam filters, or sending limits on <code>onmicrosoft.com</code> addresses</td><td>Send a tenant-specific link instead, or Resend invitation; add a custom domain for volume.</td></tr>
+    <tr><td>Your guest audit query returns nothing</td><td><code>az ad user list</code> doesn't return <code>userType</code>, so a client-side filter on it matches nothing</td><td>Filter server-side with <code>--filter</code>, or <code>$select</code> the property.</td></tr>
+    <tr><td>"Identity not found" role assignments after removing a guest</td><td>The role was assigned directly to the guest</td><td>Remove the orphaned assignment; grant through groups next time.</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="tnum">CHECK YOURSELF <span class="mode">QUIZ</span></div>
+  <h2>Four questions</h2>
+  <div class="quiz">
+    <p class="q">You invite <code>sam@partner.example</code> and add the guest to <code>grp-platform-dev-readers</code> before he redeems.
+      When can he use Reader on <code>rg-platform-dev</code>?</p>
+    <div class="opts">
+      <button>Only after you re-add him to the group once he has redeemed</button>
+      <button data-ok>As soon as he first signs in: the object and its membership existed from the moment of the invitation</button>
+      <button>Never: guests can't hold Azure roles through groups</button>
+    </div>
+    <p class="why">Invitation creates the guest object immediately, so access can be staged in advance and applies at first sign-in.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">Your inbound default trusts MFA from Entra tenants. A guest who uses an email one-time passcode signs in, and your CA
+      requires MFA for guests. Where does the MFA happen?</p>
+    <div class="opts">
+      <button>In their home tenant, because of the trust setting</button>
+      <button>Nowhere: the one-time passcode counts as MFA</button>
+      <button data-ok>In your tenant: trust settings only apply to Entra tenants, so for other guests the resource tenant always does MFA</button>
+    </div>
+    <p class="why">Cross-tenant access settings, trust included, govern Entra-to-Entra collaboration only.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">The partner disables Sam's account when he leaves. What's left in your tenant?</p>
+    <div class="opts">
+      <button data-ok>His guest object, group memberships and any direct role assignments. He can't sign in, but you still clean up</button>
+      <button>Nothing: the guest object is deleted automatically</button>
+      <button>Nothing changes, and he can still sign in to your tenant</button>
+    </div>
+    <p class="why">Authentication fails at home, which is the offboarding benefit. The objects in your directory stay until a review or
+      an admin removes them.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">Invitations are limited to "Only users assigned to specific admin roles". Alex, who has no admin role, onboards partners
+      every week. What's the least-privilege fix?</p>
+    <div class="opts">
+      <button>Make Alex a User Administrator</button>
+      <button data-ok>Assign Alex the Guest Inviter role</button>
+      <button>Switch the setting back to "Member users … can invite"</button>
+    </div>
+    <p class="why">Guest Inviter can invite guests even under the admin-only setting, and does nothing else.</p>
+  </div>
+  <p class="score" id="quizScore"></p>
+</section>
+
+<section>
+  <div class="tnum">RECAP</div>
+  <h2>Recap &amp; try it yourself</h2>
+  <ul>
+    <li>UserType (relationship) and Identities (where they authenticate) are separate properties. External guest is the B2B default.</li>
+    <li>An invitation creates the object at once. Stage access through groups, then redemption finds the home directory and asks for consent once.</li>
+    <li>Restrict guest access, limit invitations to admin roles plus Guest Inviter, and use an allow list when partners are few and known.</li>
+    <li>Cross-tenant access covers Entra tenants only: inbound and outbound doors, trust settings (P1), and organisation overrides.</li>
+    <li>Without MFA trust, guests do MFA in your tenant. With it, home MFA counts.</li>
+    <li>Guests don't expire. Review them (P2 or Governance) or audit them on a schedule, and grant through groups so removal is clean.</li>
+  </ul>
+  <div class="callout try"><span class="lbl">Try it yourself</span> Using plus-addressing on your own mailbox, invite two "partners"
+    without the invitation message. Add one to <code>grp-platform-dev-readers</code> before redeeming, then redeem both through
+    <code>https://myapps.microsoft.com/?tenantid=&lt;id&gt;</code> in private browser windows. Watch <code>externalUserState</code>
+    change with the <code>az rest</code> query above. Then switch guest access to restricted and see what the guest can still find.</div>
+</section>
+<nav class="pn"><a class="pv" href="../Course 9 - Securing the tenant/index.html"><span>&larr; Course 9</span>Securing the tenant</a><a class="nx" href="../Course 11 - Roles, providers and quotas/index.html"><span>Course 11 &rarr;</span>Roles, resource providers &amp; quotas</a></nav>
+<footer class="foot"><div class="own">&copy; 2026 Miryasha Asgharpour. Shared under CC BY-NC 4.0: share and adapt it with credit, not for money.</div><div>Azure portal labels and <code>az</code> flags change over time. Facts here were checked against Microsoft Learn in October 2026; confirm exact names in the current docs before relying on them.</div></footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement;
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+  /* theme */
+  var tb=document.getElementById('themeBtn');
+  if(tb)tb.addEventListener('click',function(){
+    var c=root.getAttribute('data-theme');
+    var dark=c?c==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme',dark?'light':'dark');
+  });
+
+  /* Node.js / .NET switch */
+  if(document.querySelector('.only-node,.only-dotnet')){
+    var sw=document.getElementById('stackSwitch');if(sw)sw.hidden=false;
+    document.querySelectorAll('.codetabs').forEach(function(ct){
+      var h=document.createElement('div');h.className='tabhead';h.setAttribute('role','group');h.setAttribute('aria-label','Code stack');
+      h.innerHTML='<button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button>';
+      ct.insertBefore(h,ct.firstChild);
+    });
+    var setStack=function(s){
+      root.setAttribute('data-stack',s);store('aip-stack',s);
+      document.querySelectorAll('[data-set-stack]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-set-stack')===s?'true':'false')});
+    };
+    document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-set-stack]');if(b)setStack(b.getAttribute('data-set-stack'))});
+    setStack(store('aip-stack')==='dotnet'?'dotnet':'node');
+  }
+
+  /* wide tables scroll on small screens */
+  document.querySelectorAll('table').forEach(function(t){
+    if(t.parentNode.classList&&t.parentNode.classList.contains('tw'))return;
+    var w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t);
+  });
+
+  /* copy buttons on code */
+  document.querySelectorAll('pre').forEach(function(p){
+    var w=document.createElement('div');w.className='codewrap';p.parentNode.insertBefore(w,p);w.appendChild(p);
+    var b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copy';
+    b.addEventListener('click',function(){
+      var t=p.innerText,done=function(m){b.textContent=m;setTimeout(function(){b.textContent='Copy'},1600)};
+      var fallback=function(){var r=document.createRange();r.selectNodeContents(p);var s=getSelection();s.removeAllRanges();s.addRange(r);done('Selected: Ctrl+C')};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done('Copied')},fallback);else fallback();
+    });
+    w.appendChild(b);
+  });
+
+  /* quizzes */
+  var quizzes=document.querySelectorAll('.quiz');
+  function score(){
+    var s=document.getElementById('quizScore');if(!s)return;
+    var ok=0,done=0;quizzes.forEach(function(q){if(q.dataset.result){done++;if(q.dataset.result==='ok')ok++}});
+    s.textContent=done?ok+' of '+quizzes.length+' correct'+(done<quizzes.length?' · '+(quizzes.length-done)+' to go':''):quizzes.length+' questions · click an answer';
+  }
+  quizzes.forEach(function(q){
+    var opts=q.querySelectorAll('.opts button');
+    opts.forEach(function(b){b.type='button';b.addEventListener('click',function(){
+      opts.forEach(function(x){x.classList.remove('right','wrong')});
+      var ok=b.hasAttribute('data-ok');b.classList.add(ok?'right':'wrong');
+      var r=q.querySelector('[data-ok]');if(r)r.classList.add('right');
+      q.classList.add('done');q.dataset.result=ok?'ok':'no';score();
+    })});
+  });
+  score();
+
+  /* step-by-step diagrams */
+  document.querySelectorAll('.stepper').forEach(function(st){
+    var items=st.querySelectorAll('ol.steps > li'),n=items.length,i=0,timer=null;if(!n)return;
+    st.classList.add('js');st.tabIndex=0;
+    var ol=st.querySelector('ol.steps');
+    var ctl=document.createElement('div');ctl.className='ctl';
+    ctl.innerHTML='<button type="button" class="btn" data-a="prev">◀ Back</button><span class="cnt"></span><button type="button" class="btn primary" data-a="next">Next ▶</button><button type="button" class="btn" data-a="play">▶ Play</button><button type="button" class="btn" data-a="reset">Start over</button>';
+    var narr=document.createElement('div');narr.className='narr';narr.setAttribute('aria-live','polite');
+    ol.parentNode.insertBefore(ctl,ol);ol.parentNode.insertBefore(narr,ol);
+    function show(k){
+      i=Math.max(0,Math.min(n-1,k));
+      narr.innerHTML='<span class="sn">'+(i+1)+'</span>'+items[i].innerHTML;
+      ctl.querySelector('.cnt').textContent='Step '+(i+1)+' of '+n;
+      ctl.querySelector('[data-a=prev]').disabled=i===0;ctl.querySelector('[data-a=next]').disabled=i===n-1;
+      st.querySelectorAll('[data-on]').forEach(function(el){
+        var on=el.getAttribute('data-on').split(/[\s,]+/).indexOf(String(i+1))>=0;
+        el.classList.toggle('on',on);el.classList.toggle('off',!on);
+      });
+    }
+    function stop(){clearInterval(timer);timer=null;ctl.querySelector('[data-a=play]').textContent='▶ Play'}
+    ctl.addEventListener('click',function(e){
+      var a=e.target.closest('[data-a]');if(!a)return;a=a.getAttribute('data-a');
+      if(a==='next'){stop();show(i+1)}else if(a==='prev'){stop();show(i-1)}else if(a==='reset'){stop();show(0)}
+      else if(a==='play'){if(timer){stop();return}if(i>=n-1)show(0);ctl.querySelector('[data-a=play]').textContent='❚❚ Pause';timer=setInterval(function(){if(i>=n-1){stop();return}show(i+1)},3200)}
+    });
+    st.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){stop();show(i+1);e.preventDefault()}if(e.key==='ArrowLeft'){stop();show(i-1);e.preventDefault()}});
+    show(0);
+  });
+
+  /* checklists that remember (this browser only) */
+  document.querySelectorAll('ul.checklist').forEach(function(cl){
+    var key='aip-check:'+location.pathname+':'+(cl.getAttribute('data-key')||'');
+    var saved={};try{saved=JSON.parse(store(key)||'{}')||{}}catch(e){saved={}}
+    var boxes=cl.querySelectorAll('input[type=checkbox]');
+    var bar=document.createElement('div');bar.className='progress';bar.innerHTML='<div class="fill"></div><span></span>';
+    var rs=document.createElement('button');rs.type='button';rs.className='btn';rs.textContent='Clear all ticks';rs.style.alignSelf='flex-start';
+    cl.parentNode.insertBefore(bar,cl);cl.parentNode.insertBefore(rs,cl.nextSibling);
+    function upd(){var c=0;boxes.forEach(function(b){if(b.checked)c++});bar.querySelector('.fill').style.width=(boxes.length?100*c/boxes.length:0)+'%';bar.querySelector('span').textContent=c+' of '+boxes.length+' done'}
+    boxes.forEach(function(b,ix){b.checked=!!saved[ix];b.addEventListener('change',function(){saved[ix]=b.checked;store(key,JSON.stringify(saved));upd()})});
+    rs.addEventListener('click',function(){saved={};boxes.forEach(function(b){b.checked=false});store(key,'{}');upd()});
+    upd();
+  });
+
+  /* image zoom */
+  function lightbox(src){
+    var d=document.createElement('div');d.className='lb';var im=document.createElement('img');im.src=src;im.alt='';d.appendChild(im);
+    var close=function(){d.remove();document.removeEventListener('keydown',esc)};
+    var esc=function(e){if(e.key==='Escape')close()};
+    d.addEventListener('click',close);document.addEventListener('keydown',esc);document.body.appendChild(d);
+  }
+
+  /* screenshot slots: shows screenshots/<file> when present; otherwise a slot you can paste (Ctrl+V) or drop an image into */
+  var DB=null,armed=null;
+  function db(){return new Promise(function(res,rej){if(DB)return res(DB);try{var r=indexedDB.open('aip-shots',1);r.onupgradeneeded=function(){r.result.createObjectStore('s')};r.onsuccess=function(){DB=r.result;res(DB)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
+  function idb(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var tx=d.transaction('s',mode),rq=fn(tx.objectStore('s'));tx.oncomplete=function(){res(rq&&rq.result)};tx.onerror=function(){rej(tx.error)}})})}
+  function saveBlob(blob,name){
+    if(!blob)return;
+    if(window.showSaveFilePicker){window.showSaveFilePicker({suggestedName:name,types:[{description:'Image',accept:{'image/png':['.png']}}]}).then(function(h){return h.createWritable()}).then(function(w){return w.write(blob).then(function(){return w.close()})}).catch(function(){});return}
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  }
+  function arm(f){if(armed&&armed!==f)armed.classList.remove('armed');armed=f;f.classList.add('armed')}
+  document.querySelectorAll('figure.shot').forEach(function(f){
+    var src=f.getAttribute('data-src'),name=src.split('/').pop(),key=location.pathname+'|'+src;
+    var cap=f.querySelector('figcaption');
+    var box=document.createElement('div');box.className='shot-box';
+    var img=document.createElement('img');img.alt=cap?cap.textContent.replace(/\s+/g,' ').trim():name;
+    var ph=document.createElement('div');ph.className='shot-ph';ph.tabIndex=0;ph.setAttribute('role','button');
+    ph.setAttribute('aria-label','Screenshot slot '+name+': click, then paste an image');
+    ph.innerHTML='<span class="ph-i" aria-hidden="true"></span><span class="ph-t">Screenshot</span><code class="ph-f"></code><span class="ph-h">Click here, then press Ctrl+V to paste, or drop an image file</span>';
+    ph.querySelector('.ph-f').textContent=src;
+    var tools=document.createElement('div');tools.className='shot-tools';
+    tools.innerHTML='<button type="button" class="btn" data-t="save"></button><button type="button" class="btn" data-t="del">Remove</button><span class="note">Pasted image is kept in this browser only. Save it into the screenshots folder to keep it with the page.</span>';
+    tools.querySelector('[data-t=save]').textContent='Save as '+name;
+    box.appendChild(img);box.appendChild(ph);f.insertBefore(box,f.firstChild);f.appendChild(tools);
+    f.classList.add('loading');
+    function showBlob(blob){f._blob=blob;img.onerror=null;img.src=URL.createObjectURL(blob);f.classList.remove('missing','loading','armed');f.classList.add('has','pasted')}
+    f._accept=function(blob){showBlob(blob);idb('readwrite',function(s){return s.put(blob,key)}).catch(function(){})};
+    img.onload=function(){f.classList.remove('loading','missing');f.classList.add('has')};
+    img.onerror=function(){
+      f.classList.remove('loading');f.classList.add('missing');
+      idb('readonly',function(s){return s.get(key)}).then(function(b){if(b)showBlob(b)}).catch(function(){});
+    };
+    img.addEventListener('click',function(){lightbox(img.src)});
+    ph.addEventListener('click',function(){arm(f)});ph.addEventListener('focus',function(){arm(f)});
+    ph.addEventListener('dragover',function(e){e.preventDefault();arm(f)});
+    ph.addEventListener('drop',function(e){e.preventDefault();var fl=e.dataTransfer&&e.dataTransfer.files[0];if(fl&&/^image\//.test(fl.type))f._accept(fl)});
+    tools.addEventListener('click',function(e){
+      var t=e.target.closest('[data-t]');if(!t)return;
+      if(t.getAttribute('data-t')==='save')saveBlob(f._blob,name);
+      else{idb('readwrite',function(s){return s.delete(key)}).catch(function(){});f._blob=null;img.removeAttribute('src');f.classList.remove('has','pasted');f.classList.add('missing')}
+    });
+    img.src=src;
+  });
+  document.addEventListener('paste',function(e){
+    if(!armed||!armed.classList.contains('missing'))return;
+    var items=(e.clipboardData&&e.clipboardData.items)||[];
+    for(var k=0;k<items.length;k++){if(items[k].type.indexOf('image/')===0){var b=items[k].getAsFile();if(b){e.preventDefault();armed._accept(b);armed=null}return}}
+  });
+  document.addEventListener('click',function(e){if(armed&&!e.target.closest('figure.shot')){armed.classList.remove('armed');armed=null}});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Two kinds of test for the Shell:
+    - Fast ones: the composition root builds, every route opens a screen, the settings and the Shell's own ViewModel.
+    - End-to-end ones (Category=UI, in Ui/): a fresh SQL Server test database, the real API .exe, the real desktop .exe,
+      driven through Windows UI Automation like a receptionist would. They need a desktop session and LocalDB, so CI
+      runs dotnet test with the filter Category!=UI; run them locally before a release.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <!-- Ui/WindowPicture.cs calls two Windows functions; the code .NET generates for those calls needs this. Tests only. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Desktop\ClinicSuite.Shell\ClinicSuite.Shell.csproj" />
+    <!-- The UI tests build their own database with the real migrations... -->
+    <ProjectReference Include="..\..\src\Server\ClinicSuite.Data\ClinicSuite.Data.csproj" />
+    <!-- ...and start the real API .exe: build it first, but do not use its code. -->
+    <ProjectReference Include="..\..\src\Server\ClinicSuite.Api\ClinicSuite.Api.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Where the built programs are, baked into the test assembly. CLINICSUITE_SHELL_EXE and CLINICSUITE_API_EXE override them. -->
+    <AssemblyMetadata Include="ShellExePath" Value="$(MSBuildThisFileDirectory)..\..\src\Desktop\ClinicSuite.Shell\bin\$(Configuration)\net10.0-windows\ClinicSuite.Shell.exe" />
+    <AssemblyMetadata Include="ApiExePath" Value="$(MSBuildThisFileDirectory)..\..\src\Server\ClinicSuite.Api\bin\$(Configuration)\net10.0\ClinicSuite.Api.exe" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="FlaUI.UIA3" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+</Project>

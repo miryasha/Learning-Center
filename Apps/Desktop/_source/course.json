@@ -1,0 +1,580 @@
+{
+  "title": "Desktop Development in C#: Best Practices from Scratch",
+  "short": "Desktop C# Best Practices",
+  "org": "Learning Center · Apps",
+  "author": "Miryasha Asgharpour",
+  "year": "2026",
+  "license": "CC BY-NC 4.0",
+  "standfirst": "A fast, hands-on path from <b>writing code that works</b> to <b>building Windows desktop apps the way professional teams do</b>: clean C#, MVVM, architecture, databases, migrations, backups, Git, documentation and releases, and then an <b>AI assistant on top of everything</b>. Each page starts with a picture, then the rules, then something to try. No quizzes and no scores: you learn by building. Each decision gives you two options and a sensible default, so you can move fast.",
+  "tags": [
+    "C#",
+    ".NET",
+    "Windows desktop",
+    "WPF",
+    "MVVM",
+    "Architecture",
+    "SQLite / SQL Server",
+    "Git & GitHub",
+    "AI assistants"
+  ],
+  "parts": [
+    {
+      "n": 1,
+      "title": "Code like a professional",
+      "folder": "Code like a professional",
+      "desc": "The habits every good C# developer has, desktop or not: tools, Git, clean code, SOLID, dependency injection and tests.",
+      "modules": [
+        "start-here",
+        "git-github",
+        "clean-code",
+        "solid-di",
+        "testing"
+      ]
+    },
+    {
+      "n": 2,
+      "title": "Build Windows desktop apps",
+      "folder": "Build Windows desktop apps",
+      "desc": "The technology and the architecture: WPF, MVVM, where the \"controller\" lives, layers and modules, three example apps, and the things only desktop apps must get right.",
+      "modules": [
+        "ui-technology",
+        "mvvm",
+        "architecture",
+        "three-apps",
+        "desktop-essentials"
+      ]
+    },
+    {
+      "n": 3,
+      "title": "Data, docs and shipping",
+      "folder": "Data, docs and shipping",
+      "desc": "Everything around the code: choosing a database, migrations, backups, documentation, and building, versioning and releasing the app. Ends with a capstone.",
+      "modules": [
+        "databases",
+        "migrations",
+        "backups",
+        "documentation",
+        "release",
+        "capstone"
+      ]
+    },
+    {
+      "n": 4,
+      "title": "AI on top of everything",
+      "folder": "AI on top of everything",
+      "desc": "Put an AI assistant on top of all you learned: it reads the folder’s rules and skills, does the work, and proves it with the tests and a report. In the cloud, or on your own PC with Ollama.",
+      "modules": [
+        "ai-on-top"
+      ]
+    }
+  ],
+  "modules": {
+    "start-here": {
+      "folder": "Start here - tools and your first app",
+      "title": "Start here: your tools and your first app",
+      "card": "Install the right tools, learn what a solution and a project are, and run a WPF app in ten minutes.",
+      "standfirst": "Before any best practice, you need a working bench. This module sets up the tools a Windows desktop developer uses every day and walks you through your first app, so every later module has something to build on.",
+      "minutes": 25,
+      "level": "Beginner",
+      "tags": [
+        "Visual Studio",
+        ".NET SDK",
+        "Solution & project",
+        "WPF"
+      ],
+      "spec": [
+        [
+          "You need",
+          "A Windows 10/11 PC"
+        ],
+        [
+          "You make",
+          "Your first WPF app"
+        ]
+      ],
+      "learn": [
+        "Install Visual Studio, the .NET SDK and Git, and know what each one is for",
+        "Explain solution, project, NuGet package and build output in one sentence each",
+        "Create, run and debug a WPF app from Visual Studio and from the command line",
+        "Pick between the current LTS release and the newest release of .NET"
+      ]
+    },
+    "git-github": {
+      "folder": "Git and GitHub - track every change",
+      "title": "Track every change: Git and GitHub",
+      "card": "Commits, branches, pull requests and reviews, with a simulator you can click through. How a team tracks every change.",
+      "standfirst": "Git records every change to the code: who made it, when, and why. GitHub is where the team shares that history, reviews changes before they land, and runs checks. You will use this from today until your last day as a developer.",
+      "minutes": 40,
+      "level": "Beginner",
+      "tags": [
+        "Git",
+        "GitHub",
+        "Branches",
+        "Pull requests",
+        "Code review"
+      ],
+      "spec": [
+        [
+          "You make",
+          "A repo, a branch, a pull request"
+        ],
+        [
+          "Try it",
+          "Git simulator"
+        ]
+      ],
+      "learn": [
+        "Explain working folder, staging, commit, branch and remote with a picture",
+        "Follow the team flow: main, develop, feature branch, pull request, review, merge",
+        "Write commit messages the team can search later",
+        "Find who changed a line and why (log, blame, diff), and undo a mistake safely",
+        "Choose a merge style and know what never to commit"
+      ]
+    },
+    "clean-code": {
+      "folder": "Clean code in C#",
+      "title": "Clean code in C#",
+      "card": "Names, small methods, guard clauses, nullable types, exceptions and async: before-and-after examples you can flip.",
+      "standfirst": "Code is read many more times than it is written. Clean code is code the next person (often you, six months later) can read, change and trust. These are the habits that make the biggest difference, shown with C# you can compare before and after.",
+      "minutes": 35,
+      "level": "Beginner",
+      "tags": [
+        "Naming",
+        "Methods",
+        "Nullable",
+        "Exceptions",
+        "async/await",
+        ".editorconfig"
+      ],
+      "spec": [
+        [
+          "Try it",
+          "Spot the smell"
+        ]
+      ],
+      "learn": [
+        "Name classes, methods, fields and async methods the C# way",
+        "Turn a long method into small, single-purpose ones with guard clauses",
+        "Switch on nullable reference types and treat warnings as errors",
+        "Handle exceptions without hiding them, and dispose what you open",
+        "Let .editorconfig and analyzers keep the style for you"
+      ]
+    },
+    "solid-di": {
+      "folder": "SOLID and dependency injection",
+      "title": "SOLID and dependency injection",
+      "card": "The five SOLID rules in pictures, and the one that matters most every day: depend on interfaces and let DI wire them.",
+      "standfirst": "SOLID is five rules for classes that are easy to change. You do not need to recite them; you need to recognise when a class breaks one. Dependency injection is the everyday tool that makes them stick, and .NET has it built in.",
+      "minutes": 35,
+      "level": "Beginner → Intermediate",
+      "tags": [
+        "SOLID",
+        "Interfaces",
+        "Dependency injection",
+        "Lifetimes"
+      ],
+      "spec": [
+        [
+          "Try it",
+          "Swap a real service for a fake"
+        ]
+      ],
+      "learn": [
+        "Explain each SOLID rule with one desktop example",
+        "Inject dependencies through the constructor instead of calling new",
+        "Register services in the .NET container and choose a lifetime",
+        "Know when an interface earns its place, and when it is noise"
+      ]
+    },
+    "testing": {
+      "folder": "Testing your code",
+      "title": "Testing your code",
+      "card": "What to test in a desktop app (view models and services), how to write a test with Arrange-Act-Assert, and how fakes help.",
+      "standfirst": "A test is code that checks your code, every time, in seconds. In a desktop app the screen is hard to test, so good structure puts the logic where tests can reach it: the view models and services. This module shows what to test, how, and how much.",
+      "minutes": 35,
+      "level": "Beginner → Intermediate",
+      "tags": [
+        "xUnit",
+        "Unit tests",
+        "Fakes",
+        "Test pyramid",
+        "Coverage"
+      ],
+      "spec": [
+        [
+          "You make",
+          "A test project with real tests"
+        ]
+      ],
+      "learn": [
+        "Write a unit test with Arrange, Act, Assert and a clear name",
+        "Test a view model and a service without opening a window",
+        "Use a hand-written fake or a mocking library to cut out the database",
+        "Know which tests to write first and which to skip"
+      ]
+    },
+    "ui-technology": {
+      "folder": "Pick the UI technology",
+      "title": "Pick the UI technology",
+      "card": "WinForms, WPF, WinUI 3, MAUI: what each one is, and the one decision you make: WPF or WinUI 3.",
+      "standfirst": "There are several ways to build a Windows desktop app in C#. You will meet all of them in old and new code, but for a new app the choice comes down to two options. This module tells you what each technology is, which to choose, and why.",
+      "minutes": 20,
+      "level": "Beginner",
+      "tags": [
+        "WPF",
+        "WinUI 3",
+        "WinForms",
+        "Windows App SDK",
+        "XAML"
+      ],
+      "spec": [
+        [
+          "Decide",
+          "WPF or WinUI 3"
+        ]
+      ],
+      "learn": [
+        "Place WinForms, WPF, WinUI 3 and the cross-platform options on one map",
+        "Choose between WPF and WinUI 3 for a new app, with reasons",
+        "Read basic XAML: elements, properties, layout panels and bindings"
+      ]
+    },
+    "mvvm": {
+      "folder": "MVVM - where the controller lives",
+      "title": "MVVM: where the controller lives",
+      "card": "View, ViewModel, Model, Service, Repository: where each piece of code goes, why, and how a click travels through them.",
+      "standfirst": "On the web you put request handling in a <b>controller</b>. A desktop app has no requests, so the job moves to the <b>ViewModel</b>: it holds what the screen shows and the commands its buttons run. Get this one pattern right and the rest of a desktop app falls into place.",
+      "minutes": 45,
+      "level": "Intermediate",
+      "tags": [
+        "MVVM",
+        "Data binding",
+        "Commands",
+        "CommunityToolkit.Mvvm",
+        "Navigation"
+      ],
+      "spec": [
+        [
+          "Try it",
+          "Live binding demo, where-does-it-go game"
+        ],
+        [
+          "Builds on",
+          "SOLID & DI"
+        ]
+      ],
+      "learn": [
+        "Name the job of the View, ViewModel, Model, Service and Repository, and what each may not do",
+        "Map a web Controller → Service → Repository to its desktop twin",
+        "Bind a screen to a ViewModel with properties and commands (CommunityToolkit.Mvvm)",
+        "Follow one click from the button to the database and back",
+        "Put any piece of code in the right place, first time"
+      ]
+    },
+    "architecture": {
+      "folder": "Architecture - from layers to modules",
+      "title": "Architecture: from layers to modules",
+      "card": "Layered, Clean, vertical slices, modular monolith, client-server: the modern options in pictures, and which way dependencies may point.",
+      "standfirst": "Architecture is how you split an app into parts and which parts may depend on which. Get it right and a change touches one place; get it wrong and every change breaks something far away. This module shows the shapes modern .NET desktop apps take and how to pick one.",
+      "minutes": 40,
+      "level": "Intermediate",
+      "tags": [
+        "Layered",
+        "Clean Architecture",
+        "Vertical slices",
+        "Modular monolith",
+        "Client-server"
+      ],
+      "spec": [
+        [
+          "Decide",
+          "One project or several; database or API"
+        ],
+        [
+          "Try it",
+          "Dependency rules explorer"
+        ]
+      ],
+      "learn": [
+        "Draw layered, Clean, vertical-slice and modular-monolith architectures and say what each is for",
+        "Apply the dependency rule: what may reference what, and why",
+        "Choose one project with folders or several projects",
+        "Choose whether the app talks to the database directly or through an API"
+      ]
+    },
+    "three-apps": {
+      "folder": "Three example apps - structured",
+      "title": "Three example apps, structured",
+      "card": "A small tool, a business app and a team-sized suite: the full folder tree of each, with a note on every folder.",
+      "standfirst": "The best way to learn structure is to see it. Here are three realistic apps, small, medium and large, with every folder explained: where the views, view models, services, repositories, migrations, tests and docs go, and why the structure grows the way it does.",
+      "minutes": 45,
+      "level": "Intermediate",
+      "tags": [
+        "Project structure",
+        "Solution layout",
+        "Feature folders",
+        "Controllers",
+        "Tests"
+      ],
+      "spec": [
+        [
+          "Try it",
+          "Explore three folder trees, sort the code"
+        ],
+        [
+          "Builds on",
+          "MVVM, Architecture"
+        ]
+      ],
+      "learn": [
+        "Lay out a small, a medium and a large desktop solution from memory",
+        "Say why each folder exists and what may not go in it",
+        "See where real Controllers appear (on the server side of a large app) and where the ViewModel plays that part",
+        "Know when a small app has grown enough to split"
+      ]
+    },
+    "desktop-essentials": {
+      "folder": "Desktop essentials",
+      "title": "Desktop essentials",
+      "card": "The UI thread and async, app startup with a host, settings, logging, crash handling, where files go, secrets and accessibility.",
+      "standfirst": "Desktop apps have problems web apps do not: one UI thread that must never block, a user's own PC to write files to, settings that survive updates, crashes nobody reports. This module covers the essentials every desktop app must get right, with a live demo of a frozen screen.",
+      "minutes": 45,
+      "level": "Intermediate",
+      "tags": [
+        "UI thread",
+        "async/await",
+        "Generic Host",
+        "Settings",
+        "Logging",
+        "Crash handling",
+        "Secrets"
+      ],
+      "spec": [
+        [
+          "Try it",
+          "Freeze the UI, then fix it"
+        ]
+      ],
+      "learn": [
+        "Keep the UI responsive with async/await, progress and cancellation",
+        "Start the app through the .NET Generic Host so DI, config and logging work like on the server",
+        "Store settings, data and logs in the right Windows folders",
+        "Catch and log every crash, and keep secrets out of the app",
+        "Ship an app that works with high DPI, keyboard and screen readers"
+      ]
+    },
+    "databases": {
+      "folder": "Choose a database",
+      "title": "Choose a database",
+      "card": "SQLite or SQL Server, EF Core or Dapper: two decisions, two options each, how to make them, and the few rules every database follows.",
+      "standfirst": "Most desktop apps store data. The right database depends on one question more than any other: does more than one person share the same data? This module gives you the two databases to choose from, the two ways to talk to them from C#, and how to decide fast.",
+      "minutes": 35,
+      "level": "Intermediate",
+      "tags": [
+        "SQLite",
+        "SQL Server",
+        "EF Core",
+        "Dapper",
+        "DbContext"
+      ],
+      "spec": [
+        [
+          "Decide",
+          "Database, data access"
+        ],
+        [
+          "Try it",
+          "Decision helper"
+        ]
+      ],
+      "learn": [
+        "Choose SQLite or SQL Server from how the app is used",
+        "Choose EF Core or Dapper for data access",
+        "Set up EF Core in a desktop app with a context factory (short-lived contexts)",
+        "Know the few database rules every app follows: keys, indexes, transactions, parameters"
+      ]
+    },
+    "migrations": {
+      "folder": "Migrations - change the schema safely",
+      "title": "Migrations: change the schema safely",
+      "card": "How the database's shape changes with the code, version by version, and the rules that stop a release from breaking data.",
+      "standfirst": "The code changes every week, and so does the shape of the database. A migration is a small, numbered, recorded step that changes the database from one version to the next. This module shows how migrations work, where and when they run, and the rules that keep data safe.",
+      "minutes": 35,
+      "level": "Intermediate",
+      "tags": [
+        "EF Core migrations",
+        "SQL scripts",
+        "Schema versioning",
+        "Expand and contract"
+      ],
+      "spec": [
+        [
+          "Decide",
+          "EF Core migrations or numbered SQL scripts"
+        ],
+        [
+          "Try it",
+          "Migration simulator"
+        ]
+      ],
+      "learn": [
+        "Explain what a migration is and how the database remembers which ones ran",
+        "Add, apply and script migrations with EF Core",
+        "Decide where migrations run: at app start (local database) or in a deploy step (shared one)",
+        "Follow the rules: never edit a shared migration, back up first, expand then contract"
+      ]
+    },
+    "backups": {
+      "folder": "Backups and restore",
+      "title": "Backups and restore",
+      "card": "3-2-1, RPO and RTO, backing up SQLite safely, SQL Server full/differential/log backups, and the restore test nobody does.",
+      "standfirst": "A backup you have never restored is a hope, not a backup. This module covers how to protect the data your desktop app holds, on the user's PC or on a shared server, and how to prove you can get it back.",
+      "minutes": 30,
+      "level": "Intermediate",
+      "tags": [
+        "Backup",
+        "Restore",
+        "3-2-1",
+        "RPO / RTO",
+        "SQLite",
+        "SQL Server"
+      ],
+      "spec": [
+        [
+          "Try it",
+          "Disaster simulator"
+        ]
+      ],
+      "learn": [
+        "Set a recovery goal: how much data you may lose (RPO) and how long you may be down (RTO)",
+        "Back up a SQLite database the safe way, while the app is running",
+        "Plan SQL Server full, differential and log backups",
+        "Always back up before a migration, and test the restore on a schedule"
+      ]
+    },
+    "documentation": {
+      "folder": "Documentation that stays true",
+      "title": "Documentation that stays true",
+      "card": "README, decision records, CHANGELOG, XML comments and the user guide: what to write, where it lives, and how to keep it true.",
+      "standfirst": "Documentation is how knowledge outlives the person who had it. Good teams write a little, keep it next to the code, and update it in the same pull request as the change. This module shows the five documents every desktop project needs, and how to keep them from going stale.",
+      "minutes": 30,
+      "level": "Beginner → Intermediate",
+      "tags": [
+        "README",
+        "ADR",
+        "CHANGELOG",
+        "XML docs",
+        "User guide",
+        "Docs as code"
+      ],
+      "spec": [
+        [
+          "You make",
+          "A README and your first ADR"
+        ]
+      ],
+      "learn": [
+        "Write a README a new developer can follow on day one",
+        "Record an architecture decision (ADR) in one page",
+        "Keep a CHANGELOG and write release notes from it",
+        "Comment the why, not the what, and document public APIs with XML comments"
+      ]
+    },
+    "release": {
+      "folder": "Build, version and release",
+      "title": "Build, version and release",
+      "card": "CI on every pull request, semantic versions, signed installers, MSIX or Velopack, and updates that reach every user.",
+      "standfirst": "A desktop app is not done when it runs on your PC; it is done when it installs, updates and runs on everyone else's. This module covers the path from a merged pull request to a signed installer: continuous integration, version numbers, packaging and updates.",
+      "minutes": 40,
+      "level": "Intermediate",
+      "tags": [
+        "GitHub Actions",
+        "CI/CD",
+        "SemVer",
+        "MSIX",
+        "Velopack",
+        "Code signing"
+      ],
+      "spec": [
+        [
+          "Decide",
+          "MSIX or Velopack"
+        ],
+        [
+          "Try it",
+          "Walk the pipeline"
+        ]
+      ],
+      "learn": [
+        "Set up a GitHub Actions workflow that builds and tests every pull request",
+        "Version the app with semantic versions and Git tags",
+        "Choose MSIX or Velopack to install and update the app",
+        "Sign the app and release it with notes, without breaking users' data"
+      ]
+    },
+    "capstone": {
+      "folder": "Capstone - build it, check it",
+      "title": "Capstone: build it, check it",
+      "card": "Build the medium example app end to end, then use the definition-of-done and code-review checklists as your daily habit.",
+      "standfirst": "Time to put it together. You will build a small but real desktop app with everything from this course, step by step, and check it against the same checklists a senior developer uses to review your work.",
+      "minutes": 60,
+      "level": "Intermediate",
+      "tags": [
+        "Project",
+        "Checklists",
+        "Definition of done",
+        "Code review"
+      ],
+      "spec": [
+        [
+          "You make",
+          "A complete app, on GitHub"
+        ],
+        [
+          "Build time",
+          "2–4 days of practice (60 min is the reading)"
+        ],
+        [
+          "Proves",
+          "Every part of the course"
+        ]
+      ],
+      "learn": [
+        "Build a WPF + MVVM + EF Core + SQLite app with tests, docs and CI",
+        "Review your own pull request with the team's checklist",
+        "Know what to learn next"
+      ]
+    },
+    "ai-on-top": {
+      "folder": "Work with an AI assistant",
+      "title": "Work with an AI assistant",
+      "card": "Start an AI assistant in this folder, in the cloud or on your own PC with Ollama, and let it explain, change, review and verify the example apps, with proof every time.",
+      "standfirst": "Everything in this course makes an AI assistant safer and faster: tests catch its mistakes, layers tell it where code goes, Git lets you undo it. This module puts one on top. It reads the folder’s instructions, does the work and proves it; you decide what to keep.",
+      "minutes": 30,
+      "level": "Intermediate",
+      "tags": [
+        "AI assistants",
+        "AGENTS.md",
+        "Skills",
+        "Ollama",
+        "Verification"
+      ],
+      "spec": [
+        [
+          "You need",
+          "An AI tool that can read files and run commands"
+        ],
+        [
+          "You make",
+          "A change to an example app, made by the AI and proved"
+        ]
+      ],
+      "learn": [
+        "Start an AI assistant in this folder, in the cloud or locally with Ollama, and know what each one costs you",
+        "Give it one task with a skill and a ready prompt, and get proof back: green tests and the verification report",
+        "Read what it changed, then keep it or undo it with Git",
+        "Give your own project an <code>AGENTS.md</code> and skills, so any AI works there the same way"
+      ]
+    }
+  }
+}

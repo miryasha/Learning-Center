@@ -1,0 +1,640 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>Where a change lives, from your editor to the team</h2>
+  <p>Git keeps your work in four places. Each command moves a change one place to the right, or brings the team's changes back to you. Press <b>Next</b>; the last step shows how a whole team's branches fit together.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 770 252" role="img" aria-label="Working folder, staging, local repository and GitHub, then the team's branches">
+      <g data-on="1 2 5"><g class="d-in"><rect x="0" y="24" width="150" height="70"/></g><text class="t" x="75" y="50" text-anchor="middle">Working folder</text><text class="s" x="75" y="68" text-anchor="middle">the files you edit</text><text class="m" x="75" y="84" text-anchor="middle">git status</text></g>
+      <g data-on="2 3"><g class="d-calc"><rect x="206" y="24" width="150" height="70"/></g><text class="t" x="281" y="50" text-anchor="middle">Staging area</text><text class="s" x="281" y="68" text-anchor="middle">what the next commit holds</text><text class="m" x="281" y="84" text-anchor="middle">git diff --staged</text></g>
+      <g data-on="3 4 5"><g class="d-set"><rect x="412" y="24" width="150" height="70"/></g><text class="t" x="487" y="50" text-anchor="middle">Local repository</text><text class="s" x="487" y="68" text-anchor="middle">every commit, on your PC</text><text class="m" x="487" y="84" text-anchor="middle">git log</text></g>
+      <g data-on="4 5"><g class="d-tot"><rect x="618" y="24" width="150" height="70"/></g><text class="t" x="693" y="50" text-anchor="middle">GitHub (origin)</text><text class="s" x="693" y="68" text-anchor="middle">shared with the team</text><text class="m" x="693" y="84" text-anchor="middle">pull requests, reviews</text></g>
+      <g data-on="2"><path class="arrow acc" d="M150,52 L202,52" marker-end="url(#aha)"/><text class="m" x="178" y="44" text-anchor="middle">git add</text></g>
+      <g data-on="3"><path class="arrow acc" d="M356,52 L408,52" marker-end="url(#aha)"/><text class="m" x="384" y="44" text-anchor="middle">commit</text></g>
+      <g data-on="4"><path class="arrow acc" d="M562,52 L614,52" marker-end="url(#aha)"/><text class="m" x="590" y="44" text-anchor="middle">push</text></g>
+      <g data-on="5"><path class="arrow good" d="M693,94 L693,112 L75,112 L75,98" marker-end="url(#ahg)"/><text class="m" x="384" y="126" text-anchor="middle">git pull: bring the team's new commits down</text></g>
+      <g data-on="6">
+        <text class="zt" x="0" y="150">THE TEAM FLOW</text>
+        <text class="m" x="0" y="174" style="fill:var(--good)">main</text>
+        <text class="m" x="0" y="204" style="fill:var(--info)">develop</text>
+        <text class="m" x="0" y="234" style="fill:var(--accent)">feat/add-search</text>
+        <line x1="120" y1="170" x2="760" y2="170" style="stroke:var(--rule);stroke-dasharray:3 4"/>
+        <line x1="120" y1="200" x2="760" y2="200" style="stroke:var(--rule);stroke-dasharray:3 4"/>
+        <line x1="120" y1="230" x2="760" y2="230" style="stroke:var(--rule);stroke-dasharray:3 4"/>
+        <path d="M150,170 C180,170 190,200 220,200" style="stroke:var(--info);stroke-width:2;fill:none"/>
+        <path d="M220,200 C250,200 260,230 290,230" style="stroke:var(--accent);stroke-width:2;fill:none"/>
+        <path d="M290,230 L430,230" style="stroke:var(--accent);stroke-width:2;fill:none"/>
+        <path d="M220,200 L560,200" style="stroke:var(--info);stroke-width:2;fill:none"/>
+        <path d="M430,230 C480,230 520,200 560,200" style="stroke:var(--accent);stroke-width:1.5;fill:none;stroke-dasharray:4 3"/>
+        <path d="M150,170 L660,170" style="stroke:var(--good);stroke-width:2;fill:none"/>
+        <path d="M560,200 C600,200 620,170 660,170" style="stroke:var(--info);stroke-width:2;fill:none"/>
+        <circle cx="150" cy="170" r="7" style="fill:var(--good)"/>
+        <circle cx="220" cy="200" r="7" style="fill:var(--info)"/>
+        <circle cx="290" cy="230" r="7" style="fill:var(--accent)"/>
+        <circle cx="360" cy="230" r="7" style="fill:var(--accent)"/>
+        <circle cx="430" cy="230" r="7" style="fill:var(--accent)"/>
+        <circle cx="560" cy="200" r="8" style="fill:var(--surface);stroke:var(--info);stroke-width:3"/>
+        <circle cx="660" cy="170" r="8" style="fill:var(--good);stroke:var(--ink);stroke-width:1.5"/>
+        <text class="m" x="150" y="156" text-anchor="middle">v1.0.0</text>
+        <text class="m" x="660" y="156" text-anchor="middle">v1.1.0</text>
+        <text class="s" x="495" y="222" text-anchor="middle">squash merge (PR)</text>
+        <text class="s" x="700" y="194" text-anchor="middle">release</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>Working folder.</b> The files on your disk. Edit freely; Git notices. <code>git status</code> lists what changed, <code>git diff</code> shows the exact lines.</li>
+      <li><b>Staging.</b> <code>git add</code> picks which changes go into the next commit. You can stage a whole folder (<code>git add -A</code>) or single files, so one commit holds one idea.</li>
+      <li><b>Commit.</b> <code>git commit -m "…"</code> saves a snapshot of the staged changes with your name, the time, a message and a unique id (the hash). It is still only on your PC.</li>
+      <li><b>Push.</b> <code>git push</code> sends your commits to GitHub, the shared copy called <code>origin</code>. Now teammates can see them, and you can open a pull request.</li>
+      <li><b>Pull.</b> <code>git pull</code> brings down the commits others pushed and merges them into your branch. Pull before you start work and before you open a pull request.</li>
+      <li><b>The team flow.</b> <code>main</code> is what users have; <code>develop</code> collects finished work; each change is made on its own <code>feat/…</code> or <code>fix/…</code> branch, reviewed in a pull request, and squashed into develop. A release merges develop into main and gets a tag like <code>v1.1.0</code>.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule why"><span class="k">Why</span>Git records who changed what, when and why. History is how a team answers "what broke this?"</div>
+    <div class="rule do"><span class="k">Do</span>Work on a <code>feat/…</code> or <code>fix/…</code> branch cut from the newest <code>develop</code>. Never commit to <code>main</code> or <code>develop</code> directly.</div>
+    <div class="rule do"><span class="k">Do</span>Keep pull requests small and about one thing. A few hundred lines get a real review; two thousand get a shrug.</div>
+    <div class="rule do"><span class="k">Do</span>Commit often, with messages that say what and why: <code>feat: …</code>, <code>fix: …</code>, <code>docs: …</code>.</div>
+    <div class="rule never"><span class="k">Never</span>Never commit secrets (passwords, keys, connection strings with passwords), <code>bin/</code>, <code>obj/</code> or <code>.vs/</code>.</div>
+    <div class="rule never"><span class="k">Never</span>Never force-push a branch others use. Rewriting shared history destroys their work.</div>
+    <div class="rule watch"><span class="k">Watch out</span>Pull <code>develop</code> before you branch and again before you open a pull request, or conflicts pile up.</div>
+    <div class="rule tip"><span class="k">Tip</span>Protect <code>main</code> and <code>develop</code> on GitHub: changes only through pull requests, with a review and green checks.</div>
+  </div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>The Git simulator: ship a feature the team way</h2>
+  <p>A small repository with <code>main</code> and <code>develop</code>, like the one you will work in. Follow the steps on the left: the highlighted button is the next move. Every action prints the real Git command it stands for. You can also go off-script: try committing straight to <code>develop</code>, or merging without a review, and see what GitHub says.</p>
+  <style>
+    #gitSim .gs-graph{overflow-x:auto;border:1px solid var(--rule);border-radius:6px;background:var(--surface-2);padding:.25rem}
+    #gitSim .gs-graph svg{display:block}
+    #gitSim .gs-lane{stroke:var(--rule);stroke-width:1;stroke-dasharray:3 4}
+    #gitSim .gs-row{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+    #gitSim .gs-row .lbl{font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);min-width:6.8rem}
+    #gitSim .gs-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.8rem;align-items:start}
+    @media (max-width:820px){#gitSim .gs-cols{grid-template-columns:1fr}}
+    #gitSim ol.gs-steps{margin:0;padding-left:1.5rem;font-size:.84rem;max-width:none;display:flex;flex-direction:column;gap:.2rem}
+    #gitSim ol.gs-steps li{margin:0;color:var(--ink-2)}
+    #gitSim ol.gs-steps li.done{color:var(--good)}
+    #gitSim ol.gs-steps li.done::after{content:"  \2713";font-weight:700}
+    #gitSim ol.gs-steps li.cur{color:var(--ink);font-weight:600}
+    #gitSim ol.gs-steps li.cur::marker{color:var(--accent)}
+    #gitSim .gs-box{border:1px solid var(--rule);border-radius:6px;padding:.55rem .7rem;background:var(--surface);display:flex;flex-direction:column;gap:.3rem}
+    #gitSim .gs-box .h{font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+    #gitSim .btn.hint{box-shadow:0 0 0 2px var(--accent);border-color:var(--accent)}
+    #gitSim .gs-pr b{font-family:var(--f-mono);font-size:.8rem}
+    #gitSim .gs-pill{font-family:var(--f-display);font-size:.68rem;border-radius:999px;padding:.05rem .45rem;border:1px solid var(--rule);background:var(--surface-2)}
+    #gitSim .gs-pill.ok{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+    #gitSim .gs-pill.warn{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+    #gitSim .gs-pill.done{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+    #gitSim .log .c{color:var(--ink-3)}
+    #gitSim .gs-win{display:none}
+    #gitSim .gs-win.on{display:block}
+  </style>
+  <div class="sim" id="gitSim">
+    <div class="sh">Git simulator &middot; inventory-desk repository</div>
+    <div class="gs-graph" data-k="graph"></div>
+    <div class="msg" data-k="msg" aria-live="polite"></div>
+    <div class="gs-row"><span class="lbl">Branches</span>
+      <input type="text" data-k="bname" value="feat/add-search" size="18" aria-label="New branch name">
+      <button type="button" class="btn" data-a="branch">New branch from develop</button>
+      <select data-k="switch" aria-label="Branch to switch to"></select>
+      <button type="button" class="btn" data-a="switch">Switch</button>
+    </div>
+    <div class="gs-row"><span class="lbl">Changes</span>
+      <input type="text" data-k="msg-in" size="40" aria-label="Commit message">
+      <button type="button" class="btn" data-a="commit">Commit</button>
+      <button type="button" class="btn" data-a="push">Push</button>
+    </div>
+    <div class="gs-row"><span class="lbl">Pull request</span>
+      <button type="button" class="btn" data-a="pr">Open pull request</button>
+      <button type="button" class="btn" data-a="review">Ask for review</button>
+      <button type="button" class="btn" data-a="merge">Squash and merge</button>
+      <button type="button" class="btn" data-a="del">Delete merged branch</button>
+    </div>
+    <div class="gs-row"><span class="lbl">Release</span>
+      <button type="button" class="btn" data-a="release">Merge develop into main</button>
+      <input type="text" data-k="tag" value="v1.1.0" size="8" aria-label="Tag name">
+      <button type="button" class="btn" data-a="tag">Tag main</button>
+      <button type="button" class="btn" data-a="reset" style="margin-left:auto">Start over</button>
+    </div>
+    <div class="gs-cols">
+      <div class="gs-box"><span class="h">The scenario: ship a feature</span><ol class="gs-steps" data-k="steps"></ol>
+        <div class="gs-win msg ok" data-k="win"><b>Shipped.</b> You cut a branch, committed, pushed, handled a review, squash-merged, cleaned up, released and tagged: the full loop a team runs many times a week. Press <b>Start over</b> and try breaking the rules to see what protects the team.</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:.6rem">
+        <div class="gs-box gs-pr" data-k="pr"></div>
+        <div class="gs-box"><span class="h">The real commands</span><div class="log" data-k="log"></div></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var root=document.getElementById('gitSim');if(!root)return;
+    var q=function(k){return root.querySelector('[data-k="'+k+'"]')};
+    var esc=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
+    var COL={main:'var(--good)',develop:'var(--info)'};
+    var col=function(l){return COL[l]||'var(--accent)'};
+    var prot=function(b){return b==='main'||b==='develop'};
+    var S;
+    var SUGGEST=['feat: add a search box to the customer list','feat: filter customers as you type','test: cover an empty search'];
+    var STEPS=[
+      ['Cut a feature branch from develop. The name is filled in: <code>feat/add-search</code>.','branch',function(){return !!S.scn}],
+      ['Commit your first change on it.','commit',function(){return S.f.commits>=1}],
+      ['Make a second commit.','commit',function(){return S.f.commits>=2}],
+      ['Push the branch to GitHub.','push',function(){return S.f.pushed}],
+      ['Open a pull request into develop.','pr',function(){return S.f.pr}],
+      ['Ask for a review.','review',function(){return S.f.changes}],
+      ['Do what the reviewer asked: commit the fix, then push it.','fix',function(){return S.f.fixPushed}],
+      ['Ask for a review again.','review',function(){return S.f.approved}],
+      ['Squash and merge the pull request.','merge',function(){return S.f.merged}],
+      ['Delete the feature branch.','del',function(){return S.f.deleted}],
+      ['Release: merge develop into main.','release',function(){return S.f.released}],
+      ['Tag the release <code>v1.1.0</code>.','tag',function(){return S.f.tagged}]
+    ];
+    function hx(){var s='';for(var i=0;i<7;i++)s+='0123456789abcdef'.charAt(Math.floor(Math.random()*16));return s}
+    function mk(lane,msg,parents,kind,from){S.seq++;var id='c'+S.seq;S.c[id]={id:id,lane:lane,msg:msg,parents:parents,kind:kind||'',from:from||null,x:S.seq,h:hx()};return id}
+    function cmd(t,isComment){var d=document.createElement('div');if(isComment){d.className='c';d.textContent=t}else d.textContent='$ '+t;q('log').appendChild(d);q('log').scrollTop=q('log').scrollHeight}
+    function say(t,cls){var m=q('msg');m.className='msg'+(cls?' '+cls:'');m.innerHTML=t}
+    function anc(a,b){var seen={},st=[b];while(st.length){var x=st.pop();if(x===a)return true;if(seen[x])continue;seen[x]=1;S.c[x].parents.forEach(function(p){st.push(p)})}return false}
+    function stepIdx(){for(var i=0;i<STEPS.length;i++)if(!STEPS[i][2]())return i;return STEPS.length}
+    function setSuggestion(){var i=stepIdx(),v='';if(i===1)v=SUGGEST[0];else if(i===2)v=SUGGEST[1];else if(i===6&&!S.fixCommitted)v=SUGGEST[2];q('msg-in').value=v}
+
+    function reset(){
+      S={seq:0,c:{},lanes:{main:0,develop:1},laneN:2,b:{},base:{},head:'develop',tags:{},pushed:{},pr:null,prN:42,dead:{},merged:{},scn:null,fixCommitted:false,
+         f:{commits:0,pushed:false,pr:false,changes:false,fixPushed:false,approved:false,merged:false,deleted:false,released:false,tagged:false}};
+      var c1=mk('main','chore: initial commit',[]);S.b.main=c1;S.tags['v1.0.0']=c1;
+      var c2=mk('develop','feat: customer list (#41)',[c1],'squash');S.b.develop=c2;
+      S.pushed.main=c1;S.pushed.develop=c2;
+      q('log').innerHTML='';
+      cmd('# You cloned the repository; develop is checked out.',true);
+      cmd('git clone https://github.com/your-team/inventory-desk.git');
+      cmd('git switch develop');
+      q('bname').value='feat/add-search';q('tag').value='v1.1.0';
+      say('Start with step 1: cut a feature branch from develop.','');
+      setSuggestion();draw();
+    }
+
+    var A={
+      branch:function(){
+        var n=q('bname').value.trim();
+        if(!/^(feat|fix)\/[a-z0-9][a-z0-9-]*$/.test(n))return say('Name it <code>feat/short-name</code> or <code>fix/short-name</code>: lowercase letters, digits and dashes.','no');
+        if(S.b[n]||S.dead[n])return say('A branch called <code>'+esc(n)+'</code> already exists, or existed. Pick another name.','no');
+        S.b[n]=S.b.develop;S.base[n]=S.b.develop;S.lanes[n]=S.laneN++;S.head=n;if(!S.scn)S.scn=n;
+        cmd('git switch develop');cmd('git pull');cmd('git switch -c '+n);
+        say('Created <code>'+esc(n)+'</code> from the newest develop and switched to it. Now change some code and commit.','ok');
+      },
+      'switch':function(){
+        var n=q('switch').value;if(!n||n===S.head)return say('You are already on <code>'+esc(S.head)+'</code>.','');
+        S.head=n;cmd('git switch '+n);say('Switched to <code>'+esc(n)+'</code>.','');
+      },
+      commit:function(){
+        var m=q('msg-in').value.trim();
+        if(prot(S.head))return say('<b>Rejected.</b> <code>'+S.head+'</code> is protected: nobody commits to it directly; changes arrive through pull requests. Create a feature branch first.','no');
+        if(!m)return say('Type a commit message first.','no');
+        var good=/^(feat|fix|docs|refactor|test|chore|style|perf|build|ci)(\([a-z0-9-]+\))?!?: \S/.test(m);
+        var id=mk(S.head,m,[S.b[S.head]]);S.b[S.head]=id;
+        cmd('git add -A');cmd('git commit -m "'+m.replace(/"/g,'\\"')+'"');q('msg-in').value='';
+        var extra='';
+        if(S.head===S.scn)S.f.commits++;
+        if(S.pr&&S.pr.from===S.head&&S.pr.status==='changes')S.fixCommitted=true;
+        if(S.pr&&S.pr.from===S.head&&S.pr.status==='approved'){S.pr.status='open';extra=' New commits after an approval need a fresh review (the "dismiss stale approvals" setting).'}
+        say((good?'Committed on <code>'+esc(S.head)+'</code>. It exists only on your PC until you push.':'Committed, but the team writes messages like <code>feat: add search box</code> (a type, a colon, what changed). See "Commit messages" below.')+extra,good?'ok':'warn');
+      },
+      push:function(){
+        var h=S.head;
+        if(S.pushed[h]===S.b[h])return say('Nothing to push: GitHub already has everything on <code>'+esc(h)+'</code>.','');
+        var first=!(h in S.pushed);
+        cmd(first?'git push -u origin '+h:'git push');if(first)cmd('# -u remembers where this branch lives on GitHub; later, plain "git push" is enough',true);
+        S.pushed[h]=S.b[h];
+        if(h===S.scn&&S.f.commits>=2)S.f.pushed=true;
+        if(S.pr&&S.pr.from===h&&S.pr.status!=='merged'){
+          if(S.pr.status==='changes'&&S.fixCommitted)S.f.fixPushed=true;
+          return say('Pushed. Pull request #'+S.pr.n+' updates by itself and the checks run again: build &#10003; tests &#10003;','ok');
+        }
+        say('Pushed <code>'+esc(h)+'</code> to GitHub. Teammates can see it now.','ok');
+      },
+      pr:function(){
+        var h=S.head;
+        if(prot(h))return say('Switch to your feature branch first: a pull request asks to merge <i>a branch</i> into develop.','no');
+        if(S.pr&&S.pr.status!=='merged')return say(S.pr.from===h?'Pull request #'+S.pr.n+' is already open for this branch.':'Finish pull request #'+S.pr.n+' first (this simulator handles one at a time).','no');
+        if(S.b[h]===S.base[h])return say('Nothing to review yet: commit a change on <code>'+esc(h)+'</code> first.','no');
+        if(S.pushed[h]!==S.b[h])return say('GitHub does not have your latest commits. <b>Push</b> first.','no');
+        var first=null;Object.keys(S.c).forEach(function(k){var c=S.c[k];if(c.lane===h&&!first)first=c});
+        S.pr={n:S.prN++,from:h,status:'open',title:first?first.msg:h,reviews:0};
+        if(h===S.scn)S.f.pr=true;
+        cmd('gh pr create --base develop --fill');cmd('# or press "Compare & pull request" on GitHub',true);
+        say('Pull request #'+S.pr.n+' opened: <code>'+esc(h)+'</code> &rarr; <code>develop</code>. The checks run on it automatically: build &#10003; tests &#10003;. Next, ask for a review.','ok');
+      },
+      review:function(){
+        var p=S.pr;if(!p||p.status==='merged')return say('Open a pull request first.','no');
+        if(p.status==='approved')return say('Already approved. You can merge.','');
+        if(S.pushed[p.from]!==S.b[p.from])return say('Push your latest commits first: the reviewer only sees what is on GitHub.','no');
+        if(p.reviews===0){
+          p.reviews++;p.status='changes';S.fixCommitted=false;if(p.from===S.scn)S.f.changes=true;
+          cmd('# Reviewer on GitHub: "Request changes"',true);
+          if(S.head!==p.from){S.head=p.from;cmd('git switch '+p.from)}
+          q('msg-in').value=SUGGEST[2];
+          return say('<b>Changes requested.</b> The reviewer wrote: "Please add a test for an empty search box." Commit that on your branch and push it. Reviews like this are normal and useful, not a failure.','warn');
+        }
+        if(p.status==='changes'&&!S.fixCommitted)return say('The reviewer is waiting for your fix: commit it, push it, then ask again.','no');
+        p.reviews++;p.status='approved';if(p.from===S.scn)S.f.approved=true;
+        cmd('# Reviewer on GitHub: "Approve"',true);
+        say('<b>Approved</b>, and the checks are green. You can squash and merge.','ok');
+      },
+      merge:function(){
+        var p=S.pr;if(!p||p.status==='merged')return say('There is no open pull request to merge.','no');
+        if(p.status!=='approved')return say('<b>Blocked by branch protection.</b> develop needs an approving review and green checks before anything merges into it.','no');
+        var id=mk('develop',p.title+' (#'+p.n+')',[S.b.develop],'squash',S.b[p.from]);
+        S.b.develop=id;S.pushed.develop=id;p.status='merged';S.merged[p.from]=true;if(p.from===S.scn)S.f.merged=true;
+        cmd('# GitHub: "Squash and merge": all the branch\'s commits become one commit on develop',true);
+        cmd('git switch develop');cmd('git pull');S.head='develop';
+        say('Merged. The branch\'s commits became <b>one</b> commit on develop, titled with the pull request number. Its work is safe in develop: delete the branch.','ok');
+      },
+      del:function(){
+        var cands=Object.keys(S.b).filter(function(b){return !prot(b)});
+        if(!cands.length)return say('There are no feature branches to delete.','');
+        var t=cands.filter(function(b){return S.merged[b]})[0];
+        if(!t){var h=prot(S.head)?cands[0]:S.head;return say('<b>Not merged.</b> <code>'+esc(h)+'</code> has work that is not in develop yet. <code>git branch -d</code> refuses; <code>-D</code> would throw the work away. Merge it first.','no')}
+        if(S.head===t){S.head='develop';cmd('git switch develop')}
+        delete S.b[t];S.dead[t]=true;if(t===S.scn)S.f.deleted=true;
+        cmd('git branch -D '+t);cmd('# -D, not -d: after a squash merge Git cannot see that the work is already in develop',true);
+        cmd('git push origin --delete '+t);cmd('# or the "Delete branch" button on the merged pull request',true);
+        say('Deleted <code>'+esc(t)+'</code> here and on GitHub. Its commits are greyed out: the work lives on in develop\'s squash commit.','ok');
+      },
+      release:function(){
+        var mt=S.b.main,dt=S.b.develop;
+        if(anc(dt,mt))return say('main already has everything in develop. Merge a feature into develop first.','');
+        var id=mk('main','Merge develop into main (release)',[mt,dt],'merge');
+        S.b.main=id;S.pushed.main=id;if(S.f.merged)S.f.released=true;
+        cmd('# GitHub: pull request develop -> main, then "Create a merge commit"',true);
+        cmd('git switch main');cmd('git pull');S.head='main';
+        say('main now has everything from develop. Release pull requests use a <b>merge commit</b>, not a squash, so main and develop keep the same history. Now tag it.','ok');
+      },
+      tag:function(){
+        var t=q('tag').value.trim();
+        if(!/^v\d+\.\d+\.\d+$/.test(t))return say('Release tags look like <code>v1.1.0</code>: a v and MAJOR.MINOR.PATCH (module {{link:release|15}} explains the numbers).','no');
+        if(S.tags[t])return say('<code>'+esc(t)+'</code> already exists. A tag never moves: release a new number instead.','no');
+        var mt=S.b.main,ex=Object.keys(S.tags).filter(function(k){return S.tags[k]===mt})[0];
+        if(ex)return say('This commit on main is already tagged <code>'+esc(ex)+'</code>. Release something new first.','no');
+        S.tags[t]=mt;if(S.f.released)S.f.tagged=true;
+        cmd('git switch main');cmd('git pull');cmd('git tag -a '+t+' -m "Release '+t.slice(1)+'"');cmd('git push origin '+t);
+        say('Tagged <code>'+esc(t)+'</code>. Anyone can now get this exact version back with <code>git switch --detach '+esc(t)+'</code>, and the build pipeline can turn the tag into an installer.','ok');
+      },
+      reset:function(){reset()}
+    };
+
+    function draw(){
+      var X=function(c){return 136+(c.x-1)*60},Y=function(l){return 30+S.lanes[l]*46};
+      var W=Math.max(620,136+S.seq*60+190),H=24+S.laneN*46;
+      var s='',ids=Object.keys(S.c);
+      Object.keys(S.lanes).forEach(function(l){
+        var y=Y(l),d=S.dead[l],nm=l.length>19?l.slice(0,18)+'\u2026':l;
+        s+='<line class="gs-lane" x1="124" y1="'+y+'" x2="'+(W-8)+'" y2="'+y+'"/>';
+        s+='<text class="m" x="4" y="'+(y+4)+'" style="fill:'+(d?'var(--ink-3)':col(l))+(d?';text-decoration:line-through':'')+'">'+esc(nm)+'</text>';
+      });
+      ids.forEach(function(k){var c=S.c[k];
+        c.parents.forEach(function(p){var P=S.c[p],x1=X(P),y1=Y(P.lane),x2=X(c),y2=Y(c.lane);
+          var dd=y1===y2?'M'+x1+','+y1+' L'+x2+','+y2:'M'+x1+','+y1+' C'+(x1+30)+','+y1+' '+(x2-30)+','+y2+' '+x2+','+y2;
+          s+='<path d="'+dd+'" style="stroke:'+col(c.lane)+';stroke-width:2;fill:none;opacity:'+(S.dead[c.lane]?.4:1)+'"/>'});
+        if(c.from){var F=S.c[c.from];s+='<path d="M'+X(F)+','+Y(F.lane)+' C'+(X(F)+30)+','+Y(F.lane)+' '+(X(c)-30)+','+Y(c.lane)+' '+X(c)+','+Y(c.lane)+'" style="stroke:var(--accent);stroke-width:1.5;fill:none;stroke-dasharray:4 3;opacity:.7"/>'}
+      });
+      ids.forEach(function(k){var c=S.c[k],x=X(c),y=Y(c.lane),op=S.dead[c.lane]?.4:1;
+        var st=c.kind==='squash'?'fill:var(--surface);stroke:'+col(c.lane)+';stroke-width:3':c.kind==='merge'?'fill:'+col(c.lane)+';stroke:var(--ink);stroke-width:1.5':'fill:'+col(c.lane);
+        s+='<g style="opacity:'+op+'"><circle cx="'+x+'" cy="'+y+'" r="8" style="'+st+'"><title>'+esc(c.h+'  '+c.msg)+'</title></circle><text class="m" x="'+x+'" y="'+(y+21)+'" text-anchor="middle" style="font-size:9px">'+c.h+'</text></g>';
+      });
+      Object.keys(S.tags).forEach(function(t){var c=S.c[S.tags[t]],x=X(c),y=Y(c.lane)-22,w=t.length*6.4+10;
+        s+='<rect x="'+(x-w/2)+'" y="'+(y-10)+'" width="'+w+'" height="14" style="fill:var(--warn-soft);stroke:var(--warn);rx:3"/><text class="m" x="'+x+'" y="'+(y+1)+'" text-anchor="middle" style="font-size:9.5px;fill:var(--warn)">'+esc(t)+'</text>'});
+      var byTip={};Object.keys(S.b).forEach(function(b){(byTip[S.b[b]]=byTip[S.b[b]]||[]).push(b)});
+      Object.keys(byTip).forEach(function(tid){var c=S.c[tid],x=X(c)+13,y=Y(c.lane);
+        byTip[tid].sort(function(a,b){return S.lanes[a]-S.lanes[b]}).forEach(function(b){
+          var head=b===S.head,txt=(head?'HEAD \u2192 ':'')+b,w=txt.length*6+12;
+          s+='<rect x="'+x+'" y="'+(y-8)+'" width="'+w+'" height="16" style="fill:'+(head?col(b):'var(--surface)')+';stroke:'+col(b)+';rx:8"/>';
+          s+='<text x="'+(x+w/2)+'" y="'+(y+4)+'" text-anchor="middle" style="font-size:10px;font-weight:600;fill:'+(head?'var(--on-accent)':col(b))+'">'+esc(txt)+'</text>';
+          x+=w+4;});
+      });
+      var g=q('graph');g.innerHTML='<svg class="diagram" viewBox="0 0 '+W+' '+H+'" style="width:'+W+'px;max-width:none;height:'+H+'px" role="img" aria-label="Commit graph">'+s+'</svg>';
+      g.scrollLeft=g.scrollWidth;
+      var sel=q('switch');sel.innerHTML=Object.keys(S.b).sort(function(a,b){return S.lanes[a]-S.lanes[b]}).map(function(b){return '<option'+(b===S.head?' selected':'')+'>'+esc(b)+'</option>'}).join('');
+      var i=stepIdx();
+      q('steps').innerHTML=STEPS.map(function(st,k){return '<li class="'+(k<i?'done':k===i?'cur':'')+'">'+st[0]+'</li>'}).join('');
+      q('win').classList.toggle('on',i>=STEPS.length);
+      var hint=i<STEPS.length?STEPS[i][1]:null;
+      if(hint==='fix')hint=S.fixCommitted?'push':'commit';
+      if(hint&&hint!=='branch'&&hint!=='release'&&hint!=='tag'&&S.scn&&S.b[S.scn]&&S.head!==S.scn&&['commit','push','pr'].indexOf(hint)>=0)hint='switch';
+      root.querySelectorAll('[data-a]').forEach(function(b){b.classList.toggle('hint',b.getAttribute('data-a')===hint)});
+      var p=S.pr,ph='<span class="h">Pull request</span>';
+      if(!p)ph+='<span style="color:var(--ink-3)">None open. Push a branch, then open one.</span>';
+      else{
+        var lab={open:['Open, waiting for review',''],changes:['Changes requested','warn'],approved:['Approved','ok'],merged:['Squash-merged','done']}[p.status];
+        ph+='<span><b>#'+p.n+'</b> '+esc(p.title)+'</span><span><code>'+esc(p.from)+'</code> &rarr; <code>develop</code></span><span style="display:flex;gap:.3rem;flex-wrap:wrap"><span class="gs-pill '+lab[1]+'">'+lab[0]+'</span><span class="gs-pill ok">checks: build &#10003; tests &#10003;</span>'+(p.status!=='merged'&&S.pushed[p.from]!==S.b[p.from]?'<span class="gs-pill warn">unpushed commits</span>':'')+'</span>';
+      }
+      q('pr').innerHTML=ph;
+    }
+    function after(){var v=q('msg-in').value;if(v===''||SUGGEST.indexOf(v)>=0)setSuggestion();draw()}
+    root.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a');A[a]();if(a!=='reset')after()});
+    q('msg-in').addEventListener('keydown',function(e){if(e.key==='Enter'){A.commit();after()}});
+    reset();
+  })();
+  </script>
+
+  <h3>A merge conflict, resolved</h3>
+  <p>A conflict happens when you and a teammate changed the <b>same lines</b>. Git cannot guess which version is right, so it writes both into the file between markers and stops. Here, you added a search box while a teammate added a "show inactive" option in the same spot. Choose how to resolve it.</p>
+  <style>
+    #conflictDemo .cf-out{max-width:none}
+  </style>
+  <div class="sim" id="conflictDemo">
+    <div class="sh">CustomerListViewModel.cs, after <code>git merge develop</code></div>
+    <pre class="code" data-lang="cs" data-k="file">public partial class CustomerListViewModel : ObservableObject
+{
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD   (your branch: feat/add-search)
+    [ObservableProperty] private string _searchText = "";
+=======
+    [ObservableProperty] private bool _showInactive;
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; develop   (your teammate's change)
+
+    // ...
+}</pre>
+    <div class="ctl">
+      <button type="button" class="btn" data-c="mine">Keep mine</button>
+      <button type="button" class="btn" data-c="theirs">Keep theirs</button>
+      <button type="button" class="btn" data-c="both">Keep both</button>
+    </div>
+    <div class="msg" data-k="verdict">Pick one. Read both sides first: that is the whole skill.</div>
+  </div>
+  <script>
+  (function(){
+    var root=document.getElementById('conflictDemo');if(!root)return;
+    var file=root.querySelector('[data-k="file"]'),v=root.querySelector('[data-k="verdict"]');
+    var top='public partial class CustomerListViewModel : ObservableObject\n{\n',end='\n\n    // ...\n}';
+    var mine='    [ObservableProperty] private string _searchText = "";',theirs='    [ObservableProperty] private bool _showInactive;';
+    var R={
+      mine:[top+mine+end,'no','<b>Your teammate\'s work is gone.</b> The "show inactive" option disappears from develop the moment your branch merges, and nobody notices until a user does.'],
+      theirs:[top+theirs+end,'no','<b>Your own feature is gone.</b> The search box binds to a property that no longer exists; the build may fail, or worse, the binding silently shows nothing.'],
+      both:[top+mine+'\n'+theirs+end,'ok','<b>Right.</b> Both changes were needed; they only happened to touch the same lines. Remove the markers, build, run the tests, then finish the merge with <code>git add CustomerListViewModel.cs</code> and <code>git commit</code>. If you are unsure what the other change means, ask its author before choosing.']
+    };
+    root.addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(!b)return;var r=R[b.getAttribute('data-c')];
+      file.textContent=r[0];v.className='msg '+r[1];v.innerHTML=r[2];
+      root.querySelectorAll('[data-c]').forEach(function(x){x.classList.toggle('primary',x===b)})});
+  })();
+  </script>
+</section>
+
+<section id="commits">
+  <div class="tnum">Commit messages</div>
+  <h2>Messages your team can search a year from now</h2>
+  <p>The team uses <b>Conventional Commits</b>: a type, a colon, then what the change does, written as an instruction. Tools can read the type (to build a changelog or pick the next version number), and people can scan history at a glance.</p>
+  <div class="tabs">
+    <div class="tab" data-t="Before" data-tone="bad"><pre class="code term" data-lang="sh">fix
+wip
+changes
+updated stuff
+asdfgh
+Fixed the bug Maria found + refactored the grid + new icons</pre><p class="tabnote">Nobody can tell what changed, why, or which commit broke something. The last one mixes three changes, so it cannot be reverted without losing the other two.</p></div>
+    <div class="tab" data-t="After" data-tone="good"><pre class="code term" data-lang="sh">feat: add a search box to the customer list
+fix: keep the search text when the list reloads
+test: cover an empty search
+refactor: move customer queries into CustomerRepository
+docs: explain the stock rules in the README
+chore: update CommunityToolkit.Mvvm</pre><p class="tabnote">Each line says what one change does. Add a body after a blank line when the <b>why</b> is not obvious, and "Fixes #12" to close the issue it solves.</p></div>
+  </div>
+  <table class="data">
+    <tr><th>Type</th><th>Use it for</th></tr>
+    <tr><td><code>feat</code></td><td>Something new a user can see or use</td></tr>
+    <tr><td><code>fix</code></td><td>A bug fix</td></tr>
+    <tr><td><code>refactor</code></td><td>Code changed, behavior the same</td></tr>
+    <tr><td><code>test</code></td><td>Tests added or changed</td></tr>
+    <tr><td><code>docs</code></td><td>Documentation only</td></tr>
+    <tr><td><code>chore</code> / <code>build</code> / <code>ci</code></td><td>Packages, build settings, the pipeline</td></tr>
+  </table>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How to</div>
+  <h2>The Git you need every day</h2>
+  <div class="tasks">
+
+    <details class="task" id="task-git-setup"><summary><span class="tk">How to</span><h3>Set up Git once on a new PC</h3></summary>
+      <ol><li>Tell Git who you are. This name and email go into every commit you make.</li></ol>
+      <pre class="code term" data-lang="sh">git config --global user.name "Your Name"
+git config --global user.email "you@company.com"
+git config --global init.defaultBranch main</pre>
+      <ol start="2"><li>The first time you push, Git Credential Manager (installed with Git for Windows) opens the browser to sign in to GitHub. No passwords in files.</li></ol>
+      <div class="res"><b>Result:</b> <code>git config --global --list</code> shows your name and email.</div>
+      <div class="note">Use the email your GitHub account knows, so GitHub links your commits to you.</div>
+    </details>
+
+    <details class="task" id="task-new-repo"><summary><span class="tk">How to</span><h3>Put a new project under Git and on GitHub</h3></summary>
+      <ol><li>In the solution's root folder:</li></ol>
+      <pre class="code term" data-lang="sh">dotnet new gitignore                 # ignores bin/, obj/, .vs/, *.user and more
+git init
+git add -A
+git commit -m "chore: initial commit"
+gh repo create inventory-desk --private --source=. --remote=origin --push
+
+git switch -c develop
+git push -u origin develop</pre>
+      <ol start="2"><li>On GitHub, open <span class="path"><b>Settings</b><b>Branches</b></span> and protect <code>main</code> and <code>develop</code>: require a pull request, at least one approval, and passing checks.</li></ol>
+      <div class="res"><b>Result:</b> the code is on GitHub with two protected branches. With <b>Do not allow bypassing the above settings</b> ticked, the rule covers admins too: nobody, including you, can push straight to them. (Private repositories need a paid GitHub plan for branch protection.)</div>
+      <div class="note">No <code>gh</code>? Create an empty repository on github.com, then <code>git remote add origin &lt;url&gt;</code> and <code>git push -u origin main</code>.</div>
+    </details>
+
+    <details class="task" id="task-feature"><summary><span class="tk">How to</span><h3>Work on a feature, start to push</h3></summary>
+      <pre class="code term" data-lang="sh">git switch develop
+git pull                             # start from the newest develop
+git switch -c feat/add-search
+
+# ...edit code, build, run the tests...
+git status                           # what changed?
+git diff                             # the exact lines
+git add -A                           # or: git add -p to pick hunk by hunk
+git commit -m "feat: add a search box to the customer list"
+
+git push -u origin feat/add-search   # first push; later just: git push</pre>
+      <div class="res"><b>Result:</b> your branch is on GitHub, ready for a pull request.</div>
+      <div class="note">Commit whenever a small step works. Many small commits are fine: the squash merge turns them into one tidy commit on develop.</div>
+    </details>
+
+    <details class="task" id="task-open-pr"><summary><span class="tk">How to</span><h3>Open a good pull request</h3></summary>
+      <ol>
+        <li>On GitHub, press <span class="ui">Compare &amp; pull request</span> (or run <code>gh pr create --base develop</code>). Base: <code>develop</code>.</li>
+        <li>Title: the same style as a commit (<code>feat: add search to the customer list</code>). Description: what, why, how to test, and <code>Fixes #12</code> to link the issue.</li>
+        <li>Add a template to the repository so every pull request asks the same questions:</li>
+      </ol>
+      <pre class="code" data-file=".github/pull_request_template.md">## What and why
+&lt;!-- One or two sentences: what this changes, and why. --&gt;
+
+## How to test
+1.
+
+## Checklist
+- [ ] Tests added or updated, and passing
+- [ ] Docs updated (README, CHANGELOG) if behavior changed
+- [ ] No secrets, no bin/obj, no unrelated changes
+
+Fixes #</pre>
+      <div class="res"><b>Result:</b> reviewers know what to look at, and the issue is linked. GitHub closes it automatically only for pull requests into the default branch: make <code>develop</code> the default branch, or close the issue by hand when the pull request merges.</div>
+      <div class="note">Open it as a <b>draft</b> early if you want feedback before it is finished.</div>
+      <div class="note">The example apps each have one. {{root:Examples/InventoryDesk/.github/pull_request_template.md|InventoryDesk's template}} asks the same things in its own words ("What changed and why", "How I tested it"), with a checklist for that app: tests for new rules, no rules in a ViewModel, a migration when the model changes, the CHANGELOG updated.</div>
+    </details>
+
+    <details class="task" id="task-review"><summary><span class="tk">How to</span><h3>Review a pull request, and answer a review</h3></summary>
+      <ol>
+        <li>Read the description, then the <span class="ui">Files changed</span> tab. Check: does it do what it says, are there tests, is each piece of code in the right layer (module {{link:mvvm|07}}), are names clear, any secrets?</li>
+        <li>Comment on lines. Say <b>why</b> ("this runs on the UI thread and will freeze the window"), and mark small things as optional ("nit:").</li>
+        <li>Finish with <span class="ui">Approve</span>, <span class="ui">Request changes</span> or <span class="ui">Comment</span>.</li>
+        <li>As the author: answer every comment, push fixes as new commits (do not force-push during review, so reviewers see what changed), then re-request review.</li>
+      </ol>
+      <div class="res"><b>Result:</b> two people understand every change. That is the real point of review, more than catching bugs.</div>
+    </details>
+
+    <details class="task" id="task-update"><summary><span class="tk">How to</span><h3>Bring develop's new work into your branch, and fix conflicts</h3></summary>
+      <pre class="code term" data-lang="sh">git switch develop
+git pull
+git switch feat/add-search
+git merge develop
+# If Git reports a conflict:
+git status                           # lists the conflicted files
+# ...open each file, keep the right code, delete the &lt;&lt;&lt;&lt;&lt;&lt;&lt; ======= &gt;&gt;&gt;&gt;&gt;&gt;&gt; markers...
+dotnet build
+dotnet test
+git add -A
+git commit                           # finishes the merge
+git push</pre>
+      <div class="res"><b>Result:</b> your branch has everything develop has, and still builds and passes its tests.</div>
+      <div class="note">Visual Studio's merge editor shows both sides and the result next to each other: often easier than editing markers by hand. GitHub's <span class="ui">Update branch</span> button does the same merge when there is no conflict.</div>
+    </details>
+
+    <details class="task" id="task-undo"><summary><span class="tk">How to</span><h3>Undo a mistake safely</h3></summary>
+      <table class="data">
+        <tr><th>The mistake</th><th>The fix</th></tr>
+        <tr><td>I changed a file and want it back as it was</td><td><code>git restore Path/File.cs</code></td></tr>
+        <tr><td>I staged a file I did not mean to</td><td><code>git restore --staged Path/File.cs</code></td></tr>
+        <tr><td>Typo in my last commit message (not pushed yet)</td><td><code>git commit --amend -m "fix: …"</code></td></tr>
+        <tr><td>A commit that is already pushed or merged is wrong</td><td><code>git revert &lt;hash&gt;</code>: a new commit that undoes it. History stays honest.</td></tr>
+        <tr><td>I "lost" a commit after a reset or a bad rebase</td><td><code>git reflog</code> lists where your branch has been; <code>git switch -c rescue &lt;hash&gt;</code> puts the lost commit on a new branch</td></tr>
+        <tr><td>I committed a password</td><td>Change the password <b>now</b>. Removing it from history is not enough: assume it was copied.</td></tr>
+      </table>
+      <div class="note">Never <code>git push --force</code> to a branch others use. If you must rewrite your <i>own</i> branch, use <code>--force-with-lease</code>, which refuses if someone else pushed in the meantime.</div>
+    </details>
+
+    <details class="task" id="task-history"><summary><span class="tk">How to</span><h3>Find who changed something, and why</h3></summary>
+      <pre class="code term" data-lang="sh">git log --oneline --graph            # the shape of history
+git log -p -- src/Shop.Core/Pricing.cs     # every change to one file, with diffs
+git log -S "TaxRate"                 # commits that added or removed this text
+git blame -L 40,60 src/Shop.Core/Pricing.cs  # who last touched lines 40-60
+git show a1b2c3d                     # one commit in full
+
+git bisect start                     # find the commit that broke something:
+git bisect bad                       #   the current version is broken
+git bisect good v1.0.0               #   this tag was fine
+# Git checks out commits in between; test each and answer good/bad until it names the culprit
+git bisect reset</pre>
+      <ol>
+        <li>On GitHub, every file has <span class="ui">History</span> and <span class="ui">Blame</span> buttons. Each commit links to the pull request that merged it, where the discussion explains <b>why</b>.</li>
+      </ol>
+      <div class="res"><b>Result:</b> from a line of code to the commit, the pull request, the issue and the people who decided it, in a minute.</div>
+      <div class="note">This only works if messages and pull request descriptions say why. That is the reason the team cares about them.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Two choices about how you use Git</h2>
+
+  <div class="choice2" id="dec-merge-style">
+    <p class="cq">How should a pull request be merged: squash merge or merge commit?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Squash merge</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>Merging a feature or fix branch into <code>develop</code> (every day)</li><li>You want one commit per pull request: easy to read, easy to revert</li><li>The branch has "wip" and "fix typo" commits nobody needs to keep</li></ul>
+      </div>
+      <div class="opt2"><h4>Merge commit</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>Merging <code>develop</code> into <code>main</code> for a release, so both keep the same history</li><li>A long-lived branch must stay in sync afterwards</li><li>Each commit in the branch is meaningful and worth keeping on its own</li></ul>
+      </div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> squash feature branches into develop; merge develop into main with a merge commit.</p>
+  </div><!--/choice2-->
+
+  <div class="choice2" id="dec-git-tool">
+    <p class="cq">Should you use Git from the command line or from a Git window (Visual Studio, GitHub Desktop)?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Command line</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>You are learning: every command is one concept, nothing is hidden</li><li>You follow docs, answers or a teammate's instructions (they are all written as commands)</li><li>Something went wrong: the command line shows exactly what Git says</li></ul>
+      </div>
+      <div class="opt2"><h4>A Git window</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>Reading diffs and history, or staging a few lines out of a file</li><li>Resolving a conflict with a side-by-side merge editor</li><li>You already know which commands the buttons run</li></ul>
+      </div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> type the commands until you could explain each one; then use whichever is faster for the task, which for reading diffs is usually the window.</p>
+  </div><!--/choice2-->
+</section>
+
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="ignore-secrets" class="deep">
+  <details>
+  <summary><div class="tnum">Keep out of Git</div><h2>.gitignore, and what to do about secrets</h2></summary>
+  <p><code>dotnet new gitignore</code> gives you a complete file for .NET. The lines that matter most:</p>
+  <pre class="code term" data-lang="sh" data-file=".gitignore (excerpt)"># [Bb] matches bin or Bin
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+[Tt]est[Rr]esult*/
+
+# InventoryDesk adds its local databases at the end:
+*.db
+*.db-shm
+*.db-wal</pre>
+  <p>Secrets never go in a file in the repository, not even "just for now". For a desktop app, the safer designs are in module {{link:desktop-essentials|10}}: Windows sign-in to the database or an API, and secrets protected per user on the PC. If one slips in, change it immediately; deleting the file in a later commit leaves it in history.</p>
+  </details>
+</section>
+
+<section id="rebase" class="deep">
+  <details>
+  <summary><div class="tnum">You will hear about it</div><h2>Merge or rebase to update your branch?</h2></summary>
+  <p><b>Rebase</b> replays your commits on top of the newest develop, as if you had started from it. History looks straighter, but your commits get new hashes, so a rebased branch must be force-pushed. That is why this course uses <b>merge</b> to update branches: it never rewrites anything and is impossible to get badly wrong. Since feature branches are squashed into develop anyway, the extra merge commits on your branch disappear at the end. If your team prefers rebase, use it only on branches nobody else has pulled, and push with <code>--force-with-lease</code>.</p>
+  </details>
+</section>
+
+<section id="flows" class="deep">
+  <details>
+  <summary><div class="tnum">Other teams</div><h2>Why main plus develop, and what else exists</h2></summary>
+  <p>Desktop apps ship in batches: users install a version and keep it for weeks. A <code>develop</code> branch collects finished work, and <code>main</code> always matches what users have, so an urgent fix can start from the released code. Web teams that deploy many times a day often use <b>trunk-based development</b> instead: one main branch, very short branches, and releases from tags. Both work; what matters is that the whole team uses the same flow, written down in the README.</p>
+  </details>
+</section>
+
+<section id="large-files" class="deep">
+  <details>
+  <summary><div class="tnum">Big files</div><h2>Images, installers and databases</h2></summary>
+  <p>Git keeps every version of every file forever, so large binary files make the repository slow for everyone. Small icons and images are fine. Large design files or media go in <b>Git LFS</b> (Large File Storage), which keeps them outside the normal history. Build outputs, installers and database files never go in the repository at all: installers are produced by the pipeline (module {{link:release|15}}), and databases are created by migrations (module {{link:migrations|12}}).</p>
+  </details>
+</section>
+
+<section id="tracking" class="deep">
+  <details>
+  <summary><div class="tnum">Beyond commits</div><h2>How a team tracks change end to end</h2></summary>
+  <table class="data">
+    <tr><th>Tool</th><th>Tracks</th></tr>
+    <tr><td>Issues</td><td>What should change and why (a bug report, a request). Numbered, so commits and pull requests can say <code>Fixes #12</code>.</td></tr>
+    <tr><td>Pull requests</td><td>The discussion and the review of each change, linked to its issue</td></tr>
+    <tr><td>Commits</td><td>Exactly which lines changed, by whom, when</td></tr>
+    <tr><td>Tags</td><td>Which commit each released version was built from</td></tr>
+    <tr><td>CHANGELOG and release notes</td><td>What changed for users, version by version: see {{link:documentation}}</td></tr>
+    <tr><td>Releases on GitHub</td><td>The installer and notes for each tag: see {{link:release}}</td></tr>
+  </table>
+  </details>
+</section>

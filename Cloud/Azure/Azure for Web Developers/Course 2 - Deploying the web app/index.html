@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Web · Course 2 · Deploying the web app</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+  :root{
+    --ground:#F4F7F9;--surface:#FFFFFF;--surface-2:#EDF2F5;--ink:#101A20;--ink-2:#3D515D;--ink-3:#6B808C;
+    --rule:#D3DEE4;--rule-soft:#E4ECF0;--accent:#1457B8;--accent-soft:#DEEAFB;--on-accent:#FFFFFF;
+    --warn:#9A5B00;--warn-soft:#F8EBD5;--bad:#A33427;--bad-soft:#F8E3E0;--good:#1F6B45;--good-soft:#DEEEE4;
+    --f-display:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--f-body:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;
+    --wide:54rem;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;
+    --rule:#2A3B44;--rule-soft:#1E2C33;--accent:#5AA0FF;--accent-soft:#12233A;--on-accent:#04223F;
+    --warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;}}
+  :root[data-theme="dark"]{
+    --ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;
+    --rule:#2A3B44;--rule-soft:#1E2C33;--accent:#5AA0FF;--accent-soft:#12233A;--on-accent:#04223F;
+    --warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .page{max-width:var(--wide);margin:0 auto;padding:3rem 1.5rem 6rem;display:flex;flex-direction:column;gap:2.4rem}
+  a{color:var(--accent);text-underline-offset:2px}
+  p,ul,ol{max-width:40rem}
+  .back{font-family:var(--f-display);font-size:.8rem;color:var(--ink-3);text-decoration:none}
+  .eyebrow{font-family:var(--f-display);font-size:.6875rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  h1{font-family:var(--f-display);font-size:clamp(1.9rem,5vw,2.6rem);font-weight:600;letter-spacing:-.025em;line-height:1.08;margin:.4rem 0 0}
+  .standfirst{font-size:1.15rem;color:var(--ink-2);max-width:38rem;margin:.9rem 0 0}
+  .spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+  .spec div{background:var(--surface);padding:.7rem .85rem}
+  .spec dt{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .spec dd{margin:.2rem 0 0;font-family:var(--f-mono);font-size:.8rem;color:var(--ink)}
+  h2{font-family:var(--f-display);font-size:1.4rem;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.2}
+  h3{font-family:var(--f-display);font-size:1.02rem;font-weight:600;margin:.4rem 0 0}
+  section{display:flex;flex-direction:column;gap:.9rem;border-top:1px solid var(--rule);padding-top:1.3rem}
+  .tnum{font-family:var(--f-mono);font-size:.75rem;color:var(--accent)}
+  .runsheet,table.data{border-collapse:collapse;width:100%;font-family:var(--f-display);font-size:.9rem}
+  .runsheet th,.runsheet td,table.data th,table.data td{border-bottom:1px solid var(--rule);padding:.5rem .6rem;text-align:left;vertical-align:top}
+  .runsheet th,table.data th{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+  .runsheet td:first-child{font-family:var(--f-mono);color:var(--accent);white-space:nowrap}
+  code{font-family:var(--f-mono);font-size:.86em;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .3em}
+  pre{font-family:var(--f-mono);font-size:.8rem;line-height:1.55;background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:4px;padding:1rem 1.1rem;overflow:auto;max-width:none}
+  pre .c{color:var(--ink-3)} pre .p{color:var(--accent)} pre .k{color:var(--accent);font-weight:600} pre .str{color:var(--good)}
+  .callout{border:1px solid var(--rule);border-left:3px solid var(--ink-3);background:var(--surface);border-radius:4px;padding:.9rem 1.1rem;max-width:40rem}
+  .callout.good{border-left-color:var(--good);background:var(--good-soft)}
+  .callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .callout.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+  .callout.demo{border-left-color:var(--accent);background:var(--accent-soft)}
+  .callout .lbl{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:.3rem}
+  svg.diagram{width:100%;max-width:42rem;height:auto;display:block;margin:.2rem 0}
+  .diagram text{fill:var(--ink);font-family:var(--f-display)} .diagram .t{font-size:12.5px;font-weight:600} .diagram .s{font-size:10px;fill:var(--ink-3)} .diagram .mono{font-family:var(--f-mono);font-size:10px;fill:var(--ink-3)}
+  .diagram rect{rx:8} .d-accent rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5} .d-plain rect{fill:var(--surface);stroke:var(--rule);stroke-width:1.5}
+  .d-warn rect{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5} .d-good rect{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5} .d-surf rect{fill:var(--surface-2);stroke:var(--rule);stroke-width:1.5}
+  .diagram .arrow{stroke:var(--ink-3);stroke-width:1.5;fill:none}
+  .themebtn{position:fixed;top:1rem;right:1rem;font-family:var(--f-display);font-size:.75rem;background:var(--surface);color:var(--ink-2);border:1px solid var(--rule);border-radius:6px;padding:.4rem .7rem;cursor:pointer}
+  .foot{color:var(--ink-3);font-size:.8rem;font-family:var(--f-display);border-top:1px solid var(--rule);padding-top:1rem}
+  @media print{.themebtn{display:none} pre,section,svg{break-inside:avoid}}
+  .tnum .mode{display:inline-block;margin-left:.5rem;font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;border:1px solid currentColor;border-radius:3px;padding:.05rem .35rem;vertical-align:1px}
+  .tw{overflow-x:auto;max-width:100%}
+  .codewrap{position:relative;max-width:none}
+  .copy{position:absolute;top:.45rem;right:.45rem;font-family:var(--f-display);font-size:.68rem;border:1px solid var(--rule);background:var(--surface-2);color:var(--ink-2);border-radius:4px;padding:.15rem .5rem;cursor:pointer;opacity:.75}
+  .copy:hover{opacity:1;border-color:var(--accent)}
+  .callout.try{border-left-color:var(--accent);background:var(--accent-soft)}
+  details{border:1px solid var(--rule);border-radius:6px;background:var(--surface);padding:.6rem .9rem;max-width:44rem}
+  details summary{font-family:var(--f-display);font-weight:600;font-size:.92rem;cursor:pointer}
+  details[open] summary{margin-bottom:.5rem}
+  .path{display:inline-flex;flex-wrap:wrap;align-items:center;row-gap:.3rem;font-family:var(--f-display);font-size:.8rem;line-height:1.3}
+  .path b{font-weight:500;background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;padding:.08rem .45rem;position:relative}
+  .path b+b{margin-left:1.05rem}
+  .path b+b::before{content:"\203A";position:absolute;left:-.8rem;top:.02rem;color:var(--ink-3);font-weight:600}
+  .twocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem}
+  svg.diagram{width:100%;max-width:46rem;height:auto;display:block;margin:.2rem 0;overflow:visible}
+  .diagram .zt{font-size:9.5px;font-weight:600;letter-spacing:.1em;fill:var(--ink-3)}
+  .diagram .lbl{font-family:var(--f-mono);font-size:9.5px;fill:var(--ink-2)}
+  .d-bad rect{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+  .diagram rect.zone{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:5 4}
+  .diagram rect.zone.acc{stroke:var(--accent)}
+  .diagram .arrow.acc{stroke:var(--accent)} .diagram .arrow.good{stroke:var(--good)} .diagram .arrow.bad{stroke:var(--bad)}
+  .diagram .flow{stroke-dasharray:6 5;animation:flow 1.1s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-22}}
+  .diagram .x{stroke:var(--bad);stroke-width:2.5;fill:none;stroke-linecap:round}
+  .stepper{display:flex;flex-direction:column;gap:.7rem;max-width:46rem}
+  .stepper [data-on]{transition:opacity .3s}
+  .stepper.js [data-on].off{opacity:.14}
+  .stepper.js .alt.off{opacity:0}
+  .stepper.js ol.steps{display:none}
+  .stepper .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;font-family:var(--f-display);font-size:.8rem;color:var(--ink-3)}
+  .stepper .cnt{min-width:6.5rem;text-align:center;font-family:var(--f-mono);font-size:.75rem}
+  .stepper .narr{border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--surface);border-radius:4px;padding:.75rem 1rem;min-height:3.6rem;font-size:.98rem}
+  .stepper .narr .sn{display:inline-block;font-family:var(--f-mono);font-size:.72rem;color:var(--on-accent);background:var(--accent);border-radius:999px;min-width:1.4rem;text-align:center;padding:.05rem .4rem;margin-right:.5rem;vertical-align:1px}
+  .btn{font-family:var(--f-display);font-size:.78rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.35rem .7rem;cursor:pointer;line-height:1.3}
+  .btn:hover{border-color:var(--accent)} .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .quiz{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;max-width:44rem;display:flex;flex-direction:column;gap:.6rem}
+  .quiz .q{font-family:var(--f-display);font-weight:600;margin:0;font-size:.98rem}
+  .quiz .opts{display:flex;flex-direction:column;gap:.4rem}
+  .quiz .opts button{text-align:left;font-family:var(--f-body);font-size:.95rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.5rem .75rem;cursor:pointer;line-height:1.4}
+  .quiz .opts button:hover{border-color:var(--accent)}
+  .quiz .opts button.right{border-color:var(--good);background:var(--good-soft)}
+  .quiz .opts button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .quiz .opts button.right::after{content:"  \2713";color:var(--good);font-weight:600}
+  .quiz .opts button.wrong::after{content:"  \2717";color:var(--bad);font-weight:600}
+  .quiz .why{display:none;margin:0;color:var(--ink-2);font-size:.95rem;border-top:1px dashed var(--rule);padding-top:.5rem}
+  .quiz.done .why{display:block}
+  .score{font-family:var(--f-mono);font-size:.8rem;color:var(--ink-3);margin:0}
+  .progress{position:relative;height:1.4rem;border:1px solid var(--rule);border-radius:999px;background:var(--surface);overflow:hidden;max-width:44rem}
+  .progress .fill{position:absolute;inset:0 auto 0 0;background:var(--good-soft);border-right:2px solid var(--good);transition:width .3s}
+  .progress span{position:relative;font-family:var(--f-mono);font-size:.72rem;color:var(--ink-2);padding-left:.7rem;line-height:1.35rem}
+  ul.checklist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.3rem;max-width:46rem}
+  ul.checklist li{border:1px solid var(--rule-soft);border-radius:6px;background:var(--surface);padding:.45rem .7rem}
+  ul.checklist label{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer;font-size:.95rem}
+  ul.checklist input{margin-top:.3rem;accent-color:var(--good);width:1rem;height:1rem;flex:none}
+  ul.checklist li:has(input:checked){background:var(--good-soft);border-color:var(--good)}
+  ul.checklist .cat{font-family:var(--f-display);font-size:.62rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-right:.35rem}
+  .widget{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.7rem;max-width:46rem;font-family:var(--f-display);font-size:.9rem}
+  .widget label{font-size:.8rem;color:var(--ink-2)}
+  .widget input[type=range]{accent-color:var(--accent);width:100%}
+  .widget select,.widget input[type=text],.widget input[type=number]{font-family:var(--f-mono);font-size:.85rem;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:.3rem .5rem}
+  .widget .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+  .widget .out{font-family:var(--f-mono);font-size:.82rem;background:var(--surface-2);border-radius:4px;padding:.6rem .75rem;white-space:pre-wrap}
+  .pill{display:inline-block;font-family:var(--f-mono);font-size:.72rem;border-radius:999px;padding:.08rem .5rem;border:1px solid var(--rule)}
+  .pill.ok{color:var(--good);border-color:var(--good);background:var(--good-soft)}
+  .pill.no{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+  .pill.mid{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+  figure.shot{margin:.2rem 0;max-width:46rem;display:flex;flex-direction:column;gap:.45rem}
+  figure.shot figcaption{font-family:var(--f-display);font-size:.82rem;color:var(--ink-2);line-height:1.9}
+  figure.shot figcaption .path{margin-right:.45rem;vertical-align:1px}
+  .shot-box{position:relative;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .shot-box img{display:none;width:100%;height:auto;cursor:zoom-in}
+  figure.shot.has .shot-box img{display:block}
+  .shot-ph{display:none}
+  figure.shot.loading .shot-box{min-height:4rem}
+  figure.shot.missing .shot-box{border:0;background:transparent}
+  figure.shot.missing .shot-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:10.5rem;padding:1rem;text-align:center;border:2px dashed var(--rule);border-radius:6px;background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--surface-2) 14px 28px);cursor:copy;font-family:var(--f-display)}
+  .shot-ph:focus{outline:none}
+  figure.shot.armed .shot-ph{border-color:var(--accent);background:var(--accent-soft)}
+  .shot-ph .ph-i{width:2.1rem;height:1.6rem;border:2px solid var(--ink-3);border-radius:5px;position:relative}
+  .shot-ph .ph-i::after{content:"";position:absolute;left:50%;top:50%;width:.6rem;height:.6rem;margin:-.3rem 0 0 -.3rem;border:2px solid var(--ink-3);border-radius:50%}
+  .shot-ph .ph-t{font-weight:600;font-size:.85rem;color:var(--ink-2)}
+  .shot-ph .ph-f{font-size:.72rem}
+  .shot-ph .ph-h{font-size:.72rem;color:var(--ink-3);opacity:0;transition:opacity .2s}
+  figure.shot.missing .shot-ph:hover .ph-h,figure.shot.armed .shot-ph .ph-h{opacity:1}
+  .shot-tools{display:none;gap:.4rem;flex-wrap:wrap;align-items:center}
+  figure.shot.pasted .shot-tools{display:flex}
+  .shot-tools .note{font-family:var(--f-display);font-size:.72rem;color:var(--warn)}
+  .lb{position:fixed;inset:0;background:rgba(5,10,14,.86);display:flex;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:1rem}
+  .lb img{max-width:96vw;max-height:94vh;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .kbd{font-family:var(--f-mono);font-size:.78em;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:.02em .35em;background:var(--surface)}
+  .codewrap pre{margin:0}
+  .foot .own{display:block;margin-bottom:.4rem;color:var(--ink-2)}
+  @media (prefers-reduced-motion:reduce){.diagram .flow{animation:none}}
+  @media print{.copy,.stepper .ctl,.shot-tools{display:none!important}.stepper.js ol.steps{display:block}.stepper.js [data-on].off{opacity:1}.stepper.js .alt.off{opacity:0}.stepper .narr{display:none}.quiz .why{display:block}figure.shot.missing .shot-ph{min-height:5rem}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <marker id="aha" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--accent)"/></marker>
+  <marker id="ahg" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--good)"/></marker>
+  <marker id="ahb" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--bad)"/></marker>
+</defs></svg>
+<button class="themebtn" id="themeBtn">◐ Theme</button>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ink-3)"/></marker>
+</defs></svg>
+<div class="page">
+
+  <header style="display:flex;flex-direction:column;gap:.2rem">
+    <a class="back" href="../index.html">← Azure for Web Developers</a>
+    <div class="eyebrow">Part II · Ship it · Course 2</div>
+    <h1>Deploying the web app</h1>
+    <p class="standfirst">In 30 minutes: containerise the .NET API, push it to a registry, run it with slots/revisions,
+      health checks, autoscale, a custom domain with managed TLS and CORS — and host the React SPA.</p>
+  </header>
+
+  <dl class="spec">
+    <div><dt>Duration</dt><dd>30 min</dd></div>
+    <div><dt>Audience</dt><dd>web devs</dd></div>
+    <div><dt>Stack</dt><dd>.NET + Docker + React</dd></div>
+    <div><dt>You'll show</dt><dd>build → push → deploy</dd></div>
+    <div><dt>Outcome</dt><dd>API + SPA live</dd></div>
+  </dl>
+
+  <section>
+    <div class="tnum">RUN SHEET</div>
+    <h2>Thirty minutes, blocked out</h2>
+    <table class="runsheet">
+      <tr><th>Time</th><th>Block</th><th>Goal</th></tr>
+      <tr><td>0–3</td><td>What we're shipping</td><td>An API + an SPA; pick where each runs.</td></tr>
+      <tr><td>3–8</td><td>App Service vs Container Apps</td><td>Code deploy vs container; our default.</td></tr>
+      <tr><td>8–16</td><td>Containerise + push (live)</td><td>Dockerfile → build → ACR.</td></tr>
+      <tr><td>16–24</td><td>Deploy with the safety rails</td><td>Revisions/slots, health, scale, domain+TLS, CORS.</td></tr>
+      <tr><td>24–27</td><td>Host the React SPA</td><td>Static Web Apps / Storage + Front Door.</td></tr>
+      <tr><td>27–30</td><td>Best practice &amp; recap</td><td>Zero-downtime, image hygiene.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <div class="tnum">0–3 MIN</div>
+    <h2>Two things to ship</h2>
+    <p>Our app is two deployables: a <b>.NET API</b> (stateful-ish, talks to data) and a <b>React SPA</b> (static files). They
+      deploy differently and belong in different services. This course ships both and puts the API behind the safety rails
+      that make releases boring.</p>
+    <svg class="diagram" viewBox="0 0 720 150" role="img" aria-label="App topology">
+      <g class="d-plain"><rect x="20" y="50" width="150" height="50"/></g><text class="t" x="95" y="80" text-anchor="middle">Browser</text>
+      <g class="d-accent"><rect x="220" y="20" width="200" height="50"/></g><text class="t" x="320" y="45" text-anchor="middle">React SPA (static)</text><text class="s" x="320" y="61" text-anchor="middle">Static Web Apps / Storage+FD</text>
+      <g class="d-good"><rect x="220" y="90" width="200" height="50"/></g><text class="t" x="320" y="115" text-anchor="middle">.NET API (container)</text><text class="s" x="320" y="131" text-anchor="middle">Container Apps / App Service</text>
+      <g class="d-surf"><rect x="470" y="55" width="230" height="46"/></g><text class="t" x="585" y="78" text-anchor="middle">SQL · Blob · Key Vault</text><text class="s" x="585" y="94" text-anchor="middle">via managed identity</text>
+      <path class="arrow" d="M170 68 L220 45" marker-end="url(#ah)"/><path class="arrow" d="M170 78 L220 112" marker-end="url(#ah)"/><path class="arrow" d="M420 112 H470" marker-end="url(#ah)"/>
+    </svg>
+  </section>
+
+  <section>
+    <div class="tnum">3–8 MIN</div>
+    <h2>App Service vs Container Apps for the API</h2>
+    <table class="data">
+      <tr><th></th><th>App Service</th><th>Container Apps</th></tr>
+      <tr><td>You give it</td><td>code <em>or</em> a container</td><td>a container</td></tr>
+      <tr><td>Zero-downtime</td><td>deployment <b>slots</b> + swap</td><td><b>revisions</b> + traffic splitting</td></tr>
+      <tr><td>Scale to zero</td><td>no (always-on plan)</td><td>yes (to 0, HTTP/KEDA)</td></tr>
+      <tr><td>Microservices</td><td>one app per plan slot</td><td>many apps, Dapr, internal ingress</td></tr>
+      <tr><td>Reach for it</td><td>a single web app/API, simplest path</td><td>containers, several services, scale-to-zero</td></tr>
+    </table>
+    <div class="callout"><span class="lbl">Our default</span> If we're container-first (and we are, for parity with local
+      Docker), <b>Container Apps</b>. If it's one simple app and we'd rather not think about containers, <b>App Service</b>.
+      Both get the same safety rails below.</div>
+  </section>
+
+  <section>
+    <div class="tnum">8–16 MIN</div>
+    <h2>Containerise the API and push it</h2>
+    <p>A multi-stage Dockerfile builds in the SDK image and ships only the runtime — small, reproducible, identical locally
+      and in the cloud.</p>
+<pre><span class="c"># Dockerfile — multi-stage .NET build</span>
+<span class="k">FROM</span> mcr.microsoft.com/dotnet/sdk:10.0 <span class="k">AS</span> build
+<span class="k">WORKDIR</span> /src
+<span class="k">COPY</span> . .
+<span class="k">RUN</span> dotnet publish Api/Api.csproj -c Release -o /app
+
+<span class="k">FROM</span> mcr.microsoft.com/dotnet/aspnet:10.0
+<span class="k">WORKDIR</span> /app
+<span class="k">COPY</span> --from=build /app .
+<span class="k">EXPOSE</span> 8080
+<span class="k">ENTRYPOINT</span> [<span class="str">"dotnet"</span>, <span class="str">"Api.dll"</span>]</pre>
+<pre><span class="c"># build + push straight to Azure Container Registry (ACR builds it for you, no local Docker needed)</span>
+az acr create -g <span class="p">rg-platform-dev</span> -n <span class="p">acrplatform</span> --sku Basic
+az acr build -r <span class="p">acrplatform</span> -t <span class="p">api:1.0.0</span> .        <span class="c"># or: docker build + az acr login + docker push</span></pre>
+    <div class="callout good"><span class="lbl">Let the app pull with its identity, not a password</span> Give the hosting
+      service's managed identity the <code>AcrPull</code> role on the registry — no registry username/password stored anywhere.</div>
+  </section>
+
+<section>
+  <div class="tnum">STEP BY STEP <span class="mode">INTERACTIVE</span></div>
+  <h2>From <code>az acr build</code> to a running container</h2>
+  <p>Two commands, seven things happening. Knowing who does what (your terminal, the registry, the platform) tells you where to
+    look when a deploy fails: a build error, a pull error and a failing probe each show up in a different place. Click
+    <b>Next</b> to walk it.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 268" role="img" aria-label="az acr build uploads the build context, ACR Tasks builds and pushes api:1.0.0, a new revision pulls it with the app's managed identity, probes pass and ingress routes traffic to it">
+      <rect class="zone acc alt" x="9" y="25" width="160" height="76" data-on="1"/>
+      <rect class="zone acc alt" x="191" y="25" width="160" height="76" data-on="2"/>
+      <rect class="zone acc alt" x="373" y="25" width="160" height="76" data-on="3"/>
+      <rect class="zone acc alt" x="9" y="163" width="160" height="76" data-on="4"/>
+      <rect class="zone acc alt" x="191" y="163" width="160" height="76" data-on="4"/>
+      <rect class="zone acc alt" x="373" y="163" width="160" height="76" data-on="5 6"/>
+      <rect class="zone acc alt" x="555" y="163" width="156" height="76" data-on="7"/>
+
+      <g class="d-surf"><rect x="14" y="30" width="150" height="66"/></g>
+      <text class="t" x="89" y="56" text-anchor="middle">Your terminal</text>
+      <text class="lbl" x="89" y="74" text-anchor="middle">az acr build .</text>
+      <text class="s" x="89" y="89" text-anchor="middle">packs + uploads context</text>
+
+      <g class="d-accent"><rect x="196" y="30" width="150" height="66"/></g>
+      <text class="t" x="271" y="56" text-anchor="middle">ACR Task</text>
+      <text class="s" x="271" y="74" text-anchor="middle">runs your Dockerfile</text>
+      <text class="s" x="271" y="89" text-anchor="middle">on Azure build agents</text>
+
+      <g class="d-accent"><rect x="378" y="30" width="150" height="66"/></g>
+      <text class="t" x="453" y="56" text-anchor="middle">acrplatform</text>
+      <text class="s" x="453" y="74" text-anchor="middle">repository: api</text>
+      <text class="lbl" x="453" y="89" text-anchor="middle">api:1.0.0 + digest</text>
+
+      <g class="d-plain"><rect x="560" y="30" width="146" height="66"/></g>
+      <text class="t" x="633" y="56" text-anchor="middle">Users</text>
+      <text class="s" x="633" y="74" text-anchor="middle">HTTPS requests</text>
+
+      <g class="d-surf"><rect x="14" y="168" width="150" height="66"/></g>
+      <text class="t" x="89" y="194" text-anchor="middle">Your terminal</text>
+      <text class="lbl" x="89" y="212" text-anchor="middle">az containerapp update</text>
+      <text class="s" x="89" y="227" text-anchor="middle">points at the new image</text>
+
+      <g class="d-good"><rect x="196" y="168" width="150" height="66"/></g>
+      <text class="t" x="271" y="194" text-anchor="middle">New revision</text>
+      <text class="lbl" x="271" y="212" text-anchor="middle">api-platform--&lt;suffix&gt;</text>
+      <text class="s" x="271" y="227" text-anchor="middle">immutable snapshot</text>
+
+      <g class="d-good"><rect x="378" y="168" width="150" height="66"/></g>
+      <text class="t" x="453" y="194" text-anchor="middle">Replica</text>
+      <text class="s" x="453" y="212" text-anchor="middle">container on :8080</text>
+      <text class="lbl alt" x="453" y="227" text-anchor="middle" data-on="1 2 3 4">not started yet</text>
+      <text class="lbl alt" x="453" y="227" text-anchor="middle" data-on="5">pulling the image</text>
+      <text class="lbl alt" x="453" y="227" text-anchor="middle" data-on="6">probes: checking</text>
+      <text class="lbl alt" x="453" y="227" text-anchor="middle" data-on="7">healthy, in rotation</text>
+
+      <g class="d-plain"><rect x="560" y="168" width="146" height="66"/></g>
+      <text class="t" x="633" y="194" text-anchor="middle">Ingress</text>
+      <text class="s" x="633" y="212" text-anchor="middle">HTTPS endpoint</text>
+      <text class="s" x="633" y="227" text-anchor="middle">routes to revisions</text>
+
+      <path class="arrow acc flow" d="M164 52 H194" marker-end="url(#aha)" data-on="1"/>
+      <g data-on="2"><path class="arrow" style="stroke-dasharray:3 3" d="M196 80 H166" marker-end="url(#ah)"/><text class="lbl" x="180" y="92" text-anchor="middle">logs</text></g>
+      <path class="arrow acc" d="M346 63 H376" marker-end="url(#aha)" data-on="3"/>
+      <path class="arrow acc" d="M164 201 H194" marker-end="url(#aha)" data-on="4"/>
+      <path class="arrow acc" d="M346 201 H376" marker-end="url(#aha)" data-on="5"/>
+      <g data-on="5"><path class="arrow acc flow" d="M453 96 V166" marker-end="url(#aha)"/>
+        <text class="lbl" x="461" y="127">pull as the app's</text><text class="lbl" x="461" y="140">managed identity (AcrPull)</text></g>
+      <path class="arrow acc flow" d="M633 96 V166" marker-end="url(#aha)" data-on="7"/>
+      <path class="arrow acc flow" d="M560 201 H530" marker-end="url(#aha)" data-on="7"/>
+      <text class="mono" x="14" y="258">dashed ring = where this step happens · moving line = data on the move</text>
+    </svg>
+    <ol class="steps">
+      <li><b>Pack and upload.</b> <code>az acr build</code> packs the build context (the <code>.</code> folder) into an archive,
+        leaving out whatever <code>.dockerignore</code> excludes, and uploads it to the registry. Nothing is built on your machine,
+        so you don't even need Docker installed.</li>
+      <li><b>An ACR Task builds the image.</b> The registry runs your Dockerfile on Azure-managed build machines: the SDK stage
+        publishes the API, the runtime stage copies only the output. The build log streams back to your terminal, so a compile
+        error shows up right there.</li>
+      <li><b>The image is pushed.</b> The result lands in <code>acrplatform</code> as repository <code>api</code>, tag
+        <code>1.0.0</code>. The registry also records a digest (<code>sha256:…</code>), the fingerprint of those exact bytes. A tag
+        can be moved to another image later; a digest can't.</li>
+      <li><b>A new revision is created.</b> <code>az containerapp create</code> (or <code>update --image
+        acrplatform.azurecr.io/api:1.0.0</code>) creates a revision of <code>api-platform</code>: an immutable snapshot of the image
+        reference plus its settings (environment variables, scale rules, probes). Changing any of those makes another revision.</li>
+      <li><b>The image is pulled with the app's identity.</b> The platform pulls the image signed in as the app's managed identity,
+        which holds the <code>AcrPull</code> role on <code>acrplatform</code>. No registry password is stored anywhere. The app has
+        to be told to do this: <code>--registry-server acrplatform.azurecr.io --registry-identity system</code>. Without it, the pull
+        fails with an authorization error.</li>
+      <li><b>The container starts and its probes pass.</b> A replica starts the container listening on 8080. It gets no traffic
+        until its startup and readiness probes succeed. If you define none and ingress is on, Container Apps adds TCP checks on the
+        target port by default; an HTTP probe on a real health endpoint is better.</li>
+      <li><b>Ingress routes traffic to it.</b> Once the revision is healthy, the app's ingress sends requests to its replicas. In the
+        default <em>single revision mode</em> the previous revision keeps serving until this moment and is then deactivated, so a
+        broken build never takes over.</li>
+    </ol>
+  </div>
+  <figure class="shot" data-src="screenshots/01-acr-repositories.png"><figcaption><span class="path"><b>Container registries</b><b>acrplatform</b><b>Services</b><b>Repositories</b></span> the api repository open, listing tags 1.0.0 and 1.1.0 with their digests</figcaption></figure>
+</section>
+
+
+  <section>
+    <div class="tnum">16–24 MIN</div>
+    <h2>Deploy with the safety rails on</h2>
+    <svg class="diagram" viewBox="0 0 720 150" role="img" aria-label="Build to edge pipeline">
+      <g class="d-surf"><rect x="10" y="55" width="110" height="44"/></g><text class="t" x="65" y="82" text-anchor="middle">source</text>
+      <g class="d-accent"><rect x="150" y="55" width="110" height="44"/></g><text class="t" x="205" y="82" text-anchor="middle">ACR image</text>
+      <g class="d-good"><rect x="290" y="45" width="150" height="64"/></g><text class="t" x="365" y="72" text-anchor="middle">Container App</text><text class="s" x="365" y="90" text-anchor="middle">revision + health + scale</text>
+      <g class="d-plain"><rect x="470" y="55" width="110" height="44"/></g><text class="t" x="525" y="82" text-anchor="middle">Front Door</text>
+      <g class="d-plain"><rect x="610" y="55" width="100" height="44"/></g><text class="t" x="660" y="82" text-anchor="middle">users</text>
+      <path class="arrow" d="M120 77 H150" marker-end="url(#ah)"/><path class="arrow" d="M260 77 H290" marker-end="url(#ah)"/><path class="arrow" d="M440 77 H470" marker-end="url(#ah)"/><path class="arrow" d="M580 77 H610" marker-end="url(#ah)"/>
+    </svg>
+<pre><span class="c"># create a Container App from the image, with ingress and a managed identity</span>
+az containerapp create -g <span class="p">rg-platform-dev</span> -n <span class="p">api-platform</span> \
+  --environment <span class="p">cae-platform</span> --image <span class="p">acrplatform.azurecr.io/api:1.0.0</span> \
+  --target-port 8080 --ingress external --system-assigned \
+  --registry-server <span class="p">acrplatform.azurecr.io</span> --registry-identity system \
+  --revision-suffix v1-0 --min-replicas 1 --max-replicas 10
+az containerapp revision set-mode -g <span class="p">rg-platform-dev</span> -n <span class="p">api-platform</span> --mode multiple   <span class="c"># needed for traffic splitting</span>
+
+<span class="c"># scale rule (HTTP concurrency) and config from App Configuration (health probes are set in YAML or the portal)</span>
+az containerapp update -g <span class="p">rg-platform-dev</span> -n <span class="p">api-platform</span> \
+  --scale-rule-name http --scale-rule-type http --scale-rule-http-concurrency 50 \
+  --set-env-vars AppConfig__Endpoint=<span class="p">&lt;endpoint&gt;</span>
+
+<span class="c"># ship a new version to a revision, send 10% of traffic, then 100% (canary)</span>
+az containerapp ingress traffic set -g <span class="p">rg-platform-dev</span> -n <span class="p">api-platform</span> --revision-weight <span class="p">api-platform--v1-0=100</span>   <span class="c"># pin first</span>
+az containerapp update -g <span class="p">rg-platform-dev</span> -n <span class="p">api-platform</span> --image <span class="p">acrplatform.azurecr.io/api:1.1.0</span> --revision-suffix v1-1
+az containerapp ingress traffic set -g <span class="p">rg-platform-dev</span> -n <span class="p">api-platform</span> \
+  --revision-weight <span class="p">api-platform--v1-0=90 api-platform--v1-1=10</span></pre>
+    <h3>Custom domain + TLS + CORS</h3>
+<pre><span class="c"># managed certificate for your domain (free, auto-renewed)</span>
+az containerapp hostname add -g <span class="p">rg-platform-dev</span> -n <span class="p">api-platform</span> --hostname <span class="p">api.ourapp.com</span>
+az containerapp hostname bind -g <span class="p">rg-platform-dev</span> -n <span class="p">api-platform</span> --hostname <span class="p">api.ourapp.com</span> --environment <span class="p">cae-platform</span></pre>
+<pre class="c">// .NET: allow the SPA origin to call the API (CORS)
+builder.Services.AddCors(o => o.AddPolicy("spa", p => p
+    .WithOrigins("https://app.ourapp.com").AllowAnyHeader().AllowAnyMethod()));
+// ... app.UseCors("spa");</pre>
+    <div class="callout demo"><span class="lbl">Try it</span> Push <code>1.1.0</code>, split 90/10, refresh and show both
+      versions answering, then shift to 100%. That canary is the "releases are boring now" moment.</div>
+  </section>
+
+<section>
+  <div class="tnum">STEP BY STEP <span class="mode">INTERACTIVE</span></div>
+  <h2>A canary release with revisions</h2>
+  <p>A canary sends a small share of real traffic to the new version while the old one keeps serving everybody else. Because the
+    old revision is still running, going back is a weight change, not a redeploy. Click <b>Next</b> to walk it.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 252" role="img" aria-label="Ingress splits traffic between revision v1-0 and v1-1 by weight while Application Insights compares them">
+      <g class="d-plain"><rect x="14" y="100" width="96" height="50"/></g>
+      <text class="t" x="62" y="130" text-anchor="middle">Users</text>
+      <g class="d-surf"><rect x="150" y="92" width="130" height="66"/></g>
+      <text class="t" x="215" y="119" text-anchor="middle">Ingress</text>
+      <text class="s" x="215" y="137" text-anchor="middle">splits by weight</text>
+      <path class="arrow" d="M110 125 H148" marker-end="url(#ah)"/>
+
+      <g class="d-plain"><rect x="380" y="28" width="180" height="70"/></g>
+      <g class="d-surf alt" data-on="7"><rect x="380" y="28" width="180" height="70"/></g>
+      <text class="t" x="470" y="54" text-anchor="middle">api-platform--v1-0</text>
+      <text class="s" x="470" y="72" text-anchor="middle">image api:1.0.0</text>
+      <text class="lbl alt" x="470" y="89" text-anchor="middle" data-on="1 2 3 4 5">active, serving</text>
+      <text class="lbl alt" x="470" y="89" text-anchor="middle" data-on="6">active, 0%, still warm</text>
+      <text class="lbl alt" x="470" y="89" text-anchor="middle" data-on="7">deactivated</text>
+
+      <g class="alt" data-on="2 3 4 5 6 7">
+        <g class="d-good"><rect x="380" y="152" width="180" height="70"/></g>
+        <g class="d-bad alt" data-on="5"><rect x="380" y="152" width="180" height="70"/></g>
+        <text class="t" x="470" y="178" text-anchor="middle">api-platform--v1-1</text>
+        <text class="s" x="470" y="196" text-anchor="middle">image api:1.1.0</text>
+        <text class="lbl alt" x="470" y="213" text-anchor="middle" data-on="2">probes OK, no traffic</text>
+        <text class="lbl alt" x="470" y="213" text-anchor="middle" data-on="3 4">canary</text>
+        <text class="lbl alt" x="470" y="213" text-anchor="middle" data-on="5">errors up, rolled back</text>
+        <text class="lbl alt" x="470" y="213" text-anchor="middle" data-on="6 7">serving everyone</text>
+      </g>
+
+      <path class="arrow acc flow alt" d="M280 114 C 330 114, 330 63, 378 63" marker-end="url(#aha)" data-on="1 2 3 4 5"/>
+      <path class="arrow alt" style="stroke-dasharray:4 4" d="M280 114 C 330 114, 330 63, 378 63" marker-end="url(#ah)" data-on="6"/>
+      <path class="arrow acc flow alt" d="M280 136 C 330 136, 330 187, 378 187" marker-end="url(#aha)" data-on="3 4 6 7"/>
+      <path class="arrow alt" style="stroke-dasharray:4 4" d="M280 136 C 330 136, 330 187, 378 187" marker-end="url(#ah)" data-on="2 5"/>
+      <text class="lbl alt" x="350" y="54" text-anchor="middle" data-on="1 2 5">100%</text>
+      <text class="lbl alt" x="350" y="54" text-anchor="middle" data-on="3 4">90%</text>
+      <text class="lbl alt" x="350" y="54" text-anchor="middle" data-on="6">0%</text>
+      <text class="lbl alt" x="350" y="204" text-anchor="middle" data-on="2 5">0%</text>
+      <text class="lbl alt" x="350" y="204" text-anchor="middle" data-on="3 4">10%</text>
+      <text class="lbl alt" x="350" y="204" text-anchor="middle" data-on="6 7">100%</text>
+
+      <g class="d-accent"><rect x="592" y="92" width="114" height="66"/></g>
+      <text class="t" x="649" y="118" text-anchor="middle">App Insights</text>
+      <text class="s" x="649" y="136" text-anchor="middle">errors · latency</text>
+      <text class="s" x="649" y="151" text-anchor="middle">per revision</text>
+      <g data-on="4">
+        <path class="arrow" style="stroke-dasharray:3 3" d="M560 80 L590 108" marker-end="url(#ah)"/>
+        <path class="arrow" style="stroke-dasharray:3 3" d="M560 170 L590 142" marker-end="url(#ah)"/>
+      </g>
+      <text class="mono" x="14" y="244">moving line = live traffic · dashed = 0% but still running · dotted = telemetry</text>
+    </svg>
+    <ol class="steps">
+      <li><b>v1.0 serves 100%, pinned by name.</b> The app is in multiple revision mode and the traffic rule names the revision:
+        <code>--revision-weight api-platform--v1-0=100</code>. Pinning matters: if the rule follows "latest revision", the next
+        deploy takes all the traffic the moment it's ready.</li>
+      <li><b>Deploy 1.1 as a new revision.</b> <code>az containerapp update --image acrplatform.azurecr.io/api:1.1.0
+        --revision-suffix v1-1</code> creates <code>api-platform--v1-1</code>. It starts and passes its probes but gets 0% of user
+        traffic. You can still test it on its own revision URL.</li>
+      <li><b>Split 90/10.</b> <code>az containerapp ingress traffic set … --revision-weight api-platform--v1-0=90
+        api-platform--v1-1=10</code>. Ingress now sends about one request in ten to 1.1. Nothing restarts and no DNS changes.</li>
+      <li><b>Watch the numbers.</b> In Application Insights, compare failed requests and response times for the two versions.
+        Replica names start with the revision name, so filtering on the role instance separates them. Give it enough traffic to
+        mean something.</li>
+      <li><b>Bad numbers? Roll back.</b> Set the weights back to <code>v1-0=100 v1-1=0</code>. Users are on 1.0 again within
+        seconds, because that revision never stopped running. Fix 1.1 and try again.</li>
+      <li><b>Good numbers? Promote.</b> Set <code>v1-1=100</code>. 1.0 stays active at 0% for a while, so rollback is still just a
+        weight change.</li>
+      <li><b>Deactivate the old revision.</b> When you're confident, <code>az containerapp revision deactivate --revision
+        api-platform--v1-0</code> stops its replicas and their cost. Going back now means activating it again first.</li>
+    </ol>
+  </div>
+  <div class="callout warn"><span class="lbl">Traffic splitting needs multiple revision mode</span> A new Container App starts in
+    <b>single revision mode</b>: each new revision takes all the traffic once it's healthy and the old one is deactivated, so there
+    is nothing to split. Switch once with
+    <code>az containerapp revision set-mode -g rg-platform-dev -n api-platform --mode multiple</code>, pin traffic to the current
+    revision by name, and deploy with <code>--revision-suffix</code>. The names in the commands above
+    (<code>api-platform--v1-0</code>, <code>api-platform--v1-1</code>) only exist if you deployed with suffixes
+    <code>v1-0</code> and <code>v1-1</code>; otherwise Container Apps generates a random suffix, and
+    <code>az containerapp revision list -g rg-platform-dev -n api-platform -o table</code> shows the real names.</div>
+  <figure class="shot" data-src="screenshots/02-revisions-traffic.png"><figcaption><span class="path"><b>Container Apps</b><b>api-platform</b><b>Application</b><b>Revisions and replicas</b></span> revision mode Multiple, both revisions active, the Traffic column showing 90% and 10%</figcaption></figure>
+  <figure class="shot" data-src="screenshots/03-ingress.png"><figcaption><span class="path"><b>Container Apps</b><b>api-platform</b><b>Networking</b><b>Ingress</b></span> ingress enabled, accepting traffic from anywhere, target port 8080, and the app's URL</figcaption></figure>
+</section>
+
+
+  <section>
+    <div class="tnum">24–27 MIN</div>
+    <h2>Host the React SPA</h2>
+    <p>The SPA is static files — don't run a server for it. Two clean options:</p>
+    <table class="data">
+      <tr><th>Option</th><th>Good for</th><th>Note</th></tr>
+      <tr><td><b>Azure Static Web Apps</b></td><td>SPA + optional API, built-in CI from GitHub, free TLS, global</td><td>Simplest; built-in auth too.</td></tr>
+      <tr><td><b>Storage static website + Front Door</b></td><td>full control, our own CDN/WAF rules</td><td>More wiring, more control.</td></tr>
+    </table>
+<pre><span class="c"># build the SPA, deploy to Static Web Apps</span>
+npm run build
+swa deploy ./dist --env production      <span class="c"># or the GitHub Action the SWA resource creates for you</span></pre>
+    <div class="callout"><span class="lbl">Point the SPA at the API</span> Bake the API base URL in at build time per
+      environment (<code>VITE_API_URL</code>), and make sure the API's CORS allows the SPA's domain (above).</div>
+  </section>
+
+  <section>
+    <div class="tnum">27–30 MIN</div>
+    <h2>Best practice &amp; recap</h2>
+    <ul>
+      <li><b>Zero-downtime always</b>: revisions/traffic-split (Container Apps) or slots+swap (App Service). Never deploy straight to the only instance.</li>
+      <li><b>Health + readiness probes</b> so bad instances leave rotation; <b>min replicas ≥ 1</b> for latency-sensitive APIs.</li>
+      <li><b>Pull with managed identity</b> (<code>AcrPull</code>); no registry passwords.</li>
+      <li><b>Image hygiene</b>: pin base-image versions, scan images, keep them small (runtime image, not SDK).</li>
+      <li><b>Config from App Configuration + Key Vault</b> (Course 1), not baked into the image.</li>
+    </ul>
+    <div class="callout"><span class="lbl">Action before Course 3</span> Containerise one of our APIs with a multi-stage
+      Dockerfile and push it to ACR with <code>az acr build</code>. We'll put auth in front of it next.</div>
+    <p style="margin-top:1rem"><b>Hands-on:</b> Azure in Practice <a href="../../Azure in Practice/Course 6 - Docker images for Node.js and .NET/index.html">Course 6 (Docker images)</a>, <a href="../../Azure in Practice/Course 7 - Registry and Web App for Containers/index.html">Course 7 (ACR + Web App for Containers)</a>, <a href="../../Azure in Practice/Course 10 - Shipping the React app/index.html">Course 10 (shipping the React app)</a>.<br><b>Go deeper:</b> admin <a href="../../Azure from Scratch/Course 4 - Compute and hosting/index.html">Course 4 (Compute &amp; hosting)</a>
+      and <a href="../../Azure from Scratch/Course 3 - Networking/index.html">Course 3 (front doors)</a>.</p>
+  </section>
+
+<section>
+  <div class="tnum">CHECK YOURSELF <span class="mode">QUIZ</span></div>
+  <h2>Three quick questions</h2>
+  <div class="quiz">
+    <p class="q">Your app is in multiple revision mode. You deploy 1.1 and it takes 100% of traffic straight away. What was missing?</p>
+    <div class="opts">
+      <button>The <code>AcrPull</code> role on the registry</button>
+      <button data-ok>Traffic pinned to the old revision by name; the rule was following "latest revision"</button>
+      <button>A managed certificate on the custom domain</button>
+    </div>
+    <p class="why">A traffic rule that follows the latest revision hands every new revision all of the traffic as soon as it's ready.
+      Pin the current revision by name first, and the new one starts at 0% for you to split.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">How does the Container App sign in to <code>acrplatform</code> to pull <code>api:1.0.0</code>?</p>
+    <div class="opts">
+      <button>With the registry's admin username and password, stored as an app secret</button>
+      <button>It doesn't need to: registries in the same subscription allow anonymous pulls</button>
+      <button data-ok>As its managed identity, which holds the <code>AcrPull</code> role on the registry</button>
+    </div>
+    <p class="why">The platform gets a token for the app's managed identity and the registry checks its role. No password exists to
+      leak or rotate. Registries are private by default, so without an identity or credentials the pull fails.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">In single revision mode, a new revision's container crashes on startup because of bad config. What do users see?</p>
+    <div class="opts">
+      <button data-ok>Nothing changes: the old revision keeps serving until a new one is healthy</button>
+      <button>Errors until you fix the config, because the old revision was replaced</button>
+      <button>Half their requests fail while ingress splits traffic between the two</button>
+    </div>
+    <p class="why">The new revision never passes its probes, so ingress never routes to it and the old revision is not deactivated.
+      You see the failure in the revision's status and logs, not in user traffic.</p>
+  </div>
+  <p class="score" id="quizScore"></p>
+</section>
+
+
+  <div class="foot"><span class="own">&copy; 2026 Miryasha Asgharpour. Shared under CC BY-NC 4.0: share and adapt it with credit, not for money.</span>Web developer track · Course 2. Container Apps / App Service CLI flags change; verify against current Microsoft Learn before a live demo.</div>
+</div>
+<script>
+(function(){
+  var root=document.documentElement;
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+  /* theme */
+  var tb=document.getElementById('themeBtn');
+  if(tb)tb.addEventListener('click',function(){
+    var c=root.getAttribute('data-theme');
+    var dark=c?c==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme',dark?'light':'dark');
+  });
+
+  /* Node.js / .NET switch */
+  if(document.querySelector('.only-node,.only-dotnet')){
+    var sw=document.getElementById('stackSwitch');if(sw)sw.hidden=false;
+    document.querySelectorAll('.codetabs').forEach(function(ct){
+      var h=document.createElement('div');h.className='tabhead';h.setAttribute('role','group');h.setAttribute('aria-label','Code stack');
+      h.innerHTML='<button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button>';
+      ct.insertBefore(h,ct.firstChild);
+    });
+    var setStack=function(s){
+      root.setAttribute('data-stack',s);store('aip-stack',s);
+      document.querySelectorAll('[data-set-stack]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-set-stack')===s?'true':'false')});
+    };
+    document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-set-stack]');if(b)setStack(b.getAttribute('data-set-stack'))});
+    setStack(store('aip-stack')==='dotnet'?'dotnet':'node');
+  }
+
+  /* wide tables scroll on small screens */
+  document.querySelectorAll('table').forEach(function(t){
+    if(t.parentNode.classList&&t.parentNode.classList.contains('tw'))return;
+    var w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t);
+  });
+
+  /* copy buttons on code */
+  document.querySelectorAll('pre').forEach(function(p){
+    var w=document.createElement('div');w.className='codewrap';p.parentNode.insertBefore(w,p);w.appendChild(p);
+    var b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copy';
+    b.addEventListener('click',function(){
+      var t=p.innerText,done=function(m){b.textContent=m;setTimeout(function(){b.textContent='Copy'},1600)};
+      var fallback=function(){var r=document.createRange();r.selectNodeContents(p);var s=getSelection();s.removeAllRanges();s.addRange(r);done('Selected: Ctrl+C')};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done('Copied')},fallback);else fallback();
+    });
+    w.appendChild(b);
+  });
+
+  /* quizzes */
+  var quizzes=document.querySelectorAll('.quiz');
+  function score(){
+    var s=document.getElementById('quizScore');if(!s)return;
+    var ok=0,done=0;quizzes.forEach(function(q){if(q.dataset.result){done++;if(q.dataset.result==='ok')ok++}});
+    s.textContent=done?ok+' of '+quizzes.length+' correct'+(done<quizzes.length?' · '+(quizzes.length-done)+' to go':''):quizzes.length+' questions · click an answer';
+  }
+  quizzes.forEach(function(q){
+    var opts=q.querySelectorAll('.opts button');
+    opts.forEach(function(b){b.type='button';b.addEventListener('click',function(){
+      opts.forEach(function(x){x.classList.remove('right','wrong')});
+      var ok=b.hasAttribute('data-ok');b.classList.add(ok?'right':'wrong');
+      var r=q.querySelector('[data-ok]');if(r)r.classList.add('right');
+      q.classList.add('done');q.dataset.result=ok?'ok':'no';score();
+    })});
+  });
+  score();
+
+  /* step-by-step diagrams */
+  document.querySelectorAll('.stepper').forEach(function(st){
+    var items=st.querySelectorAll('ol.steps > li'),n=items.length,i=0,timer=null;if(!n)return;
+    st.classList.add('js');st.tabIndex=0;
+    var ol=st.querySelector('ol.steps');
+    var ctl=document.createElement('div');ctl.className='ctl';
+    ctl.innerHTML='<button type="button" class="btn" data-a="prev">◀ Back</button><span class="cnt"></span><button type="button" class="btn primary" data-a="next">Next ▶</button><button type="button" class="btn" data-a="play">▶ Play</button><button type="button" class="btn" data-a="reset">Start over</button>';
+    var narr=document.createElement('div');narr.className='narr';narr.setAttribute('aria-live','polite');
+    ol.parentNode.insertBefore(ctl,ol);ol.parentNode.insertBefore(narr,ol);
+    function show(k){
+      i=Math.max(0,Math.min(n-1,k));
+      narr.innerHTML='<span class="sn">'+(i+1)+'</span>'+items[i].innerHTML;
+      ctl.querySelector('.cnt').textContent='Step '+(i+1)+' of '+n;
+      ctl.querySelector('[data-a=prev]').disabled=i===0;ctl.querySelector('[data-a=next]').disabled=i===n-1;
+      st.querySelectorAll('[data-on]').forEach(function(el){
+        var on=el.getAttribute('data-on').split(/[\s,]+/).indexOf(String(i+1))>=0;
+        el.classList.toggle('on',on);el.classList.toggle('off',!on);
+      });
+    }
+    function stop(){clearInterval(timer);timer=null;ctl.querySelector('[data-a=play]').textContent='▶ Play'}
+    ctl.addEventListener('click',function(e){
+      var a=e.target.closest('[data-a]');if(!a)return;a=a.getAttribute('data-a');
+      if(a==='next'){stop();show(i+1)}else if(a==='prev'){stop();show(i-1)}else if(a==='reset'){stop();show(0)}
+      else if(a==='play'){if(timer){stop();return}if(i>=n-1)show(0);ctl.querySelector('[data-a=play]').textContent='❚❚ Pause';timer=setInterval(function(){if(i>=n-1){stop();return}show(i+1)},3200)}
+    });
+    st.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){stop();show(i+1);e.preventDefault()}if(e.key==='ArrowLeft'){stop();show(i-1);e.preventDefault()}});
+    show(0);
+  });
+
+  /* checklists that remember (this browser only) */
+  document.querySelectorAll('ul.checklist').forEach(function(cl){
+    var key='aip-check:'+location.pathname+':'+(cl.getAttribute('data-key')||'');
+    var saved={};try{saved=JSON.parse(store(key)||'{}')||{}}catch(e){saved={}}
+    var boxes=cl.querySelectorAll('input[type=checkbox]');
+    var bar=document.createElement('div');bar.className='progress';bar.innerHTML='<div class="fill"></div><span></span>';
+    var rs=document.createElement('button');rs.type='button';rs.className='btn';rs.textContent='Clear all ticks';rs.style.alignSelf='flex-start';
+    cl.parentNode.insertBefore(bar,cl);cl.parentNode.insertBefore(rs,cl.nextSibling);
+    function upd(){var c=0;boxes.forEach(function(b){if(b.checked)c++});bar.querySelector('.fill').style.width=(boxes.length?100*c/boxes.length:0)+'%';bar.querySelector('span').textContent=c+' of '+boxes.length+' done'}
+    boxes.forEach(function(b,ix){b.checked=!!saved[ix];b.addEventListener('change',function(){saved[ix]=b.checked;store(key,JSON.stringify(saved));upd()})});
+    rs.addEventListener('click',function(){saved={};boxes.forEach(function(b){b.checked=false});store(key,'{}');upd()});
+    upd();
+  });
+
+  /* image zoom */
+  function lightbox(src){
+    var d=document.createElement('div');d.className='lb';var im=document.createElement('img');im.src=src;im.alt='';d.appendChild(im);
+    var close=function(){d.remove();document.removeEventListener('keydown',esc)};
+    var esc=function(e){if(e.key==='Escape')close()};
+    d.addEventListener('click',close);document.addEventListener('keydown',esc);document.body.appendChild(d);
+  }
+
+  /* screenshot slots: shows screenshots/<file> when present; otherwise a slot you can paste (Ctrl+V) or drop an image into */
+  var DB=null,armed=null;
+  function db(){return new Promise(function(res,rej){if(DB)return res(DB);try{var r=indexedDB.open('aip-shots',1);r.onupgradeneeded=function(){r.result.createObjectStore('s')};r.onsuccess=function(){DB=r.result;res(DB)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
+  function idb(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var tx=d.transaction('s',mode),rq=fn(tx.objectStore('s'));tx.oncomplete=function(){res(rq&&rq.result)};tx.onerror=function(){rej(tx.error)}})})}
+  function saveBlob(blob,name){
+    if(!blob)return;
+    if(window.showSaveFilePicker){window.showSaveFilePicker({suggestedName:name,types:[{description:'Image',accept:{'image/png':['.png']}}]}).then(function(h){return h.createWritable()}).then(function(w){return w.write(blob).then(function(){return w.close()})}).catch(function(){});return}
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  }
+  function arm(f){if(armed&&armed!==f)armed.classList.remove('armed');armed=f;f.classList.add('armed')}
+  document.querySelectorAll('figure.shot').forEach(function(f){
+    var src=f.getAttribute('data-src'),name=src.split('/').pop(),key=location.pathname+'|'+src;
+    var cap=f.querySelector('figcaption');
+    var box=document.createElement('div');box.className='shot-box';
+    var img=document.createElement('img');img.alt=cap?cap.textContent.replace(/\s+/g,' ').trim():name;
+    var ph=document.createElement('div');ph.className='shot-ph';ph.tabIndex=0;ph.setAttribute('role','button');
+    ph.setAttribute('aria-label','Screenshot slot '+name+': click, then paste an image');
+    ph.innerHTML='<span class="ph-i" aria-hidden="true"></span><span class="ph-t">Screenshot</span><code class="ph-f"></code><span class="ph-h">Click here, then press Ctrl+V to paste, or drop an image file</span>';
+    ph.querySelector('.ph-f').textContent=src;
+    var tools=document.createElement('div');tools.className='shot-tools';
+    tools.innerHTML='<button type="button" class="btn" data-t="save"></button><button type="button" class="btn" data-t="del">Remove</button><span class="note">Pasted image is kept in this browser only. Save it into the screenshots folder to keep it with the page.</span>';
+    tools.querySelector('[data-t=save]').textContent='Save as '+name;
+    box.appendChild(img);box.appendChild(ph);f.insertBefore(box,f.firstChild);f.appendChild(tools);
+    f.classList.add('loading');
+    function showBlob(blob){f._blob=blob;img.onerror=null;img.src=URL.createObjectURL(blob);f.classList.remove('missing','loading','armed');f.classList.add('has','pasted')}
+    f._accept=function(blob){showBlob(blob);idb('readwrite',function(s){return s.put(blob,key)}).catch(function(){})};
+    img.onload=function(){f.classList.remove('loading','missing');f.classList.add('has')};
+    img.onerror=function(){
+      f.classList.remove('loading');f.classList.add('missing');
+      idb('readonly',function(s){return s.get(key)}).then(function(b){if(b)showBlob(b)}).catch(function(){});
+    };
+    img.addEventListener('click',function(){lightbox(img.src)});
+    ph.addEventListener('click',function(){arm(f)});ph.addEventListener('focus',function(){arm(f)});
+    ph.addEventListener('dragover',function(e){e.preventDefault();arm(f)});
+    ph.addEventListener('drop',function(e){e.preventDefault();var fl=e.dataTransfer&&e.dataTransfer.files[0];if(fl&&/^image\//.test(fl.type))f._accept(fl)});
+    tools.addEventListener('click',function(e){
+      var t=e.target.closest('[data-t]');if(!t)return;
+      if(t.getAttribute('data-t')==='save')saveBlob(f._blob,name);
+      else{idb('readwrite',function(s){return s.delete(key)}).catch(function(){});f._blob=null;img.removeAttribute('src');f.classList.remove('has','pasted');f.classList.add('missing')}
+    });
+    img.src=src;
+  });
+  document.addEventListener('paste',function(e){
+    if(!armed||!armed.classList.contains('missing'))return;
+    var items=(e.clipboardData&&e.clipboardData.items)||[];
+    for(var k=0;k<items.length;k++){if(items[k].type.indexOf('image/')===0){var b=items[k].getAsFile();if(b){e.preventDefault();armed._accept(b);armed=null}return}}
+  });
+  document.addEventListener('click',function(e){if(armed&&!e.target.closest('figure.shot')){armed.classList.remove('armed');armed=null}});
+})();
+</script>
+</body>
+</html>

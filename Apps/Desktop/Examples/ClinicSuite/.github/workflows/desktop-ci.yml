@@ -1,0 +1,51 @@
+# The desktop side: builds the whole solution on Windows, checks the formatting, and runs every test that needs
+# neither a database nor a signed-in desktop. Runs when a pull request or a push to main touches anything except
+# server-only folders (api-ci.yml covers those). A red check blocks the merge (set "require status checks").
+name: desktop-ci
+
+on:
+  pull_request:
+    paths-ignore: ['src/Server/**', 'tests/ClinicSuite.Api.Tests/**', 'docs/**', '**.md']
+  push:
+    branches: [main]
+    paths-ignore: ['src/Server/**', 'tests/ClinicSuite.Api.Tests/**', 'docs/**', '**.md']
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore
+
+      # Fails if any file is not formatted as .editorconfig says. To fix: run `dotnet format` and commit the result.
+      - name: Check formatting
+        run: dotnet format --verify-no-changes --no-restore
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+      # Domain.Tests holds the architecture rules (no module references another, the desktop never references the
+      # server), so it runs here too. The UI tests need a desktop and LocalDB: run them locally before a release.
+      - name: Test
+        shell: pwsh
+        run: |
+          foreach ($name in 'Domain', 'Modules.Patients', 'Modules.Scheduling', 'Modules.Billing', 'Shell') {
+            dotnet test "tests/ClinicSuite.$name.Tests" --configuration Release --no-build --filter "Category!=UI" --logger trx --results-directory TestResults
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: desktop-test-results
+          path: TestResults

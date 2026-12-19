@@ -1,0 +1,464 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>Five documents and your code comments, each with its own reader</h2>
+  <p>A project needs five documents, plus good comments in the code, each written for a different reader at a different moment. All of them live in the repository next to the code. Press <b>Next</b> to meet them one at a time.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 760 352" role="img" aria-label="Six documents in the repository and who reads each">
+      <text class="zt" x="0" y="14">IN THE REPOSITORY, NEXT TO THE CODE</text>
+      <text class="zt" x="440" y="14">WHO READS IT, AND WHEN</text>
+      <g data-on="1 7"><g class="d-in"><rect x="0" y="24" width="320" height="44"/></g><text class="t" x="16" y="43">README.md</text><text class="s" x="16" y="59">what it is; how to build and run it</text>
+        <path class="arrow acc" d="M320,46 L436,46" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="440" y="24" width="320" height="44"/></g><text class="t" x="456" y="43">A new developer</text><text class="s" x="456" y="59">on day one, before anything else</text></g>
+      <g data-on="2 7"><g class="d-in"><rect x="0" y="78" width="320" height="44"/></g><text class="t" x="16" y="97">docs/adr/0001-….md</text><text class="s" x="16" y="113">why we chose X: one page per decision</text>
+        <path class="arrow acc" d="M320,100 L436,100" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="440" y="78" width="320" height="44"/></g><text class="t" x="456" y="97">The future team (and you, in a year)</text><text class="s" x="456" y="113">when they ask "why is it like this?"</text></g>
+      <g data-on="3 7"><g class="d-in"><rect x="0" y="132" width="320" height="44"/></g><text class="t" x="16" y="151">CHANGELOG.md</text><text class="s" x="16" y="167">what changed in each version</text>
+        <path class="arrow acc" d="M320,154 L436,154" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="440" y="132" width="320" height="44"/></g><text class="t" x="456" y="151">Users, testers and support</text><text class="s" x="456" y="167">at every release</text></g>
+      <g data-on="4 7"><g class="d-in"><rect x="0" y="186" width="320" height="44"/></g><text class="t" x="16" y="205">/// XML doc comments</text><text class="s" x="16" y="221">what a public type or method does</text>
+        <path class="arrow acc" d="M320,208 L436,208" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="440" y="186" width="320" height="44"/></g><text class="t" x="456" y="205">Developers calling the code</text><text class="s" x="456" y="221">in IntelliSense, while they type</text></g>
+      <g data-on="5 7"><g class="d-in"><rect x="0" y="240" width="320" height="44"/></g><text class="t" x="16" y="259">docs/guide/</text><text class="s" x="16" y="275">the user guide: one short page per task</text>
+        <path class="arrow acc" d="M320,262 L436,262" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="440" y="240" width="320" height="44"/></g><text class="t" x="456" y="259">The people who use the app</text><text class="s" x="456" y="275">when they are stuck on a screen</text></g>
+      <g data-on="6 7"><g class="d-in"><rect x="0" y="294" width="320" height="44"/></g><text class="t" x="16" y="313">// code comments</text><text class="s" x="16" y="329">why this code looks the way it does</text>
+        <path class="arrow acc" d="M320,316 L436,316" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="440" y="294" width="320" height="44"/></g><text class="t" x="456" y="313">The next person to edit it</text><text class="s" x="456" y="329">just before they change that line</text></g>
+    </svg>
+    <ol class="steps">
+      <li><b>README.md</b> sits at the top of the repository. It tells a new developer what the app is, what to install, how to build and run it, and where things are. <b>Update it</b> whenever setup changes: a new tool, a new setting, a new project.</li>
+      <li><b>Architecture decision records (ADRs)</b> live in <code>docs/adr/</code>, one numbered page per decision: why WPF, why SQLite, why a service layer. <b>Write one</b> whenever someone could later ask "why did we do it this way?". Never rewrite an old one; write a new one that replaces it.</li>
+      <li><b>CHANGELOG.md</b> lists what changed in each version, in plain words: Added, Changed, Fixed, Removed. <b>Add a line</b> under "Unreleased" in the same pull request as the change. At release time it becomes the release notes.</li>
+      <li><b>XML doc comments</b> (<code>/// &lt;summary&gt;</code>) sit on public types and methods. Visual Studio shows them in IntelliSense, so the caller knows what a method does without opening it. <b>Write them</b> for anything other projects call: services, interfaces, shared helpers.</li>
+      <li><b>The user guide</b> lives in <code>docs/guide/</code>: short, picture-first pages, one per screen or task, for the people who use the app. <b>Update it</b> when a screen or a workflow changes. Prefer diagrams to screenshots, which go out of date with every UI change.</li>
+      <li><b>Code comments</b> explain <i>why</i> a piece of code is the way it is: a workaround, a business reason, a performance trick. The code already says <i>what</i> it does. <b>Write one</b> when a reader would otherwise "fix" something that is right.</li>
+      <li><b>Docs as code.</b> All six live in the repository, are plain text (Markdown or comments), go through the same pull request and review as the code, and are versioned with it. Check out version 2.3 and you get the docs that were true for 2.3.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>What you write (in the repo)</span><span><i class="l-calc"></i>Who reads it</span></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule why"><span class="k">Why</span>Documentation is how knowledge outlives the person who had it. Very often that person is you, six months from now.</div>
+    <div class="rule do"><span class="k">Do</span>Keep docs in the repository as Markdown, next to the code they describe.</div>
+    <div class="rule do"><span class="k">Do</span>Update the docs in the same pull request as the code. The reviewer checks both.</div>
+    <div class="rule never"><span class="k">Never</span>Never write comments that repeat the code (<code>// add 1 to count</code>). Comment why, not what.</div>
+    <div class="rule do"><span class="k">Do</span>Write a one-page ADR for every decision someone might later question. Replace it with a new ADR; never edit an accepted one.</div>
+    <div class="rule watch"><span class="k">Watch out</span>Screenshots go stale with every UI change. Prefer diagrams, and words that use the screen's exact labels.</div>
+    <div class="rule tip"><span class="k">Tip</span>Write the CHANGELOG line while the change is fresh, under "Unreleased". Release notes then write themselves.</div>
+    <div class="rule never"><span class="k">Never</span>No passwords, keys or connection strings with secrets in any document. Docs are read by more people than code.</div>
+  </div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How to</div>
+  <h2>Write the documents every desktop project needs</h2>
+  <p>Each card has a template you can copy into your own repository. Open them in order the first time.</p>
+  <div class="tasks">
+
+    <details class="task" id="task-readme"><summary><span class="tk">How to</span><h3>Write a README that works on day one</h3></summary>
+      <ol>
+        <li>Create <code>README.md</code> at the root of the repository. GitHub shows it on the repository's front page.</li>
+        <li>Fill in these sections, in this order. Keep each one short; link to longer docs in <code>docs/</code>.</li>
+      </ol>
+      <pre class="code" data-file="README.md (a template to start from)"># InventoryDesk
+
+A Windows desktop app for tracking stock in a small business:
+products, quantities and low-stock alerts.
+
+## Prerequisites
+- Windows 10 or 11
+- Visual Studio (Community is fine) with the ".NET desktop development" workload
+- The .NET SDK named in global.json
+- Git
+
+## Build and run
+```
+git clone https://github.com/your-org/inventorydesk.git
+cd inventorydesk
+dotnet build
+dotnet run --project src/InventoryDesk.App
+```
+Or open InventoryDesk.slnx in Visual Studio and press F5.
+
+## Configuration
+- appsettings.json: shipped defaults (no secrets)
+- User settings, the database and logs: %LocalAppData%\Contoso\InventoryDesk\
+
+## Project structure
+| Folder | What it holds |
+|---|---|
+| src/InventoryDesk.App  | WPF views, view models, startup |
+| src/InventoryDesk.Core | entities, services, business rules |
+| src/InventoryDesk.Data | EF Core DbContext, repositories, migrations |
+| tests/                 | xUnit tests |
+| docs/                  | decisions (adr/) and the user guide (guide/) |
+
+## How to contribute
+Branch from develop (feat/short-name), open a pull request into develop,
+fill in the template, and wait for a green build and one review.
+
+## Troubleshooting
+- "SDK not found": install the SDK version in global.json.
+- The app will not start: read the newest log in %LocalAppData%\Contoso\InventoryDesk\logs\.</pre>
+      <div class="res"><b>Result:</b> a new developer can go from clone to running app without asking anyone.</div>
+      <div class="note">InventoryDesk's real {{root:Examples/InventoryDesk/README.md|README.md}} follows this outline with more detail. "Prerequisites" is called "What you need first", with a "Check it" column. It lists every file in the data folder (<code>inventory.db</code>, <code>usersettings.json</code>, <code>logs\</code>, <code>backups\</code>) and has a "When something goes wrong" table.</div>
+      <div class="note">Test it: once a quarter, follow your README on a clean machine (or a new Windows user account). Every step that fails is a line to fix.</div>
+    </details>
+
+    <details class="task" id="task-adr"><summary><span class="tk">How to</span><h3>Record a decision as an ADR</h3></summary>
+      <ol>
+        <li>Create <code>docs/adr/</code>. Number the files: <code>0001-wpf-and-mvvm.md</code>, <code>0002-sqlite-first-sql-server-later.md</code>, <code>0003-…</code>.</li>
+        <li>Use the same five headings every time. One page is enough; half a page is better.</li>
+        <li>Open it in a pull request so the team can discuss it. When it is merged, its status becomes <b>Accepted</b>.</li>
+      </ol>
+      <pre class="code" data-file="docs/adr/0001-wpf-and-mvvm.md"># 1. WPF with MVVM
+
+- **Status:** Accepted
+- **Date:** 2026-12-18
+
+## Context
+
+InventoryDesk is a Windows-only business app for a few staff: forms, grids and rules. The team knows C#. We need screens
+that can be tested without clicking through them, and a technology that will still be supported for years.
+
+## Decision
+
+We build the UI with **WPF** on .NET 10 (LTS), using **MVVM** with **CommunityToolkit.Mvvm**. Each screen's ViewModel is its
+controller: it holds the fields and commands and calls services in Core. Code-behind only sets up the View. ViewModels use no
+WPF types (an architecture test checks this).
+
+## Consequences
+
+- ViewModels are plain classes, tested with xUnit and fakes, without a window.
+- Navigation goes through `INavigationService`; a `DataTemplate` maps each ViewModel to its View.
+- WPF looks dated out of the box, so the look lives in `Resources/Styles.xaml`, one place.
+- WinUI 3 was the other option. If we ever need its newer controls, ViewModels and Core move over unchanged; only Views are
+  rewritten. That would be a new ADR.</pre>
+      <div class="res"><b>Result:</b> a year from now, "why WPF?" has a one-minute answer, with the reasons that were true at the time.</div>
+      <div class="note">When a decision changes, write a new ADR ("0007 Move to WinUI 3") and set the old one's status to "Superseded by 0007". The history stays readable.</div>
+    </details>
+
+    <details class="task" id="task-changelog"><summary><span class="tk">How to</span><h3>Keep a CHANGELOG</h3></summary>
+      <ol>
+        <li>Create <code>CHANGELOG.md</code> at the root. Newest version at the top.</li>
+        <li>Every pull request that changes what users see adds a line under <b>Unreleased</b>, in one of the groups: Added, Changed, Fixed or Removed (Keep a Changelog also has Deprecated and Security).</li>
+        <li>At release time, rename <b>Unreleased</b> to the version and date, and start a new empty <b>Unreleased</b>.</li>
+      </ol>
+      <pre class="code" data-file="CHANGELOG.md (shortened: ... marks lines left out)"># Changelog
+
+All notable changes to InventoryDesk. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
+version numbers follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- The **Low stock only** filter is remembered between starts, in `usersettings.json` in the data folder.
+- Only one copy of the app runs per data folder; a second one says "InventoryDesk is already open." and closes.
+- A user guide in `docs/guide/`: one page per task.
+...
+
+### Changed
+
+- The data folder is now `%LocalAppData%\Contoso\InventoryDesk\` (company, then product). ...
+...
+
+## [1.0.0] - 2026-12-18
+
+### Added
+
+- Backups: **Back up now** in the header; the newest 10 copies are kept.
+...</pre>
+      <div class="res"><b>Result:</b> testers know what to test, support knows what changed, and release notes are already written.</div>
+      <div class="note">Write for users, not developers: "Fixed: crash when saving with an empty name", not "Fixed NullReferenceException in ProductService.SaveAsync". <b>Removed</b> lists anything taken away; <b>Deprecated</b> and <b>Security</b> are there when you need them.</div>
+    </details>
+
+    <details class="task" id="task-xml-docs"><summary><span class="tk">How to</span><h3>Document public code with XML comments</h3></summary>
+      <ol>
+        <li>Type <code>///</code> on the line above a public type or method. Visual Studio fills in the skeleton.</li>
+        <li>Say what it does, what each parameter means, what it returns, and which exceptions callers should expect. InventoryDesk says it in a short <code>&lt;summary&gt;</code>:</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Core/Products/IProductService.cs">namespace InventoryDesk.Core.Products;
+
+/// &lt;summary&gt;
+/// What the screens may change about products. Every product rule is enforced behind this interface.
+/// The product list reads through &lt;see cref="IProductQueries"/&gt;.
+/// &lt;/summary&gt;
+public interface IProductService
+{
+    /// &lt;summary&gt;The product, or &lt;c&gt;null&lt;/c&gt; when it does not exist.&lt;/summary&gt;
+    Task&lt;Product?&gt; FindAsync(int id, CancellationToken ct = default);
+
+    /// &lt;summary&gt;
+    /// Creates the product when its &lt;see cref="Product.Id"/&gt; is 0, otherwise saves its details.
+    /// Throws &lt;see cref="Common.BusinessRuleException"/&gt; when a rule is broken; nothing is saved then.
+    /// &lt;/summary&gt;
+    Task&lt;Product&gt; SaveAsync(Product product, CancellationToken ct = default);
+}</pre>
+      <p>The longer form gives each part its own tag. IntelliSense then shows the parameter's text while you type the argument:</p>
+      <pre class="code" data-lang="cs">/// &lt;summary&gt;Creates the product when its Id is 0, otherwise saves its details.&lt;/summary&gt;
+/// &lt;param name="product"&gt;The product to save. Its Id is 0 for a new product.&lt;/param&gt;
+/// &lt;returns&gt;The saved product, with its Id filled in.&lt;/returns&gt;
+/// &lt;exception cref="BusinessRuleException"&gt;
+/// A rule is broken, for example the SKU is already used. Nothing is saved.
+/// &lt;/exception&gt;
+Task&lt;Product&gt; SaveAsync(Product product, CancellationToken ct = default);</pre>
+      <ol start="3">
+        <li>To ship the comments with a library (so IntelliSense works in other solutions), turn on the documentation file in its <code>.csproj</code>. InventoryDesk leaves it off. ClinicSuite turns it on for its shared Contracts library, which both the desktop and the server use:</li>
+      </ol>
+      <pre class="code" data-lang="xml" data-file="ClinicSuite: src/Shared/ClinicSuite.Contracts/ClinicSuite.Contracts.csproj (part)">&lt;PropertyGroup&gt;
+  &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;
+  &lt;!-- Writes ClinicSuite.Contracts.xml next to the dll; every public type needs a /// comment or the build fails (module 14). --&gt;
+  &lt;GenerateDocumentationFile&gt;true&lt;/GenerateDocumentationFile&gt;
+&lt;/PropertyGroup&gt;</pre>
+      <div class="res"><b>Result:</b> hovering over <code>SaveAsync</code> anywhere shows what it does and what it may throw.</div>
+      <div class="note">With the documentation file on, the compiler warns (CS1591) about every public member without a comment. That is useful for a shared library; in the WPF app project, either leave the file off or add <code>&lt;NoWarn&gt;$(NoWarn);CS1591&lt;/NoWarn&gt;</code>.</div>
+    </details>
+
+    <details class="task" id="task-comments"><summary><span class="tk">How to</span><h3>Write comments that explain why</h3></summary>
+      <ol>
+        <li>Delete comments that repeat the code. Rename things instead, so the code says what it does.</li>
+        <li>Keep or add comments that explain a reason the code cannot show: a business rule, a workaround, a deliberate choice.</li>
+      </ol>
+      <div class="tabs">
+        <div class="tab" data-t="Before" data-tone="bad"><pre class="code" data-lang="cs">// loop through products
+foreach (var p in products)
+{
+    // check quantity
+    if (p.Quantity &lt;= p.ReorderLevel)
+    {
+        // add to list
+        low.Add(p);
+    }
+}
+
+// wait 250 ms
+await Task.Delay(250);</pre><p class="tabnote">Every comment repeats the line under it. The one line that needs a reason (why wait?) has none.</p></div>
+        <div class="tab" data-t="After" data-tone="good"><pre class="code" data-lang="cs">var lowStock = products.Where(p =&gt; p.IsLowStock).ToList();
+
+// The barcode scanner sends a search for every character it types.
+// Waiting 250 ms after the last key means one search per scan, not twelve.
+await Task.Delay(250, cancellationToken);</pre><p class="tabnote">The code names itself (<code>IsLowStock</code>). The only comment explains something the code cannot: why the delay exists, so nobody "optimizes" it away.</p></div>
+      </div>
+      <div class="res"><b>Result:</b> fewer comments, and every one that remains is worth reading.</div>
+    </details>
+
+    <details class="task" id="task-pr-template"><summary><span class="tk">How to</span><h3>Add a pull request template with a "docs updated" box</h3></summary>
+      <ol>
+        <li>Create <code>.github/pull_request_template.md</code>. GitHub pre-fills every new pull request with it.</li>
+        <li>Keep it short: what changed, how it was tested, and a few boxes to tick.</li>
+      </ol>
+      <pre class="code" data-file=".github/pull_request_template.md">## What changed and why
+
+&lt;!-- One or two sentences. Link the issue: "Fixes #12" closes it when this merges into the default branch. --&gt;
+
+## How I tested it
+
+- [ ] `dotnet build` has zero warnings
+- [ ] `dotnet test` passes (including the UI tests, if screens changed)
+- [ ] I ran the app and tried the change by hand
+
+## Checklist
+
+- [ ] New or changed rules have tests named for the behavior they prove
+- [ ] No business rule in a ViewModel or View; no database code outside `InventoryDesk.Data`
+- [ ] Model changed? A migration is included (`MigrationTests` checks)
+- [ ] `CHANGELOG.md` updated under **Unreleased**
+- [ ] README or an ADR updated if how to run, test or release changed, or a big decision was made</pre>
+      <div class="res"><b>Result:</b> nobody forgets the docs, because the template asks every time and the reviewer checks the box.</div>
+    </details>
+
+    <details class="task" id="task-mermaid"><summary><span class="tk">How to</span><h3>Draw a diagram that lives in the repo</h3></summary>
+      <ol>
+        <li>In any Markdown file, write a fenced code block with the language <code>mermaid</code>. GitHub draws it as a diagram.</li>
+        <li>Because it is text, it is reviewed, diffed and versioned like code, and anyone can update it.</li>
+      </ol>
+      <pre class="code" data-file="docs/architecture.md">```mermaid
+flowchart LR
+    View --&gt; ViewModel --&gt; Service --&gt; Repository --&gt; DB[(SQLite)]
+```</pre>
+      <div class="res"><b>Result:</b> an architecture picture that changes in the same pull request as the architecture.</div>
+      <div class="note">Diagrams drawn in a separate tool and pasted as images stop being updated; text diagrams do not have that problem. For a real one, open ClinicSuite's {{root:Examples/ClinicSuite/docs/architecture.md|docs/architecture.md}}: two Mermaid diagrams, the pieces and one request end to end. (InventoryDesk has no architecture page; its README holds the folder tree.)</div>
+    </details>
+
+    <details class="task" id="task-user-guide"><summary><span class="tk">How to</span><h3>Write a user guide page</h3></summary>
+      <ol>
+        <li>One page per task the user does ("Add a product", "Find low-stock items"), in <code>docs/guide/</code>.</li>
+        <li>Start with a picture (a simple diagram of the screen or the flow), then numbered steps using the screen's exact labels, then what the user should see.</li>
+        <li>Use the users' words. Never write "the entity", "the ViewModel" or "the API".</li>
+      </ol>
+      <pre class="code" data-file="docs/guide/add-a-product.md (first part)"># Add a product
+
+Products → New product → fill in → Save
+
+1. On the **Products** screen, press **New product**.
+2. Type the **Name**, the **SKU** (the code on the shelf label) and the **Quantity**.
+3. Set **Reorder level**: when stock falls to this number, the product shows as low.
+4. Press **Save**.
+
+You see the product in the list. If the SKU is already used,
+the screen says so and nothing is saved.</pre>
+      <div class="res"><b>Result:</b> short pages people actually read, that stay true because they change with the screen.</div>
+      <div class="note">InventoryDesk's real page goes on with "Change a product", and it shows one screenshot. Its screenshots are not taken by hand: the UI tests make them (the README's "Test it" section says how), so they can be made again whenever a screen changes.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Pick the right document, then build a README</h2>
+  <p>Ten pieces of knowledge. Each one belongs in exactly one place. The explanation appears after each answer.</p>
+  <div class="sorter" id="sort-docs">
+    <div class="sh"><span>Where should this be written down?</span></div>
+    <div class="bins">
+      <button type="button" data-bin="readme">README</button>
+      <button type="button" data-bin="adr">ADR</button>
+      <button type="button" data-bin="changelog">CHANGELOG</button>
+      <button type="button" data-bin="xml">XML comment</button>
+      <button type="button" data-bin="guide">User guide</button>
+      <button type="button" data-bin="comment">Code comment</button>
+    </div>
+    <ol class="items">
+      <li data-bin="adr">Why we picked SQLite instead of SQL Server for this app.<div class="why">A decision with reasons and trade-offs, which someone will question later. That is exactly what an ADR is for.</div></li>
+      <li data-bin="readme">How to build and run the app on a new developer's PC.<div class="why">Setup is the README's first job: what to install, which commands to run.</div></li>
+      <li data-bin="changelog">Fixed: the app crashed when saving a product with an empty name.<div class="why">A change users and testers notice, in a version. It goes under "Fixed" in the CHANGELOG.</div></li>
+      <li data-bin="xml">What the <code>exceptId</code> parameter of <code>SkuExistsAsync</code> means.<div class="why">The meaning of a public method's parameter belongs right on the method, in a <code>&lt;param&gt;</code> XML comment, where IntelliSense shows it.</div></li>
+      <li data-bin="guide">How to export the product list to a CSV file.<div class="why">A task the people who use the app want to do. That is a user guide page, written in their words.</div></li>
+      <li data-bin="comment">Why this loop counts down instead of up (it removes items while it runs).<div class="why">A reason tied to one piece of code, which a reader might otherwise "fix". A short comment right above the loop.</div></li>
+      <li data-bin="readme">Where the app keeps its database and logs on a PC.<div class="why">Configuration and file locations are part of "how to run and support it": the README's Configuration or Troubleshooting section.</div></li>
+      <li data-bin="adr">Why ViewModels call services and never the repository directly.<div class="why">An architecture rule with a reason. Record it once as an ADR, and link it from code reviews.</div></li>
+      <li data-bin="changelog">Added: products can now have a supplier.<div class="why">A new feature in a version: "Added" in the CHANGELOG. (The user guide may get a page too, but the change itself is a CHANGELOG line.)</div></li>
+      <li data-bin="xml">What <code>IProductService.SaveAsync</code> returns and which exception it throws.<div class="why">The contract of a public method: <code>&lt;returns&gt;</code> and <code>&lt;exception&gt;</code> XML comments.</div></li>
+    </ol>
+  </div>
+
+  <h3>README builder</h3>
+  <p>Fill in the fields and watch a README take shape. The sections are the ones from the how-to card above. Copy the result into a real repository.</p>
+  <div class="sim" id="readmeBuilder">
+    <div class="sh">Live demo &middot; your README</div>
+    <div class="rb-grid">
+      <div class="rb-form">
+        <label>App name<br><input type="text" data-k="name" value="InventoryDesk"></label>
+        <label>What it is, in one sentence<br><input type="text" data-k="what" value="A Windows desktop app for tracking stock in a small business."></label>
+        <label>Prerequisites (one per line)<br><textarea data-k="pre" rows="4">Windows 10 or 11
+Visual Studio with the .NET desktop development workload
+The .NET SDK named in global.json
+Git</textarea></label>
+        <label>Main project folder<br><input type="text" data-k="proj" value="src/InventoryDesk.App"></label>
+        <label>Where data and logs live<br><input type="text" data-k="data" value="%LocalAppData%\Contoso\InventoryDesk\"></label>
+        <label>Branch to work from<br><input type="text" data-k="branch" value="develop"></label>
+      </div>
+      <div class="rb-out">
+        <div class="ctl"><button type="button" class="btn" data-k="copy">Copy Markdown</button><span data-k="copied" style="font-size:.8rem;color:var(--ink-3)"></span></div>
+        <pre class="code" data-k="out"></pre>
+      </div>
+    </div>
+  </div>
+  <style>
+    #readmeBuilder .rb-grid{display:grid;grid-template-columns:minmax(14rem,1fr) minmax(0,1.4fr);gap:.8rem}
+    @media (max-width:760px){#readmeBuilder .rb-grid{grid-template-columns:1fr}}
+    #readmeBuilder .rb-form{display:flex;flex-direction:column;gap:.45rem}
+    #readmeBuilder .rb-form input,#readmeBuilder .rb-form textarea{width:100%;font-family:var(--f-display);font-size:.84rem;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);border-radius:5px;padding:.3rem .5rem}
+    #readmeBuilder .rb-out{display:flex;flex-direction:column;gap:.4rem;min-width:0}
+    #readmeBuilder .rb-out pre.code{max-width:none;max-height:30rem;overflow:auto;white-space:pre}
+  </style>
+  <script>
+  (function(){
+    var box=document.getElementById('readmeBuilder');if(!box)return;
+    var $=function(k){return box.querySelector('[data-k="'+k+'"]')};
+    function v(k){return $(k).value.trim()}
+    function build(){
+      var name=v('name')||'MyApp',proj=v('proj')||'src/MyApp',branch=v('branch')||'develop';
+      var pre=v('pre').split(/\r?\n/).map(function(s){return s.trim()}).filter(Boolean);
+      var slug=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+      var fence=String.fromCharCode(96,96,96);
+      var md='# '+name+'\n\n'+(v('what')||'One sentence about what the app does and who it is for.')+'\n\n'+
+        '## Prerequisites\n'+(pre.length?pre.map(function(p){return '- '+p}).join('\n'):'- (list what to install)')+'\n\n'+
+        '## Build and run\n'+fence+'\ngit clone https://github.com/your-org/'+slug+'.git\ncd '+slug+'\ndotnet build\ndotnet run --project '+proj+'\n'+fence+'\n'+
+        'Or open the solution in Visual Studio and press F5.\n\n'+
+        '## Configuration\n- appsettings.json: shipped defaults (no secrets)\n- Data, user settings and logs: '+(v('data')||'(where the app writes its files)')+'\n\n'+
+        '## Project structure\n| Folder | What it holds |\n|---|---|\n| '+proj+' | views, view models, startup |\n| tests/ | automated tests |\n| docs/ | decisions (adr/) and the user guide (guide/) |\n\n'+
+        '## How to contribute\nBranch from '+branch+' (feat/short-name), open a pull request into '+branch+', fill in the template, and wait for a green build and one review.\n\n'+
+        '## Troubleshooting\n- The app will not start: read the newest log in '+(v('data')||'the logs folder')+'logs\\.\n';
+      $('out').textContent=md;
+    }
+    box.addEventListener('input',build);
+    $('copy').addEventListener('click',function(){
+      var t=$('out').textContent,ok=function(){$('copied').textContent='Copied.'},no=function(){$('copied').textContent='Copy blocked here: select the text and press Ctrl+C.'};
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,no)}else no();
+    });
+    build();
+  })();
+  </script>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Where the docs live</h2>
+
+  <div class="choice2" id="dec-docs-where">
+    <p class="cq">Should the docs live in the repository or in a wiki?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>In the repository</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>The doc describes the code: setup, structure, decisions, public APIs, the user guide</li><li>It must match a version (the docs for 2.3 are the ones true for 2.3)</li><li>You want it reviewed in the same pull request as the change</li></ul>
+      </div>
+      <div class="opt2"><h4>In a wiki</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>The page is about the team, not one version of the code: onboarding, who to call, meeting notes</li><li>People who do not use Git must edit it</li><li>Being out of step with a release does no harm</li></ul>
+      </div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> if it changes when the code changes, it lives with the code.</p>
+  </div><!--/choice2-->
+</section>
+
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="adr-life" class="deep">
+  <details>
+  <summary><div class="tnum">Decisions</div><h2>The life of an ADR</h2></summary>
+  <p>An ADR has a status, and the status is the only thing that changes after it is accepted.</p>
+  <table class="data">
+    <tr><th>Status</th><th>Means</th><th>What you do</th></tr>
+    <tr><td>Proposed</td><td>Written, under discussion in a pull request</td><td>Comment, change it, agree</td></tr>
+    <tr><td>Accepted</td><td>Merged: this is how we work</td><td>Follow it; link it in reviews</td></tr>
+    <tr><td>Deprecated</td><td>No longer applies, nothing replaces it</td><td>Leave it, with a line saying why</td></tr>
+    <tr><td>Superseded by NNNN</td><td>A newer decision replaced it</td><td>Read the newer one; keep this one for history</td></tr>
+  </table>
+  <p>Good candidates for an ADR: the UI technology, the database, the data access library, how the app is installed and updated, the folder structure, the branching model, any rule a reviewer enforces ("ViewModels never call repositories").</p>
+  </details>
+</section>
+
+<section id="notes-vs-log" class="deep">
+  <details>
+  <summary><div class="tnum">Releases</div><h2>CHANGELOG, release notes and version numbers</h2></summary>
+  <p>The CHANGELOG is the full record, kept in the repo. <b>Release notes</b> are what users read for one version: usually that version's CHANGELOG section, sometimes with a friendly first paragraph. On GitHub, paste them into the release for the tag (module {{link:release|15}} shows how).</p>
+  <p>The groups in the CHANGELOG also hint at the next version number: only <b>Fixed</b> lines mean a patch (1.1.0 → 1.1.1); any <b>Added</b> means a minor version (1.2.0); anything that breaks existing users (a <b>Removed</b> feature, a file format old versions cannot read) means a major version (2.0.0).</p>
+  </details>
+</section>
+
+<section id="api-site" class="deep">
+  <details>
+  <summary><div class="tnum">Libraries</div><h2>Turning XML comments into a website</h2></summary>
+  <p>For a library that other teams use, tools such as <b>DocFX</b> read your XML comments and Markdown files and build an API reference website. Most desktop apps do not need one: IntelliSense already shows the comments to the only people who call the code. Add a site when a shared library is used by people who never open its source.</p>
+  </details>
+</section>
+
+<section id="stale" class="deep">
+  <details>
+  <summary><div class="tnum">Keep it true</div><h2>Stopping docs from going stale</h2></summary>
+  <ul>
+    <li><b>Small and close.</b> The shorter a doc and the closer it sits to the code, the more likely it is updated.</li>
+    <li><b>Review it like code.</b> The pull request template asks; the reviewer checks.</li>
+    <li><b>Run the README.</b> Follow it on a clean machine now and then; fix every step that fails.</li>
+    <li><b>Delete what is wrong.</b> A wrong page is worse than no page. If you cannot fix it now, delete it and open an issue.</li>
+    <li><b>Write down what not to document.</b> Do not describe what the code or the tests already say clearly; do not copy settings values into docs (link to the file instead); never put secrets anywhere.</li>
+  </ul>
+  </details>
+</section>

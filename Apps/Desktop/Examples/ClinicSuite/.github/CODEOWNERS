@@ -1,0 +1,25 @@
+# Who must review a pull request that changes these files (module 02). GitHub asks them automatically, and with
+# "Require review from Code Owners" on in the branch ruleset, nothing merges without them.
+# The last matching line wins, so the general rule comes first. The team names are examples: use your organization's.
+
+*                                         @contoso/clinicsuite-leads
+
+# Each module belongs to one team.
+/src/Desktop/ClinicSuite.Modules.Patients/     @contoso/patients-team
+/tests/ClinicSuite.Modules.Patients.Tests/     @contoso/patients-team
+/src/Desktop/ClinicSuite.Modules.Scheduling/   @contoso/scheduling-team
+/tests/ClinicSuite.Modules.Scheduling.Tests/   @contoso/scheduling-team
+/src/Desktop/ClinicSuite.Modules.Billing/      @contoso/billing-team
+/tests/ClinicSuite.Modules.Billing.Tests/      @contoso/billing-team
+
+# The server, the contracts both sides depend on, and the database: the API team, plus the leads for contracts.
+/src/Server/                              @contoso/api-team
+/tests/ClinicSuite.Api.Tests/             @contoso/api-team
+/src/Server/ClinicSuite.Data/Migrations/  @contoso/api-team @contoso/clinicsuite-leads
+/src/Shared/ClinicSuite.Contracts/        @contoso/api-team @contoso/clinicsuite-leads
+
+# What everyone shares: changing these affects every team.
+/src/Desktop/ClinicSuite.Shell/           @contoso/clinicsuite-leads
+/src/Desktop/ClinicSuite.Shared.UI/       @contoso/clinicsuite-leads
+/Directory.*.props                        @contoso/clinicsuite-leads
+/.github/                                 @contoso/clinicsuite-leads

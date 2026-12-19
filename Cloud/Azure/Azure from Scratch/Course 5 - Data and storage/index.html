@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Course 5 · Data &amp; Storage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+  :root{
+    --ground:#F4F7F9;--surface:#FFFFFF;--surface-2:#EDF2F5;--ink:#101A20;--ink-2:#3D515D;--ink-3:#6B808C;
+    --rule:#D3DEE4;--rule-soft:#E4ECF0;--accent:#0E7C86;--accent-soft:#DCEFF0;--on-accent:#FFFFFF;
+    --warn:#9A5B00;--warn-soft:#F8EBD5;--bad:#A33427;--bad-soft:#F8E3E0;--good:#1F6B45;--good-soft:#DEEEE4;
+    --f-display:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--f-body:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;
+    --wide:54rem;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;
+    --rule:#2A3B44;--rule-soft:#1E2C33;--accent:#46B8C0;--accent-soft:#12333A;--on-accent:#06191D;
+    --warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;}}
+  :root[data-theme="dark"]{
+    --ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;
+    --rule:#2A3B44;--rule-soft:#1E2C33;--accent:#46B8C0;--accent-soft:#12333A;--on-accent:#06191D;
+    --warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .page{max-width:var(--wide);margin:0 auto;padding:3rem 1.5rem 6rem;display:flex;flex-direction:column;gap:2.4rem}
+  a{color:var(--accent);text-underline-offset:2px}
+  p,ul,ol{max-width:40rem}
+  .back{font-family:var(--f-display);font-size:.8rem;color:var(--ink-3);text-decoration:none}
+  .eyebrow{font-family:var(--f-display);font-size:.6875rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  h1{font-family:var(--f-display);font-size:clamp(1.9rem,5vw,2.6rem);font-weight:600;letter-spacing:-.025em;line-height:1.08;margin:.4rem 0 0}
+  .standfirst{font-size:1.15rem;color:var(--ink-2);max-width:38rem;margin:.9rem 0 0}
+  .spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+  .spec div{background:var(--surface);padding:.7rem .85rem}
+  .spec dt{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .spec dd{margin:.2rem 0 0;font-family:var(--f-mono);font-size:.8rem;color:var(--ink)}
+  h2{font-family:var(--f-display);font-size:1.4rem;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.2}
+  h3{font-family:var(--f-display);font-size:1.02rem;font-weight:600;margin:.4rem 0 0}
+  section{display:flex;flex-direction:column;gap:.9rem;border-top:1px solid var(--rule);padding-top:1.3rem}
+  .tnum{font-family:var(--f-mono);font-size:.75rem;color:var(--accent)}
+  .runsheet,table.data{border-collapse:collapse;width:100%;font-family:var(--f-display);font-size:.9rem}
+  .runsheet th,.runsheet td,table.data th,table.data td{border-bottom:1px solid var(--rule);padding:.5rem .6rem;text-align:left;vertical-align:top}
+  .runsheet th,table.data th{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+  .runsheet td:first-child{font-family:var(--f-mono);color:var(--accent);white-space:nowrap}
+  code{font-family:var(--f-mono);font-size:.86em;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .3em}
+  pre{font-family:var(--f-mono);font-size:.8rem;line-height:1.55;background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:4px;padding:1rem 1.1rem;overflow:auto;max-width:none}
+  pre .c{color:var(--ink-3)} pre .p{color:var(--accent)}
+  .callout{border:1px solid var(--rule);border-left:3px solid var(--ink-3);background:var(--surface);border-radius:4px;padding:.9rem 1.1rem;max-width:40rem}
+  .callout.good{border-left-color:var(--good);background:var(--good-soft)}
+  .callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .callout.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+  .callout.demo{border-left-color:var(--accent);background:var(--accent-soft)}
+  .callout .lbl{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:.3rem}
+  .tag{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:.15rem .45rem;border-radius:3px;border:1px solid currentColor}
+  svg.diagram{width:100%;max-width:42rem;height:auto;display:block;margin:.2rem 0}
+  .diagram text{fill:var(--ink);font-family:var(--f-display)} .diagram .t{font-size:12.5px;font-weight:600} .diagram .s{font-size:10px;fill:var(--ink-3)} .diagram .mono{font-family:var(--f-mono);font-size:10px;fill:var(--ink-3)}
+  .diagram rect{rx:8} .d-accent rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5} .d-plain rect{fill:var(--surface);stroke:var(--rule);stroke-width:1.5}
+  .d-warn rect{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5} .d-good rect{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5} .d-surf rect{fill:var(--surface-2);stroke:var(--rule);stroke-width:1.5}
+  .diagram .arrow{stroke:var(--ink-3);stroke-width:1.5;fill:none}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-family:var(--f-display);font-size:.85rem;margin:.3rem 0}
+  .flow .n{border:1px solid var(--rule);background:var(--surface);border-radius:6px;padding:.4rem .6rem}
+  .flow .a{color:var(--accent);font-weight:700}
+  .themebtn{position:fixed;top:1rem;right:1rem;font-family:var(--f-display);font-size:.75rem;background:var(--surface);color:var(--ink-2);border:1px solid var(--rule);border-radius:6px;padding:.4rem .7rem;cursor:pointer}
+  .foot{color:var(--ink-3);font-size:.8rem;font-family:var(--f-display);border-top:1px solid var(--rule);padding-top:1rem}
+  @media print{.themebtn{display:none} pre,section,svg{break-inside:avoid}}
+  .tnum .mode{display:inline-block;margin-left:.5rem;font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;border:1px solid currentColor;border-radius:3px;padding:.05rem .35rem;vertical-align:1px}
+  .tw{overflow-x:auto;max-width:100%}
+  .codewrap{position:relative;max-width:none}
+  .copy{position:absolute;top:.45rem;right:.45rem;font-family:var(--f-display);font-size:.68rem;border:1px solid var(--rule);background:var(--surface-2);color:var(--ink-2);border-radius:4px;padding:.15rem .5rem;cursor:pointer;opacity:.75}
+  .copy:hover{opacity:1;border-color:var(--accent)}
+  .callout.try{border-left-color:var(--accent);background:var(--accent-soft)}
+  details{border:1px solid var(--rule);border-radius:6px;background:var(--surface);padding:.6rem .9rem;max-width:44rem}
+  details summary{font-family:var(--f-display);font-weight:600;font-size:.92rem;cursor:pointer}
+  details[open] summary{margin-bottom:.5rem}
+  .path{display:inline-flex;flex-wrap:wrap;align-items:center;row-gap:.3rem;font-family:var(--f-display);font-size:.8rem;line-height:1.3}
+  .path b{font-weight:500;background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;padding:.08rem .45rem;position:relative}
+  .path b+b{margin-left:1.05rem}
+  .path b+b::before{content:"\203A";position:absolute;left:-.8rem;top:.02rem;color:var(--ink-3);font-weight:600}
+  .twocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem}
+  svg.diagram{width:100%;max-width:46rem;height:auto;display:block;margin:.2rem 0;overflow:visible}
+  .diagram .zt{font-size:9.5px;font-weight:600;letter-spacing:.1em;fill:var(--ink-3)}
+  .diagram .lbl{font-family:var(--f-mono);font-size:9.5px;fill:var(--ink-2)}
+  .d-bad rect{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+  .diagram rect.zone{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:5 4}
+  .diagram rect.zone.acc{stroke:var(--accent)}
+  .diagram .arrow.acc{stroke:var(--accent)} .diagram .arrow.good{stroke:var(--good)} .diagram .arrow.bad{stroke:var(--bad)}
+  .diagram .flow{stroke-dasharray:6 5;animation:flow 1.1s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-22}}
+  .diagram .x{stroke:var(--bad);stroke-width:2.5;fill:none;stroke-linecap:round}
+  .stepper{display:flex;flex-direction:column;gap:.7rem;max-width:46rem}
+  .stepper [data-on]{transition:opacity .3s}
+  .stepper.js [data-on].off{opacity:.14}
+  .stepper.js .alt.off{opacity:0}
+  .stepper.js ol.steps{display:none}
+  .stepper .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;font-family:var(--f-display);font-size:.8rem;color:var(--ink-3)}
+  .stepper .cnt{min-width:6.5rem;text-align:center;font-family:var(--f-mono);font-size:.75rem}
+  .stepper .narr{border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--surface);border-radius:4px;padding:.75rem 1rem;min-height:3.6rem;font-size:.98rem}
+  .stepper .narr .sn{display:inline-block;font-family:var(--f-mono);font-size:.72rem;color:var(--on-accent);background:var(--accent);border-radius:999px;min-width:1.4rem;text-align:center;padding:.05rem .4rem;margin-right:.5rem;vertical-align:1px}
+  .btn{font-family:var(--f-display);font-size:.78rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.35rem .7rem;cursor:pointer;line-height:1.3}
+  .btn:hover{border-color:var(--accent)} .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .quiz{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;max-width:44rem;display:flex;flex-direction:column;gap:.6rem}
+  .quiz .q{font-family:var(--f-display);font-weight:600;margin:0;font-size:.98rem}
+  .quiz .opts{display:flex;flex-direction:column;gap:.4rem}
+  .quiz .opts button{text-align:left;font-family:var(--f-body);font-size:.95rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.5rem .75rem;cursor:pointer;line-height:1.4}
+  .quiz .opts button:hover{border-color:var(--accent)}
+  .quiz .opts button.right{border-color:var(--good);background:var(--good-soft)}
+  .quiz .opts button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .quiz .opts button.right::after{content:"  \2713";color:var(--good);font-weight:600}
+  .quiz .opts button.wrong::after{content:"  \2717";color:var(--bad);font-weight:600}
+  .quiz .why{display:none;margin:0;color:var(--ink-2);font-size:.95rem;border-top:1px dashed var(--rule);padding-top:.5rem}
+  .quiz.done .why{display:block}
+  .score{font-family:var(--f-mono);font-size:.8rem;color:var(--ink-3);margin:0}
+  .progress{position:relative;height:1.4rem;border:1px solid var(--rule);border-radius:999px;background:var(--surface);overflow:hidden;max-width:44rem}
+  .progress .fill{position:absolute;inset:0 auto 0 0;background:var(--good-soft);border-right:2px solid var(--good);transition:width .3s}
+  .progress span{position:relative;font-family:var(--f-mono);font-size:.72rem;color:var(--ink-2);padding-left:.7rem;line-height:1.35rem}
+  ul.checklist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.3rem;max-width:46rem}
+  ul.checklist li{border:1px solid var(--rule-soft);border-radius:6px;background:var(--surface);padding:.45rem .7rem}
+  ul.checklist label{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer;font-size:.95rem}
+  ul.checklist input{margin-top:.3rem;accent-color:var(--good);width:1rem;height:1rem;flex:none}
+  ul.checklist li:has(input:checked){background:var(--good-soft);border-color:var(--good)}
+  ul.checklist .cat{font-family:var(--f-display);font-size:.62rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-right:.35rem}
+  .widget{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.7rem;max-width:46rem;font-family:var(--f-display);font-size:.9rem}
+  .widget label{font-size:.8rem;color:var(--ink-2)}
+  .widget input[type=range]{accent-color:var(--accent);width:100%}
+  .widget select,.widget input[type=text],.widget input[type=number]{font-family:var(--f-mono);font-size:.85rem;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:.3rem .5rem}
+  .widget .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+  .widget .out{font-family:var(--f-mono);font-size:.82rem;background:var(--surface-2);border-radius:4px;padding:.6rem .75rem;white-space:pre-wrap}
+  .pill{display:inline-block;font-family:var(--f-mono);font-size:.72rem;border-radius:999px;padding:.08rem .5rem;border:1px solid var(--rule)}
+  .pill.ok{color:var(--good);border-color:var(--good);background:var(--good-soft)}
+  .pill.no{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+  .pill.mid{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+  figure.shot{margin:.2rem 0;max-width:46rem;display:flex;flex-direction:column;gap:.45rem}
+  figure.shot figcaption{font-family:var(--f-display);font-size:.82rem;color:var(--ink-2);line-height:1.9}
+  figure.shot figcaption .path{margin-right:.45rem;vertical-align:1px}
+  .shot-box{position:relative;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .shot-box img{display:none;width:100%;height:auto;cursor:zoom-in}
+  figure.shot.has .shot-box img{display:block}
+  .shot-ph{display:none}
+  figure.shot.loading .shot-box{min-height:4rem}
+  figure.shot.missing .shot-box{border:0;background:transparent}
+  figure.shot.missing .shot-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:10.5rem;padding:1rem;text-align:center;border:2px dashed var(--rule);border-radius:6px;background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--surface-2) 14px 28px);cursor:copy;font-family:var(--f-display)}
+  .shot-ph:focus{outline:none}
+  figure.shot.armed .shot-ph{border-color:var(--accent);background:var(--accent-soft)}
+  .shot-ph .ph-i{width:2.1rem;height:1.6rem;border:2px solid var(--ink-3);border-radius:5px;position:relative}
+  .shot-ph .ph-i::after{content:"";position:absolute;left:50%;top:50%;width:.6rem;height:.6rem;margin:-.3rem 0 0 -.3rem;border:2px solid var(--ink-3);border-radius:50%}
+  .shot-ph .ph-t{font-weight:600;font-size:.85rem;color:var(--ink-2)}
+  .shot-ph .ph-f{font-size:.72rem}
+  .shot-ph .ph-h{font-size:.72rem;color:var(--ink-3);opacity:0;transition:opacity .2s}
+  figure.shot.missing .shot-ph:hover .ph-h,figure.shot.armed .shot-ph .ph-h{opacity:1}
+  .shot-tools{display:none;gap:.4rem;flex-wrap:wrap;align-items:center}
+  figure.shot.pasted .shot-tools{display:flex}
+  .shot-tools .note{font-family:var(--f-display);font-size:.72rem;color:var(--warn)}
+  .lb{position:fixed;inset:0;background:rgba(5,10,14,.86);display:flex;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:1rem}
+  .lb img{max-width:96vw;max-height:94vh;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .kbd{font-family:var(--f-mono);font-size:.78em;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:.02em .35em;background:var(--surface)}
+  .codewrap pre{margin:0}
+  .foot .own{display:block;margin-bottom:.4rem;color:var(--ink-2)}
+  @media (prefers-reduced-motion:reduce){.diagram .flow{animation:none}}
+  @media print{.copy,.stepper .ctl,.shot-tools{display:none!important}.stepper.js ol.steps{display:block}.stepper.js [data-on].off{opacity:1}.stepper.js .alt.off{opacity:0}.stepper .narr{display:none}.quiz .why{display:block}figure.shot.missing .shot-ph{min-height:5rem}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <marker id="aha" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--accent)"/></marker>
+  <marker id="ahg" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--good)"/></marker>
+  <marker id="ahb" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--bad)"/></marker>
+</defs></svg>
+<button class="themebtn" id="themeBtn">◐ Theme</button>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ink-3)"/></marker>
+</defs></svg>
+<div class="page">
+
+  <header style="display:flex;flex-direction:column;gap:.2rem">
+    <a class="back" href="../index.html">← Azure from Scratch</a>
+    <div class="eyebrow">Part V · Data · Course 5</div>
+    <h1>Data &amp; storage</h1>
+    <p class="standfirst">In 30 minutes: what a storage account really is, how to choose between SQL and Cosmos, and how to
+      connect to data and secrets <b>with no connection strings</b> — managed identity all the way down.</p>
+  </header>
+
+  <dl class="spec">
+    <div><dt>Duration</dt><dd>30 min</dd></div>
+    <div><dt>Audience</dt><dd>devs</dd></div>
+    <div><dt>Prereq</dt><dd>Courses 1–4</dd></div>
+    <div><dt>You'll show</dt><dd>storage + Key Vault</dd></div>
+    <div><dt>Outcome</dt><dd>secretless data access</dd></div>
+  </dl>
+
+  <section>
+    <div class="tnum">RUN SHEET</div>
+    <h2>Thirty minutes, blocked out</h2>
+    <table class="runsheet">
+      <tr><th>Time</th><th>Block</th><th>Goal</th></tr>
+      <tr><td>0–3</td><td>Two jobs: store + protect</td><td>Where data lives and how it's reached safely.</td></tr>
+      <tr><td>3–10</td><td>Storage accounts</td><td>Blob/file/queue/table + redundancy tiers.</td></tr>
+      <tr><td>10–17</td><td>Databases: SQL vs Cosmos</td><td>A rule for picking.</td></tr>
+      <tr><td>17–24</td><td>Key Vault + managed identity (live)</td><td>Read a secret with no secret in config.</td></tr>
+      <tr><td>24–29</td><td>Best practice &amp; pitfalls</td><td>No keys, private endpoints, backups, tiers.</td></tr>
+      <tr><td>29–30</td><td>Recap &amp; action</td><td>Ban connection strings from new code.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <div class="tnum">0–3 MIN</div>
+    <h2>Data has two jobs: store it, and reach it safely</h2>
+    <p>Half of this course is "which data service", the other half is the pattern that should be identical everywhere:
+      <b>authenticate with a managed identity + RBAC, keep secrets in Key Vault, reach it over a private endpoint.</b> Get
+      that pattern once and every data service in Azure uses it the same way.</p>
+    <div class="callout demo"><span class="lbl">The big idea</span> "The goal today: no app of ours should have a password or
+      connection string in its config again. We'll see exactly how."</div>
+  </section>
+
+  <section>
+    <div class="tnum">3–10 MIN</div>
+    <h2>The storage account — four services in one</h2>
+    <p>A <b>storage account</b> is a single resource that offers four data services, each with its own endpoint. Cheap,
+      durable, and the backbone of a lot of Azure.</p>
+    <svg class="diagram" viewBox="0 0 720 150" role="img" aria-label="Storage account services">
+      <g class="d-surf"><rect x="10" y="15" width="700" height="120"/></g><text class="s" x="24" y="35">STORAGE ACCOUNT · stplatformdev · globally-unique name</text>
+      <g class="d-accent"><rect x="40" y="55" width="150" height="62"/></g><text class="t" x="115" y="82" text-anchor="middle">Blob</text><text class="s" x="115" y="100" text-anchor="middle">files/objects, images</text>
+      <g class="d-plain"><rect x="205" y="55" width="150" height="62"/></g><text class="t" x="280" y="82" text-anchor="middle">File</text><text class="s" x="280" y="100" text-anchor="middle">SMB/NFS shares</text>
+      <g class="d-plain"><rect x="370" y="55" width="150" height="62"/></g><text class="t" x="445" y="82" text-anchor="middle">Queue</text><text class="s" x="445" y="100" text-anchor="middle">simple messaging</text>
+      <g class="d-plain"><rect x="535" y="55" width="150" height="62"/></g><text class="t" x="610" y="82" text-anchor="middle">Table</text><text class="s" x="610" y="100" text-anchor="middle">cheap key-value NoSQL</text>
+    </svg>
+    <h3>Redundancy — how many copies, and where</h3>
+    <table class="data">
+      <tr><th>Tier</th><th>Copies</th><th>Survives</th></tr>
+      <tr><td><b>LRS</b></td><td>3× in one datacentre</td><td>disk/rack failure</td></tr>
+      <tr><td><b>ZRS</b></td><td>3× across availability zones</td><td>a datacentre/zone outage</td></tr>
+      <tr><td><b>GRS / GZRS</b></td><td>+ async copy to the paired region</td><td>a whole-region disaster</td></tr>
+    </table>
+    <p><b>Access tiers</b> for blobs trade price for retrieval: <b>Hot</b> (frequent), <b>Cool</b> (infrequent), <b>Cold</b>,
+      <b>Archive</b> (cheapest storage, slow to read). Lifecycle rules can move old blobs down automatically.</p>
+  </section>
+
+<section>
+  <div class="tnum">STEP BY STEP <span class="mode">INTERACTIVE</span></div>
+  <h2>What survives what: redundancy, drawn out</h2>
+  <p>The redundancy table is easier to trust once you see where the copies physically sit and what each outage takes out. Click
+    <b>Next</b> to walk it.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 262" role="img" aria-label="Storage redundancy: LRS keeps three copies in one datacenter, ZRS one per zone, GRS and GZRS add an asynchronous copy in the paired region">
+      <!-- primary region -->
+      <rect class="zone" x="12" y="12" width="434" height="208"/>
+      <text class="zt" x="24" y="29">PRIMARY REGION · EASTUS</text>
+      <rect class="zone" x="24" y="40" width="130" height="168"/><text class="zt" x="36" y="57">ZONE 1</text>
+      <rect class="zone" x="164" y="40" width="130" height="168"/><text class="zt" x="176" y="57">ZONE 2</text>
+      <rect class="zone" x="304" y="40" width="130" height="168"/><text class="zt" x="316" y="57">ZONE 3</text>
+      <g class="d-surf"><rect x="32" y="68" width="114" height="96"/></g><g class="d-bad alt" data-on="2 4 6"><rect x="32" y="68" width="114" height="96"/></g><text class="t" x="89" y="90" text-anchor="middle">Datacenter</text>
+      <g class="d-surf"><rect x="172" y="68" width="114" height="96"/></g><g class="d-good alt" data-on="4"><rect x="172" y="68" width="114" height="96"/></g><g class="d-bad alt" data-on="6"><rect x="172" y="68" width="114" height="96"/></g><text class="t" x="229" y="90" text-anchor="middle">Datacenter</text>
+      <g class="d-surf"><rect x="312" y="68" width="114" height="96"/></g><g class="d-good alt" data-on="4"><rect x="312" y="68" width="114" height="96"/></g><g class="d-bad alt" data-on="6"><rect x="312" y="68" width="114" height="96"/></g><text class="t" x="369" y="90" text-anchor="middle">Datacenter</text>
+      <!-- LRS copies -->
+      <g class="alt" data-on="1 2">
+        <g class="d-accent"><rect x="39" y="112" width="30" height="26"/><rect x="74" y="112" width="30" height="26"/><rect x="109" y="112" width="30" height="26"/></g>
+        <text class="s" x="54" y="129" text-anchor="middle">copy</text><text class="s" x="89" y="129" text-anchor="middle">copy</text><text class="s" x="124" y="129" text-anchor="middle">copy</text></g>
+      <!-- ZRS copies -->
+      <g class="alt" data-on="3 4 5 6">
+        <g class="d-accent"><rect x="74" y="112" width="30" height="26"/><rect x="214" y="112" width="30" height="26"/><rect x="354" y="112" width="30" height="26"/></g>
+        <text class="s" x="89" y="129" text-anchor="middle">copy</text><text class="s" x="229" y="129" text-anchor="middle">copy</text><text class="s" x="369" y="129" text-anchor="middle">copy</text></g>
+      <!-- outages -->
+      <g class="alt" data-on="2 4"><text class="lbl" x="89" y="194" text-anchor="middle">zone 1 down</text></g>
+      <g class="alt" data-on="4"><text class="lbl" x="229" y="194" text-anchor="middle">still serving</text><text class="lbl" x="369" y="194" text-anchor="middle">still serving</text></g>
+      <g class="alt" data-on="6"><text class="lbl" x="229" y="194" text-anchor="middle">whole region down</text></g>
+      <!-- paired region -->
+      <rect class="zone" x="490" y="12" width="218" height="208"/>
+      <text class="zt" x="502" y="29">PAIRED REGION · WESTUS</text>
+      <g class="d-surf"><rect x="516" y="68" width="166" height="96"/></g>
+      <g class="d-good alt" data-on="6"><rect x="516" y="68" width="166" height="96"/></g>
+      <text class="t" x="599" y="90" text-anchor="middle">Datacenter</text>
+      <g class="alt" data-on="5 6">
+        <g class="d-accent"><rect x="534" y="112" width="30" height="26"/><rect x="584" y="112" width="30" height="26"/><rect x="634" y="112" width="30" height="26"/></g>
+        <text class="s" x="549" y="129" text-anchor="middle">copy</text><text class="s" x="599" y="129" text-anchor="middle">copy</text><text class="s" x="649" y="129" text-anchor="middle">copy</text></g>
+      <text class="lbl alt" x="599" y="194" text-anchor="middle" data-on="1 2 3 4 5">used by GRS / GZRS</text>
+      <text class="lbl alt" x="599" y="194" text-anchor="middle" data-on="6">now the primary</text>
+      <g class="alt" data-on="5"><path class="arrow acc flow" d="M446 116 H513" marker-end="url(#aha)"/><text class="lbl" x="468" y="107" text-anchor="middle">async</text></g>
+      <!-- outcome line -->
+      <text class="mono alt" x="12" y="246" data-on="1">LRS: 3 synchronous copies inside one datacenter</text>
+      <text class="mono alt" x="12" y="246" data-on="2">LRS + zone outage: all 3 copies are down with it</text>
+      <text class="mono alt" x="12" y="246" data-on="3">ZRS: 1 synchronous copy in each of 3 zones</text>
+      <text class="mono alt" x="12" y="246" data-on="4">ZRS + zone outage: zones 2 and 3 keep serving, nothing lost</text>
+      <text class="mono alt" x="12" y="246" data-on="5">GZRS: ZRS here + async copy to the pair (GRS: LRS here)</text>
+      <text class="mono alt" x="12" y="246" data-on="6">region outage: fail over; writes not yet copied are lost</text>
+    </svg>
+    <ol class="steps">
+      <li><b>LRS: three copies, one building.</b> Every write goes synchronously to three copies inside one datacenter in
+        <code>eastus</code>. A failed disk or rack is invisible to you: the other copies keep serving.</li>
+      <li><b>LRS meets a zone outage.</b> Fire, flood or a power failure takes out that datacenter, and all three copies go with
+        it. The data is unavailable until it comes back, and in a real disaster it can be lost.</li>
+      <li><b>ZRS: one copy per zone.</b> The three copies are spread across three availability zones: separate datacenters with
+        their own power, cooling and networking. A write only succeeds once all three zones have it.</li>
+      <li><b>ZRS meets a zone outage.</b> Zone 1 goes dark, but zones 2 and 3 still hold complete, up-to-date copies, so reads
+        and writes carry on. Nothing is lost, because every write was already in all three.</li>
+      <li><b>GRS / GZRS: plus a copy far away.</b> On top of the primary copies (LRS for GRS, ZRS for GZRS), Azure copies the data
+        <em>asynchronously</em> to the paired region, where it is again kept as three copies. The secondary is always a little
+        behind; the account's <b>Last sync time</b> tells you how far.</li>
+      <li><b>The whole region goes down.</b> After a failover (one you start, or one Microsoft starts), the paired region becomes
+        the primary. Writes that hadn't been copied yet are lost, because replication was asynchronous. With RA-GRS or RA-GZRS
+        you can also read from the secondary endpoint without waiting for a failover.</li>
+    </ol>
+  </div>
+  <figure class="shot" data-src="screenshots/01-storage-redundancy.png"><figcaption><span class="path"><b>Storage accounts</b><b>stplatformdev</b><b>Data management</b><b>Redundancy</b></span> the current redundancy setting, the primary and secondary regions on the map, and the Last sync time for GRS or GZRS</figcaption></figure>
+</section>
+
+
+  <section>
+    <div class="tnum">10–17 MIN</div>
+    <h2>Databases — SQL vs Cosmos (and friends)</h2>
+    <table class="data">
+      <tr><th>Service</th><th>Model</th><th>Reach for it when</th></tr>
+      <tr><td><b>Azure SQL</b></td><td>Managed SQL Server (relational)</td><td>Relational data, transactions, joins — most apps. Our default.</td></tr>
+      <tr><td><b>Cosmos DB</b></td><td>Global, multi-model NoSQL</td><td>Planet-scale, low-latency, multi-region writes, flexible schema.</td></tr>
+      <tr><td><b>PostgreSQL / MySQL</b> (Flexible Server)</td><td>Managed open-source relational</td><td>You're already on Postgres/MySQL.</td></tr>
+      <tr><td><b>Table / Cosmos Table</b></td><td>Key-value</td><td>Cheap, simple lookups.</td></tr>
+    </table>
+    <div class="flow">
+      <span class="n">Relational, transactions, joins?</span><span class="a">→</span><span class="n">Azure SQL</span>
+      <span class="a">·</span><span class="n">Global scale, flexible schema, &lt;10ms?</span><span class="a">→</span><span class="n">Cosmos DB</span>
+    </div>
+    <div class="callout"><span class="lbl">Don't over-reach</span> Cosmos is powerful and priced for scale (request units).
+      Most line-of-business apps want <b>Azure SQL</b>; choose Cosmos when a real global/scale/latency requirement forces it,
+      not by default.</div>
+  </section>
+
+  <section>
+    <div class="tnum">17–24 MIN</div>
+    <h2>Key Vault + managed identity — the secretless pattern</h2>
+    <p><b>Key Vault</b> stores <b>secrets</b> (strings), <b>keys</b> (crypto) and <b>certificates</b>, with its own RBAC and
+      audit log. Combined with a <b>managed identity</b> (Course 2), your app reads what it needs at runtime and there is
+      <b>no secret in config</b>.</p>
+    <svg class="diagram" viewBox="0 0 720 170" role="img" aria-label="App reads Key Vault with managed identity">
+      <g class="d-accent"><rect x="20" y="55" width="190" height="64"/></g><text class="t" x="115" y="82" text-anchor="middle">App (App Service)</text><text class="s" x="115" y="100" text-anchor="middle">system-assigned MI</text>
+      <g class="d-surf"><rect x="270" y="20" width="180" height="48"/></g><text class="t" x="360" y="42" text-anchor="middle">Entra ID</text><text class="s" x="360" y="58" text-anchor="middle">issues a token for the MI</text>
+      <g class="d-good"><rect x="510" y="55" width="190" height="64"/></g><text class="t" x="605" y="78" text-anchor="middle">Key Vault</text><text class="s" x="605" y="96" text-anchor="middle">secret: Db--Password</text><text class="s" x="605" y="110" text-anchor="middle">RBAC: Secrets User</text>
+      <path class="arrow" d="M150 55 L300 68" marker-end="url(#ah)"/><text class="mono" x="205" y="48">1 ask for token</text>
+      <path class="arrow" d="M360 68 L160 90" marker-end="url(#ah)"/><text class="mono" x="210" y="118">2 token</text>
+      <path class="arrow" d="M210 95 H510" marker-end="url(#ah)"/><text class="mono" x="360" y="140" text-anchor="middle">3 GET secret with token  →  4 secret value (no password ever stored in the app)</text>
+    </svg>
+<pre><span class="c"># create the vault; grant the app's managed identity data-plane read access</span>
+az keyvault create -g <span class="p">rg-platform-dev</span> -n <span class="p">kv-platform-dev</span> --enable-rbac-authorization true
+az keyvault secret set --vault-name <span class="p">kv-platform-dev</span> -n Db--Password --value "<span class="p">&lt;value&gt;</span>"
+az role assignment create --assignee <span class="p">&lt;app-MI-principalId&gt;</span> \
+  --role "Key Vault Secrets User" \
+  --scope "/subscriptions/<span class="p">&lt;sub&gt;</span>/resourceGroups/<span class="p">rg-platform-dev</span>/providers/Microsoft.KeyVault/vaults/<span class="p">kv-platform-dev</span>"</pre>
+<pre class="c"># .NET — no secret in config, just the identity:
+var cred = new DefaultAzureCredential();
+var kv   = new SecretClient(new Uri("https://kv-platform-dev.vault.azure.net"), cred);
+string dbPassword = kv.GetSecret("Db--Password").Value.Value;
+// Azure SQL can skip passwords entirely — authenticate with the MI directly:
+//   Server=...; Authentication=Active Directory Default; Database=...;</pre>
+    <div class="callout demo"><span class="lbl">Try it</span> Set a secret, assign the role, then from the app (or Cloud
+      Shell as yourself) read it with <code>DefaultAzureCredential</code>. Point out: nowhere did a password touch config or git.</div>
+  </section>
+
+<section>
+  <div class="tnum">IN THE PORTAL <span class="mode">SCREENSHOTS</span></div>
+  <h2>The vault in the portal</h2>
+  <p>Two screens confirm the pattern above: the secret exists, and the app's identity holds the role that lets it read
+    secrets.</p>
+  <figure class="shot" data-src="screenshots/02-key-vault-secrets.png"><figcaption><span class="path"><b>Key vaults</b><b>kv-platform-dev</b><b>Objects</b><b>Secrets</b></span> Db--Password listed with its status and expiration date</figcaption></figure>
+  <figure class="shot" data-src="screenshots/03-key-vault-iam.png"><figcaption><span class="path"><b>Key vaults</b><b>kv-platform-dev</b><b>Access control (IAM)</b><b>Role assignments</b></span> Key Vault Secrets User assigned to app-platform-dev's managed identity at this resource scope</figcaption></figure>
+</section>
+
+<section>
+  <div class="tnum">STEP BY STEP <span class="mode">INTERACTIVE</span></div>
+  <h2>Connecting to Azure SQL with no password</h2>
+  <p>The comment in the code above says Azure SQL can skip passwords entirely. Here is what happens between
+    <code>Authentication=Active Directory Default</code> and your first query. Click <b>Next</b> to walk it.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 280" role="img" aria-label="Passwordless Azure SQL: the driver gets an Entra token, connects over TLS, SQL maps the token to a contained user whose roles grant access">
+      <!-- app -->
+      <g class="d-plain"><rect x="12" y="24" width="214" height="94"/></g>
+      <g class="d-accent alt" data-on="1"><rect x="12" y="24" width="214" height="94"/></g>
+      <g class="d-good alt" data-on="5"><rect x="12" y="24" width="214" height="94"/></g>
+      <text class="t" x="119" y="50" text-anchor="middle">app-platform-dev</text><text class="s" x="119" y="67" text-anchor="middle">managed identity: on</text><text class="mono" x="119" y="84" text-anchor="middle">Authentication=</text><text class="mono" x="119" y="101" text-anchor="middle">Active Directory Default</text>
+      <!-- Entra -->
+      <g class="d-surf"><rect x="12" y="184" width="214" height="62"/></g>
+      <g class="d-accent alt" data-on="2"><rect x="12" y="184" width="214" height="62"/></g>
+      <text class="t" x="119" y="210" text-anchor="middle">Entra ID</text><text class="mono" x="119" y="227" text-anchor="middle">aud: database.windows.net</text>
+      <!-- private endpoint -->
+      <g class="d-plain"><rect x="262" y="40" width="164" height="62"/></g>
+      <g class="d-accent alt" data-on="3"><rect x="262" y="40" width="164" height="62"/></g>
+      <text class="t" x="344" y="66" text-anchor="middle">Private endpoint</text><text class="mono" x="344" y="83" text-anchor="middle">TLS · port 1433</text>
+      <!-- SQL -->
+      <rect class="zone" x="456" y="12" width="252" height="258"/>
+      <text class="zt" x="468" y="29">AZURE SQL · SQL-PLATFORM-DEV</text>
+      <g class="d-plain"><rect x="472" y="40" width="220" height="62"/></g>
+      <g class="d-accent alt" data-on="4"><rect x="472" y="40" width="220" height="62"/></g>
+      <text class="t" x="582" y="66" text-anchor="middle">Validate the token</text><text class="s" x="582" y="83" text-anchor="middle">signature, audience, tenant</text>
+      <g class="d-plain"><rect x="472" y="118" width="220" height="62"/></g>
+      <g class="d-accent alt" data-on="4"><rect x="472" y="118" width="220" height="62"/></g>
+      <text class="t" x="582" y="144" text-anchor="middle">Contained user</text><text class="mono" x="582" y="161" text-anchor="middle">[app-platform-dev]</text>
+      <g class="d-plain"><rect x="472" y="196" width="220" height="62"/></g>
+      <g class="d-good alt" data-on="5"><rect x="472" y="196" width="220" height="62"/></g>
+      <text class="t" x="582" y="222" text-anchor="middle">Database roles</text><text class="mono" x="582" y="239" text-anchor="middle">db_datareader, db_datawriter</text>
+      <!-- base arrows -->
+      <path class="arrow" d="M80 118 V181" marker-end="url(#ah)"/>
+      <path class="arrow" d="M158 184 V121" marker-end="url(#ah)"/><text class="lbl" x="166" y="155">token</text>
+      <path class="arrow" d="M226 71 H259" marker-end="url(#ah)"/>
+      <path class="arrow" d="M426 71 H469" marker-end="url(#ah)"/>
+      <path class="arrow" d="M582 102 V115" marker-end="url(#ah)"/>
+      <path class="arrow" d="M582 180 V193" marker-end="url(#ah)"/>
+      <!-- live path -->
+      <path class="arrow acc flow alt" d="M80 118 V181" marker-end="url(#aha)" data-on="2"/>
+      <path class="arrow acc flow alt" d="M158 184 V121" marker-end="url(#aha)" data-on="2"/>
+      <path class="arrow acc flow alt" d="M226 71 H259" marker-end="url(#aha)" data-on="3"/>
+      <path class="arrow acc flow alt" d="M426 71 H469" marker-end="url(#aha)" data-on="3"/>
+      <path class="arrow acc flow alt" d="M582 102 V115" marker-end="url(#aha)" data-on="4"/>
+      <path class="arrow good flow alt" d="M582 180 V193" marker-end="url(#ahg)" data-on="5"/>
+      <g class="alt" data-on="5"><path class="arrow good flow" d="M470 227 H250 Q 240 227 240 217 V102 Q 240 92 232 92 H229" marker-end="url(#ahg)"/><text class="lbl" x="248" y="165">rows</text></g>
+    </svg>
+    <ol class="steps">
+      <li><b>The app has an identity, and no password.</b> <code>app-platform-dev</code> has a managed identity (Course 2). Its
+        connection string names the server and database and says <code>Authentication=Active Directory Default</code>. There is
+        no user name or password in it.</li>
+      <li><b>The driver gets a token.</b> <code>Microsoft.Data.SqlClient</code> hands the job to the Azure Identity library, which
+        uses the managed identity to get a token from Entra ID with the audience <code>https://database.windows.net/</code>.</li>
+      <li><b>Connect over TLS and present the token.</b> The driver opens an encrypted connection to
+        <code>sql-platform-dev.database.windows.net</code> on port 1433. If the server has a private endpoint (Course 3), that name
+        resolves to its private IP inside the VNet. At login the driver sends the token where a password would go.</li>
+      <li><b>SQL checks the token and finds the user.</b> Azure SQL validates the token's signature, audience and tenant, then looks
+        for a matching user in the database. That user exists only because an Entra admin ran
+        <code>CREATE USER [app-platform-dev] FROM EXTERNAL PROVIDER</code>. Without it you get
+        <code>Login failed for user '&lt;token-identified principal&gt;'</code>.</li>
+      <li><b>Roles decide what it may do.</b> The user's permissions come from role membership, here <code>db_datareader</code>
+        and <code>db_datawriter</code>. The query runs and rows come back. When the token expires the driver gets a new one;
+        nothing secret ever sat in config.</li>
+    </ol>
+  </div>
+<pre><span class="c">-- once, in sqldb-platform-dev, signed in as the server's Microsoft Entra admin</span>
+CREATE USER [<span class="p">app-platform-dev</span>] FROM EXTERNAL PROVIDER;
+ALTER ROLE db_datareader ADD MEMBER [<span class="p">app-platform-dev</span>];
+ALTER ROLE db_datawriter ADD MEMBER [<span class="p">app-platform-dev</span>];
+
+<span class="c">-- the app's connection string: nothing secret in it</span>
+Server=<span class="p">sql-platform-dev</span>.database.windows.net;Database=<span class="p">sqldb-platform-dev</span>;Authentication=Active Directory Default</pre>
+  <div class="callout"><span class="lbl">Same name, two places</span> For a system-assigned identity, the name in
+    <code>CREATE USER</code> is the resource's name (<code>app-platform-dev</code>). For a user-assigned identity, use the
+    identity resource's own name.</div>
+</section>
+
+
+
+  <section>
+    <div class="tnum">24–29 MIN</div>
+    <h2>Best practice &amp; pitfalls</h2>
+    <ul>
+      <li><b>Prefer identity over keys</b>: disable storage account keys / SAS where you can; use Entra + data-plane RBAC
+        roles (<code>Storage Blob Data Contributor</code>) and managed identity.</li>
+      <li><b>Private Endpoints</b> (Course 3) for storage, SQL and Key Vault so data is never reachable from the internet.</li>
+      <li><b>Key Vault references</b> in App Settings (<code>@Microsoft.KeyVault(...)</code>) so even config indirection is secretless.</li>
+      <li><b>Backups &amp; retention</b>: Azure SQL has automated backups + PITR; Key Vault soft-delete is always on, so
+        turn on <b>purge protection</b>; turn on <b>soft delete</b> (and versioning) for blobs.</li>
+      <li><b>Right tier</b>: Hot/Cool/Archive for blobs; right vCore/DTU for SQL — don't over-provision.</li>
+    </ul>
+    <table class="data">
+      <tr><th>Pitfall</th><th>What happens</th><th>Do instead</th></tr>
+      <tr><td>Connection string in config/git</td><td>Leak = full data breach.</td><td>Managed identity + Key Vault.</td></tr>
+      <tr><td>Storage keys emailed around</td><td>Keys are god-mode and rarely rotated.</td><td>Entra RBAC data roles + SAS only if forced.</td></tr>
+      <tr><td>Public data endpoints</td><td>Reachable from anywhere.</td><td>Private Endpoint + firewall deny public.</td></tr>
+      <tr><td>Cosmos "because NoSQL"</td><td>Cost + modelling pain with no need.</td><td>Azure SQL unless scale demands Cosmos.</td></tr>
+    </table>
+  </section>
+
+<section>
+  <div class="tnum">CHECK YOURSELF <span class="mode">QUIZ</span></div>
+  <h2>Three quick questions</h2>
+  <div class="quiz">
+    <p class="q">A storage account uses ZRS, and one availability zone in <code>eastus</code> goes down. What happens?</p>
+    <div class="opts">
+      <button>Its data is unavailable until that zone is back</button>
+      <button data-ok>Reads and writes carry on from the copies in the other two zones</button>
+      <button>You must fail over to the paired region</button>
+    </div>
+    <p class="why">ZRS writes every change to all three zones before confirming it, so the two surviving zones have complete,
+      current copies. Failover to the paired region is a GRS / GZRS idea.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">After a failover of a GRS account, the last few minutes of writes are missing. Why?</p>
+    <div class="opts">
+      <button data-ok>Copying to the paired region is asynchronous, so it was behind</button>
+      <button>The paired region keeps only a single copy, which was damaged</button>
+      <button>Failover restores from the most recent nightly backup</button>
+    </div>
+    <p class="why">Copies inside the primary region are synchronous; the copy to the paired region is not. Last sync time shows
+      how far behind it is, and anything after it is at risk in a failover.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">The app connects with <code>Authentication=Active Directory Default</code>, gets a token without trouble, then
+      fails with <code>Login failed for user '&lt;token-identified principal&gt;'</code>. What's missing?</p>
+    <div class="opts">
+      <button>A password in the connection string</button>
+      <button>A Key Vault reference in the app settings</button>
+      <button data-ok>A database user for the identity (CREATE USER … FROM EXTERNAL PROVIDER) with a role</button>
+    </div>
+    <p class="why">The token proves who the app is, but the database still needs a user mapped to that identity, and role
+      membership to say what it may do.</p>
+  </div>
+  <p class="score" id="quizScore"></p>
+</section>
+
+
+  <section>
+    <div class="tnum">29–30 MIN</div>
+    <h2>Recap &amp; one action</h2>
+    <ul>
+      <li><b>Storage account</b> = blob/file/queue/table; pick redundancy (LRS→GZRS) and access tier by need.</li>
+      <li><b>Azure SQL</b> is the default database; <b>Cosmos</b> when global scale/latency demands it.</li>
+      <li><b>Managed identity + Key Vault + Private Endpoint</b> = the one secure access pattern for every data service.</li>
+    </ul>
+    <div class="callout"><span class="lbl">Action before Course 6</span> Audit one service for a connection string or storage
+      key in config. Make it the first thing we move to managed identity.</div>
+    <p style="margin-top:1rem"><b>Hands-on:</b> Azure in Practice <a href="../../Azure in Practice/Course 9 - Securing the database/index.html">Course 9 (securing the database)</a>.<br><b>Go deeper:</b> <a href="../../Azure from Scratch/Course 12 - Routing, peering and hybrid/index.html">Course 12 (private DNS at scale)</a> and <a href="../../Azure from Scratch/Course 13 - Edge, egress and firewall/index.html">Course 13 (publishing a service with Private Link)</a>.</p>
+  </section>
+
+  <div class="foot"><span class="own">&copy; 2026 Miryasha Asgharpour. Shared under CC BY-NC 4.0: share and adapt it with credit, not for money.</span>Course 5 of “Azure from Scratch”. Service tiers and <code>az</code> flags change; verify against current Microsoft Learn before a live demo.</div>
+</div>
+<script>
+(function(){
+  var root=document.documentElement;
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+  /* theme */
+  var tb=document.getElementById('themeBtn');
+  if(tb)tb.addEventListener('click',function(){
+    var c=root.getAttribute('data-theme');
+    var dark=c?c==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme',dark?'light':'dark');
+  });
+
+  /* Node.js / .NET switch */
+  if(document.querySelector('.only-node,.only-dotnet')){
+    var sw=document.getElementById('stackSwitch');if(sw)sw.hidden=false;
+    document.querySelectorAll('.codetabs').forEach(function(ct){
+      var h=document.createElement('div');h.className='tabhead';h.setAttribute('role','group');h.setAttribute('aria-label','Code stack');
+      h.innerHTML='<button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button>';
+      ct.insertBefore(h,ct.firstChild);
+    });
+    var setStack=function(s){
+      root.setAttribute('data-stack',s);store('aip-stack',s);
+      document.querySelectorAll('[data-set-stack]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-set-stack')===s?'true':'false')});
+    };
+    document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-set-stack]');if(b)setStack(b.getAttribute('data-set-stack'))});
+    setStack(store('aip-stack')==='dotnet'?'dotnet':'node');
+  }
+
+  /* wide tables scroll on small screens */
+  document.querySelectorAll('table').forEach(function(t){
+    if(t.parentNode.classList&&t.parentNode.classList.contains('tw'))return;
+    var w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t);
+  });
+
+  /* copy buttons on code */
+  document.querySelectorAll('pre').forEach(function(p){
+    var w=document.createElement('div');w.className='codewrap';p.parentNode.insertBefore(w,p);w.appendChild(p);
+    var b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copy';
+    b.addEventListener('click',function(){
+      var t=p.innerText,done=function(m){b.textContent=m;setTimeout(function(){b.textContent='Copy'},1600)};
+      var fallback=function(){var r=document.createRange();r.selectNodeContents(p);var s=getSelection();s.removeAllRanges();s.addRange(r);done('Selected: Ctrl+C')};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done('Copied')},fallback);else fallback();
+    });
+    w.appendChild(b);
+  });
+
+  /* quizzes */
+  var quizzes=document.querySelectorAll('.quiz');
+  function score(){
+    var s=document.getElementById('quizScore');if(!s)return;
+    var ok=0,done=0;quizzes.forEach(function(q){if(q.dataset.result){done++;if(q.dataset.result==='ok')ok++}});
+    s.textContent=done?ok+' of '+quizzes.length+' correct'+(done<quizzes.length?' · '+(quizzes.length-done)+' to go':''):quizzes.length+' questions · click an answer';
+  }
+  quizzes.forEach(function(q){
+    var opts=q.querySelectorAll('.opts button');
+    opts.forEach(function(b){b.type='button';b.addEventListener('click',function(){
+      opts.forEach(function(x){x.classList.remove('right','wrong')});
+      var ok=b.hasAttribute('data-ok');b.classList.add(ok?'right':'wrong');
+      var r=q.querySelector('[data-ok]');if(r)r.classList.add('right');
+      q.classList.add('done');q.dataset.result=ok?'ok':'no';score();
+    })});
+  });
+  score();
+
+  /* step-by-step diagrams */
+  document.querySelectorAll('.stepper').forEach(function(st){
+    var items=st.querySelectorAll('ol.steps > li'),n=items.length,i=0,timer=null;if(!n)return;
+    st.classList.add('js');st.tabIndex=0;
+    var ol=st.querySelector('ol.steps');
+    var ctl=document.createElement('div');ctl.className='ctl';
+    ctl.innerHTML='<button type="button" class="btn" data-a="prev">◀ Back</button><span class="cnt"></span><button type="button" class="btn primary" data-a="next">Next ▶</button><button type="button" class="btn" data-a="play">▶ Play</button><button type="button" class="btn" data-a="reset">Start over</button>';
+    var narr=document.createElement('div');narr.className='narr';narr.setAttribute('aria-live','polite');
+    ol.parentNode.insertBefore(ctl,ol);ol.parentNode.insertBefore(narr,ol);
+    function show(k){
+      i=Math.max(0,Math.min(n-1,k));
+      narr.innerHTML='<span class="sn">'+(i+1)+'</span>'+items[i].innerHTML;
+      ctl.querySelector('.cnt').textContent='Step '+(i+1)+' of '+n;
+      ctl.querySelector('[data-a=prev]').disabled=i===0;ctl.querySelector('[data-a=next]').disabled=i===n-1;
+      st.querySelectorAll('[data-on]').forEach(function(el){
+        var on=el.getAttribute('data-on').split(/[\s,]+/).indexOf(String(i+1))>=0;
+        el.classList.toggle('on',on);el.classList.toggle('off',!on);
+      });
+    }
+    function stop(){clearInterval(timer);timer=null;ctl.querySelector('[data-a=play]').textContent='▶ Play'}
+    ctl.addEventListener('click',function(e){
+      var a=e.target.closest('[data-a]');if(!a)return;a=a.getAttribute('data-a');
+      if(a==='next'){stop();show(i+1)}else if(a==='prev'){stop();show(i-1)}else if(a==='reset'){stop();show(0)}
+      else if(a==='play'){if(timer){stop();return}if(i>=n-1)show(0);ctl.querySelector('[data-a=play]').textContent='❚❚ Pause';timer=setInterval(function(){if(i>=n-1){stop();return}show(i+1)},3200)}
+    });
+    st.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){stop();show(i+1);e.preventDefault()}if(e.key==='ArrowLeft'){stop();show(i-1);e.preventDefault()}});
+    show(0);
+  });
+
+  /* checklists that remember (this browser only) */
+  document.querySelectorAll('ul.checklist').forEach(function(cl){
+    var key='aip-check:'+location.pathname+':'+(cl.getAttribute('data-key')||'');
+    var saved={};try{saved=JSON.parse(store(key)||'{}')||{}}catch(e){saved={}}
+    var boxes=cl.querySelectorAll('input[type=checkbox]');
+    var bar=document.createElement('div');bar.className='progress';bar.innerHTML='<div class="fill"></div><span></span>';
+    var rs=document.createElement('button');rs.type='button';rs.className='btn';rs.textContent='Clear all ticks';rs.style.alignSelf='flex-start';
+    cl.parentNode.insertBefore(bar,cl);cl.parentNode.insertBefore(rs,cl.nextSibling);
+    function upd(){var c=0;boxes.forEach(function(b){if(b.checked)c++});bar.querySelector('.fill').style.width=(boxes.length?100*c/boxes.length:0)+'%';bar.querySelector('span').textContent=c+' of '+boxes.length+' done'}
+    boxes.forEach(function(b,ix){b.checked=!!saved[ix];b.addEventListener('change',function(){saved[ix]=b.checked;store(key,JSON.stringify(saved));upd()})});
+    rs.addEventListener('click',function(){saved={};boxes.forEach(function(b){b.checked=false});store(key,'{}');upd()});
+    upd();
+  });
+
+  /* image zoom */
+  function lightbox(src){
+    var d=document.createElement('div');d.className='lb';var im=document.createElement('img');im.src=src;im.alt='';d.appendChild(im);
+    var close=function(){d.remove();document.removeEventListener('keydown',esc)};
+    var esc=function(e){if(e.key==='Escape')close()};
+    d.addEventListener('click',close);document.addEventListener('keydown',esc);document.body.appendChild(d);
+  }
+
+  /* screenshot slots: shows screenshots/<file> when present; otherwise a slot you can paste (Ctrl+V) or drop an image into */
+  var DB=null,armed=null;
+  function db(){return new Promise(function(res,rej){if(DB)return res(DB);try{var r=indexedDB.open('aip-shots',1);r.onupgradeneeded=function(){r.result.createObjectStore('s')};r.onsuccess=function(){DB=r.result;res(DB)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
+  function idb(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var tx=d.transaction('s',mode),rq=fn(tx.objectStore('s'));tx.oncomplete=function(){res(rq&&rq.result)};tx.onerror=function(){rej(tx.error)}})})}
+  function saveBlob(blob,name){
+    if(!blob)return;
+    if(window.showSaveFilePicker){window.showSaveFilePicker({suggestedName:name,types:[{description:'Image',accept:{'image/png':['.png']}}]}).then(function(h){return h.createWritable()}).then(function(w){return w.write(blob).then(function(){return w.close()})}).catch(function(){});return}
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  }
+  function arm(f){if(armed&&armed!==f)armed.classList.remove('armed');armed=f;f.classList.add('armed')}
+  document.querySelectorAll('figure.shot').forEach(function(f){
+    var src=f.getAttribute('data-src'),name=src.split('/').pop(),key=location.pathname+'|'+src;
+    var cap=f.querySelector('figcaption');
+    var box=document.createElement('div');box.className='shot-box';
+    var img=document.createElement('img');img.alt=cap?cap.textContent.replace(/\s+/g,' ').trim():name;
+    var ph=document.createElement('div');ph.className='shot-ph';ph.tabIndex=0;ph.setAttribute('role','button');
+    ph.setAttribute('aria-label','Screenshot slot '+name+': click, then paste an image');
+    ph.innerHTML='<span class="ph-i" aria-hidden="true"></span><span class="ph-t">Screenshot</span><code class="ph-f"></code><span class="ph-h">Click here, then press Ctrl+V to paste, or drop an image file</span>';
+    ph.querySelector('.ph-f').textContent=src;
+    var tools=document.createElement('div');tools.className='shot-tools';
+    tools.innerHTML='<button type="button" class="btn" data-t="save"></button><button type="button" class="btn" data-t="del">Remove</button><span class="note">Pasted image is kept in this browser only. Save it into the screenshots folder to keep it with the page.</span>';
+    tools.querySelector('[data-t=save]').textContent='Save as '+name;
+    box.appendChild(img);box.appendChild(ph);f.insertBefore(box,f.firstChild);f.appendChild(tools);
+    f.classList.add('loading');
+    function showBlob(blob){f._blob=blob;img.onerror=null;img.src=URL.createObjectURL(blob);f.classList.remove('missing','loading','armed');f.classList.add('has','pasted')}
+    f._accept=function(blob){showBlob(blob);idb('readwrite',function(s){return s.put(blob,key)}).catch(function(){})};
+    img.onload=function(){f.classList.remove('loading','missing');f.classList.add('has')};
+    img.onerror=function(){
+      f.classList.remove('loading');f.classList.add('missing');
+      idb('readonly',function(s){return s.get(key)}).then(function(b){if(b)showBlob(b)}).catch(function(){});
+    };
+    img.addEventListener('click',function(){lightbox(img.src)});
+    ph.addEventListener('click',function(){arm(f)});ph.addEventListener('focus',function(){arm(f)});
+    ph.addEventListener('dragover',function(e){e.preventDefault();arm(f)});
+    ph.addEventListener('drop',function(e){e.preventDefault();var fl=e.dataTransfer&&e.dataTransfer.files[0];if(fl&&/^image\//.test(fl.type))f._accept(fl)});
+    tools.addEventListener('click',function(e){
+      var t=e.target.closest('[data-t]');if(!t)return;
+      if(t.getAttribute('data-t')==='save')saveBlob(f._blob,name);
+      else{idb('readwrite',function(s){return s.delete(key)}).catch(function(){});f._blob=null;img.removeAttribute('src');f.classList.remove('has','pasted');f.classList.add('missing')}
+    });
+    img.src=src;
+  });
+  document.addEventListener('paste',function(e){
+    if(!armed||!armed.classList.contains('missing'))return;
+    var items=(e.clipboardData&&e.clipboardData.items)||[];
+    for(var k=0;k<items.length;k++){if(items[k].type.indexOf('image/')===0){var b=items[k].getAsFile();if(b){e.preventDefault();armed._accept(b);armed=null}return}}
+  });
+  document.addEventListener('click',function(e){if(armed&&!e.target.closest('figure.shot')){armed.classList.remove('armed');armed=null}});
+})();
+</script>
+</body>
+</html>

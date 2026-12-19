@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="TimeLog/TimeLog.csproj" />
+  <Project Path="TimeLog.Tests/TimeLog.Tests.csproj" />
+</Solution>

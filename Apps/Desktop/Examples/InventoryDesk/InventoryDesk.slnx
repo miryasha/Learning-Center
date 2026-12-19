@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/InventoryDesk.App/InventoryDesk.App.csproj" />
+    <Project Path="src/InventoryDesk.Core/InventoryDesk.Core.csproj" />
+    <Project Path="src/InventoryDesk.Data/InventoryDesk.Data.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/InventoryDesk.Tests/InventoryDesk.Tests.csproj" />
+    <Project Path="tests/InventoryDesk.UiTests/InventoryDesk.UiTests.csproj" />
+  </Folder>
+</Solution>

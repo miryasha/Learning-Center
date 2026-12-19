@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mobile · Course 3 · Push notifications</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+  :root{
+    --ground:#F4F7F9;--surface:#FFFFFF;--surface-2:#EDF2F5;--ink:#101A20;--ink-2:#3D515D;--ink-3:#6B808C;
+    --rule:#D3DEE4;--rule-soft:#E4ECF0;--accent:#6A3FB5;--accent-soft:#ECE4FB;--on-accent:#FFFFFF;
+    --warn:#9A5B00;--warn-soft:#F8EBD5;--bad:#A33427;--bad-soft:#F8E3E0;--good:#1F6B45;--good-soft:#DEEEE4;
+    --f-display:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--f-body:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;
+    --wide:54rem;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;
+    --rule:#2A3B44;--rule-soft:#1E2C33;--accent:#B392F0;--accent-soft:#241A38;--on-accent:#120820;
+    --warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;}}
+  :root[data-theme="dark"]{
+    --ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;
+    --rule:#2A3B44;--rule-soft:#1E2C33;--accent:#B392F0;--accent-soft:#241A38;--on-accent:#120820;
+    --warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .page{max-width:var(--wide);margin:0 auto;padding:3rem 1.5rem 6rem;display:flex;flex-direction:column;gap:2.4rem}
+  a{color:var(--accent);text-underline-offset:2px}
+  p,ul,ol{max-width:40rem}
+  .back{font-family:var(--f-display);font-size:.8rem;color:var(--ink-3);text-decoration:none}
+  .eyebrow{font-family:var(--f-display);font-size:.6875rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  h1{font-family:var(--f-display);font-size:clamp(1.9rem,5vw,2.6rem);font-weight:600;letter-spacing:-.025em;line-height:1.08;margin:.4rem 0 0}
+  .standfirst{font-size:1.15rem;color:var(--ink-2);max-width:38rem;margin:.9rem 0 0}
+  .spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+  .spec div{background:var(--surface);padding:.7rem .85rem}
+  .spec dt{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .spec dd{margin:.2rem 0 0;font-family:var(--f-mono);font-size:.8rem;color:var(--ink)}
+  h2{font-family:var(--f-display);font-size:1.4rem;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.2}
+  h3{font-family:var(--f-display);font-size:1.02rem;font-weight:600;margin:.4rem 0 0}
+  section{display:flex;flex-direction:column;gap:.9rem;border-top:1px solid var(--rule);padding-top:1.3rem}
+  .tnum{font-family:var(--f-mono);font-size:.75rem;color:var(--accent)}
+  .runsheet,table.data{border-collapse:collapse;width:100%;font-family:var(--f-display);font-size:.9rem}
+  .runsheet th,.runsheet td,table.data th,table.data td{border-bottom:1px solid var(--rule);padding:.5rem .6rem;text-align:left;vertical-align:top}
+  .runsheet th,table.data th{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+  .runsheet td:first-child{font-family:var(--f-mono);color:var(--accent);white-space:nowrap}
+  code{font-family:var(--f-mono);font-size:.86em;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .3em}
+  pre{font-family:var(--f-mono);font-size:.8rem;line-height:1.55;background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:4px;padding:1rem 1.1rem;overflow:auto;max-width:none}
+  pre .c{color:var(--ink-3)} pre .p{color:var(--accent)} pre .k{color:var(--accent);font-weight:600} pre .str{color:var(--good)}
+  .callout{border:1px solid var(--rule);border-left:3px solid var(--ink-3);background:var(--surface);border-radius:4px;padding:.9rem 1.1rem;max-width:40rem}
+  .callout.good{border-left-color:var(--good);background:var(--good-soft)}
+  .callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .callout.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+  .callout.demo{border-left-color:var(--accent);background:var(--accent-soft)}
+  .callout .lbl{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:.3rem}
+  svg.diagram{width:100%;max-width:42rem;height:auto;display:block;margin:.2rem 0}
+  .diagram text{fill:var(--ink);font-family:var(--f-display)} .diagram .t{font-size:12.5px;font-weight:600} .diagram .s{font-size:10px;fill:var(--ink-3)} .diagram .mono{font-family:var(--f-mono);font-size:10px;fill:var(--ink-3)}
+  .diagram rect{rx:8} .d-accent rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5} .d-plain rect{fill:var(--surface);stroke:var(--rule);stroke-width:1.5}
+  .d-warn rect{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5} .d-good rect{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5} .d-surf rect{fill:var(--surface-2);stroke:var(--rule);stroke-width:1.5}
+  .diagram .arrow{stroke:var(--ink-3);stroke-width:1.5;fill:none}
+  .themebtn{position:fixed;top:1rem;right:1rem;font-family:var(--f-display);font-size:.75rem;background:var(--surface);color:var(--ink-2);border:1px solid var(--rule);border-radius:6px;padding:.4rem .7rem;cursor:pointer}
+  .foot{color:var(--ink-3);font-size:.8rem;font-family:var(--f-display);border-top:1px solid var(--rule);padding-top:1rem}
+  @media print{.themebtn{display:none} pre,section,svg{break-inside:avoid}}
+  .tnum .mode{display:inline-block;margin-left:.5rem;font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;border:1px solid currentColor;border-radius:3px;padding:.05rem .35rem;vertical-align:1px}
+  .tw{overflow-x:auto;max-width:100%}
+  .codewrap{position:relative;max-width:none}
+  .copy{position:absolute;top:.45rem;right:.45rem;font-family:var(--f-display);font-size:.68rem;border:1px solid var(--rule);background:var(--surface-2);color:var(--ink-2);border-radius:4px;padding:.15rem .5rem;cursor:pointer;opacity:.75}
+  .copy:hover{opacity:1;border-color:var(--accent)}
+  .callout.try{border-left-color:var(--accent);background:var(--accent-soft)}
+  details{border:1px solid var(--rule);border-radius:6px;background:var(--surface);padding:.6rem .9rem;max-width:44rem}
+  details summary{font-family:var(--f-display);font-weight:600;font-size:.92rem;cursor:pointer}
+  details[open] summary{margin-bottom:.5rem}
+  .path{display:inline-flex;flex-wrap:wrap;align-items:center;row-gap:.3rem;font-family:var(--f-display);font-size:.8rem;line-height:1.3}
+  .path b{font-weight:500;background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;padding:.08rem .45rem;position:relative}
+  .path b+b{margin-left:1.05rem}
+  .path b+b::before{content:"\203A";position:absolute;left:-.8rem;top:.02rem;color:var(--ink-3);font-weight:600}
+  .twocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem}
+  svg.diagram{width:100%;max-width:46rem;height:auto;display:block;margin:.2rem 0;overflow:visible}
+  .diagram .zt{font-size:9.5px;font-weight:600;letter-spacing:.1em;fill:var(--ink-3)}
+  .diagram .lbl{font-family:var(--f-mono);font-size:9.5px;fill:var(--ink-2)}
+  .d-bad rect{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+  .diagram rect.zone{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:5 4}
+  .diagram rect.zone.acc{stroke:var(--accent)}
+  .diagram .arrow.acc{stroke:var(--accent)} .diagram .arrow.good{stroke:var(--good)} .diagram .arrow.bad{stroke:var(--bad)}
+  .diagram .flow{stroke-dasharray:6 5;animation:flow 1.1s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-22}}
+  .diagram .x{stroke:var(--bad);stroke-width:2.5;fill:none;stroke-linecap:round}
+  .stepper{display:flex;flex-direction:column;gap:.7rem;max-width:46rem}
+  .stepper [data-on]{transition:opacity .3s}
+  .stepper.js [data-on].off{opacity:.14}
+  .stepper.js .alt.off{opacity:0}
+  .stepper.js ol.steps{display:none}
+  .stepper .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;font-family:var(--f-display);font-size:.8rem;color:var(--ink-3)}
+  .stepper .cnt{min-width:6.5rem;text-align:center;font-family:var(--f-mono);font-size:.75rem}
+  .stepper .narr{border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--surface);border-radius:4px;padding:.75rem 1rem;min-height:3.6rem;font-size:.98rem}
+  .stepper .narr .sn{display:inline-block;font-family:var(--f-mono);font-size:.72rem;color:var(--on-accent);background:var(--accent);border-radius:999px;min-width:1.4rem;text-align:center;padding:.05rem .4rem;margin-right:.5rem;vertical-align:1px}
+  .btn{font-family:var(--f-display);font-size:.78rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.35rem .7rem;cursor:pointer;line-height:1.3}
+  .btn:hover{border-color:var(--accent)} .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .quiz{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;max-width:44rem;display:flex;flex-direction:column;gap:.6rem}
+  .quiz .q{font-family:var(--f-display);font-weight:600;margin:0;font-size:.98rem}
+  .quiz .opts{display:flex;flex-direction:column;gap:.4rem}
+  .quiz .opts button{text-align:left;font-family:var(--f-body);font-size:.95rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.5rem .75rem;cursor:pointer;line-height:1.4}
+  .quiz .opts button:hover{border-color:var(--accent)}
+  .quiz .opts button.right{border-color:var(--good);background:var(--good-soft)}
+  .quiz .opts button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .quiz .opts button.right::after{content:"  \2713";color:var(--good);font-weight:600}
+  .quiz .opts button.wrong::after{content:"  \2717";color:var(--bad);font-weight:600}
+  .quiz .why{display:none;margin:0;color:var(--ink-2);font-size:.95rem;border-top:1px dashed var(--rule);padding-top:.5rem}
+  .quiz.done .why{display:block}
+  .score{font-family:var(--f-mono);font-size:.8rem;color:var(--ink-3);margin:0}
+  .progress{position:relative;height:1.4rem;border:1px solid var(--rule);border-radius:999px;background:var(--surface);overflow:hidden;max-width:44rem}
+  .progress .fill{position:absolute;inset:0 auto 0 0;background:var(--good-soft);border-right:2px solid var(--good);transition:width .3s}
+  .progress span{position:relative;font-family:var(--f-mono);font-size:.72rem;color:var(--ink-2);padding-left:.7rem;line-height:1.35rem}
+  ul.checklist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.3rem;max-width:46rem}
+  ul.checklist li{border:1px solid var(--rule-soft);border-radius:6px;background:var(--surface);padding:.45rem .7rem}
+  ul.checklist label{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer;font-size:.95rem}
+  ul.checklist input{margin-top:.3rem;accent-color:var(--good);width:1rem;height:1rem;flex:none}
+  ul.checklist li:has(input:checked){background:var(--good-soft);border-color:var(--good)}
+  ul.checklist .cat{font-family:var(--f-display);font-size:.62rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-right:.35rem}
+  .widget{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.7rem;max-width:46rem;font-family:var(--f-display);font-size:.9rem}
+  .widget label{font-size:.8rem;color:var(--ink-2)}
+  .widget input[type=range]{accent-color:var(--accent);width:100%}
+  .widget select,.widget input[type=text],.widget input[type=number]{font-family:var(--f-mono);font-size:.85rem;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:.3rem .5rem}
+  .widget .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+  .widget .out{font-family:var(--f-mono);font-size:.82rem;background:var(--surface-2);border-radius:4px;padding:.6rem .75rem;white-space:pre-wrap}
+  .pill{display:inline-block;font-family:var(--f-mono);font-size:.72rem;border-radius:999px;padding:.08rem .5rem;border:1px solid var(--rule)}
+  .pill.ok{color:var(--good);border-color:var(--good);background:var(--good-soft)}
+  .pill.no{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+  .pill.mid{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+  figure.shot{margin:.2rem 0;max-width:46rem;display:flex;flex-direction:column;gap:.45rem}
+  figure.shot figcaption{font-family:var(--f-display);font-size:.82rem;color:var(--ink-2);line-height:1.9}
+  figure.shot figcaption .path{margin-right:.45rem;vertical-align:1px}
+  .shot-box{position:relative;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .shot-box img{display:none;width:100%;height:auto;cursor:zoom-in}
+  figure.shot.has .shot-box img{display:block}
+  .shot-ph{display:none}
+  figure.shot.loading .shot-box{min-height:4rem}
+  figure.shot.missing .shot-box{border:0;background:transparent}
+  figure.shot.missing .shot-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:10.5rem;padding:1rem;text-align:center;border:2px dashed var(--rule);border-radius:6px;background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--surface-2) 14px 28px);cursor:copy;font-family:var(--f-display)}
+  .shot-ph:focus{outline:none}
+  figure.shot.armed .shot-ph{border-color:var(--accent);background:var(--accent-soft)}
+  .shot-ph .ph-i{width:2.1rem;height:1.6rem;border:2px solid var(--ink-3);border-radius:5px;position:relative}
+  .shot-ph .ph-i::after{content:"";position:absolute;left:50%;top:50%;width:.6rem;height:.6rem;margin:-.3rem 0 0 -.3rem;border:2px solid var(--ink-3);border-radius:50%}
+  .shot-ph .ph-t{font-weight:600;font-size:.85rem;color:var(--ink-2)}
+  .shot-ph .ph-f{font-size:.72rem}
+  .shot-ph .ph-h{font-size:.72rem;color:var(--ink-3);opacity:0;transition:opacity .2s}
+  figure.shot.missing .shot-ph:hover .ph-h,figure.shot.armed .shot-ph .ph-h{opacity:1}
+  .shot-tools{display:none;gap:.4rem;flex-wrap:wrap;align-items:center}
+  figure.shot.pasted .shot-tools{display:flex}
+  .shot-tools .note{font-family:var(--f-display);font-size:.72rem;color:var(--warn)}
+  .lb{position:fixed;inset:0;background:rgba(5,10,14,.86);display:flex;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:1rem}
+  .lb img{max-width:96vw;max-height:94vh;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .kbd{font-family:var(--f-mono);font-size:.78em;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:.02em .35em;background:var(--surface)}
+  .codewrap pre{margin:0}
+  .foot .own{display:block;margin-bottom:.4rem;color:var(--ink-2)}
+  @media (prefers-reduced-motion:reduce){.diagram .flow{animation:none}}
+  @media print{.copy,.stepper .ctl,.shot-tools{display:none!important}.stepper.js ol.steps{display:block}.stepper.js [data-on].off{opacity:1}.stepper.js .alt.off{opacity:0}.stepper .narr{display:none}.quiz .why{display:block}figure.shot.missing .shot-ph{min-height:5rem}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <marker id="aha" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--accent)"/></marker>
+  <marker id="ahg" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--good)"/></marker>
+  <marker id="ahb" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--bad)"/></marker>
+</defs></svg>
+<button class="themebtn" id="themeBtn">◐ Theme</button>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ink-3)"/></marker>
+</defs></svg>
+<div class="page">
+
+  <header style="display:flex;flex-direction:column;gap:.2rem">
+    <a class="back" href="../index.html">← Azure for Mobile Developers</a>
+    <div class="eyebrow">Part III · Reach the user · Course 3</div>
+    <h1>Push notifications</h1>
+    <p class="standfirst">In 30 minutes: one back-end call reaching every iOS and Android device via <b>Azure Notification
+      Hubs</b> fanning out to APNs and FCM — register the device, target with tags, and send.</p>
+  </header>
+
+  <dl class="spec">
+    <div><dt>Duration</dt><dd>30 min</dd></div>
+    <div><dt>Audience</dt><dd>mobile + back-end</dd></div>
+    <div><dt>Stack</dt><dd>RN + Notification Hubs</dd></div>
+    <div><dt>You'll show</dt><dd>send → device buzzes</dd></div>
+    <div><dt>Outcome</dt><dd>targeted push working</dd></div>
+  </dl>
+
+  <section>
+    <div class="tnum">RUN SHEET</div>
+    <h2>Thirty minutes, blocked out</h2>
+    <table class="runsheet">
+      <tr><th>Time</th><th>Block</th><th>Goal</th></tr>
+      <tr><td>0–3</td><td>Why a hub, not direct</td><td>One API over APNs + FCM, with targeting.</td></tr>
+      <tr><td>3–9</td><td>The architecture</td><td>Device → NH → APNs/FCM → devices.</td></tr>
+      <tr><td>9–14</td><td>Platform credentials</td><td>APNs key (iOS) + FCM (Android) into the hub.</td></tr>
+      <tr><td>14–22</td><td>Register the device (live)</td><td>Get the device token, register with tags.</td></tr>
+      <tr><td>22–27</td><td>Send from the back end</td><td>Target by tag from .NET.</td></tr>
+      <tr><td>27–30</td><td>Best practice &amp; recap</td><td>Tags, privacy, token refresh.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <div class="tnum">0–3 MIN</div>
+    <h2>Why a hub instead of talking to APNs/FCM directly</h2>
+    <p>You <em>could</em> call Apple's APNs and Google's FCM yourself — two protocols, two credential systems, your own device
+      registry, your own fan-out to millions. <b>Azure Notification Hubs</b> is one API in front of both: you register devices
+      once, target by <b>tags</b> (user id, topic, platform), and send a single message that the hub delivers to every matching
+      device on either platform.</p>
+    <div class="callout demo"><span class="lbl">The big idea</span> "One back-end call → the right phones buzz, iOS and Android,
+      without us touching Apple's or Google's push APIs directly."</div>
+  </section>
+
+  <section>
+    <div class="tnum">3–9 MIN</div>
+    <h2>The architecture</h2>
+    <svg class="diagram" viewBox="0 0 720 210" role="img" aria-label="Notification Hubs architecture">
+      <g class="d-good"><rect x="20" y="80" width="150" height="54"/></g><text class="t" x="95" y="104" text-anchor="middle">Our .NET API</text><text class="s" x="95" y="122" text-anchor="middle">sends to a tag</text>
+      <g class="d-accent"><rect x="230" y="75" width="190" height="64"/></g><text class="t" x="325" y="101" text-anchor="middle">Notification Hub</text><text class="s" x="325" y="119" text-anchor="middle">registry + tags + fan-out</text>
+      <g class="d-surf"><rect x="490" y="20" width="200" height="50"/></g><text class="t" x="590" y="42" text-anchor="middle">APNs (Apple)</text><text class="s" x="590" y="58" text-anchor="middle">→ iOS devices</text>
+      <g class="d-surf"><rect x="490" y="90" width="200" height="50"/></g><text class="t" x="590" y="112" text-anchor="middle">FCM (Google)</text><text class="s" x="590" y="128" text-anchor="middle">→ Android devices</text>
+      <g class="d-plain"><rect x="230" y="160" width="190" height="40"/></g><text class="t" x="325" y="185" text-anchor="middle">device registers (token + tags)</text>
+      <path class="arrow" d="M170 107 H230" marker-end="url(#ah)"/>
+      <path class="arrow" d="M420 100 L490 45" marker-end="url(#ah)"/><path class="arrow" d="M420 110 L490 115" marker-end="url(#ah)"/>
+      <path class="arrow" d="M325 160 V139" marker-end="url(#ah)"/>
+    </svg>
+    <table class="data">
+      <tr><th>Piece</th><th>Role</th></tr>
+      <tr><td><b>Device token</b></td><td>APNs/FCM handle for one install; obtained on the device, changes over time.</td></tr>
+      <tr><td><b>Registration / installation</b></td><td>The hub's record linking a device token to <b>tags</b>.</td></tr>
+      <tr><td><b>Tags</b></td><td>Labels you target: <code>user:123</code>, <code>topic:orders</code>, <code>platform:ios</code>.</td></tr>
+    </table>
+  </section>
+
+<section>
+  <div class="tnum">STEP BY STEP <span class="mode">INTERACTIVE</span></div>
+  <h2>One push, end to end</h2>
+  <p>A push notification is two separate journeys: the device registers once (and again whenever its token changes), and much
+    later the back end sends to a tag. Follow both, from the permission prompt to the tap. Click <b>Next</b> to walk it.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 720 280" role="img" aria-label="Push notification journey: permission, device token from APNs or FCM, registration through our API, installation in the hub, send to a tag, fan-out through APNs or FCM to the device, tap opens the app which fetches details">
+      <rect class="zone" x="14" y="20" width="200" height="226"/>
+      <text class="zt" x="24" y="34">THE PHONE</text>
+
+      <rect class="zone acc alt" x="25" y="39" width="178" height="76" data-on="1 7"/>
+      <rect class="zone acc alt" x="25" y="159" width="178" height="76" data-on="2 6"/>
+      <rect class="zone acc alt" x="295" y="39" width="160" height="76" data-on="3 5"/>
+      <rect class="zone acc alt" x="531" y="39" width="180" height="76" data-on="4"/>
+      <rect class="zone acc alt" x="531" y="159" width="180" height="76" data-on="6"/>
+
+      <g class="d-accent"><rect x="30" y="44" width="168" height="66"/></g>
+      <text class="t" x="114" y="70" text-anchor="middle">Your app</text>
+      <text class="lbl" x="114" y="88" text-anchor="middle">expo-notifications</text>
+      <text class="s alt" x="114" y="103" text-anchor="middle" data-on="1">asks: allow notifications?</text>
+      <text class="s alt" x="114" y="103" text-anchor="middle" data-on="2">gets its device token</text>
+      <text class="s alt" x="114" y="103" text-anchor="middle" data-on="3 4 5 6">registered, can be closed</text>
+      <text class="s alt" x="114" y="103" text-anchor="middle" data-on="7">opens the order screen</text>
+
+      <g class="d-surf"><rect x="30" y="164" width="168" height="66"/></g>
+      <text class="t" x="114" y="190" text-anchor="middle">iOS / Android</text>
+      <text class="s" x="114" y="208" text-anchor="middle">permission prompt,</text>
+      <text class="s" x="114" y="223" text-anchor="middle">token, the banner</text>
+
+      <g class="d-good"><rect x="300" y="44" width="150" height="66"/></g>
+      <text class="t" x="375" y="70" text-anchor="middle">Our .NET API</text>
+      <text class="s" x="375" y="88" text-anchor="middle">authenticated calls</text>
+      <text class="lbl" x="375" y="103" text-anchor="middle">holds the hub key</text>
+
+      <g class="d-accent"><rect x="536" y="44" width="170" height="66"/></g>
+      <text class="t" x="621" y="70" text-anchor="middle">Notification Hub</text>
+      <text class="lbl" x="621" y="88" text-anchor="middle">hub-platform</text>
+      <text class="s" x="621" y="103" text-anchor="middle">installations + tags</text>
+
+      <g class="d-surf"><rect x="536" y="164" width="170" height="66"/></g>
+      <text class="t" x="621" y="190" text-anchor="middle">APNs / FCM v1</text>
+      <text class="s" x="621" y="208" text-anchor="middle">Apple and Google</text>
+      <text class="s" x="621" y="223" text-anchor="middle">push services</text>
+
+      <g data-on="1"><path class="arrow acc" d="M70 110 V162" marker-end="url(#aha)"/><text class="lbl" x="64" y="141" text-anchor="end">allow?</text></g>
+      <path class="arrow acc" d="M158 164 V112" marker-end="url(#aha)" data-on="2 7"/>
+      <text class="lbl alt" x="152" y="141" text-anchor="end" data-on="2">token</text>
+      <text class="lbl alt" x="152" y="141" text-anchor="end" data-on="7">tap</text>
+
+      <g class="alt" data-on="2"><path class="arrow acc" d="M198 186 H534" marker-end="url(#aha)"/>
+        <text class="lbl" x="366" y="180" text-anchor="middle">register this app install</text></g>
+      <path class="arrow good alt" style="stroke-dasharray:4 4" d="M536 210 H200" marker-end="url(#ahg)" data-on="2"/>
+      <path class="arrow acc flow alt" d="M536 210 H200" marker-end="url(#aha)" data-on="6"/>
+      <text class="lbl alt" x="366" y="226" text-anchor="middle" data-on="2">device token (it can change)</text>
+      <text class="lbl alt" x="366" y="226" text-anchor="middle" data-on="6">the notification</text>
+
+      <path class="arrow acc flow" d="M198 66 H298" marker-end="url(#aha)" data-on="3 7"/>
+      <text class="lbl alt" x="253" y="58" text-anchor="middle" data-on="3">device token</text>
+      <text class="lbl alt" x="253" y="58" text-anchor="middle" data-on="7">GET order 4821</text>
+
+      <path class="arrow acc" d="M450 66 H534" marker-end="url(#aha)" data-on="4 5"/>
+      <text class="lbl alt" x="492" y="58" text-anchor="middle" data-on="4">installation</text>
+      <text class="lbl alt" x="492" y="58" text-anchor="middle" data-on="5">send to tag</text>
+
+      <g data-on="6"><path class="arrow acc flow" d="M621 110 V162" marker-end="url(#aha)"/><text class="lbl" x="629" y="141">per platform</text></g>
+      <text class="mono" x="14" y="270">dashed ring = where this step happens · moving line = data on the move</text>
+    </svg>
+    <ol class="steps">
+      <li><b>Ask permission, at the right moment.</b> After the user does something that implies they want updates, the app calls
+        <code>requestPermissionsAsync()</code>. iOS shows its one-time system prompt, and Android 13 and later asks too. If the
+        answer is no, everything stops here.</li>
+      <li><b>Get a device token.</b> <code>getDevicePushTokenAsync()</code> asks the OS, which gets a token from APNs (iOS) or FCM
+        (Android). The token addresses this app on this device. It can change (reinstall, restore, the OS rotating it), so the app
+        sends it again on launch and whenever it changes.</li>
+      <li><b>Hand it to our API.</b> The app calls our API through the authenticated client with the token, the platform and a
+        stable installation id it generated once and stored. The app never holds a hub key.</li>
+      <li><b>The API upserts the installation.</b> <code>CreateOrUpdateInstallationAsync</code> stores the token with its tags and a
+        template per platform. The <code>user:</code> tag comes from the caller's access token, not from the request body, so
+        nobody can sign up for someone else's notifications.</li>
+      <li><b>Later, the back end sends to a tag.</b> An order ships, and the API calls
+        <code>SendTemplateNotificationAsync(props, "user:123")</code> (or <code>topic:orders</code>). It names an audience, not
+        devices; it never needs a device token.</li>
+      <li><b>The hub fans out.</b> It finds every installation matching the tag expression, fills in each installation's template
+        with the properties, and calls APNs or FCM v1 with the credentials you configured. Apple or Google delivers it, and the OS
+        shows the notification even when the app isn't running.</li>
+      <li><b>Tap → deep link → fetch.</b> The payload carried only an id. Tapping opens the app on the order screen through a deep
+        link, and the app fetches the details from our API with the user's access token.</li>
+    </ol>
+  </div>
+  <div class="callout warn"><span class="lbl">Template sends need a template on each installation</span>
+    <code>SendTemplateNotificationAsync</code> only reaches installations that carry a template. Add one per platform in the
+    installation's <code>Templates</code> property, with placeholders such as <code>$(title)</code> and <code>$(body)</code>; for
+    iOS, for example, <code>{"aps":{"alert":{"title":"$(title)","body":"$(body)"}}}</code>. An installation without templates
+    only receives native (platform-specific) sends.</div>
+</section>
+
+
+  <section>
+    <div class="tnum">9–14 MIN</div>
+    <h2>Platform credentials into the hub</h2>
+    <p>One-time setup so the hub can talk to Apple and Google on your behalf:</p>
+    <ul>
+      <li><b>iOS (APNs)</b>: create an APNs <b>auth key</b> (.p8) + Key ID + Team ID in the Apple Developer portal; add them to
+        the hub's Apple settings. Enable the Push capability on the app ID.</li>
+      <li><b>Android (FCM)</b>: create a Firebase project, get the FCM credentials, add them to the hub's Google settings.</li>
+    </ul>
+<pre><span class="c"># create the namespace + hub</span>
+az notification-hub namespace create -g <span class="p">rg-platform-dev</span> -n <span class="p">nh-platform</span> -l <span class="p">eastus</span> --sku Free
+az notification-hub create -g <span class="p">rg-platform-dev</span> --namespace-name <span class="p">nh-platform</span> -n <span class="p">hub-platform</span> -l <span class="p">eastus</span>
+<span class="c"># then add APNs (.p8) and FCM credentials in the portal or via the management API</span></pre>
+    <div class="callout warn"><span class="lbl">Two listen vs. send keys</span> The hub has access policies: the <b>back end</b>
+      uses a <em>Full/Send</em> connection string to send; the <b>device</b> should only ever get a <em>Listen</em>-scoped one
+      (and ideally not even that — register via our API). Never ship the Full connection string in the app.</div>
+  </section>
+
+<section>
+  <div class="tnum">IN THE PORTAL <span class="mode">SCREENSHOTS</span></div>
+  <h2>The hub's platform settings</h2>
+  <p>Each platform has its own page under the hub's <b>Settings</b>. Fill these in once per hub (one hub per environment), and
+    check the Apple mode matches the build you're testing.</p>
+  <figure class="shot" data-src="screenshots/01-apns-token-auth.png"><figcaption><span class="path"><b>Notification Hubs</b><b>hub-platform</b><b>Settings</b><b>Apple (APNS)</b></span> Token authentication: Key ID, Bundle ID, Team ID and the .p8 key; Application Mode Sandbox for development builds, Production for TestFlight and App Store builds</figcaption></figure>
+  <figure class="shot" data-src="screenshots/02-fcm-v1.png"><figcaption><span class="path"><b>Notification Hubs</b><b>hub-platform</b><b>Settings</b><b>Google (FCM v1)</b></span> private key, client email and project ID from the Firebase project's service account</figcaption></figure>
+  <div class="callout warn"><span class="lbl">Android needs FCM v1</span> The hub's Google settings must use <b>Firebase Cloud
+    Messaging v1</b>, which authenticates with a Firebase service account (private key, client email, project ID). Google shut
+    down the legacy FCM API and its server keys in 2024, so a hub with only legacy credentials delivers nothing to Android. In
+    .NET, create Android installations with <code>NotificationPlatform.FcmV1</code>; <code>NotificationPlatform.Fcm</code> is
+    the legacy platform.</div>
+</section>
+
+
+  <section>
+    <div class="tnum">14–22 MIN</div>
+    <h2>Register the device (React Native)</h2>
+    <p>Two steps on the device: get the native push token from the OS, then register it with the hub <b>with tags</b>. Safest is
+      to register <em>through our API</em> (which holds the hub's credentials) so the app never carries a hub key.</p>
+<pre class="c">// push.ts — get the OS push token (Expo shown; bare RN uses @react-native-firebase/messaging + PushNotificationIOS)
+import { Platform } from "react-native";
+import * as Notifications from "expo-notifications";
+import { api } from "./api";              // the authenticated client from Courses 1–2
+
+export async function registerForPush() {
+  const { status } = await Notifications.requestPermissionsAsync();
+  if (status !== "granted") return;      // respect the user's choice
+
+  const deviceToken = (await Notifications.getDevicePushTokenAsync()).data;  // APNs/FCM token
+  // hand it to OUR API, which registers it with the hub (app never holds the hub key)
+  await api.registerPush({
+    installationId: await getOrCreateInstallationId(),   // a UUID created once and kept in SecureStore
+    platform: Platform.OS,               // "ios" | "android"
+    token: deviceToken,
+    topics: ["orders"],                  // interests only: the API adds user: from the signed-in token
+  });
+}</pre>
+<pre class="c">// .NET API — create/update the installation in the hub
+var client = new NotificationHubClient(fullConnectionString, "hub-platform");
+var userId = User.GetObjectId();                             // from the access token, never from the request body
+await client.CreateOrUpdateInstallationAsync(new Installation {
+  InstallationId = req.InstallationId,                         // stable per install
+  Platform = req.Platform == "ios" ? NotificationPlatform.Apns : NotificationPlatform.FcmV1,   // legacy FCM is retired
+  PushChannel = req.Token,
+  Tags = req.Topics.Select(t =&gt; $"topic:{t}").Append($"user:{userId}").ToList(),
+  Templates = new Dictionary&lt;string, InstallationTemplate&gt; {        // template sends need a template per installation
+    ["generic"] = new InstallationTemplate { Body = req.Platform == "ios"
+      ? "{\"aps\":{\"alert\":{\"title\":\"$(title)\",\"body\":\"$(body)\"}}}"
+      : "{\"message\":{\"notification\":{\"title\":\"$(title)\",\"body\":\"$(body)\"}}}" } }
+});</pre>
+    <div class="callout"><span class="lbl">Install permission thoughtfully</span> Ask for notification permission in context (after
+      the user does something that implies they want updates), not on first launch — grant rates are far higher and iOS only
+      lets you ask once.</div>
+  </section>
+
+  <section>
+    <div class="tnum">22–27 MIN</div>
+    <h2>Send from the back end</h2>
+    <p>Target a <b>tag expression</b> — not a device handle — so you don't manage raw tokens. The hub cross-compiles to the
+      right APNs/FCM payloads.</p>
+<pre class="c">// notify everyone watching orders, on both platforms, from one call
+await client.SendTemplateNotificationAsync(
+    new Dictionary&lt;string,string&gt; { ["title"]="Order shipped", ["body"]="Your order #4821 is on its way" },
+    tagExpression: "topic:orders");
+
+// or a specific user:
+await client.SendTemplateNotificationAsync(props, tagExpression: "user:123");</pre>
+    <p>On the device, handle the notification: show it (foreground), and on tap route to the right screen (deep link), reusing
+      the URL scheme from Course 2.</p>
+    <div class="callout demo"><span class="lbl">Try it</span> Register the simulator/device, then from the API (or the portal's
+      <b>Test Send</b>) send to <code>topic:orders</code> and watch the notification arrive. Test-send from the portal first — it
+      isolates credential problems from your code.</div>
+  </section>
+
+<section>
+  <div class="tnum">IN THE PORTAL <span class="mode">SCREENSHOTS</span></div>
+  <h2>Prove the credentials before the code</h2>
+  <p><b>Test Send</b> pushes through the same hub without your API. Send to the tag your device registered with: if it arrives,
+    the hub and platform credentials are fine and any remaining problem is in your registration or send code.</p>
+  <figure class="shot" data-src="screenshots/03-test-send.png"><figcaption><span class="path"><b>Notification Hubs</b><b>hub-platform</b><b>Support + troubleshooting</b><b>Test Send</b></span> platform chosen, Send to Tag Expression topic:orders, and the results list after sending</figcaption></figure>
+</section>
+
+
+  <section>
+    <div class="tnum">27–30 MIN</div>
+    <h2>Best practice &amp; recap</h2>
+    <ul>
+      <li><b>Target tags, not device tokens</b> — tokens churn; tags (<code>user:</code>, <code>topic:</code>) are stable intent.</li>
+      <li><b>Register through our API</b> so the hub's Send key never ships in the app; the device gets Listen at most.</li>
+      <li><b>No sensitive data in the payload</b> — it passes through Apple/Google. Send an id; the app fetches details over the authed API.</li>
+      <li><b>Refresh registrations</b> when the OS rotates the device token, and on login/logout update the <code>user:</code> tag.</li>
+      <li><b>Respect permission</b> and give an in-app toggle; a budget/quota eye on volume.</li>
+    </ul>
+    <div class="callout"><span class="lbl">Action / series wrap</span> Get a test push to one device via a tag. That completes the
+      core mobile loop: <b>call the API (C1) → sign in (C2) → receive push (C3)</b>. Build &amp; distribution, the
+      Node.js back end for mobile and telemetry continue hands-on in <a href="../../Azure in Practice/Course 11 - React Native with an Azure back end/index.html">Azure in Practice Course 11</a>.</div>
+    <p style="margin-top:1rem"><b>Hands-on:</b> Azure in Practice <a href="../../Azure in Practice/Course 11 - React Native with an Azure back end/index.html">Course 11 (Node.js back end for mobile)</a>.<br><b>Go deeper:</b> admin <a href="../../Azure from Scratch/Course 7 - Observability and cost/index.html">Course 7 (cost — push volume)</a>
+      and web <a href="../../Azure for Web Developers/Course 1 - The developer inner loop/index.html">Course 1 (API holds the secrets)</a>.</p>
+  </section>
+
+<section>
+  <div class="tnum">CHECK YOURSELF <span class="mode">QUIZ</span></div>
+  <h2>Three quick questions</h2>
+  <div class="quiz">
+    <p class="q">Why does the app register its device token through our API instead of calling the hub directly?</p>
+    <div class="opts">
+      <button>Notification Hubs refuses calls that come from phones</button>
+      <button data-ok>No hub key ships in the app, and the API sets the <code>user:</code> tag from the signed-in identity</button>
+      <button>APNs and FCM only issue device tokens to servers</button>
+    </div>
+    <p class="why">Any key in the app can be extracted. Going through the authenticated API keeps the hub's keys in Azure and stops
+      a user from tagging their device as someone else.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">A Test Send to <code>topic:orders</code> reaches iPhones but no Android devices. What do you check first?</p>
+    <div class="opts">
+      <button>The APNs .p8 key and Team ID</button>
+      <button>Whether the <code>user:</code> tags are correct</button>
+      <button data-ok>The hub's Google (FCM v1) credentials, and that Android installations use the FCM v1 platform</button>
+    </div>
+    <p class="why">The tag works (iOS got it), so the Android leg is the problem: missing or legacy FCM credentials, or
+      installations created for the retired legacy platform.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">Why does the notification carry only an order id, not the order details?</p>
+    <div class="opts">
+      <button data-ok>The payload passes through Apple or Google and can show on a locked screen; the app fetches details over the authenticated API</button>
+      <button>Push payloads are limited to 64 bytes</button>
+      <button>The hub removes any text after the title</button>
+    </div>
+    <p class="why">Treat the payload as public. An id is useless on its own, and the details come from our API only after the user
+      opens the app with a valid token.</p>
+  </div>
+  <p class="score" id="quizScore"></p>
+</section>
+
+
+  <div class="foot"><span class="own">&copy; 2026 Miryasha Asgharpour. Shared under CC BY-NC 4.0: share and adapt it with credit, not for money.</span>Mobile developer track · Course 3 · React Native. Notification Hubs, APNs and FCM change; verify against current Microsoft/Apple/Google docs before a live demo.</div>
+</div>
+<script>
+(function(){
+  var root=document.documentElement;
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+  /* theme */
+  var tb=document.getElementById('themeBtn');
+  if(tb)tb.addEventListener('click',function(){
+    var c=root.getAttribute('data-theme');
+    var dark=c?c==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme',dark?'light':'dark');
+  });
+
+  /* Node.js / .NET switch */
+  if(document.querySelector('.only-node,.only-dotnet')){
+    var sw=document.getElementById('stackSwitch');if(sw)sw.hidden=false;
+    document.querySelectorAll('.codetabs').forEach(function(ct){
+      var h=document.createElement('div');h.className='tabhead';h.setAttribute('role','group');h.setAttribute('aria-label','Code stack');
+      h.innerHTML='<button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button>';
+      ct.insertBefore(h,ct.firstChild);
+    });
+    var setStack=function(s){
+      root.setAttribute('data-stack',s);store('aip-stack',s);
+      document.querySelectorAll('[data-set-stack]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-set-stack')===s?'true':'false')});
+    };
+    document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-set-stack]');if(b)setStack(b.getAttribute('data-set-stack'))});
+    setStack(store('aip-stack')==='dotnet'?'dotnet':'node');
+  }
+
+  /* wide tables scroll on small screens */
+  document.querySelectorAll('table').forEach(function(t){
+    if(t.parentNode.classList&&t.parentNode.classList.contains('tw'))return;
+    var w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t);
+  });
+
+  /* copy buttons on code */
+  document.querySelectorAll('pre').forEach(function(p){
+    var w=document.createElement('div');w.className='codewrap';p.parentNode.insertBefore(w,p);w.appendChild(p);
+    var b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copy';
+    b.addEventListener('click',function(){
+      var t=p.innerText,done=function(m){b.textContent=m;setTimeout(function(){b.textContent='Copy'},1600)};
+      var fallback=function(){var r=document.createRange();r.selectNodeContents(p);var s=getSelection();s.removeAllRanges();s.addRange(r);done('Selected: Ctrl+C')};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done('Copied')},fallback);else fallback();
+    });
+    w.appendChild(b);
+  });
+
+  /* quizzes */
+  var quizzes=document.querySelectorAll('.quiz');
+  function score(){
+    var s=document.getElementById('quizScore');if(!s)return;
+    var ok=0,done=0;quizzes.forEach(function(q){if(q.dataset.result){done++;if(q.dataset.result==='ok')ok++}});
+    s.textContent=done?ok+' of '+quizzes.length+' correct'+(done<quizzes.length?' · '+(quizzes.length-done)+' to go':''):quizzes.length+' questions · click an answer';
+  }
+  quizzes.forEach(function(q){
+    var opts=q.querySelectorAll('.opts button');
+    opts.forEach(function(b){b.type='button';b.addEventListener('click',function(){
+      opts.forEach(function(x){x.classList.remove('right','wrong')});
+      var ok=b.hasAttribute('data-ok');b.classList.add(ok?'right':'wrong');
+      var r=q.querySelector('[data-ok]');if(r)r.classList.add('right');
+      q.classList.add('done');q.dataset.result=ok?'ok':'no';score();
+    })});
+  });
+  score();
+
+  /* step-by-step diagrams */
+  document.querySelectorAll('.stepper').forEach(function(st){
+    var items=st.querySelectorAll('ol.steps > li'),n=items.length,i=0,timer=null;if(!n)return;
+    st.classList.add('js');st.tabIndex=0;
+    var ol=st.querySelector('ol.steps');
+    var ctl=document.createElement('div');ctl.className='ctl';
+    ctl.innerHTML='<button type="button" class="btn" data-a="prev">◀ Back</button><span class="cnt"></span><button type="button" class="btn primary" data-a="next">Next ▶</button><button type="button" class="btn" data-a="play">▶ Play</button><button type="button" class="btn" data-a="reset">Start over</button>';
+    var narr=document.createElement('div');narr.className='narr';narr.setAttribute('aria-live','polite');
+    ol.parentNode.insertBefore(ctl,ol);ol.parentNode.insertBefore(narr,ol);
+    function show(k){
+      i=Math.max(0,Math.min(n-1,k));
+      narr.innerHTML='<span class="sn">'+(i+1)+'</span>'+items[i].innerHTML;
+      ctl.querySelector('.cnt').textContent='Step '+(i+1)+' of '+n;
+      ctl.querySelector('[data-a=prev]').disabled=i===0;ctl.querySelector('[data-a=next]').disabled=i===n-1;
+      st.querySelectorAll('[data-on]').forEach(function(el){
+        var on=el.getAttribute('data-on').split(/[\s,]+/).indexOf(String(i+1))>=0;
+        el.classList.toggle('on',on);el.classList.toggle('off',!on);
+      });
+    }
+    function stop(){clearInterval(timer);timer=null;ctl.querySelector('[data-a=play]').textContent='▶ Play'}
+    ctl.addEventListener('click',function(e){
+      var a=e.target.closest('[data-a]');if(!a)return;a=a.getAttribute('data-a');
+      if(a==='next'){stop();show(i+1)}else if(a==='prev'){stop();show(i-1)}else if(a==='reset'){stop();show(0)}
+      else if(a==='play'){if(timer){stop();return}if(i>=n-1)show(0);ctl.querySelector('[data-a=play]').textContent='❚❚ Pause';timer=setInterval(function(){if(i>=n-1){stop();return}show(i+1)},3200)}
+    });
+    st.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){stop();show(i+1);e.preventDefault()}if(e.key==='ArrowLeft'){stop();show(i-1);e.preventDefault()}});
+    show(0);
+  });
+
+  /* checklists that remember (this browser only) */
+  document.querySelectorAll('ul.checklist').forEach(function(cl){
+    var key='aip-check:'+location.pathname+':'+(cl.getAttribute('data-key')||'');
+    var saved={};try{saved=JSON.parse(store(key)||'{}')||{}}catch(e){saved={}}
+    var boxes=cl.querySelectorAll('input[type=checkbox]');
+    var bar=document.createElement('div');bar.className='progress';bar.innerHTML='<div class="fill"></div><span></span>';
+    var rs=document.createElement('button');rs.type='button';rs.className='btn';rs.textContent='Clear all ticks';rs.style.alignSelf='flex-start';
+    cl.parentNode.insertBefore(bar,cl);cl.parentNode.insertBefore(rs,cl.nextSibling);
+    function upd(){var c=0;boxes.forEach(function(b){if(b.checked)c++});bar.querySelector('.fill').style.width=(boxes.length?100*c/boxes.length:0)+'%';bar.querySelector('span').textContent=c+' of '+boxes.length+' done'}
+    boxes.forEach(function(b,ix){b.checked=!!saved[ix];b.addEventListener('change',function(){saved[ix]=b.checked;store(key,JSON.stringify(saved));upd()})});
+    rs.addEventListener('click',function(){saved={};boxes.forEach(function(b){b.checked=false});store(key,'{}');upd()});
+    upd();
+  });
+
+  /* image zoom */
+  function lightbox(src){
+    var d=document.createElement('div');d.className='lb';var im=document.createElement('img');im.src=src;im.alt='';d.appendChild(im);
+    var close=function(){d.remove();document.removeEventListener('keydown',esc)};
+    var esc=function(e){if(e.key==='Escape')close()};
+    d.addEventListener('click',close);document.addEventListener('keydown',esc);document.body.appendChild(d);
+  }
+
+  /* screenshot slots: shows screenshots/<file> when present; otherwise a slot you can paste (Ctrl+V) or drop an image into */
+  var DB=null,armed=null;
+  function db(){return new Promise(function(res,rej){if(DB)return res(DB);try{var r=indexedDB.open('aip-shots',1);r.onupgradeneeded=function(){r.result.createObjectStore('s')};r.onsuccess=function(){DB=r.result;res(DB)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
+  function idb(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var tx=d.transaction('s',mode),rq=fn(tx.objectStore('s'));tx.oncomplete=function(){res(rq&&rq.result)};tx.onerror=function(){rej(tx.error)}})})}
+  function saveBlob(blob,name){
+    if(!blob)return;
+    if(window.showSaveFilePicker){window.showSaveFilePicker({suggestedName:name,types:[{description:'Image',accept:{'image/png':['.png']}}]}).then(function(h){return h.createWritable()}).then(function(w){return w.write(blob).then(function(){return w.close()})}).catch(function(){});return}
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  }
+  function arm(f){if(armed&&armed!==f)armed.classList.remove('armed');armed=f;f.classList.add('armed')}
+  document.querySelectorAll('figure.shot').forEach(function(f){
+    var src=f.getAttribute('data-src'),name=src.split('/').pop(),key=location.pathname+'|'+src;
+    var cap=f.querySelector('figcaption');
+    var box=document.createElement('div');box.className='shot-box';
+    var img=document.createElement('img');img.alt=cap?cap.textContent.replace(/\s+/g,' ').trim():name;
+    var ph=document.createElement('div');ph.className='shot-ph';ph.tabIndex=0;ph.setAttribute('role','button');
+    ph.setAttribute('aria-label','Screenshot slot '+name+': click, then paste an image');
+    ph.innerHTML='<span class="ph-i" aria-hidden="true"></span><span class="ph-t">Screenshot</span><code class="ph-f"></code><span class="ph-h">Click here, then press Ctrl+V to paste, or drop an image file</span>';
+    ph.querySelector('.ph-f').textContent=src;
+    var tools=document.createElement('div');tools.className='shot-tools';
+    tools.innerHTML='<button type="button" class="btn" data-t="save"></button><button type="button" class="btn" data-t="del">Remove</button><span class="note">Pasted image is kept in this browser only. Save it into the screenshots folder to keep it with the page.</span>';
+    tools.querySelector('[data-t=save]').textContent='Save as '+name;
+    box.appendChild(img);box.appendChild(ph);f.insertBefore(box,f.firstChild);f.appendChild(tools);
+    f.classList.add('loading');
+    function showBlob(blob){f._blob=blob;img.onerror=null;img.src=URL.createObjectURL(blob);f.classList.remove('missing','loading','armed');f.classList.add('has','pasted')}
+    f._accept=function(blob){showBlob(blob);idb('readwrite',function(s){return s.put(blob,key)}).catch(function(){})};
+    img.onload=function(){f.classList.remove('loading','missing');f.classList.add('has')};
+    img.onerror=function(){
+      f.classList.remove('loading');f.classList.add('missing');
+      idb('readonly',function(s){return s.get(key)}).then(function(b){if(b)showBlob(b)}).catch(function(){});
+    };
+    img.addEventListener('click',function(){lightbox(img.src)});
+    ph.addEventListener('click',function(){arm(f)});ph.addEventListener('focus',function(){arm(f)});
+    ph.addEventListener('dragover',function(e){e.preventDefault();arm(f)});
+    ph.addEventListener('drop',function(e){e.preventDefault();var fl=e.dataTransfer&&e.dataTransfer.files[0];if(fl&&/^image\//.test(fl.type))f._accept(fl)});
+    tools.addEventListener('click',function(e){
+      var t=e.target.closest('[data-t]');if(!t)return;
+      if(t.getAttribute('data-t')==='save')saveBlob(f._blob,name);
+      else{idb('readwrite',function(s){return s.delete(key)}).catch(function(){});f._blob=null;img.removeAttribute('src');f.classList.remove('has','pasted');f.classList.add('missing')}
+    });
+    img.src=src;
+  });
+  document.addEventListener('paste',function(e){
+    if(!armed||!armed.classList.contains('missing'))return;
+    var items=(e.clipboardData&&e.clipboardData.items)||[];
+    for(var k=0;k<items.length;k++){if(items[k].type.indexOf('image/')===0){var b=items[k].getAsFile();if(b){e.preventDefault();armed._accept(b);armed=null}return}}
+  });
+  document.addEventListener('click',function(e){if(armed&&!e.target.closest('figure.shot')){armed.classList.remove('armed');armed=null}});
+})();
+</script>
+</body>
+</html>

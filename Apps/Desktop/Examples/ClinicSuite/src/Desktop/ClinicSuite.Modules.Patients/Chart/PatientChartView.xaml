@@ -1,0 +1,41 @@
+<UserControl x:Class="ClinicSuite.Modules.Patients.Chart.PatientChartView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:ClinicSuite.Modules.Patients.Chart"
+             xmlns:controls="clr-namespace:ClinicSuite.Shared.UI.Controls;assembly=ClinicSuite.Shared.UI"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=local:PatientChartViewModel}">
+  <DockPanel Margin="20">
+    <StackPanel DockPanel.Dock="Top">
+      <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" Margin="0,0,0,2" AutomationProperties.AutomationId="ChartTitle" />
+      <TextBlock Text="{Binding Details}" Style="{StaticResource MutedText}" AutomationProperties.AutomationId="ChartDetails" />
+      <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+        <Label Content="_Phone" Target="{Binding ElementName=PhoneBox}" />
+        <TextBox x:Name="PhoneBox" Width="220" Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="ChartPhone" />
+        <Button Content="Save _contact" Command="{Binding SaveContactCommand}" Margin="8,0,0,8" AutomationProperties.AutomationId="SaveContact" />
+        <Button Content="_Reload" Command="{Binding ReloadCommand}" Margin="8,0,0,8" AutomationProperties.AutomationId="ReloadChart" />
+      </StackPanel>
+      <TextBlock Text="{Binding Message}" Style="{StaticResource OkText}" AutomationProperties.AutomationId="ChartMessage" />
+      <TextBlock Text="{Binding Error}" Style="{StaticResource ErrorText}" AutomationProperties.AutomationId="ChartError" />
+      <controls:BusyIndicator IsBusy="{Binding SaveContactCommand.IsRunning}" />
+      <TextBlock Text="Appointments" Style="{StaticResource SectionTitle}" />
+    </StackPanel>
+
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
+      <Button Content="_Book an appointment" Style="{StaticResource PrimaryButton}" Command="{Binding BookAppointmentCommand}"
+              AutomationProperties.AutomationId="BookAppointment" />
+      <Button Content="Back to _search" Command="{Binding BackCommand}" Margin="8,0,0,0" AutomationProperties.AutomationId="BackToSearch" />
+    </StackPanel>
+
+    <DataGrid ItemsSource="{Binding History}" AutomationProperties.AutomationId="HistoryGrid" AutomationProperties.Name="Appointment history">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="When" Binding="{Binding StartUtc, Converter={StaticResource UtcToLocal}}" Width="170" />
+        <DataGridTextColumn Header="Doctor" Binding="{Binding DoctorName}" Width="*" />
+        <DataGridTextColumn Header="Room" Binding="{Binding RoomName}" Width="100" />
+        <DataGridTextColumn Header="Reason" Binding="{Binding Reason}" Width="*" />
+        <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="110" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

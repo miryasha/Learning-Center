@@ -1,0 +1,537 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>Three copies, two kinds of storage, one far away</h2>
+  <p>Disks die, people delete the wrong rows, ransomware encrypts everything it can reach, buildings flood. A backup plan is about making sure at least one copy survives <b>whatever</b> happened. The classic rule is <b>3-2-1</b>:</p>
+  <svg class="diagram" viewBox="0 0 770 200" role="img" aria-label="The 3-2-1 rule: production copy, a backup on different storage, and an off-site copy">
+    <text class="zt" x="0" y="14">COPY 1 &middot; THE LIVE DATA</text>
+    <g class="d-set"><rect x="0" y="22" width="220" height="74"/></g>
+    <text class="t" x="110" y="48" text-anchor="middle">Live database</text>
+    <text class="s" x="110" y="66" text-anchor="middle">the SQL Server's disk,</text>
+    <text class="s" x="110" y="82" text-anchor="middle">or the SQLite file on the user's PC</text>
+    <path class="arrow acc" d="M220,59 L271,59" marker-end="url(#aha)"/>
+    <text class="s" x="246" y="50" text-anchor="middle">backup</text>
+    <text class="zt" x="275" y="14">COPY 2 &middot; DIFFERENT STORAGE</text>
+    <g class="d-calc"><rect x="275" y="22" width="220" height="74"/></g>
+    <text class="t" x="385" y="48" text-anchor="middle">Backup copy</text>
+    <text class="s" x="385" y="66" text-anchor="middle">a backup server or NAS,</text>
+    <text class="s" x="385" y="82" text-anchor="middle">a different disk from copy 1</text>
+    <path class="arrow acc" d="M495,59 L546,59" marker-end="url(#aha)"/>
+    <text class="s" x="521" y="50" text-anchor="middle">copy</text>
+    <text class="zt" x="550" y="14">COPY 3 &middot; OFF-SITE</text>
+    <g class="d-tot"><rect x="550" y="22" width="220" height="74"/></g>
+    <text class="t" x="660" y="48" text-anchor="middle">Off-site copy</text>
+    <text class="s" x="660" y="66" text-anchor="middle">cloud storage or another building;</text>
+    <text class="s" x="660" y="82" text-anchor="middle">best if it cannot be changed (immutable)</text>
+    <text class="fbig" x="110" y="150" text-anchor="middle" style="font-family:var(--f-mono);font-size:30px;font-weight:600;fill:var(--accent)">3</text>
+    <text class="s" x="110" y="176" text-anchor="middle">copies of the data</text>
+    <text class="fbig" x="385" y="150" text-anchor="middle" style="font-family:var(--f-mono);font-size:30px;font-weight:600;fill:var(--accent)">2</text>
+    <text class="s" x="385" y="176" text-anchor="middle">kinds of storage, so one failure cannot take both</text>
+    <text class="fbig" x="660" y="150" text-anchor="middle" style="font-family:var(--f-mono);font-size:30px;font-weight:600;fill:var(--accent)">1</text>
+    <text class="s" x="660" y="176" text-anchor="middle">copy off-site, out of reach of fire and attackers</text>
+  </svg>
+  <h3>Two numbers decide the whole plan</h3>
+  <svg class="diagram" viewBox="0 0 770 130" role="img" aria-label="RPO is the data lost between the last good backup and the disaster; RTO is the time until the system is back">
+    <path class="arrow" d="M10,70 L760,70" marker-end="url(#ah)"/>
+    <rect x="130" y="52" width="300" height="36" style="fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.2;rx:4"/>
+    <rect x="430" y="52" width="250" height="36" style="fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.2;rx:4"/>
+    <path d="M130,40 L130,100" style="stroke:var(--good);stroke-width:2.5"/>
+    <path d="M430,30 L430,100" style="stroke:var(--bad);stroke-width:3"/>
+    <path d="M680,40 L680,100" style="stroke:var(--good);stroke-width:2.5"/>
+    <text class="s" x="130" y="34" text-anchor="middle">last good backup</text>
+    <text class="t" x="430" y="22" text-anchor="middle" style="fill:var(--bad)">disaster</text>
+    <text class="s" x="680" y="34" text-anchor="middle">back in business</text>
+    <text class="t" x="280" y="75" text-anchor="middle">RPO: the data you lose</text>
+    <text class="t" x="555" y="75" text-anchor="middle">RTO: the time you are down</text>
+    <text class="s" x="280" y="118" text-anchor="middle">shorter = back up more often</text>
+    <text class="s" x="555" y="118" text-anchor="middle">shorter = faster restore, practised steps</text>
+  </svg>
+  <div class="twocol">
+    <div class="card"><h3>RPO: Recovery Point Objective</h3><p>How much data may we lose? "At most 15 minutes of work" means a backup at least every 15 minutes. Ask the people who own the data, not IT.</p></div>
+    <div class="card"><h3>RTO: Recovery Time Objective</h3><p>How long may we be down? "Back by lunchtime" means the restore must be fast and written down. The only way to know your real RTO is to time a test restore.</p></div>
+  </div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule why"><span class="k">Why</span>A backup you have never restored is a hope, not a backup. Test the restore on a schedule.</div>
+    <div class="rule do"><span class="k">Do</span>Agree the RPO and RTO with the people who own the data first. The schedule follows from them.</div>
+    <div class="rule do"><span class="k">Do</span>3-2-1: three copies, two kinds of storage, one off-site, and ideally one copy nobody can change or delete.</div>
+    <div class="rule never"><span class="k">Never</span>Never copy a SQLite file while the app may be writing to it. Use the backup API or <code>VACUUM INTO</code>.</div>
+    <div class="rule do"><span class="k">Do</span>Back up automatically before every migration and on a schedule. Keep the last few, delete older ones.</div>
+    <div class="rule watch"><span class="k">Watch out</span>Backups on the same disk, server or account as the data die with it, and ransomware encrypts every share it can reach.</div>
+    <div class="rule watch"><span class="k">Watch out</span>A backup holds all the data. Protect it like production: limited access and encryption.</div>
+    <div class="rule tip"><span class="k">Tip</span>Write the restore steps down (a runbook) before you need them, somewhere you can read when the server is down.</div>
+  </div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How to</div>
+  <h2>Back up and restore, on the PC and on the server</h2>
+  <p>The first four cards are for an app with a local SQLite database: the app itself is responsible for its users' data. The code is InventoryDesk's, from <code>src/InventoryDesk.Data/BackupService.cs</code>. The last three are for a shared SQL Server, usually run with IT. InventoryDesk is SQLite only, so those cards use a database named <code>InventoryDesk</code> as if it had moved to SQL Server (its <code>docs/adr/0002-sqlite-first-sql-server-later.md</code>). ClinicSuite, which does run on SQL Server, has the same commands with its own names in <code>docs/runbooks/restore-database.md</code>.</p>
+  <div class="tasks">
+
+    <details class="task" id="task-sqlite-backup"><summary><span class="tk">How to</span><h3>Back up a SQLite database while the app runs</h3></summary>
+      <ol>
+        <li>Declare what the screens need in Core, so they can offer <span class="ui">Back up now</span> and <span class="ui">Restore from backup…</span> without knowing about SQLite. Implement it in the Data project.</li>
+        <li>Use SQLite's own backup API (in <code>Microsoft.Data.Sqlite</code>). It produces a consistent copy even while the app is reading and writing, including changes still in the <code>-wal</code> file.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Core/Backups/IBackupService.cs">public interface IBackupService
+{
+    string BackupFolder { get; }                                                    // to show the user
+    Task&lt;string?&gt; BackUpNowAsync(string reason, CancellationToken ct = default);   // null: no data yet
+    Task&lt;string?&gt; BackUpIfDueAsync(CancellationToken ct = default);                // null: none was due
+    Task&lt;IReadOnlyList&lt;BackupFile&gt;&gt; ListAsync(CancellationToken ct = default);     // newest first
+    Task&lt;string?&gt; RestoreAsync(string backupFile, CancellationToken ct = default); // returns the before-restore copy
+}</pre>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Data/DatabaseOptions.cs">// The App decides the folder (%LocalAppData%\Contoso\InventoryDesk); Data only uses it.
+public sealed record DatabaseOptions(string DatabasePath, string BackupFolder, int BackupsToKeep = 10)
+{
+    public string ConnectionString =&gt; new SqliteConnectionStringBuilder { DataSource = DatabasePath }.ToString();
+}</pre>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Data/BackupService.cs">public sealed class BackupService(
+    DatabaseOptions options,
+    IDbContextFactory&lt;AppDbContext&gt; factory,
+    IClock clock,
+    ILogger&lt;BackupService&gt; log) : IBackupService, IDisposable
+{
+    // One backup or restore at a time: the daily backup, Back up now and a restore never run over each other.
+    private readonly SemaphoreSlim _oneAtATime = new(1, 1);
+
+    public async Task&lt;string?&gt; BackUpNowAsync(string reason, CancellationToken ct = default)
+    {
+        await _oneAtATime.WaitAsync(ct);
+        try
+        {
+            return await BackUpAsync(reason, ct);
+        }
+        finally
+        {
+            _oneAtATime.Release();
+        }
+    }
+
+    private async Task&lt;string?&gt; BackUpAsync(string reason, CancellationToken ct)
+    {
+        if (!File.Exists(options.DatabasePath) || new FileInfo(options.DatabasePath).Length == 0)
+            return null;   // the first start: no data to back up yet
+
+        Directory.CreateDirectory(options.BackupFolder);
+        var target = NewBackupPath(reason);   // inventory-20261218-101500-daily.db: the time (UTC), then the reason
+
+        // SQLite's "async" methods run synchronously, so the copy goes to a background thread: the window stays responsive.
+        await Task.Run(() =&gt; Copy(from: options.DatabasePath, SqliteOpenMode.ReadWrite, to: target), ct);
+
+        log.LogInformation("Backup written to {File} ({Reason})", target, reason);
+        DeleteOldBackups();
+        return target;
+    }
+
+    // SQLite's backup API copies "from" into "to", replacing what was there.
+    private static void Copy(string from, SqliteOpenMode sourceMode, string to)
+    {
+        // Pooling=False: close the files for real when done, so they can be moved, synced or deleted at once.
+        using var source = new SqliteConnection(ConnectionString(from, sourceMode));
+        using var target = new SqliteConnection(ConnectionString(to, SqliteOpenMode.ReadWriteCreate));
+        source.Open();
+        target.Open();
+
+        // SQLite locks the whole file for a moment now and then (for example while the last connection closes and tidies
+        // up the WAL file). Commands wait for that on their own; the backup API does not, so tell both files to wait.
+        WaitWhenBusy(source);
+        WaitWhenBusy(target);
+        source.BackupDatabase(target);
+    }
+
+    private static void WaitWhenBusy(SqliteConnection connection)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = $"PRAGMA busy_timeout = {(int)BusyTimeout.TotalMilliseconds};";   // BusyTimeout: 5 seconds
+        command.ExecuteNonQuery();
+    }
+
+    private void DeleteOldBackups()
+    {
+        foreach (var old in NewestFirst().Skip(options.BackupsToKeep))   // newest first: by write time, then by name
+            old.Delete();
+    }
+
+    // ... BackUpIfDueAsync, ListAsync and RestoreAsync (the next cards), NewBackupPath, NewestFirst, ConnectionString
+}</pre>
+      <div class="res"><b>Result:</b> a complete, consistent <code>.db</code> file in the backup folder, named with the time and the reason (<code>manual</code>, <code>daily</code>, <code>before-migration</code>, <code>before-restore</code>: see <code>src/InventoryDesk.Core/Backups/BackupReasons.cs</code>), and never more than <code>BackupsToKeep</code> of them (10, from the <code>Inventory</code> section of <code>appsettings.json</code>).</div>
+      <div class="note"><code>Pooling=False</code> makes sure both files are really closed afterwards, so the backup can be moved, synced or deleted. <code>tests/InventoryDesk.Tests/Data/BackupServiceTests.cs</code> proves each rule with real files: the name, the integrity check, nothing to back up on the first start, a canceled backup writes no file, and a backup that starts while the file is locked waits instead of failing. Without <code>busy_timeout</code>, that last test fails with "database is locked", and so, now and then, did a real backup.</div>
+    </details>
+
+    <details class="task" id="task-sqlite-vacuum"><summary><span class="tk">How to</span><h3>Make a compact copy with VACUUM INTO</h3></summary>
+      <ol>
+        <li>One SQL statement writes a clean, compacted copy of the open database to a new file. Handy for an "Export my data" menu item.</li>
+      </ol>
+      <pre class="code" data-lang="cs">await using var connection = new SqliteConnection($"Data Source={databaseFile};Mode=ReadOnly;Pooling=False");
+await connection.OpenAsync(ct);
+
+await using var command = connection.CreateCommand();
+command.CommandText = "VACUUM INTO $target";
+command.Parameters.AddWithValue("$target", target);     // the file must not exist yet
+await command.ExecuteNonQueryAsync(ct);</pre>
+      <div class="res"><b>Result:</b> a consistent copy, often smaller than the original because free space is left out.</div>
+      <div class="note">The backup API (previous card) is the better fit for frequent automatic backups; <code>VACUUM INTO</code> rewrites the whole database, so it takes longer on big files. The small example app, TimeLog, uses <code>VACUUM INTO</code> for its <span class="ui">Back up my data…</span> menu and before each upgrade (<code>TimeLog/Data/BackupService.cs</code>). It writes to a temporary file, then moves it into place, because <code>VACUUM INTO</code> refuses a file that exists. A <code>VACUUM INTO</code> copy is not in WAL mode: if you ever copy it back as the live database, switch it on again (module {{link:databases#sqlite-notes|11}}).</div>
+    </details>
+
+    <details class="task" id="task-sqlite-schedule"><summary><span class="tk">How to</span><h3>Back up on a schedule, somewhere that survives the PC</h3></summary>
+      <ol>
+        <li>At start-up, after the window is shown, back up if the newest backup is more than a day old. Any backup counts as the newest, also one made by <span class="ui">Back up now</span> or before a migration. The migration upgrader (module {{link:migrations|12}}) adds a <code>before-migration</code> backup on top.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Data/BackupService.cs (part)">public static readonly TimeSpan DailyInterval = TimeSpan.FromHours(24);
+
+public async Task&lt;string?&gt; BackUpIfDueAsync(CancellationToken ct = default)
+{
+    await _oneAtATime.WaitAsync(ct);
+    try
+    {
+        var newest = NewestFirst().FirstOrDefault();   // every inventory-*.db in the backup folder, whatever the reason
+        if (newest is not null &amp;&amp; clock.UtcNow - newest.LastWriteTimeUtc &lt; DailyInterval)
+            return null;   // not due
+
+        return await BackUpAsync(BackupReasons.Daily, ct);
+    }
+    finally
+    {
+        _oneAtATime.Release();
+    }
+}</pre>
+      <ol start="2">
+        <li>Call it once the window is up. InventoryDesk's <code>App.xaml.cs</code> runs <code>ShellViewModel.BackUpIfDueCommand</code> at the end of <code>OnStartup</code>, and the status line says where the daily backup went. The clock is an <code>IClock</code>, so a test can fix "now" and age a backup file by 23 or 25 hours instead of waiting a day (<code>A_daily_backup_is_made_only_when_the_newest_backup_is_a_day_old</code>).</li>
+        <li>Let the user choose the backup folder in Settings, and suggest one that leaves the PC: a OneDrive folder or a network share. That turns a local file into an off-site copy. (InventoryDesk keeps a fixed <code>backups</code> folder under <code>%LocalAppData%\Contoso\InventoryDesk</code> and shows it on its restore screen, so the user can copy the files somewhere safe.)</li>
+        <li>Add <span class="ui">Back up now</span> and <span class="ui">Restore from backup…</span> to the app's menu, and show where backups go and when the last one ran. InventoryDesk puts both buttons in the main window's header (<code>src/InventoryDesk.App/Shell/MainWindow.xaml</code>).</li>
+      </ol>
+      <div class="res"><b>Result:</b> a lost or broken laptop no longer means lost data, without the user having to remember anything.</div>
+      <div class="note">Never put the <b>live</b> database in a synced folder: sync tools can copy a half-written file or create conflict copies. Backups are closed files, so syncing them is fine.</div>
+    </details>
+
+    <details class="task" id="task-sqlite-restore"><summary><span class="tk">How to</span><h3>Restore a SQLite backup from inside the app</h3></summary>
+      <ol>
+        <li>Check the chosen file first: it must open, pass <code>PRAGMA integrity_check;</code> (it answers <code>ok</code>) and be one of your app's databases. If not, refuse with a clear message and change nothing.</li>
+        <li>Back up the current state (<code>before-restore</code>), so the restore itself can be undone.</li>
+        <li>Release the app's open connections, then copy the backup <b>into</b> the live database with the same backup API.</li>
+        <li>Run the migrations on the restored data, so an older backup is brought up to the current version before any screen reads it.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Data/BackupService.cs (RestoreAsync, shortened)">public async Task&lt;string?&gt; RestoreAsync(string backupFile, CancellationToken ct = default)
+{
+    await _oneAtATime.WaitAsync(ct);
+
+    // Work from a private copy: pruning after the before-restore backup below could otherwise delete the chosen file.
+    var chosen = Path.Combine(Path.GetTempPath(), $"inventorydesk-restore-{Guid.NewGuid():N}.db");
+    try
+    {
+        File.Copy(backupFile, chosen);
+        await Task.Run(() =&gt; EnsureUsable(chosen), ct);   // refuse a damaged file before anything changes
+
+        var safetyCopy = await BackUpAsync(BackupReasons.BeforeRestore, ct);
+
+        // From here on, finish even if asked to cancel: a half-done restore is worse than a slow one.
+        SqliteConnection.ClearAllPools();   // let go of the app's pooled handles on the live file
+        await Task.Run(() =&gt; Copy(from: chosen, SqliteOpenMode.ReadOnly, to: options.DatabasePath), CancellationToken.None);
+        SqliteConnection.ClearAllPools();
+
+        // An older backup may miss later migrations: bring it up to the current version before any screen reads it.
+        await using (var db = await factory.CreateDbContextAsync(CancellationToken.None))
+            await db.Database.MigrateAsync(CancellationToken.None);
+
+        return safetyCopy;
+    }
+    finally
+    {
+        DeleteTemporaryCopy(chosen);
+        _oneAtATime.Release();
+    }
+}
+
+private static void EnsureUsable(string file)
+{
+    // Mode=ReadOnly: a missing file throws, instead of being created empty and copied over the user's data.
+    using var connection = new SqliteConnection(ConnectionString(file, SqliteOpenMode.ReadOnly));
+    connection.Open();
+
+    using var check = connection.CreateCommand();
+    check.CommandText = "PRAGMA integrity_check;";   // answers "ok" when every page and index is sound
+    var result = Convert.ToString(check.ExecuteScalar(), CultureInfo.InvariantCulture);
+    if (result != "ok")
+        throw new BusinessRuleException($"That backup is damaged ({result}). Nothing was changed.");
+
+    // ... then it must hold a Products table, or: "That file is not an InventoryDesk backup. Nothing was changed."
+    // (a SqliteException such as "file is not a database" becomes the same message)
+}</pre>
+      <ol start="5">
+        <li>Then make every screen reload, so nothing shows data from before the restore. In InventoryDesk the restore is its own page (<code>src/InventoryDesk.App/Backups/RestoreViewModel.cs</code>): it asks first, says which copy holds the data from before, and <span class="ui">Back to products</span> opens the product list fresh.</li>
+      </ol>
+      <div class="res"><b>Result:</b> the user picks a backup by date and gets their data back, with today's state kept as one more backup.</div>
+      <div class="note">Tests in <code>BackupServiceTests.cs</code> cover each step: a restore keeps a copy of the data from before, a backup from an older version is brought up to date, and a damaged file, a file that is not a database, or another program's database is refused with nothing changed.</div>
+    </details>
+
+    <details class="task" id="task-sql-backup"><summary><span class="tk">How to</span><h3>Back up a SQL Server database on a schedule</h3></summary>
+      <ol>
+        <li>Make sure the database uses the <b>FULL</b> recovery model (see the decision below), so log backups are possible.</li>
+        <li>A common schedule: a <b>full</b> backup weekly, a <b>differential</b> (changes since the last full) nightly, and a <b>log</b> backup every 15 minutes.</li>
+      </ol>
+      <pre class="code" data-lang="sql">-- Weekly full, Sunday 01:00
+BACKUP DATABASE InventoryDesk
+  TO DISK = N'\\backup01\sql\InventoryDesk_full_20261213.bak'
+  WITH CHECKSUM, COMPRESSION, INIT;
+
+-- Nightly differential, Monday to Saturday 01:00
+BACKUP DATABASE InventoryDesk
+  TO DISK = N'\\backup01\sql\InventoryDesk_diff_20261216.bak'
+  WITH DIFFERENTIAL, CHECKSUM, COMPRESSION, INIT;
+
+-- Transaction log, every 15 minutes
+BACKUP LOG InventoryDesk
+  TO DISK = N'\\backup01\sql\InventoryDesk_log_20261216_1415.trn'
+  WITH CHECKSUM, COMPRESSION, INIT;</pre>
+      <ol start="3">
+        <li>Schedule the jobs with SQL Server Agent (or a widely used free maintenance script set, such as Ola Hallengren's), write to a <b>different machine</b> than the server, and copy the files off-site.</li>
+        <li>Make every job alert someone when it fails. A silent failure is how teams discover, on the worst day, that the last good backup is weeks old.</li>
+      </ol>
+      <div class="res"><b>Result:</b> at most 15 minutes of data at risk, and a restore that needs one full, one differential and the day's logs.</div>
+      <div class="note">SQL Server Express has no SQL Server Agent and no backup compression: leave out <code>COMPRESSION</code> and schedule <code>sqlcmd</code> with Windows Task Scheduler.</div>
+    </details>
+
+    <details class="task" id="task-sql-restore"><summary><span class="tk">How to</span><h3>Get back the rows someone deleted at 10:05</h3></summary>
+      <ol>
+        <li>Do not overwrite the live database: everyone's work since 10:05 is in it. Restore a <b>copy</b> under a new name, stopping just before the mistake.</li>
+        <li>Restore in order: the full, the latest differential, then each log backup, and stop at the moment you need with <code>STOPAT</code>.</li>
+      </ol>
+      <pre class="code" data-lang="sql">RESTORE DATABASE InventoryDesk_Copy
+  FROM DISK = N'\\backup01\sql\InventoryDesk_full_20261213.bak'
+  WITH MOVE N'InventoryDesk'     TO N'D:\Data\InventoryDesk_Copy.mdf',
+       MOVE N'InventoryDesk_log' TO N'D:\Data\InventoryDesk_Copy_log.ldf',
+       NORECOVERY;
+
+RESTORE DATABASE InventoryDesk_Copy
+  FROM DISK = N'\\backup01\sql\InventoryDesk_diff_20261216.bak' WITH NORECOVERY;
+
+-- every log backup after the differential, in order ...
+RESTORE LOG InventoryDesk_Copy
+  FROM DISK = N'\\backup01\sql\InventoryDesk_log_20261216_1000.trn' WITH NORECOVERY;
+
+RESTORE LOG InventoryDesk_Copy
+  FROM DISK = N'\\backup01\sql\InventoryDesk_log_20261216_1015.trn'
+  WITH STOPAT = '2026-12-16T10:04:59', RECOVERY;   -- one second before the mistake</pre>
+      <ol start="3">
+        <li>Copy the missing rows from <code>InventoryDesk_Copy</code> back into the live database with an <code>INSERT … SELECT</code>, check them, then drop the copy.</li>
+      </ol>
+      <div class="res"><b>Result:</b> the deleted rows come back exactly as they were at 10:04:59, and nobody loses the rest of the day's work.</div>
+      <div class="note">The logical file names in <code>MOVE</code> come from <code>RESTORE FILELISTONLY FROM DISK = …</code>. If the data disk died but the server and the log file survived, first take a tail-log backup (<code>BACKUP LOG … WITH NO_TRUNCATE</code>) so you can restore right up to the failure.</div>
+    </details>
+
+    <details class="task" id="task-restore-test"><summary><span class="tk">How to</span><h3>Test a restore every month</h3></summary>
+      <ol>
+        <li>Restore last night's backups to a <b>test</b> server (never over production), exactly as the runbook says.</li>
+        <li>Check the restored database is healthy and recent:</li>
+      </ol>
+      <pre class="code" data-lang="sql">DBCC CHECKDB (InventoryDesk_RestoreTest) WITH NO_INFOMSGS;   -- no output means no corruption found
+
+SELECT (SELECT COUNT(*) FROM InventoryDesk_RestoreTest.dbo.Products)                AS Products,
+       (SELECT MAX(OccurredAtUtc) FROM InventoryDesk_RestoreTest.dbo.StockMovements) AS LatestMovement;  -- close to the backup time</pre>
+      <ol start="3">
+        <li>Write down how long it took. That number is your real RTO; if it is longer than the agreed one, change the plan.</li>
+        <li>For a SQLite app, put the same idea in an automated test: open the newest backup file, run <code>PRAGMA integrity_check;</code> (it answers <code>ok</code>) and count rows. InventoryDesk's <code>A_backup_passes_SQLites_integrity_check_and_holds_every_row</code> does exactly that, and its restore runs the same check on the chosen file every time.</li>
+      </ol>
+      <div class="res"><b>Result:</b> you know, not hope, that the backups work and how long a restore takes.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>One decision for every SQL Server database</h2>
+  <div class="choice2" id="dec-recovery-model">
+    <p class="cq">Which recovery model: FULL or SIMPLE?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>FULL</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>The data is real business data you cannot recreate</li><li>Losing more than a few minutes of work would hurt (a short RPO)</li><li>You want to restore to a point in time ("just before 10:05")</li><li>You will run log backups on a schedule: they are what keeps the log file small</li></ul>
+      </div>
+      <div class="opt2"><h4>SIMPLE</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>Development and test databases</li><li>Data you can rebuild from somewhere else (a reporting copy, a cache, an import staging area)</li><li>Losing everything since the last full or differential backup is acceptable</li></ul>
+      </div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> if losing a day of data would hurt, use FULL with log backups. FULL without log backups is the worst of both: the log grows until the disk is full, and you still cannot restore to a point in time.</p>
+  </div><!--/choice2-->
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Disaster simulator</h2>
+  <p>Pick a backup plan and a disaster, and see what you lose. It is Wednesday afternoon. Then untick <b>We test our restores</b> and look again.</p>
+  <div class="sim" id="drSim">
+    <div class="sh">Simulator &middot; the InventoryDesk server, one bad Wednesday</div>
+    <p style="margin:0;font-size:.8rem;color:var(--ink-3)">Restore times here are examples for a mid-sized database. Your real numbers come only from timing a test restore of your own.</p>
+    <div class="dr-row"><span class="dr-h">Plan</span>
+      <label><input type="radio" name="drPlan" value="1"> A: nightly full backup, kept on the server</label>
+      <label><input type="radio" name="drPlan" value="2" checked> B: nightly full + hourly log, on a backup NAS; the full copied off-site each night</label>
+      <label><input type="radio" name="drPlan" value="3"> C: weekly full + nightly differential + log every 15 min, on a NAS, copied every hour to immutable off-site storage</label>
+    </div>
+    <div class="dr-row"><span class="dr-h">Disaster</span>
+      <label><input type="radio" name="drDis" value="1" checked> The server's data disk dies, Wednesday 14:37</label>
+      <label><input type="radio" name="drDis" value="2"> Someone deletes 300 products by mistake at 10:05 (noticed at 14:00)</label>
+      <label><input type="radio" name="drDis" value="3"> Ransomware encrypts the server and every share it can reach, Wednesday 14:37</label>
+    </div>
+    <div class="dr-row"><label><input type="checkbox" data-k="tested" checked> We test our restores every month</label></div>
+    <div data-k="timeline"></div>
+    <div class="dr-stats">
+      <div><span class="dr-h">Data lost</span><b data-k="lost"></b></div>
+      <div><span class="dr-h">Back in business</span><b data-k="down"></b></div>
+    </div>
+    <div class="msg" data-k="why"></div>
+  </div>
+  <style>
+    #drSim .dr-row{display:flex;flex-direction:column;gap:.25rem}
+    #drSim .dr-row label{display:flex;gap:.45rem;align-items:flex-start;cursor:pointer;line-height:1.35}
+    #drSim .dr-row input{margin-top:.2rem;accent-color:var(--accent)}
+    #drSim .dr-h{font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+    #drSim .dr-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.6rem}
+    #drSim .dr-stats>div{border:1px solid var(--rule);border-radius:8px;padding:.55rem .7rem;background:var(--surface-2);display:flex;flex-direction:column;gap:.2rem}
+    #drSim .dr-stats b{font-size:.95rem}
+    #drSim svg{width:100%;height:auto;display:block}
+    #drSim svg text{font-family:var(--f-display);fill:var(--ink-2);font-size:10.5px}
+    #drSim .msg ul{margin:.3rem 0 0;padding-left:1.1rem;max-width:none}
+  </style>
+  <script>
+  (function(){
+    var box=document.getElementById('drSim');if(!box)return;
+    var $=function(k){return box.querySelector('[data-k="'+k+'"]')};
+    var DIS={1:86+37/60,2:82+5/60,3:86+37/60};
+    var X0=20,X1=750,H=88;function x(h){return X0+(X1-X0)*Math.max(0,Math.min(H,h))/H}
+    function val(name){var r=box.querySelector('input[name="'+name+'"]:checked');return r?+r.value:1}
+    function outcome(p,d){
+      var o;
+      if(p===1){
+        if(d===1)o={rp:null,lost:'Everything',down:'Days: rebuild from paper, emails and memory',cls:'no',why:['The only backups were on the disk that died.','One copy, one place: the 3-2-1 rule was 1-1-0.']};
+        if(d===2)o={rp:73,lost:'Edits to those 300 products since 01:00',down:'About an hour',cls:'warn',why:['Restore last night\'s backup as a separate database and copy the 300 rows back. Everyone keeps the rest of today\'s work.','Any changes made to those products between 01:00 and 10:05 are gone: with no log backups there is no point-in-time restore.']};
+        if(d===3)o={rp:null,lost:'Everything',down:'Days or weeks, if ever',cls:'no',why:['The backups sat on the same server the attacker encrypted.','No copy was off-site or out of reach.']};
+      }
+      if(p===2){
+        if(d===1)o={rp:86,lost:'37 minutes (since the 14:00 log backup)',down:'About 45 minutes once a new disk is in',cls:'ok',why:['The backups were on the NAS, not on the dead disk.','Restore: last night\'s full, then the 13 hourly log backups since.']};
+        if(d===2)o={rp:82+4/60,lost:'Nothing',down:'About an hour, while everyone keeps working',cls:'ok',why:['Log backups allow a point-in-time restore: a copy of the database as it was at 10:04:59 (STOPAT).','Copy the 300 rows back from the copy. Nobody loses today\'s other work.']};
+        if(d===3)o={rp:73,lost:'13 h 37 min: everything since 01:00',down:'Most of a day: new server, download, restore',cls:'warn',why:['The NAS was a share the server could reach, so it was encrypted too, log backups and all.','Only last night\'s full backup was off-site. It saved the business, but not today\'s work.']};
+      }
+      if(p===3){
+        if(d===1)o={rp:86.5,lost:'7 minutes (since the 14:30 log backup)',down:'About 1 h 10 min once a new disk is in',cls:'ok',why:['Restore: Sunday\'s full, Wednesday\'s differential, then the log backups since 01:00.','The differential means you never replay more than one day of logs.']};
+        if(d===2)o={rp:82+4/60,lost:'Nothing',down:'About an hour, while everyone keeps working',cls:'ok',why:['Point-in-time restore of a copy to 10:04:59, then copy the 300 rows back.']};
+        if(d===3)o={rp:86,lost:'37 minutes (since the last hourly off-site copy)',down:'A few hours: new server, download, restore',cls:'ok',why:['The NAS was encrypted, but the off-site copies are immutable: nothing on the network could change or delete them.','That copy runs every hour and includes the log backups, so the loss is under an hour.']};
+      }
+      return o;
+    }
+    function svg(p,d,o,tested){
+      var hd=DIS[d],s='<svg viewBox="0 0 770 120" role="img" aria-label="Timeline of backups and the disaster">';
+      s+='<line x1="'+X0+'" y1="70" x2="'+X1+'" y2="70" style="stroke:var(--ink-3);stroke-width:1.2"/>';
+      ['Sun','Mon','Tue','Wed'].forEach(function(n,i){var xx=x(i*24);s+='<line x1="'+xx+'" y1="66" x2="'+xx+'" y2="96" style="stroke:var(--rule)"/><text x="'+(xx+3)+'" y="108">'+n+'</text>'});
+      function tick(h,len,col,w){if(h>hd)return '';return '<line x1="'+x(h)+'" y1="'+(70-len)+'" x2="'+x(h)+'" y2="70" style="stroke:'+col+';stroke-width:'+(w||1)+'"/>'}
+      if(p===1||p===2){[1,25,49,73].forEach(function(h){s+=tick(h,30,'var(--info)',2.5)})}
+      if(p===2){for(var h=2;h<=86;h++){if((h-1)%24!==0)s+=tick(h,10,'var(--info)',1)}}
+      if(p===3){s+=tick(1,30,'var(--info)',2.5);[25,49,73].forEach(function(h){s+=tick(h,20,'var(--info)',2)});for(var q=1.25;q<=86.5;q+=0.25){if(Math.abs((q-1)%24)>0.01)s+=tick(q,6,'var(--info)',.6)}}
+      var rp=o.rp;
+      if(rp!==null&&!tested)rp=-1;
+      var from=rp===null||rp<0?X0:x(rp);
+      if(from<x(hd)-1)s+='<rect x="'+from+'" y="74" width="'+(x(hd)-from)+'" height="12" style="fill:var(--bad);opacity:.35"/>';
+      if(rp!==null&&rp>=0)s+='<line x1="'+x(rp)+'" y1="34" x2="'+x(rp)+'" y2="90" style="stroke:var(--good);stroke-width:2.5"/><text x="'+(x(rp)-4)+'" y="28" text-anchor="end" style="fill:var(--good)">restore point</text>';
+      s+='<line x1="'+x(hd)+'" y1="20" x2="'+x(hd)+'" y2="96" style="stroke:var(--bad);stroke-width:3"/><text x="'+Math.min(766,x(hd)+18)+'" y="16" text-anchor="end" style="fill:var(--bad);font-weight:600">'+(d===2?'10:05 rows deleted':'14:37 disaster')+'</text>';
+      if(rp===null||rp<0)s+='<text x="'+(X0+6)+'" y="84" style="fill:var(--bad);font-weight:600">'+(rp===null?'no usable backup: everything lost':'the last good backup is 3 weeks back, off this chart')+'</text>';
+      s+='<text x="'+X0+'" y="12">tall tick = full &middot; medium = differential &middot; short = log backup &middot; red band = data lost</text>';
+      return s+'</svg>';
+    }
+    function run(){
+      var p=val('drPlan'),d=val('drDis'),tested=$('tested').checked,o=outcome(p,d);
+      var lost=o.lost,down=o.down,cls=o.cls,why=o.why.slice();
+      if(!tested&&o.rp!==null){
+        lost='About three weeks of work';down='Much longer than planned';cls='no';
+        why=['The restore fails: the backup job had been failing for 21 days (its disk was full) and nobody noticed, because nobody ever tried a restore.','You fall back to the last backup that works, three weeks old.'].concat(['What the plan should have given you: '+o.lost.toLowerCase()+'.']);
+      }
+      $('timeline').innerHTML=svg(p,d,o,tested);
+      $('lost').textContent=lost;$('down').textContent=down;
+      var w=$('why');w.className='msg '+cls;w.innerHTML='<ul>'+why.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul>';
+    }
+    box.addEventListener('change',run);
+    run();
+  })();
+  </script>
+</section>
+
+<section id="practice">
+  <div class="tnum">Practice</div>
+  <h2>Write the backup plan for your app</h2>
+  <p>Tick each line when it is true for the app you work on. Anything left unticked is the next task to raise with your team.</p>
+  <ul class="checklist" id="cl-backup-plan">
+    <li>The RPO and RTO are written down, and the people who own the data agreed to them.</li>
+    <li>Backups run automatically, often enough to meet the RPO.</li>
+    <li>Backups are stored on different storage from the live data (another machine, not just another folder).</li>
+    <li>At least one copy is off-site, and one copy cannot be changed or deleted from the network (immutable or offline).</li>
+    <li>A failed backup job alerts a person, the same day.</li>
+    <li>A restore is tested every month into a separate database, and the time it took is recorded.</li>
+    <li>The app backs up automatically before every migration.</li>
+    <li>Backups are encrypted, and only a few people can read or delete them.</li>
+    <li>How long backups are kept is decided (for example 14 daily, 8 weekly, 12 monthly).</li>
+    <li>The restore runbook is written and stored where you can read it when the server is down.</li>
+    <li>For a local SQLite app: users can see where backups go, back up on demand and restore from the app.</li>
+  </ul>
+</section>
+
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="managed" class="deep">
+  <details>
+  <summary><div class="tnum">In the cloud</div><h2>Azure SQL and other managed databases</h2></summary>
+  <p>Managed databases such as Azure SQL Database take backups for you: full, differential and log backups run automatically, and you can restore to any point within the retention period (configurable, 7 days by default). A restore creates a <b>new</b> database next to the old one, which is exactly what you want for "get back the deleted rows". For longer history, turn on long-term retention for weekly or monthly copies.</p>
+  <p>What stays your job:</p>
+  <ul>
+    <li><b>Test the restore</b> anyway, and time it.</li>
+    <li><b>Protect against deletion of the whole server or account</b>: limit who has that right, and use the platform's delete locks.</li>
+    <li><b>Decide the retention</b> the business needs; the default may be shorter than you think.</li>
+  </ul>
+  </details>
+</section>
+
+<section id="runbook" class="deep">
+  <details>
+  <summary><div class="tnum">Be ready</div><h2>What a restore runbook contains</h2></summary>
+  <p>A runbook is a short document someone else could follow at 3 a.m. Keep it in the repository's <code>docs</code> folder (module {{link:documentation|14}}) and a copy somewhere that does not depend on the server being up.</p>
+  <ol class="steps-plain">
+    <li><b>Who</b> decides to restore, and who to tell (users, manager).</li>
+    <li><b>Where</b> the backups are: paths, the off-site location, who has access, where the encryption keys are.</li>
+    <li><b>How</b>: the exact commands for a full restore and for a point-in-time copy (like the how-to cards above).</li>
+    <li><b>Checks</b> after the restore: <code>DBCC CHECKDB</code>, row counts, the latest timestamps, the app opens.</li>
+    <li><b>Then</b>: point the app back, tell users what was lost, write down what happened.</li>
+    <li><b>Last tested</b>: the date and the time it took.</li>
+  </ol>
+  </details>
+</section>
+
+<section id="retention" class="deep">
+  <details>
+  <summary><div class="tnum">How long</div><h2>Retention: how long to keep backups</h2></summary>
+  <p>Some problems are noticed late: a bug that has been quietly corrupting a field for a month, or a deletion found at the end of the quarter. Keeping only last night's backup does not help then. A common pattern keeps fewer copies the older they get:</p>
+  <table class="data">
+    <tr><th>Kind</th><th>Keep</th><th>Covers</th></tr>
+    <tr><td>Daily</td><td>14 days</td><td>Everyday mistakes, noticed within two weeks</td></tr>
+    <tr><td>Weekly</td><td>8 weeks</td><td>Problems noticed within two months</td></tr>
+    <tr><td>Monthly</td><td>12 months</td><td>Slow corruption, audits, "what did this look like last spring?"</td></tr>
+  </table>
+  <p>Adjust it to the data. Legal or contract rules may require keeping some data longer, or deleting personal data sooner.</p>
+  </details>
+</section>
+
+<section id="protect" class="deep">
+  <details>
+  <summary><div class="tnum">Security</div><h2>Backups hold everything: protect them</h2></summary>
+  <ul>
+    <li><b>Encrypt</b> backups. SQL Server can encrypt a backup with a certificate. Back up that certificate separately and safely: without it, the backups cannot be restored.</li>
+    <li><b>Limit access.</b> Few people need to read backups, and fewer still to delete them. Ransomware often uses a stolen admin account to delete backups first.</li>
+    <li><b>Personal data</b> in backups follows the same privacy rules as the live database. Know how long it is kept, and who can open it.</li>
+    <li><b>SQLite backups</b> on a user's PC are as readable as the database itself. If the data is sensitive, the backup folder needs the same protection (for example BitLocker on the disk).</li>
+  </ul>
+  </details>
+</section>

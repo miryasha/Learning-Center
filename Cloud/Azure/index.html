@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Azure Learning</title>
+<meta name="description" content="All the Azure courses in one place: four series organised by category and subcategory, filterable by stack and level, with learning paths for Node.js, .NET, React and React Native.">
+<meta name="author" content="Miryasha Asgharpour">
+<meta name="copyright" content="Miryasha Asgharpour">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+  :root{--ground:#F4F7F9;--surface:#FFFFFF;--surface-2:#EDF2F5;--ink:#101A20;--ink-2:#3D515D;--ink-3:#6B808C;--rule:#D3DEE4;--rule-soft:#E4ECF0;--warn:#9A5B00;--warn-soft:#F8EBD5;--bad:#A33427;--bad-soft:#F8E3E0;--good:#1F6B45;--good-soft:#DEEEE4;--accent:#0E7C86;--accent-soft:#DCEFF0;--on-accent:#FFFFFF;--f-display:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--f-body:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;--wide:var(--page-wide,54rem);}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;--rule:#2A3B44;--rule-soft:#1E2C33;--warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;--accent:#46B8C0;--accent-soft:#12333A;--on-accent:#06191D;}}
+  :root[data-theme="dark"]{--ground:#0C1317;--surface:#131E24;--surface-2:#1A272E;--ink:#DEE8EC;--ink-2:#A3B6C0;--ink-3:#758B96;--rule:#2A3B44;--rule-soft:#1E2C33;--warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;--accent:#46B8C0;--accent-soft:#12333A;--on-accent:#06191D;}
+  :root{--page-wide:62rem}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .page{max-width:var(--wide);margin:0 auto;padding:3rem 1.5rem 6rem;display:flex;flex-direction:column;gap:2.4rem}
+  a{color:var(--accent);text-underline-offset:2px}
+  p,ul,ol{max-width:42rem}
+  .back{font-family:var(--f-display);font-size:.8rem;color:var(--ink-3);text-decoration:none}
+  .eyebrow{font-family:var(--f-display);font-size:.6875rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  h1{font-family:var(--f-display);font-size:clamp(1.9rem,5vw,2.6rem);font-weight:600;letter-spacing:-.025em;line-height:1.08;margin:.4rem 0 0}
+  .standfirst{font-size:1.15rem;color:var(--ink-2);max-width:40rem;margin:.9rem 0 0}
+  header.hd{display:flex;flex-direction:column;gap:.2rem}
+  .tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.8rem}
+  .tag{font-family:var(--f-display);font-size:.68rem;font-weight:500;letter-spacing:.04em;border:1px solid var(--rule);border-radius:999px;padding:.12rem .55rem;color:var(--ink-2);background:var(--surface)}
+  .tag.lv{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin:0}
+  .spec div{background:var(--surface);padding:.7rem .85rem}
+  .spec dt{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .spec dd{margin:.2rem 0 0;font-family:var(--f-mono);font-size:.8rem;color:var(--ink)}
+  h2{font-family:var(--f-display);font-size:1.4rem;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.2}
+  h3{font-family:var(--f-display);font-size:1.02rem;font-weight:600;margin:.5rem 0 0}
+  section{display:flex;flex-direction:column;gap:.9rem;border-top:1px solid var(--rule);padding-top:1.3rem}
+  .tnum{font-family:var(--f-mono);font-size:.75rem;color:var(--accent);letter-spacing:.04em}
+  .tnum .mode{display:inline-block;margin-left:.5rem;font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;border:1px solid currentColor;border-radius:3px;padding:.05rem .35rem;vertical-align:1px}
+  .tw{overflow-x:auto;max-width:100%}
+  .runsheet,table.data,table.fields{border-collapse:collapse;width:100%;font-family:var(--f-display);font-size:.9rem}
+  .runsheet th,.runsheet td,table.data th,table.data td,table.fields th,table.fields td{border-bottom:1px solid var(--rule);padding:.5rem .6rem;text-align:left;vertical-align:top}
+  .runsheet th,table.data th,table.fields th{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+  .runsheet td:first-child{font-family:var(--f-mono);color:var(--accent);white-space:nowrap}
+  table.fields td:first-child{font-weight:600;white-space:nowrap}
+  table.fields td:nth-child(2){font-family:var(--f-mono);font-size:.82rem}
+  code{font-family:var(--f-mono);font-size:.86em;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .3em}
+  .codewrap{position:relative;max-width:none}
+  pre{font-family:var(--f-mono);font-size:.8rem;line-height:1.55;background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:4px;padding:1rem 1.1rem;overflow:auto;max-width:none;margin:0}
+  pre .c{color:var(--ink-3)} pre .p{color:var(--accent)} pre .k{color:var(--accent);font-weight:600} pre .str{color:var(--good)}
+  .copy{position:absolute;top:.45rem;right:.45rem;font-family:var(--f-display);font-size:.68rem;border:1px solid var(--rule);background:var(--surface-2);color:var(--ink-2);border-radius:4px;padding:.15rem .5rem;cursor:pointer;opacity:.75}
+  .copy:hover{opacity:1;border-color:var(--accent)}
+  .callout{border:1px solid var(--rule);border-left:3px solid var(--ink-3);background:var(--surface);border-radius:4px;padding:.9rem 1.1rem;max-width:42rem}
+  .callout.good{border-left-color:var(--good);background:var(--good-soft)}
+  .callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .callout.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+  .callout.try{border-left-color:var(--accent);background:var(--accent-soft)}
+  .callout .lbl{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:.3rem}
+  .callout p{margin:.3rem 0 0}
+  details{border:1px solid var(--rule);border-radius:6px;background:var(--surface);padding:.6rem .9rem;max-width:44rem}
+  details summary{font-family:var(--f-display);font-weight:600;font-size:.92rem;cursor:pointer}
+  details[open] summary{margin-bottom:.5rem}
+  .path{display:inline-flex;flex-wrap:wrap;align-items:center;row-gap:.3rem;font-family:var(--f-display);font-size:.8rem;line-height:1.3}
+  .path b{font-weight:500;background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;padding:.08rem .45rem;position:relative}
+  .path b+b{margin-left:1.05rem}
+  .path b+b::before{content:"\203A";position:absolute;left:-.8rem;top:.02rem;color:var(--ink-3);font-weight:600}
+  ol.portal{display:flex;flex-direction:column;gap:1rem;padding-left:1.4rem;max-width:44rem}
+  ol.portal>li::marker{font-family:var(--f-mono);color:var(--accent);font-weight:500}
+  ol.portal>li>p:first-child{margin-top:0}
+  .twocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem}
+  .card{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.4rem}
+  .card h3{margin:0}
+  .card p{margin:0;font-size:.95rem;color:var(--ink-2)}
+  svg.diagram{width:100%;max-width:46rem;height:auto;display:block;margin:.2rem 0;overflow:visible}
+  .diagram text{fill:var(--ink);font-family:var(--f-display)} .diagram .t{font-size:12.5px;font-weight:600} .diagram .s{font-size:10px;fill:var(--ink-3)} .diagram .mono{font-family:var(--f-mono);font-size:10px;fill:var(--ink-3)}
+  .diagram .zt{font-size:9.5px;font-weight:600;letter-spacing:.1em;fill:var(--ink-3)}
+  .diagram .lbl{font-family:var(--f-mono);font-size:9.5px;fill:var(--ink-2)}
+  .diagram rect{rx:8} .d-accent rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5} .d-plain rect{fill:var(--surface);stroke:var(--rule);stroke-width:1.5}
+  .d-warn rect{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5} .d-good rect{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5} .d-surf rect{fill:var(--surface-2);stroke:var(--rule);stroke-width:1.5}
+  .d-bad rect{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+  .diagram rect.zone{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:5 4}
+  .diagram rect.zone.acc{stroke:var(--accent)}
+  .diagram .arrow{stroke:var(--ink-3);stroke-width:1.5;fill:none}
+  .diagram .arrow.acc{stroke:var(--accent)} .diagram .arrow.good{stroke:var(--good)} .diagram .arrow.bad{stroke:var(--bad)}
+  .diagram .flow{stroke-dasharray:6 5;animation:flow 1.1s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-22}}
+  .diagram .x{stroke:var(--bad);stroke-width:2.5;fill:none;stroke-linecap:round}
+  .stepper{display:flex;flex-direction:column;gap:.7rem;max-width:46rem}
+  .stepper [data-on]{transition:opacity .3s}
+  .stepper.js [data-on].off{opacity:.14}
+  .stepper.js .alt.off{opacity:0}
+  .stepper.js ol.steps{display:none}
+  .stepper .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;font-family:var(--f-display);font-size:.8rem;color:var(--ink-3)}
+  .stepper .cnt{min-width:6.5rem;text-align:center;font-family:var(--f-mono);font-size:.75rem}
+  .stepper .narr{border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--surface);border-radius:4px;padding:.75rem 1rem;min-height:3.6rem;font-size:.98rem}
+  .stepper .narr .sn{display:inline-block;font-family:var(--f-mono);font-size:.72rem;color:var(--on-accent);background:var(--accent);border-radius:999px;min-width:1.4rem;text-align:center;padding:.05rem .4rem;margin-right:.5rem;vertical-align:1px}
+  .btn{font-family:var(--f-display);font-size:.78rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.35rem .7rem;cursor:pointer;line-height:1.3}
+  .btn:hover{border-color:var(--accent)} .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .quiz{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;max-width:44rem;display:flex;flex-direction:column;gap:.6rem}
+  .quiz .q{font-family:var(--f-display);font-weight:600;margin:0;font-size:.98rem}
+  .quiz .opts{display:flex;flex-direction:column;gap:.4rem}
+  .quiz .opts button{text-align:left;font-family:var(--f-body);font-size:.95rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.5rem .75rem;cursor:pointer;line-height:1.4}
+  .quiz .opts button:hover{border-color:var(--accent)}
+  .quiz .opts button.right{border-color:var(--good);background:var(--good-soft)}
+  .quiz .opts button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .quiz .opts button.right::after{content:"  \2713";color:var(--good);font-weight:600}
+  .quiz .opts button.wrong::after{content:"  \2717";color:var(--bad);font-weight:600}
+  .quiz .why{display:none;margin:0;color:var(--ink-2);font-size:.95rem;border-top:1px dashed var(--rule);padding-top:.5rem}
+  .quiz.done .why{display:block}
+  .score{font-family:var(--f-mono);font-size:.8rem;color:var(--ink-3);margin:0}
+  .progress{position:relative;height:1.4rem;border:1px solid var(--rule);border-radius:999px;background:var(--surface);overflow:hidden;max-width:44rem}
+  .progress .fill{position:absolute;inset:0 auto 0 0;background:var(--good-soft);border-right:2px solid var(--good);transition:width .3s}
+  .progress span{position:relative;font-family:var(--f-mono);font-size:.72rem;color:var(--ink-2);padding-left:.7rem;line-height:1.35rem}
+  ul.checklist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.3rem;max-width:46rem}
+  ul.checklist li{border:1px solid var(--rule-soft);border-radius:6px;background:var(--surface);padding:.45rem .7rem}
+  ul.checklist label{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer;font-size:.95rem}
+  ul.checklist input{margin-top:.3rem;accent-color:var(--good);width:1rem;height:1rem;flex:none}
+  ul.checklist li:has(input:checked){background:var(--good-soft);border-color:var(--good)}
+  ul.checklist .cat{font-family:var(--f-display);font-size:.62rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-right:.35rem}
+  .widget{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.7rem;max-width:46rem;font-family:var(--f-display);font-size:.9rem}
+  .widget label{font-size:.8rem;color:var(--ink-2)}
+  .widget input[type=range]{accent-color:var(--accent);width:100%}
+  .widget select,.widget input[type=text],.widget input[type=number]{font-family:var(--f-mono);font-size:.85rem;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:.3rem .5rem}
+  .widget .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+  .widget .out{font-family:var(--f-mono);font-size:.82rem;background:var(--surface-2);border-radius:4px;padding:.6rem .75rem;white-space:pre-wrap}
+  .pill{display:inline-block;font-family:var(--f-mono);font-size:.72rem;border-radius:999px;padding:.08rem .5rem;border:1px solid var(--rule)}
+  .pill.ok{color:var(--good);border-color:var(--good);background:var(--good-soft)}
+  .pill.no{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+  .pill.mid{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+  figure.shot{margin:.2rem 0;max-width:46rem;display:flex;flex-direction:column;gap:.45rem}
+  figure.shot figcaption{font-family:var(--f-display);font-size:.82rem;color:var(--ink-2);line-height:1.9}
+  figure.shot figcaption .path{margin-right:.45rem;vertical-align:1px}
+  .shot-box{position:relative;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .shot-box img{display:none;width:100%;height:auto;cursor:zoom-in}
+  figure.shot.has .shot-box img{display:block}
+  .shot-ph{display:none}
+  figure.shot.loading .shot-box{min-height:4rem}
+  figure.shot.missing .shot-box{border:0;background:transparent}
+  figure.shot.missing .shot-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:10.5rem;padding:1rem;text-align:center;border:2px dashed var(--rule);border-radius:6px;background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--surface-2) 14px 28px);cursor:copy;font-family:var(--f-display)}
+  .shot-ph:focus{outline:none}
+  figure.shot.armed .shot-ph{border-color:var(--accent);background:var(--accent-soft)}
+  .shot-ph .ph-i{width:2.1rem;height:1.6rem;border:2px solid var(--ink-3);border-radius:5px;position:relative}
+  .shot-ph .ph-i::after{content:"";position:absolute;left:50%;top:50%;width:.6rem;height:.6rem;margin:-.3rem 0 0 -.3rem;border:2px solid var(--ink-3);border-radius:50%}
+  .shot-ph .ph-t{font-weight:600;font-size:.85rem;color:var(--ink-2)}
+  .shot-ph .ph-f{font-size:.72rem}
+  .shot-ph .ph-h{font-size:.72rem;color:var(--ink-3);opacity:0;transition:opacity .2s}
+  figure.shot.missing .shot-ph:hover .ph-h,figure.shot.armed .shot-ph .ph-h{opacity:1}
+  .shot-tools{display:none;gap:.4rem;flex-wrap:wrap;align-items:center}
+  figure.shot.pasted .shot-tools{display:flex}
+  .shot-tools .note{font-family:var(--f-display);font-size:.72rem;color:var(--warn)}
+  .lb{position:fixed;inset:0;background:rgba(5,10,14,.86);display:flex;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:1rem}
+  .lb img{max-width:96vw;max-height:94vh;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .topbar{position:fixed;top:1rem;right:1rem;display:flex;gap:.45rem;z-index:30;align-items:center}
+  .themebtn{font-family:var(--f-display);font-size:.75rem;background:var(--surface);color:var(--ink-2);border:1px solid var(--rule);border-radius:6px;padding:.4rem .7rem;cursor:pointer}
+  .stackswitch{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .stackswitch button,.tabhead button{font-family:var(--f-display);font-size:.75rem;border:0;background:transparent;color:var(--ink-2);padding:.4rem .65rem;cursor:pointer}
+  .stackswitch button[aria-pressed="true"],.tabhead button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+  .codetabs{display:flex;flex-direction:column;gap:.45rem;max-width:none}
+  .tabhead{display:inline-flex;align-self:flex-start;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+  .tabhead button{font-size:.7rem;padding:.25rem .6rem}
+  .codetabs>.only-node,.codetabs>.only-dotnet{display:flex;flex-direction:column;gap:.6rem}
+  html[data-stack="node"] .only-dotnet,html[data-stack="dotnet"] .only-node{display:none!important}
+  .stacknote{font-family:var(--f-display);font-size:.78rem;color:var(--ink-3)}
+  nav.pn{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:1.1rem;font-family:var(--f-display);font-size:.88rem}
+  nav.pn a{text-decoration:none;display:flex;flex-direction:column;gap:.1rem;max-width:48%}
+  nav.pn a span{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  nav.pn a.nx{text-align:right;margin-left:auto}
+  .foot{color:var(--ink-3);font-size:.8rem;font-family:var(--f-display);border-top:1px solid var(--rule);padding-top:1rem;display:flex;flex-direction:column;gap:.35rem}
+  .foot .own{color:var(--ink-2)}
+  .kbd{font-family:var(--f-mono);font-size:.78em;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:.02em .35em;background:var(--surface)}
+  @media (max-width:640px){
+    .topbar{position:static;justify-content:flex-end;padding:.75rem 1rem 0}
+    .page{padding-top:1.2rem;padding-left:1rem;padding-right:1rem}
+    nav.pn a{max-width:100%}
+  }
+  @media (prefers-reduced-motion:reduce){.diagram .flow{animation:none}}
+  @media print{
+    .topbar,.copy,.stepper .ctl,.shot-tools,.tabhead{display:none!important}
+    .stepper.js ol.steps{display:block} .stepper.js [data-on].off{opacity:1} .stepper .narr{display:none}
+    pre,section,svg,figure,.quiz,.callout{break-inside:avoid}
+    .quiz .why{display:block}
+    figure.shot.missing .shot-ph{min-height:5rem}
+  }
+  .part{display:flex;align-items:baseline;gap:1rem;border-top:2px solid var(--ink);padding-top:.7rem;margin-top:.6rem;flex-wrap:wrap}
+  .part-n{font-family:var(--f-mono);font-size:.75rem;color:var(--accent);letter-spacing:.1em}
+  .part-t{font-family:var(--f-display);font-size:1.125rem;font-weight:600}
+  .part-d{font-family:var(--f-display);font-size:.82rem;color:var(--ink-3)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem}
+  a.card{text-decoration:none;color:inherit}
+  a.card:hover{border-color:var(--accent)}
+  .card .no{font-family:var(--f-mono);font-size:.75rem;color:var(--accent)}
+  .card .ct{font-family:var(--f-display);font-weight:600;font-size:1.03rem;line-height:1.25}
+  .card .cd{font-size:.93rem;color:var(--ink-2)}
+  .card .meta{margin-top:auto;display:flex;gap:.3rem;flex-wrap:wrap;padding-top:.35rem}
+  .lane{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font-family:var(--f-display);font-size:.82rem}
+  .lane span{border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:.25rem .7rem}
+  .lane i{font-style:normal;color:var(--ink-3)}
+  ol.route{display:flex;flex-wrap:wrap;gap:.35rem;list-style:none;padding:0;margin:.3rem 0 0;max-width:none}
+  ol.route li{font-family:var(--f-display);font-size:.78rem}
+  ol.route li a{display:inline-block;text-decoration:none;border:1px solid var(--rule);border-radius:4px;padding:.15rem .5rem;background:var(--surface);color:var(--ink)}
+  ol.route li a:hover{border-color:var(--accent)}
+  ol.route li a b{font-weight:600;margin-right:.3rem}
+  .sb{display:inline-block;width:.6rem;height:.6rem;border-radius:2px;margin-right:.35rem;vertical-align:0}
+  .sb-scratch{background:#0E7C86}.sb-web{background:#1457B8}.sb-mobile{background:#6A3FB5}.sb-aip{background:#A62B6B}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="stackswitch" id="stackSwitch" hidden role="group" aria-label="Code stack"><button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button></div><button class="themebtn" id="themeBtn" type="button">&#9680; Theme</button></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--ink-3)"/></marker>
+  <marker id="aha" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--accent)"/></marker>
+  <marker id="ahg" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--good)"/></marker>
+  <marker id="ahb" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--bad)"/></marker>
+</defs></svg>
+<div class="page">
+<style>
+  .series{display:grid;grid-template-columns:repeat(auto-fit,minmax(13.5rem,1fr));gap:.8rem}
+  .series a{display:flex;flex-direction:column;gap:.35rem;text-decoration:none;color:inherit;border:1px solid var(--rule);border-top:4px solid var(--c);border-radius:8px;background:var(--surface);padding:.9rem 1rem}
+  .series a:hover{border-color:var(--c)}
+  .series .sn{font-family:var(--f-display);font-weight:600;font-size:1rem}
+  .series .sd{font-size:.9rem;color:var(--ink-2)}
+  .series .sm{margin-top:auto;font-family:var(--f-mono);font-size:.72rem;color:var(--ink-3)}
+  .filters{display:flex;flex-direction:column;gap:.55rem;border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:.9rem 1rem;position:sticky;top:.5rem;z-index:5}
+  .filters input{font-family:var(--f-display);font-size:.9rem;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:.45rem .7rem;width:100%}
+  .chips{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;font-family:var(--f-display);font-size:.75rem}
+  .chips .cl{color:var(--ink-3);min-width:3.6rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:.62rem}
+  .chips button{font-family:var(--f-display);font-size:.75rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:.18rem .65rem;cursor:pointer}
+  .chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .cat{display:flex;flex-direction:column;gap:.6rem;margin-top:.4rem}
+  .cat h3{font-size:1.1rem;margin:0;border-top:2px solid var(--ink);padding-top:.55rem}
+  .sub{display:flex;flex-direction:column;gap:.35rem}
+  .sub h4{font-family:var(--f-display);font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:.3rem 0 0}
+  .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:.45rem}
+  .item{display:flex;flex-direction:column;gap:.25rem;text-decoration:none;color:inherit;border:1px solid var(--rule);border-radius:6px;background:var(--surface);padding:.6rem .75rem}
+  .item:hover{border-color:var(--accent)}
+  .item .it{font-family:var(--f-display);font-weight:600;font-size:.93rem;line-height:1.3}
+  .item .im{font-family:var(--f-mono);font-size:.7rem;color:var(--ink-3)}
+  .item .tags{margin-top:.15rem}
+  .empty{font-family:var(--f-display);color:var(--ink-3)}
+</style>
+
+<header class="hd">
+  <div class="eyebrow">Learning Center · Azure learning</div>
+  <h1>Azure Learning</h1>
+  <p class="standfirst">Four course series, 35 courses, one place. Start from the foundations, go deep on how Web Apps, containers,
+    networks and databases actually work, and ship a real app with a <b>Node.js</b> or <b>.NET</b> API and a <b>React</b> or
+    <b>React Native</b> front end. Filter by your stack below, or follow a learning path.</p>
+</header>
+
+<section>
+  <h2>The four series</h2>
+  <div class="series">
+    <a href="Azure from Scratch/index.html" style="--c:#0E7C86"><span class="sn">Azure from Scratch</span><span class="sd">Foundations for everyone: tenants and subscriptions, identity, networking, compute, data, IaC, observability, governance; then deeper: tenant security, guests, roles and quotas, enterprise networking, landing zones.</span><span class="sm">14 courses · concept + portal</span></a>
+    <a href="Azure for Web Developers/index.html" style="--c:#1457B8"><span class="sn">Azure for Web Developers</span><span class="sd">Code-level: the inner loop with managed identity, deploying the web app, sign-in with MSAL and a protected API.</span><span class="sm">3 courses · .NET + React</span></a>
+    <a href="Azure for Mobile Developers/index.html" style="--c:#6A3FB5"><span class="sn">Azure for Mobile Developers</span><span class="sd">React Native talking to Azure: the dev loop, sign-in through the system browser, push notifications.</span><span class="sm">3 courses · React Native</span></a>
+    <a href="Azure in Practice/index.html" style="--c:#A62B6B"><span class="sn">Azure in Practice</span><span class="sd">Hands-on, end to end on Linux: Web Apps in depth, Docker and ACR, VNet, database security, health, pipelines.</span><span class="sm">15 courses · Node.js / .NET · React / RN</span></a>
+  </div>
+</section>
+
+<section>
+  <h2>Find a course</h2>
+  <div class="filters" id="filters">
+    <input type="search" id="q" placeholder="Search: subnet, health, docker, key vault, pipeline…" aria-label="Search courses">
+    <div class="chips" data-f="stack"><span class="cl">Stack</span><button data-v="all" aria-pressed="true">All</button><button data-v="node">Node.js</button><button data-v="dotnet">.NET</button><button data-v="react">React</button><button data-v="rn">React Native</button></div>
+    <div class="chips" data-f="level"><span class="cl">Level</span><button data-v="all" aria-pressed="true">All</button><button data-v="concept">Concept (high level)</button><button data-v="portal">Portal (UI)</button><button data-v="code">Code</button></div>
+    <div class="chips" data-f="series"><span class="cl">Series</span><button data-v="all" aria-pressed="true">All</button><button data-v="scratch">Scratch</button><button data-v="web">Web</button><button data-v="mobile">Mobile</button><button data-v="aip">Practice</button></div>
+  </div>
+  <div id="catalog"></div>
+  <p class="stacknote" id="count"></p>
+</section>
+
+<section>
+  <h2>Learning paths</h2>
+  <p>One ordered route per stack. Colours show the series: <span class="sb sb-scratch"></span>Azure from Scratch
+    <span class="sb sb-web"></span>Web Developers <span class="sb sb-mobile"></span>Mobile Developers <span class="sb sb-aip"></span>Azure in Practice.</p>
+  <h3>Node.js API + React website</h3><ol class="route"><li><a href="Azure from Scratch/Course 1 - Foundations/index.html"><span class="sb sb-scratch"></span><b>Scratch 1</b>Foundations &amp; the Azure mental model</a></li><li><a href="Azure from Scratch/Course 2 - Identity and app registration/index.html"><span class="sb sb-scratch"></span><b>Scratch 2</b>Identity, app registrations &amp; RBAC</a></li><li><a href="Azure from Scratch/Course 3 - Networking/index.html"><span class="sb sb-scratch"></span><b>Scratch 3</b>Networking foundations</a></li><li><a href="Azure in Practice/Course 1 - Navigating the Azure portal/index.html"><span class="sb sb-aip"></span><b>Practice 1</b>Navigating the Azure portal</a></li><li><a href="Azure in Practice/Course 2 - The app we ship/index.html"><span class="sb sb-aip"></span><b>Practice 2</b>The app we ship &amp; how a request travels</a></li><li><a href="Azure in Practice/Course 3 - What a Web App really is/index.html"><span class="sb sb-aip"></span><b>Practice 3</b>What a Web App really is</a></li><li><a href="Azure in Practice/Course 4 - Deploying Node.js and .NET code/index.html"><span class="sb sb-aip"></span><b>Practice 4</b>Deploying Node.js &amp; .NET code</a></li><li><a href="Azure in Practice/Course 5 - Health endpoints and zero downtime/index.html"><span class="sb sb-aip"></span><b>Practice 5</b>Health endpoints &amp; zero-downtime releases</a></li><li><a href="Azure in Practice/Course 6 - Docker images for Node.js and .NET/index.html"><span class="sb sb-aip"></span><b>Practice 6</b>Docker images for Node.js &amp; .NET</a></li><li><a href="Azure in Practice/Course 7 - Registry and Web App for Containers/index.html"><span class="sb sb-aip"></span><b>Practice 7</b>Registering images &amp; running containers</a></li><li><a href="Azure in Practice/Course 8 - VNet and subnets for apps/index.html"><span class="sb sb-aip"></span><b>Practice 8</b>VNet &amp; subnets for app developers</a></li><li><a href="Azure in Practice/Course 9 - Securing the database/index.html"><span class="sb sb-aip"></span><b>Practice 9</b>Securing the database</a></li><li><a href="Azure for Web Developers/Course 3 - Auth in web apps/index.html"><span class="sb sb-web"></span><b>Web 3</b>Authentication in web apps</a></li><li><a href="Azure in Practice/Course 10 - Shipping the React app/index.html"><span class="sb sb-aip"></span><b>Practice 10</b>Shipping the React app</a></li><li><a href="Azure in Practice/Course 12 - Pipeline options/index.html"><span class="sb sb-aip"></span><b>Practice 12</b>Pipeline options: the map</a></li><li><a href="Azure in Practice/Course 13 - A production pipeline end to end/index.html"><span class="sb sb-aip"></span><b>Practice 13</b>A production pipeline, end to end</a></li><li><a href="Azure in Practice/Course 14 - Observability and troubleshooting/index.html"><span class="sb sb-aip"></span><b>Practice 14</b>Observability &amp; troubleshooting</a></li><li><a href="Azure in Practice/Course 15 - Capstone - ship the whole app/index.html"><span class="sb sb-aip"></span><b>Practice 15</b>Capstone: ship the whole app</a></li></ol>
+<h3>Node.js API + React Native app</h3><ol class="route"><li><a href="Azure from Scratch/Course 1 - Foundations/index.html"><span class="sb sb-scratch"></span><b>Scratch 1</b>Foundations &amp; the Azure mental model</a></li><li><a href="Azure from Scratch/Course 2 - Identity and app registration/index.html"><span class="sb sb-scratch"></span><b>Scratch 2</b>Identity, app registrations &amp; RBAC</a></li><li><a href="Azure from Scratch/Course 3 - Networking/index.html"><span class="sb sb-scratch"></span><b>Scratch 3</b>Networking foundations</a></li><li><a href="Azure in Practice/Course 1 - Navigating the Azure portal/index.html"><span class="sb sb-aip"></span><b>Practice 1</b>Navigating the Azure portal</a></li><li><a href="Azure in Practice/Course 2 - The app we ship/index.html"><span class="sb sb-aip"></span><b>Practice 2</b>The app we ship &amp; how a request travels</a></li><li><a href="Azure in Practice/Course 3 - What a Web App really is/index.html"><span class="sb sb-aip"></span><b>Practice 3</b>What a Web App really is</a></li><li><a href="Azure in Practice/Course 4 - Deploying Node.js and .NET code/index.html"><span class="sb sb-aip"></span><b>Practice 4</b>Deploying Node.js &amp; .NET code</a></li><li><a href="Azure in Practice/Course 5 - Health endpoints and zero downtime/index.html"><span class="sb sb-aip"></span><b>Practice 5</b>Health endpoints &amp; zero-downtime releases</a></li><li><a href="Azure in Practice/Course 6 - Docker images for Node.js and .NET/index.html"><span class="sb sb-aip"></span><b>Practice 6</b>Docker images for Node.js &amp; .NET</a></li><li><a href="Azure in Practice/Course 7 - Registry and Web App for Containers/index.html"><span class="sb sb-aip"></span><b>Practice 7</b>Registering images &amp; running containers</a></li><li><a href="Azure in Practice/Course 8 - VNet and subnets for apps/index.html"><span class="sb sb-aip"></span><b>Practice 8</b>VNet &amp; subnets for app developers</a></li><li><a href="Azure in Practice/Course 9 - Securing the database/index.html"><span class="sb sb-aip"></span><b>Practice 9</b>Securing the database</a></li><li><a href="Azure for Mobile Developers/Course 1 - Mobile dev loop and calling Azure/index.html"><span class="sb sb-mobile"></span><b>Mobile 1</b>Mobile dev loop &amp; calling Azure</a></li><li><a href="Azure for Mobile Developers/Course 2 - Auth on mobile/index.html"><span class="sb sb-mobile"></span><b>Mobile 2</b>Authentication on mobile</a></li><li><a href="Azure for Mobile Developers/Course 3 - Push notifications/index.html"><span class="sb sb-mobile"></span><b>Mobile 3</b>Push notifications</a></li><li><a href="Azure in Practice/Course 11 - React Native with an Azure back end/index.html"><span class="sb sb-aip"></span><b>Practice 11</b>React Native with an Azure back end</a></li><li><a href="Azure in Practice/Course 12 - Pipeline options/index.html"><span class="sb sb-aip"></span><b>Practice 12</b>Pipeline options: the map</a></li><li><a href="Azure in Practice/Course 13 - A production pipeline end to end/index.html"><span class="sb sb-aip"></span><b>Practice 13</b>A production pipeline, end to end</a></li><li><a href="Azure in Practice/Course 14 - Observability and troubleshooting/index.html"><span class="sb sb-aip"></span><b>Practice 14</b>Observability &amp; troubleshooting</a></li><li><a href="Azure in Practice/Course 15 - Capstone - ship the whole app/index.html"><span class="sb sb-aip"></span><b>Practice 15</b>Capstone: ship the whole app</a></li></ol>
+<h3>.NET API + React website</h3><ol class="route"><li><a href="Azure from Scratch/Course 1 - Foundations/index.html"><span class="sb sb-scratch"></span><b>Scratch 1</b>Foundations &amp; the Azure mental model</a></li><li><a href="Azure from Scratch/Course 2 - Identity and app registration/index.html"><span class="sb sb-scratch"></span><b>Scratch 2</b>Identity, app registrations &amp; RBAC</a></li><li><a href="Azure from Scratch/Course 3 - Networking/index.html"><span class="sb sb-scratch"></span><b>Scratch 3</b>Networking foundations</a></li><li><a href="Azure in Practice/Course 1 - Navigating the Azure portal/index.html"><span class="sb sb-aip"></span><b>Practice 1</b>Navigating the Azure portal</a></li><li><a href="Azure in Practice/Course 2 - The app we ship/index.html"><span class="sb sb-aip"></span><b>Practice 2</b>The app we ship &amp; how a request travels</a></li><li><a href="Azure for Web Developers/Course 1 - The developer inner loop/index.html"><span class="sb sb-web"></span><b>Web 1</b>The developer inner loop</a></li><li><a href="Azure in Practice/Course 3 - What a Web App really is/index.html"><span class="sb sb-aip"></span><b>Practice 3</b>What a Web App really is</a></li><li><a href="Azure in Practice/Course 4 - Deploying Node.js and .NET code/index.html"><span class="sb sb-aip"></span><b>Practice 4</b>Deploying Node.js &amp; .NET code</a></li><li><a href="Azure in Practice/Course 5 - Health endpoints and zero downtime/index.html"><span class="sb sb-aip"></span><b>Practice 5</b>Health endpoints &amp; zero-downtime releases</a></li><li><a href="Azure for Web Developers/Course 2 - Deploying the web app/index.html"><span class="sb sb-web"></span><b>Web 2</b>Deploying the web app</a></li><li><a href="Azure in Practice/Course 6 - Docker images for Node.js and .NET/index.html"><span class="sb sb-aip"></span><b>Practice 6</b>Docker images for Node.js &amp; .NET</a></li><li><a href="Azure in Practice/Course 7 - Registry and Web App for Containers/index.html"><span class="sb sb-aip"></span><b>Practice 7</b>Registering images &amp; running containers</a></li><li><a href="Azure in Practice/Course 8 - VNet and subnets for apps/index.html"><span class="sb sb-aip"></span><b>Practice 8</b>VNet &amp; subnets for app developers</a></li><li><a href="Azure in Practice/Course 9 - Securing the database/index.html"><span class="sb sb-aip"></span><b>Practice 9</b>Securing the database</a></li><li><a href="Azure for Web Developers/Course 3 - Auth in web apps/index.html"><span class="sb sb-web"></span><b>Web 3</b>Authentication in web apps</a></li><li><a href="Azure in Practice/Course 10 - Shipping the React app/index.html"><span class="sb sb-aip"></span><b>Practice 10</b>Shipping the React app</a></li><li><a href="Azure in Practice/Course 12 - Pipeline options/index.html"><span class="sb sb-aip"></span><b>Practice 12</b>Pipeline options: the map</a></li><li><a href="Azure in Practice/Course 13 - A production pipeline end to end/index.html"><span class="sb sb-aip"></span><b>Practice 13</b>A production pipeline, end to end</a></li><li><a href="Azure in Practice/Course 14 - Observability and troubleshooting/index.html"><span class="sb sb-aip"></span><b>Practice 14</b>Observability &amp; troubleshooting</a></li><li><a href="Azure in Practice/Course 15 - Capstone - ship the whole app/index.html"><span class="sb sb-aip"></span><b>Practice 15</b>Capstone: ship the whole app</a></li></ol>
+<h3>.NET API + React Native app</h3><ol class="route"><li><a href="Azure from Scratch/Course 1 - Foundations/index.html"><span class="sb sb-scratch"></span><b>Scratch 1</b>Foundations &amp; the Azure mental model</a></li><li><a href="Azure from Scratch/Course 2 - Identity and app registration/index.html"><span class="sb sb-scratch"></span><b>Scratch 2</b>Identity, app registrations &amp; RBAC</a></li><li><a href="Azure from Scratch/Course 3 - Networking/index.html"><span class="sb sb-scratch"></span><b>Scratch 3</b>Networking foundations</a></li><li><a href="Azure in Practice/Course 1 - Navigating the Azure portal/index.html"><span class="sb sb-aip"></span><b>Practice 1</b>Navigating the Azure portal</a></li><li><a href="Azure in Practice/Course 2 - The app we ship/index.html"><span class="sb sb-aip"></span><b>Practice 2</b>The app we ship &amp; how a request travels</a></li><li><a href="Azure for Web Developers/Course 1 - The developer inner loop/index.html"><span class="sb sb-web"></span><b>Web 1</b>The developer inner loop</a></li><li><a href="Azure in Practice/Course 3 - What a Web App really is/index.html"><span class="sb sb-aip"></span><b>Practice 3</b>What a Web App really is</a></li><li><a href="Azure in Practice/Course 4 - Deploying Node.js and .NET code/index.html"><span class="sb sb-aip"></span><b>Practice 4</b>Deploying Node.js &amp; .NET code</a></li><li><a href="Azure in Practice/Course 5 - Health endpoints and zero downtime/index.html"><span class="sb sb-aip"></span><b>Practice 5</b>Health endpoints &amp; zero-downtime releases</a></li><li><a href="Azure in Practice/Course 6 - Docker images for Node.js and .NET/index.html"><span class="sb sb-aip"></span><b>Practice 6</b>Docker images for Node.js &amp; .NET</a></li><li><a href="Azure in Practice/Course 7 - Registry and Web App for Containers/index.html"><span class="sb sb-aip"></span><b>Practice 7</b>Registering images &amp; running containers</a></li><li><a href="Azure in Practice/Course 8 - VNet and subnets for apps/index.html"><span class="sb sb-aip"></span><b>Practice 8</b>VNet &amp; subnets for app developers</a></li><li><a href="Azure in Practice/Course 9 - Securing the database/index.html"><span class="sb sb-aip"></span><b>Practice 9</b>Securing the database</a></li><li><a href="Azure for Mobile Developers/Course 1 - Mobile dev loop and calling Azure/index.html"><span class="sb sb-mobile"></span><b>Mobile 1</b>Mobile dev loop &amp; calling Azure</a></li><li><a href="Azure for Mobile Developers/Course 2 - Auth on mobile/index.html"><span class="sb sb-mobile"></span><b>Mobile 2</b>Authentication on mobile</a></li><li><a href="Azure for Mobile Developers/Course 3 - Push notifications/index.html"><span class="sb sb-mobile"></span><b>Mobile 3</b>Push notifications</a></li><li><a href="Azure in Practice/Course 11 - React Native with an Azure back end/index.html"><span class="sb sb-aip"></span><b>Practice 11</b>React Native with an Azure back end</a></li><li><a href="Azure in Practice/Course 12 - Pipeline options/index.html"><span class="sb sb-aip"></span><b>Practice 12</b>Pipeline options: the map</a></li><li><a href="Azure in Practice/Course 13 - A production pipeline end to end/index.html"><span class="sb sb-aip"></span><b>Practice 13</b>A production pipeline, end to end</a></li><li><a href="Azure in Practice/Course 14 - Observability and troubleshooting/index.html"><span class="sb sb-aip"></span><b>Practice 14</b>Observability &amp; troubleshooting</a></li><li><a href="Azure in Practice/Course 15 - Capstone - ship the whole app/index.html"><span class="sb sb-aip"></span><b>Practice 15</b>Capstone: ship the whole app</a></li></ol>
+<h3>Platform / ops (no app code)</h3><ol class="route"><li><a href="Azure from Scratch/Course 1 - Foundations/index.html"><span class="sb sb-scratch"></span><b>Scratch 1</b>Foundations &amp; the Azure mental model</a></li><li><a href="Azure from Scratch/Course 2 - Identity and app registration/index.html"><span class="sb sb-scratch"></span><b>Scratch 2</b>Identity, app registrations &amp; RBAC</a></li><li><a href="Azure from Scratch/Course 3 - Networking/index.html"><span class="sb sb-scratch"></span><b>Scratch 3</b>Networking foundations</a></li><li><a href="Azure from Scratch/Course 4 - Compute and hosting/index.html"><span class="sb sb-scratch"></span><b>Scratch 4</b>Compute &amp; hosting</a></li><li><a href="Azure from Scratch/Course 5 - Data and storage/index.html"><span class="sb sb-scratch"></span><b>Scratch 5</b>Data &amp; storage</a></li><li><a href="Azure from Scratch/Course 6 - IaC and CI-CD/index.html"><span class="sb sb-scratch"></span><b>Scratch 6</b>IaC &amp; CI/CD</a></li><li><a href="Azure from Scratch/Course 7 - Observability and cost/index.html"><span class="sb sb-scratch"></span><b>Scratch 7</b>Observability &amp; cost</a></li><li><a href="Azure from Scratch/Course 8 - Security and governance/index.html"><span class="sb sb-scratch"></span><b>Scratch 8</b>Security &amp; governance</a></li><li><a href="Azure from Scratch/Course 9 - Securing the tenant/index.html"><span class="sb sb-scratch"></span><b>Scratch 9</b>Securing the tenant</a></li><li><a href="Azure from Scratch/Course 10 - Guests and partners/index.html"><span class="sb sb-scratch"></span><b>Scratch 10</b>Guests &amp; partners (B2B)</a></li><li><a href="Azure from Scratch/Course 11 - Roles, providers and quotas/index.html"><span class="sb sb-scratch"></span><b>Scratch 11</b>Roles, resource providers &amp; quotas</a></li><li><a href="Azure from Scratch/Course 12 - Routing, peering and hybrid/index.html"><span class="sb sb-scratch"></span><b>Scratch 12</b>Routing, peering &amp; hybrid networks</a></li><li><a href="Azure from Scratch/Course 13 - Edge, egress and firewall/index.html"><span class="sb sb-scratch"></span><b>Scratch 13</b>Edge, egress &amp; firewall</a></li><li><a href="Azure from Scratch/Course 14 - Landing zones at scale/index.html"><span class="sb sb-scratch"></span><b>Scratch 14</b>Landing zones at scale</a></li><li><a href="Azure in Practice/Course 1 - Navigating the Azure portal/index.html"><span class="sb sb-aip"></span><b>Practice 1</b>Navigating the Azure portal</a></li><li><a href="Azure in Practice/Course 8 - VNet and subnets for apps/index.html"><span class="sb sb-aip"></span><b>Practice 8</b>VNet &amp; subnets for app developers</a></li><li><a href="Azure in Practice/Course 12 - Pipeline options/index.html"><span class="sb sb-aip"></span><b>Practice 12</b>Pipeline options: the map</a></li><li><a href="Azure in Practice/Course 14 - Observability and troubleshooting/index.html"><span class="sb sb-aip"></span><b>Practice 14</b>Observability &amp; troubleshooting</a></li><li><a href="Azure in Practice/Course 15 - Capstone - ship the whole app/index.html"><span class="sb sb-aip"></span><b>Practice 15</b>Capstone: ship the whole app</a></li></ol>
+</section>
+
+<section>
+  <h2>Also here</h2>
+  <ul>
+    <li><a href="Azure in Practice/screenshots.html">Screenshot slots</a>: every portal screenshot slot across all four series, with file names and status.</li>
+  </ul>
+</section>
+
+<script>
+(function(){
+  var DATA=[{"cat": "Foundations", "sub": "The Azure mental model", "s": "scratch", "sn": "Azure from Scratch", "n": 1, "t": "Foundations & the Azure mental model", "u": "Azure from Scratch/Course 1 - Foundations/index.html", "lv": ["concept", "portal"], "st": ["any"]}, {"cat": "Foundations", "sub": "Portal navigation (UI)", "s": "aip", "sn": "Azure in Practice", "n": 1, "t": "Navigating the Azure portal", "u": "Azure in Practice/Course 1 - Navigating the Azure portal/index.html", "lv": ["portal"], "st": ["any"]}, {"cat": "Foundations", "sub": "Reference architecture", "s": "aip", "sn": "Azure in Practice", "n": 2, "t": "The app we ship & how a request travels", "u": "Azure in Practice/Course 2 - The app we ship/index.html", "lv": ["concept"], "st": ["any"]}, {"cat": "Identity & access", "sub": "Entra ID, RBAC, app registration", "s": "scratch", "sn": "Azure from Scratch", "n": 2, "t": "Identity, app registrations & RBAC", "u": "Azure from Scratch/Course 2 - Identity and app registration/index.html", "lv": ["concept", "portal"], "st": ["any"]}, {"cat": "Identity & access", "sub": "Managed identity in code", "s": "web", "sn": "Azure for Web Developers", "n": 1, "t": "The developer inner loop", "u": "Azure for Web Developers/Course 1 - The developer inner loop/index.html", "lv": ["code"], "st": ["dotnet"]}, {"cat": "Identity & access", "sub": "Sign-in for web apps", "s": "web", "sn": "Azure for Web Developers", "n": 3, "t": "Authentication in web apps", "u": "Azure for Web Developers/Course 3 - Auth in web apps/index.html", "lv": ["concept", "code"], "st": ["react", "dotnet"]}, {"cat": "Identity & access", "sub": "Sign-in on mobile", "s": "mobile", "sn": "Azure for Mobile Developers", "n": 2, "t": "Authentication on mobile", "u": "Azure for Mobile Developers/Course 2 - Auth on mobile/index.html", "lv": ["concept", "code"], "st": ["rn"]}, {"cat": "Identity & access", "sub": "Tenant security baseline", "s": "scratch", "sn": "Azure from Scratch", "n": 9, "t": "Securing the tenant", "u": "Azure from Scratch/Course 9 - Securing the tenant/index.html", "lv": ["concept", "portal"], "st": ["any"]}, {"cat": "Identity & access", "sub": "Guests & partners (B2B)", "s": "scratch", "sn": "Azure from Scratch", "n": 10, "t": "Guests & partners (B2B)", "u": "Azure from Scratch/Course 10 - Guests and partners/index.html", "lv": ["concept", "portal"], "st": ["any"]}, {"cat": "Identity & access", "sub": "Roles, resource providers & quotas", "s": "scratch", "sn": "Azure from Scratch", "n": 11, "t": "Roles, resource providers & quotas", "u": "Azure from Scratch/Course 11 - Roles, providers and quotas/index.html", "lv": ["concept", "portal"], "st": ["any"]}, {"cat": "Networking", "sub": "VNets, NSGs, private endpoints", "s": "scratch", "sn": "Azure from Scratch", "n": 3, "t": "Networking foundations", "u": "Azure from Scratch/Course 3 - Networking/index.html", "lv": ["concept", "portal"], "st": ["any"]}, {"cat": "Networking", "sub": "App networking: inbound vs outbound", "s": "aip", "sn": "Azure in Practice", "n": 8, "t": "VNet & subnets for app developers", "u": "Azure in Practice/Course 8 - VNet and subnets for apps/index.html", "lv": ["concept", "portal"], "st": ["node", "dotnet"]}, {"cat": "Networking", "sub": "Routing, peering & hybrid", "s": "scratch", "sn": "Azure from Scratch", "n": 12, "t": "Routing, peering & hybrid networks", "u": "Azure from Scratch/Course 12 - Routing, peering and hybrid/index.html", "lv": ["concept", "portal"], "st": ["any"]}, {"cat": "Networking", "sub": "Edge, egress & firewall", "s": "scratch", "sn": "Azure from Scratch", "n": 13, "t": "Edge, egress & firewall", "u": "Azure from Scratch/Course 13 - Edge, egress and firewall/index.html", "lv": ["concept", "portal"], "st": ["any"]}, {"cat": "Compute & hosting", "sub": "Choosing where code runs", "s": "scratch", "sn": "Azure from Scratch", "n": 4, "t": "Compute & hosting", "u": "Azure from Scratch/Course 4 - Compute and hosting/index.html", "lv": ["concept", "portal"], "st": ["any"]}, {"cat": "Compute & hosting", "sub": "App Service (Web Apps) in depth", "s": "aip", "sn": "Azure in Practice", "n": 3, "t": "What a Web App really is", "u": "Azure in Practice/Course 3 - What a Web App really is/index.html", "lv": ["concept", "portal"], "st": ["node", "dotnet"]}, {"cat": "Compute & hosting", "sub": "App Service (Web Apps) in depth", "s": "aip", "sn": "Azure in Practice", "n": 4, "t": "Deploying Node.js & .NET code", "u": "Azure in Practice/Course 4 - Deploying Node.js and .NET code/index.html", "lv": ["portal", "code"], "st": ["node", "dotnet"]}, {"cat": "Compute & hosting", "sub": "App Service (Web Apps) in depth", "s": "aip", "sn": "Azure in Practice", "n": 5, "t": "Health endpoints & zero-downtime releases", "u": "Azure in Practice/Course 5 - Health endpoints and zero downtime/index.html", "lv": ["code", "portal"], "st": ["node", "dotnet"]}, {"cat": "Compute & hosting", "sub": "Containers: Docker, ACR, Container Apps", "s": "aip", "sn": "Azure in Practice", "n": 6, "t": "Docker images for Node.js & .NET", "u": "Azure in Practice/Course 6 - Docker images for Node.js and .NET/index.html", "lv": ["code"], "st": ["node", "dotnet"]}, {"cat": "Compute & hosting", "sub": "Containers: Docker, ACR, Container Apps", "s": "aip", "sn": "Azure in Practice", "n": 7, "t": "Registering images & running containers", "u": "Azure in Practice/Course 7 - Registry and Web App for Containers/index.html", "lv": ["portal", "code"], "st": ["node", "dotnet"]}, {"cat": "Compute & hosting", "sub": "Containers: Docker, ACR, Container Apps", "s": "web", "sn": "Azure for Web Developers", "n": 2, "t": "Deploying the web app", "u": "Azure for Web Developers/Course 2 - Deploying the web app/index.html", "lv": ["code"], "st": ["dotnet", "react"]}, {"cat": "Data & storage", "sub": "Storage, SQL vs Cosmos, Key Vault", "s": "scratch", "sn": "Azure from Scratch", "n": 5, "t": "Data & storage", "u": "Azure from Scratch/Course 5 - Data and storage/index.html", "lv": ["concept", "portal"], "st": ["any"]}, {"cat": "Data & storage", "sub": "Database security, passwordless", "s": "aip", "sn": "Azure in Practice", "n": 9, "t": "Securing the database", "u": "Azure in Practice/Course 9 - Securing the database/index.html", "lv": ["portal", "code"], "st": ["node", "dotnet"]}, {"cat": "Front ends", "sub": "React (web)", "s": "aip", "sn": "Azure in Practice", "n": 10, "t": "Shipping the React app", "u": "Azure in Practice/Course 10 - Shipping the React app/index.html", "lv": ["portal", "code"], "st": ["react", "node", "dotnet"]}, {"cat": "Front ends", "sub": "React Native (mobile)", "s": "mobile", "sn": "Azure for Mobile Developers", "n": 1, "t": "Mobile dev loop & calling Azure", "u": "Azure for Mobile Developers/Course 1 - Mobile dev loop and calling Azure/index.html", "lv": ["code"], "st": ["rn"]}, {"cat": "Front ends", "sub": "React Native (mobile)", "s": "mobile", "sn": "Azure for Mobile Developers", "n": 3, "t": "Push notifications", "u": "Azure for Mobile Developers/Course 3 - Push notifications/index.html", "lv": ["portal", "code"], "st": ["rn", "dotnet"]}, {"cat": "Front ends", "sub": "React Native (mobile)", "s": "aip", "sn": "Azure in Practice", "n": 11, "t": "React Native with an Azure back end", "u": "Azure in Practice/Course 11 - React Native with an Azure back end/index.html", "lv": ["code"], "st": ["rn", "node", "dotnet"]}, {"cat": "Delivery", "sub": "Infrastructure as code & OIDC", "s": "scratch", "sn": "Azure from Scratch", "n": 6, "t": "IaC & CI/CD", "u": "Azure from Scratch/Course 6 - IaC and CI-CD/index.html", "lv": ["concept", "code"], "st": ["any"]}, {"cat": "Delivery", "sub": "Pipelines for apps", "s": "aip", "sn": "Azure in Practice", "n": 12, "t": "Pipeline options: the map", "u": "Azure in Practice/Course 12 - Pipeline options/index.html", "lv": ["concept", "portal"], "st": ["node", "dotnet", "react", "rn"]}, {"cat": "Delivery", "sub": "Pipelines for apps", "s": "aip", "sn": "Azure in Practice", "n": 13, "t": "A production pipeline, end to end", "u": "Azure in Practice/Course 13 - A production pipeline end to end/index.html", "lv": ["code"], "st": ["node", "dotnet"]}, {"cat": "Operate", "sub": "Observability & cost", "s": "scratch", "sn": "Azure from Scratch", "n": 7, "t": "Observability & cost", "u": "Azure from Scratch/Course 7 - Observability and cost/index.html", "lv": ["concept", "portal"], "st": ["any"]}, {"cat": "Operate", "sub": "Troubleshooting", "s": "aip", "sn": "Azure in Practice", "n": 14, "t": "Observability & troubleshooting", "u": "Azure in Practice/Course 14 - Observability and troubleshooting/index.html", "lv": ["portal", "code"], "st": ["node", "dotnet", "react"]}, {"cat": "Security & governance", "sub": "Defence in depth, Policy, landing zones", "s": "scratch", "sn": "Azure from Scratch", "n": 8, "t": "Security & governance", "u": "Azure from Scratch/Course 8 - Security and governance/index.html", "lv": ["concept", "portal"], "st": ["any"]}, {"cat": "Security & governance", "sub": "Go-live checklist", "s": "aip", "sn": "Azure in Practice", "n": 15, "t": "Capstone: ship the whole app", "u": "Azure in Practice/Course 15 - Capstone - ship the whole app/index.html", "lv": ["portal", "concept"], "st": ["node", "dotnet", "react", "rn"]}, {"cat": "Security & governance", "sub": "Landing zones at scale", "s": "scratch", "sn": "Azure from Scratch", "n": 14, "t": "Landing zones at scale", "u": "Azure from Scratch/Course 14 - Landing zones at scale/index.html", "lv": ["concept", "portal"], "st": ["any"]}];
+  var st={q:'',stack:'all',level:'all',series:'all'};
+  var LV={concept:'Concept',portal:'Portal',code:'Code'},STK={node:'Node.js',dotnet:'.NET',react:'React',rn:'React Native'};
+  var SH={scratch:'Scratch',web:'Web',mobile:'Mobile',aip:'Practice'};
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function match(d){
+    if(st.series!=='all'&&d.s!==st.series)return false;
+    if(st.level!=='all'&&d.lv.indexOf(st.level)<0)return false;
+    if(st.stack!=='all'&&d.st.indexOf(st.stack)<0&&d.st.indexOf('any')<0)return false;
+    if(st.q){var hay=(d.t+' '+d.cat+' '+d.sub+' '+d.sn).toLowerCase();if(st.q.split(/\s+/).some(function(w){return hay.indexOf(w)<0}))return false}
+    return true;
+  }
+  function render(){
+    var out='',n=0,cats=[],by={};
+    DATA.filter(match).forEach(function(d){n++;if(!by[d.cat]){by[d.cat]={};cats.push(d.cat)}(by[d.cat][d.sub]=by[d.cat][d.sub]||[]).push(d)});
+    cats.forEach(function(c){
+      out+='<div class="cat"><h3>'+esc(c)+'</h3>';
+      Object.keys(by[c]).forEach(function(s){
+        out+='<div class="sub"><h4>'+esc(s)+'</h4><div class="items">';
+        by[c][s].forEach(function(d){
+          var tags=d.lv.map(function(l){return '<span class="tag lv">'+LV[l]+'</span>'}).join('')+d.st.filter(function(x){return x!=='any'}).map(function(x){return '<span class="tag">'+STK[x]+'</span>'}).join('');
+          out+='<a class="item" href="'+encodeURI(d.u)+'"><span class="it">'+esc(d.t)+'</span><span class="im"><span class="sb sb-'+d.s+'"></span>'+esc(d.sn)+' · Course '+d.n+'</span><span class="tags">'+tags+'</span></a>';
+        });
+        out+='</div></div>';
+      });
+      out+='</div>';
+    });
+    document.getElementById('catalog').innerHTML=out||'<p class="empty">No course matches these filters.</p>';
+    document.getElementById('count').textContent=n+' of '+DATA.length+' courses shown';
+  }
+  document.getElementById('q').addEventListener('input',function(){st.q=this.value.trim().toLowerCase();render()});
+  document.querySelectorAll('.chips').forEach(function(g){
+    g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;st[g.getAttribute('data-f')]=b.getAttribute('data-v');
+      g.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});render()});
+  });
+  render();
+})();
+</script>
+
+<footer class="foot"><div class="own">&copy; 2026 Miryasha Asgharpour. Shared under CC BY-NC 4.0: share and adapt it with credit, not for money.</div><div>Azure changes quickly. Each course lists the date its facts were checked; confirm exact names against current Microsoft Learn documentation.</div></footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement;
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+  /* theme */
+  var tb=document.getElementById('themeBtn');
+  if(tb)tb.addEventListener('click',function(){
+    var c=root.getAttribute('data-theme');
+    var dark=c?c==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme',dark?'light':'dark');
+  });
+
+  /* Node.js / .NET switch */
+  if(document.querySelector('.only-node,.only-dotnet')){
+    var sw=document.getElementById('stackSwitch');if(sw)sw.hidden=false;
+    document.querySelectorAll('.codetabs').forEach(function(ct){
+      var h=document.createElement('div');h.className='tabhead';h.setAttribute('role','group');h.setAttribute('aria-label','Code stack');
+      h.innerHTML='<button type="button" data-set-stack="node">Node.js</button><button type="button" data-set-stack="dotnet">.NET</button>';
+      ct.insertBefore(h,ct.firstChild);
+    });
+    var setStack=function(s){
+      root.setAttribute('data-stack',s);store('aip-stack',s);
+      document.querySelectorAll('[data-set-stack]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-set-stack')===s?'true':'false')});
+    };
+    document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-set-stack]');if(b)setStack(b.getAttribute('data-set-stack'))});
+    setStack(store('aip-stack')==='dotnet'?'dotnet':'node');
+  }
+
+  /* wide tables scroll on small screens */
+  document.querySelectorAll('table').forEach(function(t){
+    if(t.parentNode.classList&&t.parentNode.classList.contains('tw'))return;
+    var w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t);
+  });
+
+  /* copy buttons on code */
+  document.querySelectorAll('pre').forEach(function(p){
+    var w=document.createElement('div');w.className='codewrap';p.parentNode.insertBefore(w,p);w.appendChild(p);
+    var b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copy';
+    b.addEventListener('click',function(){
+      var t=p.innerText,done=function(m){b.textContent=m;setTimeout(function(){b.textContent='Copy'},1600)};
+      var fallback=function(){var r=document.createRange();r.selectNodeContents(p);var s=getSelection();s.removeAllRanges();s.addRange(r);done('Selected: Ctrl+C')};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done('Copied')},fallback);else fallback();
+    });
+    w.appendChild(b);
+  });
+
+  /* quizzes */
+  var quizzes=document.querySelectorAll('.quiz');
+  function score(){
+    var s=document.getElementById('quizScore');if(!s)return;
+    var ok=0,done=0;quizzes.forEach(function(q){if(q.dataset.result){done++;if(q.dataset.result==='ok')ok++}});
+    s.textContent=done?ok+' of '+quizzes.length+' correct'+(done<quizzes.length?' · '+(quizzes.length-done)+' to go':''):quizzes.length+' questions · click an answer';
+  }
+  quizzes.forEach(function(q){
+    var opts=q.querySelectorAll('.opts button');
+    opts.forEach(function(b){b.type='button';b.addEventListener('click',function(){
+      opts.forEach(function(x){x.classList.remove('right','wrong')});
+      var ok=b.hasAttribute('data-ok');b.classList.add(ok?'right':'wrong');
+      var r=q.querySelector('[data-ok]');if(r)r.classList.add('right');
+      q.classList.add('done');q.dataset.result=ok?'ok':'no';score();
+    })});
+  });
+  score();
+
+  /* step-by-step diagrams */
+  document.querySelectorAll('.stepper').forEach(function(st){
+    var items=st.querySelectorAll('ol.steps > li'),n=items.length,i=0,timer=null;if(!n)return;
+    st.classList.add('js');st.tabIndex=0;
+    var ol=st.querySelector('ol.steps');
+    var ctl=document.createElement('div');ctl.className='ctl';
+    ctl.innerHTML='<button type="button" class="btn" data-a="prev">◀ Back</button><span class="cnt"></span><button type="button" class="btn primary" data-a="next">Next ▶</button><button type="button" class="btn" data-a="play">▶ Play</button><button type="button" class="btn" data-a="reset">Start over</button>';
+    var narr=document.createElement('div');narr.className='narr';narr.setAttribute('aria-live','polite');
+    ol.parentNode.insertBefore(ctl,ol);ol.parentNode.insertBefore(narr,ol);
+    function show(k){
+      i=Math.max(0,Math.min(n-1,k));
+      narr.innerHTML='<span class="sn">'+(i+1)+'</span>'+items[i].innerHTML;
+      ctl.querySelector('.cnt').textContent='Step '+(i+1)+' of '+n;
+      ctl.querySelector('[data-a=prev]').disabled=i===0;ctl.querySelector('[data-a=next]').disabled=i===n-1;
+      st.querySelectorAll('[data-on]').forEach(function(el){
+        var on=el.getAttribute('data-on').split(/[\s,]+/).indexOf(String(i+1))>=0;
+        el.classList.toggle('on',on);el.classList.toggle('off',!on);
+      });
+    }
+    function stop(){clearInterval(timer);timer=null;ctl.querySelector('[data-a=play]').textContent='▶ Play'}
+    ctl.addEventListener('click',function(e){
+      var a=e.target.closest('[data-a]');if(!a)return;a=a.getAttribute('data-a');
+      if(a==='next'){stop();show(i+1)}else if(a==='prev'){stop();show(i-1)}else if(a==='reset'){stop();show(0)}
+      else if(a==='play'){if(timer){stop();return}if(i>=n-1)show(0);ctl.querySelector('[data-a=play]').textContent='❚❚ Pause';timer=setInterval(function(){if(i>=n-1){stop();return}show(i+1)},3200)}
+    });
+    st.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){stop();show(i+1);e.preventDefault()}if(e.key==='ArrowLeft'){stop();show(i-1);e.preventDefault()}});
+    show(0);
+  });
+
+  /* checklists that remember (this browser only) */
+  document.querySelectorAll('ul.checklist').forEach(function(cl){
+    var key='aip-check:'+location.pathname+':'+(cl.getAttribute('data-key')||'');
+    var saved={};try{saved=JSON.parse(store(key)||'{}')||{}}catch(e){saved={}}
+    var boxes=cl.querySelectorAll('input[type=checkbox]');
+    var bar=document.createElement('div');bar.className='progress';bar.innerHTML='<div class="fill"></div><span></span>';
+    var rs=document.createElement('button');rs.type='button';rs.className='btn';rs.textContent='Clear all ticks';rs.style.alignSelf='flex-start';
+    cl.parentNode.insertBefore(bar,cl);cl.parentNode.insertBefore(rs,cl.nextSibling);
+    function upd(){var c=0;boxes.forEach(function(b){if(b.checked)c++});bar.querySelector('.fill').style.width=(boxes.length?100*c/boxes.length:0)+'%';bar.querySelector('span').textContent=c+' of '+boxes.length+' done'}
+    boxes.forEach(function(b,ix){b.checked=!!saved[ix];b.addEventListener('change',function(){saved[ix]=b.checked;store(key,JSON.stringify(saved));upd()})});
+    rs.addEventListener('click',function(){saved={};boxes.forEach(function(b){b.checked=false});store(key,'{}');upd()});
+    upd();
+  });
+
+  /* image zoom */
+  function lightbox(src){
+    var d=document.createElement('div');d.className='lb';var im=document.createElement('img');im.src=src;im.alt='';d.appendChild(im);
+    var close=function(){d.remove();document.removeEventListener('keydown',esc)};
+    var esc=function(e){if(e.key==='Escape')close()};
+    d.addEventListener('click',close);document.addEventListener('keydown',esc);document.body.appendChild(d);
+  }
+
+  /* screenshot slots: shows screenshots/<file> when present; otherwise a slot you can paste (Ctrl+V) or drop an image into */
+  var DB=null,armed=null;
+  function db(){return new Promise(function(res,rej){if(DB)return res(DB);try{var r=indexedDB.open('aip-shots',1);r.onupgradeneeded=function(){r.result.createObjectStore('s')};r.onsuccess=function(){DB=r.result;res(DB)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
+  function idb(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var tx=d.transaction('s',mode),rq=fn(tx.objectStore('s'));tx.oncomplete=function(){res(rq&&rq.result)};tx.onerror=function(){rej(tx.error)}})})}
+  function saveBlob(blob,name){
+    if(!blob)return;
+    if(window.showSaveFilePicker){window.showSaveFilePicker({suggestedName:name,types:[{description:'Image',accept:{'image/png':['.png']}}]}).then(function(h){return h.createWritable()}).then(function(w){return w.write(blob).then(function(){return w.close()})}).catch(function(){});return}
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  }
+  function arm(f){if(armed&&armed!==f)armed.classList.remove('armed');armed=f;f.classList.add('armed')}
+  document.querySelectorAll('figure.shot').forEach(function(f){
+    var src=f.getAttribute('data-src'),name=src.split('/').pop(),key=location.pathname+'|'+src;
+    var cap=f.querySelector('figcaption');
+    var box=document.createElement('div');box.className='shot-box';
+    var img=document.createElement('img');img.alt=cap?cap.textContent.replace(/\s+/g,' ').trim():name;
+    var ph=document.createElement('div');ph.className='shot-ph';ph.tabIndex=0;ph.setAttribute('role','button');
+    ph.setAttribute('aria-label','Screenshot slot '+name+': click, then paste an image');
+    ph.innerHTML='<span class="ph-i" aria-hidden="true"></span><span class="ph-t">Screenshot</span><code class="ph-f"></code><span class="ph-h">Click here, then press Ctrl+V to paste, or drop an image file</span>';
+    ph.querySelector('.ph-f').textContent=src;
+    var tools=document.createElement('div');tools.className='shot-tools';
+    tools.innerHTML='<button type="button" class="btn" data-t="save"></button><button type="button" class="btn" data-t="del">Remove</button><span class="note">Pasted image is kept in this browser only. Save it into the screenshots folder to keep it with the page.</span>';
+    tools.querySelector('[data-t=save]').textContent='Save as '+name;
+    box.appendChild(img);box.appendChild(ph);f.insertBefore(box,f.firstChild);f.appendChild(tools);
+    f.classList.add('loading');
+    function showBlob(blob){f._blob=blob;img.onerror=null;img.src=URL.createObjectURL(blob);f.classList.remove('missing','loading','armed');f.classList.add('has','pasted')}
+    f._accept=function(blob){showBlob(blob);idb('readwrite',function(s){return s.put(blob,key)}).catch(function(){})};
+    img.onload=function(){f.classList.remove('loading','missing');f.classList.add('has')};
+    img.onerror=function(){
+      f.classList.remove('loading');f.classList.add('missing');
+      idb('readonly',function(s){return s.get(key)}).then(function(b){if(b)showBlob(b)}).catch(function(){});
+    };
+    img.addEventListener('click',function(){lightbox(img.src)});
+    ph.addEventListener('click',function(){arm(f)});ph.addEventListener('focus',function(){arm(f)});
+    ph.addEventListener('dragover',function(e){e.preventDefault();arm(f)});
+    ph.addEventListener('drop',function(e){e.preventDefault();var fl=e.dataTransfer&&e.dataTransfer.files[0];if(fl&&/^image\//.test(fl.type))f._accept(fl)});
+    tools.addEventListener('click',function(e){
+      var t=e.target.closest('[data-t]');if(!t)return;
+      if(t.getAttribute('data-t')==='save')saveBlob(f._blob,name);
+      else{idb('readwrite',function(s){return s.delete(key)}).catch(function(){});f._blob=null;img.removeAttribute('src');f.classList.remove('has','pasted');f.classList.add('missing')}
+    });
+    img.src=src;
+  });
+  document.addEventListener('paste',function(e){
+    if(!armed||!armed.classList.contains('missing'))return;
+    var items=(e.clipboardData&&e.clipboardData.items)||[];
+    for(var k=0;k<items.length;k++){if(items[k].type.indexOf('image/')===0){var b=items[k].getAsFile();if(b){e.preventDefault();armed._accept(b);armed=null}return}}
+  });
+  document.addEventListener('click',function(e){if(armed&&!e.target.closest('figure.shot')){armed.classList.remove('armed');armed=null}});
+})();
+</script>
+</body>
+</html>

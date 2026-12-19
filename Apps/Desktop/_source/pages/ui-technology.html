@@ -1,0 +1,454 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>Every way to draw a window in C#, on one map</h2>
+  <p>You will meet all of these in real code. Only the top four are Windows-native; the green one is this course's default.</p>
+  <svg class="diagram" viewBox="0 0 770 345" role="img" aria-label="Timeline of Windows UI technologies from 2002 to today">
+    <text class="zt" x="0" y="14">WINDOWS ONLY</text>
+    <text class="t" x="0" y="40">WinForms</text><text class="s" x="0" y="56">keep old apps alive; quick tools</text>
+    <g class="d-calc"><rect x="260" y="26" width="500" height="28"/></g><text class="m" x="270" y="45">2002 · still supported</text>
+
+    <text class="t" x="0" y="84">WPF</text><text class="s" x="0" y="100">XAML + MVVM; this course's default</text>
+    <g class="d-tot"><rect x="343" y="70" width="417" height="28"/></g><text class="m" x="353" y="89">2006 · open source, runs on current .NET</text>
+
+    <text class="t" x="0" y="128">UWP</text><text class="s" x="0" y="144">Windows 10 Store apps; legacy now</text>
+    <g class="d-off"><rect x="531" y="114" width="229" height="28"/></g><text class="m" x="541" y="133">2015 · do not start new</text>
+
+    <text class="t" x="0" y="172">WinUI 3</text><text class="s" x="0" y="188">Windows App SDK; newest Windows look</text>
+    <g class="d-in"><rect x="656" y="158" width="104" height="28"/></g><text class="m" x="666" y="177">2021</text>
+
+    <text class="zt" x="0" y="222">CROSS-PLATFORM (A DIFFERENT DECISION)</text>
+    <text class="t" x="0" y="248">.NET MAUI</text><text class="s" x="0" y="264">one code base: Windows, Mac, mobile</text>
+    <g class="d-set"><rect x="677" y="234" width="83" height="28"/></g><text class="m" x="687" y="253">2022</text>
+
+    <text class="t" x="0" y="292">Avalonia, Uno Platform</text><text class="s" x="0" y="308">third-party; also Linux and the web</text>
+    <g class="d-set"><rect x="593" y="278" width="167" height="28"/></g><text class="m" x="603" y="297">open source</text>
+
+    <path class="arrow" d="M260,322 L760,322"/>
+    <text class="m" x="260" y="338" text-anchor="middle">2002</text><text class="m" x="343" y="338" text-anchor="middle">2006</text><text class="m" x="427" y="338" text-anchor="middle">2010</text><text class="m" x="510" y="338" text-anchor="middle">2014</text><text class="m" x="593" y="338" text-anchor="middle">2018</text><text class="m" x="677" y="338" text-anchor="middle">2022</text><text class="m" x="745" y="338" text-anchor="middle">today</text>
+  </svg>
+  <div class="legend"><span><i class="l-tot"></i>The default for new Windows apps</span><span><i class="l-in"></i>The one alternative</span><span><i class="l-calc"></i>You will maintain it</span><span><i class="l-off"></i>Legacy</span><span><i class="l-set"></i>Cross-platform</span></div>
+  <table class="data">
+    <tr><th>Technology</th><th>What it is</th><th>Use it today for</th></tr>
+    <tr><td>WinForms</td><td>Drag controls onto a form; code in click handlers</td><td>Maintaining existing apps; tiny internal tools</td></tr>
+    <tr><td>WPF</td><td>XAML, data binding, styles and templates; mature and open source</td><td><b>New Windows desktop apps</b>, especially business apps with forms and grids</td></tr>
+    <tr><td>UWP</td><td>The Windows 10 Store app model</td><td>Nothing new; it is in maintenance</td></tr>
+    <tr><td>WinUI 3</td><td>Microsoft's newest native UI, part of the Windows App SDK</td><td>New apps that want the newest Windows 11 look and features</td></tr>
+    <tr><td>.NET MAUI, Avalonia, Uno</td><td>One UI code base for several operating systems</td><td>Only when the app must also run on Mac, Linux or phones</td></tr>
+  </table>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule do"><span class="k">Do</span>For a new Windows desktop app in C#, start with <b>WPF</b> unless you have a clear reason for WinUI 3.</div>
+    <div class="rule why"><span class="k">Why</span>WPF and WinUI 3 both use XAML and MVVM. What you learn carries across, and your ViewModels do not care which one draws them.</div>
+    <div class="rule never"><span class="k">Never</span>Do not start a new app on UWP. It still runs, but new work goes to WinUI 3 and the Windows App SDK.</div>
+    <div class="rule watch"><span class="k">Watch out</span>WinForms is not wrong, but it pulls logic into click handlers. If you maintain one, move logic out with MVP.</div>
+    <div class="rule do"><span class="k">Do</span>Keep ViewModels, services and data in projects with no UI reference, so the UI technology could change later.</div>
+    <div class="rule tip"><span class="k">Tip</span>Must it run on Mac, Linux or phones too? Then it is no longer a Windows-native app: look at MAUI or Avalonia instead.</div>
+    <div class="rule watch"><span class="k">Watch out</span>Pick one UI technology per app. Hosting WinForms inside WPF (or the reverse) works, but every seam costs time.</div>
+  </div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How to</div>
+  <h2>Read and write basic XAML</h2>
+  <p>XAML is a way of writing C# objects as markup: each element is an object, each attribute a property. These cards cover what you need for your first screens.</p>
+  <div class="tasks">
+
+    <details class="task" id="task-wpf-project"><summary><span class="tk">How to</span><h3>Create a WPF project and read its project file</h3></summary>
+      <ol>
+        <li>Run <code>dotnet new wpf -n InventoryDesk.App</code> (or choose <span class="ui">WPF Application</span> in Visual Studio).</li>
+        <li>Open the <code>.csproj</code>: four lines make it a Windows desktop app.</li>
+      </ol>
+      <pre class="code" data-lang="xml" data-file="InventoryDesk.App.csproj (as dotnet new wpf creates it)">&lt;Project Sdk="Microsoft.NET.Sdk"&gt;
+  &lt;PropertyGroup&gt;
+    &lt;OutputType&gt;WinExe&lt;/OutputType&gt;                  &lt;!-- a windowed app, no console --&gt;
+    &lt;TargetFramework&gt;net10.0-windows&lt;/TargetFramework&gt; &lt;!-- .NET, Windows-only APIs allowed --&gt;
+    &lt;Nullable&gt;enable&lt;/Nullable&gt;
+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
+    &lt;UseWPF&gt;true&lt;/UseWPF&gt;                           &lt;!-- brings in WPF --&gt;
+  &lt;/PropertyGroup&gt;
+&lt;/Project&gt;</pre>
+      <div class="res"><b>Result:</b> <code>App.xaml</code> (the app and its shared resources), <code>MainWindow.xaml</code> (a window) and their <code>.xaml.cs</code> code-behind files.</div>
+      <div class="note">In the example, {{root:Examples/InventoryDesk/src/InventoryDesk.App/InventoryDesk.App.csproj|src/InventoryDesk.App/InventoryDesk.App.csproj}} keeps <code>OutputType</code>, <code>TargetFramework</code> and <code>UseWPF</code>. <code>Nullable</code> and <code>ImplicitUsings</code> moved to <code>Directory.Build.props</code> at the solution root, so every project shares them (module {{link:clean-code|03}}). Its <code>MainWindow.xaml</code> moved to the <code>Shell/</code> folder.</div>
+    </details>
+
+    <details class="task" id="task-grid"><summary><span class="tk">How to</span><h3>Lay out a form with a Grid</h3></summary>
+      <ol>
+        <li>Define rows and columns, then place each control with <code>Grid.Row</code> and <code>Grid.Column</code> (counting from 0).</li>
+        <li>Sizes: <code>Auto</code> = as big as the content; <code>*</code> = share what is left; <code>2*</code> = twice a <code>*</code>; a number = fixed pixels.</li>
+      </ol>
+      <pre class="code" data-lang="xml">&lt;Grid Margin="16"&gt;
+    &lt;Grid.RowDefinitions&gt;
+        &lt;RowDefinition Height="Auto" /&gt;   &lt;!-- name --&gt;
+        &lt;RowDefinition Height="*" /&gt;      &lt;!-- notes: takes the spare height --&gt;
+        &lt;RowDefinition Height="Auto" /&gt;   &lt;!-- buttons --&gt;
+    &lt;/Grid.RowDefinitions&gt;
+    &lt;Grid.ColumnDefinitions&gt;
+        &lt;ColumnDefinition Width="Auto" /&gt; &lt;!-- labels --&gt;
+        &lt;ColumnDefinition Width="*" /&gt;    &lt;!-- inputs stretch --&gt;
+    &lt;/Grid.ColumnDefinitions&gt;
+
+    &lt;TextBlock Grid.Row="0" Grid.Column="0" Text="Name" Margin="0,0,8,0" /&gt;
+    &lt;TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" /&gt;
+
+    &lt;TextBlock Grid.Row="1" Grid.Column="0" Text="Notes" Margin="0,8,8,0" /&gt;
+    &lt;TextBox   Grid.Row="1" Grid.Column="1" Text="{Binding Notes}" AcceptsReturn="True" Margin="0,8,0,0" /&gt;
+
+    &lt;StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal"
+                HorizontalAlignment="Right" Margin="0,12,0,0"&gt;
+        &lt;Button Content="Cancel" Command="{Binding CancelCommand}" Margin="0,0,8,0" /&gt;
+        &lt;Button Content="Save"   Command="{Binding SaveCommand}" IsDefault="True" /&gt;
+    &lt;/StackPanel&gt;
+&lt;/Grid&gt;</pre>
+      <div class="res"><b>Result:</b> a form that resizes properly: labels fit their text, inputs stretch, the notes box takes the spare height. Try the sizes in the playground below.</div>
+    </details>
+
+    <details class="task" id="task-shell-layout"><summary><span class="tk">How to</span><h3>Build an app shell with DockPanel and StackPanel</h3></summary>
+      <ol>
+        <li><code>DockPanel</code> sticks children to an edge; the last child fills the rest. Ideal for menu, status bar, side navigation, content.</li>
+        <li><code>StackPanel</code> lines children up in one direction. Use it for short lists of buttons, not for whole forms.</li>
+      </ol>
+      <pre class="code" data-lang="xml" data-file="MainWindow.xaml (a typical shell, not InventoryDesk's)">&lt;DockPanel&gt;
+    &lt;Menu DockPanel.Dock="Top"&gt;
+        &lt;MenuItem Header="_File"&gt;
+            &lt;MenuItem Header="E_xit" Command="{Binding ExitCommand}" /&gt;
+        &lt;/MenuItem&gt;
+    &lt;/Menu&gt;
+
+    &lt;StatusBar DockPanel.Dock="Bottom"&gt;
+        &lt;TextBlock Text="{Binding StatusText}" /&gt;
+    &lt;/StatusBar&gt;
+
+    &lt;StackPanel DockPanel.Dock="Left" Width="180" Margin="8"&gt;
+        &lt;Button Content="Products"  Command="{Binding ShowProductsCommand}" Margin="0,0,0,4" /&gt;
+        &lt;Button Content="Suppliers" Command="{Binding ShowSuppliersCommand}" /&gt;
+    &lt;/StackPanel&gt;
+
+    &lt;!-- the last child fills the remaining space --&gt;
+    &lt;ContentControl Content="{Binding CurrentPage}" Margin="8" /&gt;
+&lt;/DockPanel&gt;</pre>
+      <div class="res"><b>Result:</b> the layout of most business apps. The content area shows whichever page ViewModel is current, as in module {{link:mvvm#task-navigate|07}}.</div>
+      <div class="note">The underscore in <code>_File</code> makes Alt+F open the menu. Keyboard access is free if you use it.</div>
+      <div class="note">InventoryDesk's shell, {{root:Examples/InventoryDesk/src/InventoryDesk.App/Shell/MainWindow.xaml|src/InventoryDesk.App/Shell/MainWindow.xaml}}, uses the same <code>DockPanel</code> idea without a menu: a header bar on top (with <span class="ui">Back up now</span> and <span class="ui">Restore from backup...</span>), the status line at the bottom, and <code>CurrentPage</code> filling the rest.</div>
+    </details>
+
+    <details class="task" id="task-styles"><summary><span class="tk">How to</span><h3>Share a look with resources and styles</h3></summary>
+      <ol>
+        <li>Put shared colors and styles in the <code>App.xaml</code> resources, so every window uses them. When the list grows, move it to its own resource dictionary and merge that into <code>App.xaml</code>: InventoryDesk keeps its look in <code>Resources/Styles.xaml</code> (its <code>App.xaml</code> is in module {{link:desktop-essentials#task-host|10}}).</li>
+        <li>A style with no <code>x:Key</code> applies to every control of its type; one with a key applies only where you ask for it.</li>
+      </ol>
+      <pre class="code" data-lang="xml" data-file="src/InventoryDesk.App/Resources/Styles.xaml (part)">&lt;ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"&gt;
+
+  &lt;SolidColorBrush x:Key="AccentBrush" Color="#5B34C9" /&gt;
+  &lt;SolidColorBrush x:Key="AccentDarkBrush" Color="#4A28A8" /&gt;
+
+  &lt;Style TargetType="Control" x:Key="BaseControl"&gt;
+    &lt;Setter Property="FontSize" Value="14" /&gt;
+  &lt;/Style&gt;
+
+  &lt;!-- no key: every Button in the app --&gt;
+  &lt;Style TargetType="Button" BasedOn="{StaticResource BaseControl}"&gt;
+    &lt;Setter Property="Padding" Value="14,6" /&gt;
+    &lt;Setter Property="MinWidth" Value="80" /&gt;
+    &lt;Setter Property="Cursor" Value="Hand" /&gt;
+  &lt;/Style&gt;
+
+  &lt;!-- a key: only where asked for --&gt;
+  &lt;Style TargetType="Button" x:Key="PrimaryButton" BasedOn="{StaticResource {x:Type Button}}"&gt;
+    &lt;Setter Property="Background" Value="{StaticResource AccentBrush}" /&gt;
+    &lt;Setter Property="Foreground" Value="White" /&gt;
+    &lt;Setter Property="BorderBrush" Value="{StaticResource AccentDarkBrush}" /&gt;
+    &lt;!-- ... and a trigger that fades it when it is disabled --&gt;
+  &lt;/Style&gt;
+&lt;/ResourceDictionary&gt;</pre>
+      <pre class="code" data-lang="xml">&lt;Button Content="Save" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" /&gt;</pre>
+      <div class="res"><b>Result:</b> change the accent once and every window follows. No colors typed on individual controls.</div>
+      <div class="note"><code>StaticResource</code> is looked up once; <code>DynamicResource</code> follows changes at run time (for example switching between light and dark themes). Use Static unless the value must change while the app runs.</div>
+    </details>
+
+    <details class="task" id="task-binding-modes"><summary><span class="tk">How to</span><h3>Choose a binding mode</h3></summary>
+      <ol>
+        <li>Most of the time the default is right. Know the three you will use.</li>
+      </ol>
+      <table class="data">
+        <tr><th>Mode</th><th>Data flows</th><th>Typical use</th></tr>
+        <tr><td><code>OneWay</code></td><td>ViewModel &rarr; screen</td><td>Labels, totals, status text (the default for <code>TextBlock.Text</code>)</td></tr>
+        <tr><td><code>TwoWay</code></td><td>ViewModel &harr; screen</td><td>Inputs the user edits (the default for <code>TextBox.Text</code>, <code>CheckBox.IsChecked</code>)</td></tr>
+        <tr><td><code>OneTime</code></td><td>Once, when the screen loads</td><td>Values that never change while it is open; slightly cheaper</td></tr>
+      </table>
+      <pre class="code" data-lang="xml">&lt;TextBlock Text="{Binding Total, StringFormat=C}" /&gt;                      &lt;!-- OneWay by default --&gt;
+&lt;TextBox   Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}" /&gt; &lt;!-- TwoWay by default --&gt;
+&lt;TextBlock Text="{Binding CreatedBy, Mode=OneTime}" /&gt;</pre>
+      <div class="res"><b>Result:</b> values reach the screen, edits reach the ViewModel, and nothing does more work than needed.</div>
+      <div class="note">When a binding does not work, look at Visual Studio's Output window or the <span class="ui">XAML Binding Failures</span> pane while debugging: WPF reports the property it could not find instead of throwing.</div>
+    </details>
+
+    <details class="task" id="task-datatemplate"><summary><span class="tk">How to</span><h3>Draw each item of a list with a DataTemplate</h3></summary>
+      <ol>
+        <li>A <code>DataTemplate</code> says how one item looks. The list repeats it for every item.</li>
+      </ol>
+      <pre class="code" data-lang="xml">&lt;ListBox ItemsSource="{Binding Products}" SelectedItem="{Binding Selected}"&gt;
+    &lt;ListBox.ItemTemplate&gt;
+        &lt;DataTemplate&gt;
+            &lt;StackPanel Margin="0,4"&gt;
+                &lt;TextBlock Text="{Binding Name}" FontWeight="SemiBold" /&gt;
+                &lt;TextBlock Text="{Binding OnHand, StringFormat='{}{0} in stock'}" Opacity="0.7" /&gt;
+            &lt;/StackPanel&gt;
+        &lt;/DataTemplate&gt;
+    &lt;/ListBox.ItemTemplate&gt;
+&lt;/ListBox&gt;</pre>
+      <div class="res"><b>Result:</b> each product shows its name and stock. Inside the template, <code>{Binding Name}</code> reads from the item, not from the ViewModel.</div>
+    </details>
+
+    <details class="task" id="task-converter"><summary><span class="tk">How to</span><h3>Turn a value into something visual with a converter</h3></summary>
+      <ol>
+        <li>When the screen needs a different form of a value (a number as a color, a flag as visible/hidden), write a small converter. The ViewModel keeps the plain value.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="Converters/StockToBrushConverter.cs (an illustration, not in InventoryDesk)">public sealed class StockToBrushConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =&gt;
+        value is int onHand &amp;&amp; onHand == 0
+            ? Brushes.Firebrick
+            : DependencyProperty.UnsetValue;   // no value: the property's default color, not a themed one
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =&gt;
+        throw new NotSupportedException();
+}</pre>
+      <pre class="code" data-lang="xml">&lt;Window.Resources&gt;
+    &lt;conv:StockToBrushConverter x:Key="StockToBrush" /&gt;
+    &lt;BooleanToVisibilityConverter x:Key="BoolToVisibility" /&gt;   &lt;!-- built into WPF --&gt;
+&lt;/Window.Resources&gt;
+
+&lt;TextBlock Text="{Binding OnHand}" Foreground="{Binding OnHand, Converter={StaticResource StockToBrush}}" /&gt;
+&lt;ProgressBar IsIndeterminate="True" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" /&gt;</pre>
+      <div class="res"><b>Result:</b> out-of-stock numbers turn red, and the progress bar shows only while busy. No colors or <code>Visibility</code> in the ViewModel.</div>
+      <div class="note">Converters are for looks only. If you find business logic in one, move it to the ViewModel or a service.</div>
+      <div class="note">InventoryDesk's real converters are in {{root:Examples/InventoryDesk/src/InventoryDesk.App/Converters|src/InventoryDesk.App/Converters/}}: <code>UtcToLocalTimeConverter</code> (a stored UTC time shown in the user's local time) and <code>BackupReasonConverter</code> ("before-migration" shown as "Before an update"). The restore screen uses both. For low stock it needs no converter: the product row has an <code>IsLowStock</code> flag, and a style trigger colors the row.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Grid playground: Auto, star and fixed sizes</h2>
+  <p>The window below is a three-row, two-column <code>Grid</code>. Change the sizes and the window, and watch how the space is shared. Hatched boxes are each cell's content; red means it no longer fits.</p>
+  <div class="sim" id="gridPlay">
+    <div class="sh">Grid playground</div>
+    <div class="gp-ctl">
+      <div><b>Rows</b>
+        <label>0 (title) <select data-r="0"><option>Auto</option><option>*</option><option>2*</option><option>40</option></select></label>
+        <label>1 (notes) <select data-r="1"><option>*</option><option>Auto</option><option>2*</option><option>120</option></select></label>
+        <label>2 (buttons) <select data-r="2"><option>Auto</option><option>*</option><option>2*</option><option>40</option></select></label>
+      </div>
+      <div><b>Columns</b>
+        <label>0 (labels) <select data-c="0"><option>Auto</option><option>*</option><option>2*</option><option>200</option></select></label>
+        <label>1 (inputs) <select data-c="1"><option>*</option><option>Auto</option><option>2*</option><option>200</option></select></label>
+      </div>
+      <div><b>Window</b>
+        <label>width <input type="range" min="260" max="560" value="460" data-k="w"></label>
+        <label>height <input type="range" min="150" max="360" value="280" data-k="h"></label>
+      </div>
+    </div>
+    <div class="gp-stage"><div class="gp-win" data-k="win"><div class="gp-title">New product</div><div class="gp-grid" data-k="grid"></div></div></div>
+    <div class="msg" data-k="explain"></div>
+    <pre class="code gp-xaml" data-k="xaml"></pre>
+  </div>
+  <style>
+    #gridPlay .gp-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.6rem}
+    #gridPlay .gp-ctl>div{display:flex;flex-direction:column;gap:.25rem;font-size:.82rem}
+    #gridPlay .gp-ctl label{display:flex;justify-content:space-between;gap:.5rem;align-items:center}
+    #gridPlay .gp-stage{background:var(--surface-2);border:1px solid var(--rule);border-radius:6px;padding:.8rem;overflow:auto}
+    #gridPlay .gp-win{border:1px solid var(--ink-3);border-radius:6px;background:var(--surface);overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+    #gridPlay .gp-title{font-size:.72rem;padding:.2rem .5rem;background:var(--surface-2);border-bottom:1px solid var(--rule);color:var(--ink-2)}
+    #gridPlay .gp-grid{position:relative}
+    #gridPlay .gp-cell{position:absolute;border:1px dashed var(--accent);overflow:hidden;box-sizing:border-box}
+    #gridPlay .gp-cell .lbl{position:absolute;right:3px;bottom:2px;font-family:var(--f-mono);font-size:.62rem;color:var(--accent);background:var(--surface);padding:0 .2rem;border-radius:3px}
+    #gridPlay .gp-content{position:absolute;left:3px;top:3px;border:1px solid var(--info);border-radius:3px;font-size:.68rem;color:var(--info);padding:.05rem .25rem;background:repeating-linear-gradient(45deg,var(--info-soft) 0 4px,transparent 4px 8px);box-sizing:border-box}
+    #gridPlay .gp-content.clip{border-color:var(--bad);color:var(--bad);background:repeating-linear-gradient(45deg,var(--bad-soft) 0 4px,transparent 4px 8px)}
+    #gridPlay pre.gp-xaml{font-size:.74rem;max-width:none}
+  </style>
+  <script>
+  (function(){
+    var box=document.getElementById('gridPlay');if(!box)return;
+    var $=function(k){return box.querySelector('[data-k="'+k+'"]')};
+    var PAD=12,TITLE=22;
+    var ROWC=[{h:30,t:'Name: [ text box ]'},{h:70,t:'Notes'},{h:34,t:'[Cancel] [Save]'}];
+    var COLW=[76,150];
+    var CONTENT=[[{w:46,h:24,t:'Name'},{w:150,h:26,t:'text box'}],[{w:46,h:24,t:'Notes'},{w:150,h:70,t:'notes box'}],[{w:0,h:0,t:''},{w:150,h:32,t:'[Cancel] [Save]'}]];
+    function parse(v){if(v==='Auto')return {k:'auto'};if(v.slice(-1)==='*'){return {k:'star',n:v==='*'?1:parseFloat(v)}}return {k:'px',n:parseFloat(v)}}
+    function solve(defs,total,autoSize){
+      var sizes=defs.map(function(d,i){return d.k==='px'?d.n:d.k==='auto'?autoSize(i):0});
+      var used=sizes.reduce(function(a,b){return a+b},0);
+      var stars=defs.reduce(function(a,d){return a+(d.k==='star'?d.n:0)},0);
+      var left=Math.max(0,total-used);
+      defs.forEach(function(d,i){if(d.k==='star')sizes[i]=stars?left*d.n/stars:0});
+      return {sizes:sizes,over:used>total,left:left,stars:stars};
+    }
+    function draw(){
+      var W=+$('w').value,H=+$('h').value;
+      var rd=[0,1,2].map(function(i){return box.querySelector('[data-r="'+i+'"]').value});
+      var cd=[0,1].map(function(i){return box.querySelector('[data-c="'+i+'"]').value});
+      var R=rd.map(parse),C=cd.map(parse);
+      var innerW=W-2*PAD,innerH=H-TITLE-2*PAD;
+      var cols=solve(C,innerW,function(i){return Math.max.apply(null,CONTENT.map(function(row){return row[i].w}))+6});
+      var rows=solve(R,innerH,function(i){return Math.max(CONTENT[i][0].h,CONTENT[i][1].h)+6});
+      var win=$('win'),grid=$('grid');win.style.width=W+'px';win.style.height=H+'px';
+      grid.style.margin=PAD+'px';grid.style.width=innerW+'px';grid.style.height=innerH+'px';grid.innerHTML='';
+      var y=0,clipped=0;
+      for(var r=0;r<3;r++){
+        var x=0;
+        for(var c=0;c<2;c++){
+          var cw=cols.sizes[c],rh=rows.sizes[r];
+          var cell=document.createElement('div');cell.className='gp-cell';
+          cell.style.left=x+'px';cell.style.top=y+'px';cell.style.width=cw+'px';cell.style.height=rh+'px';
+          var ct=CONTENT[r][c];
+          if(ct.w){
+            var stretch=(c===1);var cwid=stretch?Math.max(0,cw-6):ct.w;var chei=(r===1&&c===1)?Math.max(0,rh-6):ct.h;
+            var el=document.createElement('div');el.className='gp-content';el.textContent=ct.t;
+            el.style.width=(stretch?Math.max(cwid,0):ct.w)+'px';el.style.height=chei+'px';
+            var fits=(cw>=Math.min(ct.w,stretch?60:ct.w)+6)&&(rh>=ct.h+6||(r===1&&c===1&&rh>=36));
+            if(!fits){el.classList.add('clip');clipped++}
+            cell.appendChild(el);
+          }
+          cell.title='Row '+r+', column '+c+': '+Math.round(cw)+' × '+Math.round(rh)+' px';
+          grid.appendChild(cell);x+=cw;
+        }
+        y+=rows.sizes[r];
+      }
+      var why=['<b>Row heights:</b> '+rows.sizes.map(function(v){return Math.round(v)}).join(', ')+' px &middot; <b>column widths:</b> '+cols.sizes.map(function(v){return Math.round(v)}).join(', ')+' px.'];
+      var starRows=R.filter(function(d){return d.k==='star'}).length;
+      why.push('Rows: fixed and Auto rows are measured first ('+Math.round(innerH-rows.left)+' px), then star rows share the '+Math.round(rows.left)+' px left'+(starRows>1?' by weight (2* gets twice as much as *).':'.'));
+      if(!starRows)why.push('No star row: any spare height is left empty at the bottom.');
+      if(rows.over||cols.over)why.push('<b>Too small:</b> fixed and Auto sizes need more room than the window has, so the Grid clips content.');
+      if(R[1].k==='auto')why.push('The notes row is Auto: it is only as tall as its content and will not grow with the window.');
+      if(C[0].k==='star'&&C[1].k==='star')why.push('Both columns are star-sized: labels get a share of the width even though they need little.');
+      if(clipped&&!(rows.over||cols.over))why.push('Some content does not fit its cell (shown red). Give that row or column Auto or more space.');
+      $('explain').className='msg'+(clipped||rows.over||cols.over?' warn':' ok');$('explain').innerHTML=why.join(' ');
+      var lines=['<Grid>','    <Grid.RowDefinitions>'];
+      rd.forEach(function(v){lines.push('        <RowDefinition Height="'+v+'" />')});
+      lines.push('    </Grid.RowDefinitions>','    <Grid.ColumnDefinitions>');
+      cd.forEach(function(v){lines.push('        <ColumnDefinition Width="'+v+'" />')});
+      lines.push('    </Grid.ColumnDefinitions>','    <!-- controls with Grid.Row / Grid.Column -->','</Grid>');
+      $('xaml').textContent=lines.join('\n');
+    }
+    box.addEventListener('input',draw);box.addEventListener('change',draw);draw();
+  })();
+  </script>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>The one decision: WPF or WinUI 3</h2>
+
+  <div class="choice2" id="dec-ui-tech">
+    <p class="cq">For a new Windows desktop app in C#: WPF or WinUI 3?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>WPF</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>It is a business app: forms, grids, reports, data entry</li><li>You want the biggest ecosystem: control suites, libraries, samples, answers</li><li>You want a visual designer in Visual Studio and a plain .exe with no extra runtime to ship</li><li>The team knows WPF, or there is WPF code to reuse</li></ul>
+        <p>Mature since 2006, open source, runs on current .NET, and newer .NET versions add a Windows 11–style (Fluent) theme.</p>
+      </div>
+      <div class="opt2"><h4>WinUI 3</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>The newest Windows 11 look and controls are a core requirement</li><li>You want the latest Windows features first (Windows App SDK)</li><li>The app will be packaged (MSIX, Store) anyway</li><li>You accept a younger ecosystem and fewer ready-made answers</li></ul>
+        <p>Microsoft's newest native UI; runs on Windows 10 and 11. Same XAML and MVVM ideas, different control set and namespaces.</p>
+      </div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> WPF unless the newest Windows look is a requirement, not a wish.</p>
+  </div><!--/choice2-->
+
+  <div class="decide" data-a="WPF" data-b="WinUI 3" data-default="a">
+    <div class="dh">Answer for your app</div>
+    <div class="dq" data-yes="a" data-no=""><span>Is it mostly forms, grids and data entry for a business?</span>
+      <span data-why-yes>Business screens are where WPF's mature grids and control suites shine.</span><span data-why-no></span></div>
+    <div class="dq" data-yes="b" data-no="a"><span>Is the newest Windows 11 look and feel a written requirement (not just nice to have)?</span>
+      <span data-why-yes>WinUI 3 has the newest native Windows controls and visuals.</span><span data-why-no>WPF can look modern enough with its Fluent theme or a styled theme.</span></div>
+    <div class="dq" data-yes="a" data-no=""><span>Does the team already know WPF, or is there WPF code or a control library to reuse?</span>
+      <span data-why-yes>Reusing knowledge and code is the fastest path.</span><span data-why-no></span></div>
+    <div class="dq" data-yes="a" data-no=""><span>Do you need third-party grids, charts or reporting controls?</span>
+      <span data-why-yes>The ecosystem for WPF is larger and older.</span><span data-why-no></span></div>
+    <div class="dq" data-yes="b" data-no="a"><span>Will the app be packaged as MSIX or shipped through the Microsoft Store anyway?</span>
+      <span data-why-yes>Then shipping WinUI 3's Windows App SDK runtime costs you little extra.</span><span data-why-no>WPF needs no packaging and no extra Windows App SDK runtime.</span></div>
+    <div class="dres"></div>
+  </div>
+</section>
+
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="winforms" class="deep">
+  <details>
+  <summary><div class="tnum">Maintenance</div><h2>When you meet WinForms</h2></summary>
+  <p>Many companies run WinForms apps written years ago, and they are fully supported on current .NET. You will maintain them. The problem is not the controls; it is that the designer invites you to write everything in <code>button1_Click</code>. Pull logic out with <b>MVP</b> (Model-View-Presenter): the form implements a small interface, and a presenter holds the logic.</p>
+  <pre class="code" data-lang="cs">public interface IProductView
+{
+    string ProductName { get; }
+    void ShowStatus(string text);
+}
+
+public sealed class ProductPresenter(IProductView view, IProductService products)
+{
+    public async Task SaveAsync()
+    {
+        try
+        {
+            await products.CreateAsync(view.ProductName);
+            view.ShowStatus("Saved.");
+        }
+        catch (BusinessRuleException ex)
+        {
+            view.ShowStatus(ex.Message);
+        }
+    }
+}
+
+// The form: implements IProductView, forwards the click, holds no logic
+private async void SaveButton_Click(object sender, EventArgs e) =&gt; await _presenter.SaveAsync();</pre>
+  <p>The presenter can now be tested with a fake view, just like a ViewModel. If you are moving a WinForms app to WPF, doing this first means the presenter's logic moves across almost unchanged.</p>
+  </details>
+</section>
+
+<section id="xaml-csharp" class="deep">
+  <details>
+  <summary><div class="tnum">Under the hood</div><h2>XAML is just C# objects</h2></summary>
+  <p>The XAML compiler turns markup into code that creates objects and sets properties. These two are the same button:</p>
+  <div class="tabs">
+    <div class="tab" data-t="XAML"><pre class="code" data-lang="xml">&lt;Button Content="Save" Margin="0,12,0,0" Command="{Binding SaveCommand}" Grid.Row="2" /&gt;</pre></div>
+    <div class="tab" data-t="C#"><pre class="code" data-lang="cs">var button = new Button { Content = "Save", Margin = new Thickness(0, 12, 0, 0) };
+button.SetBinding(Button.CommandProperty, new Binding("SaveCommand"));
+Grid.SetRow(button, 2);   // an "attached property": the Grid's setting, stored on the button</pre></div>
+  </div>
+  <p>The curly braces are <b>markup extensions</b>: <code>{Binding}</code>, <code>{StaticResource}</code>, <code>{x:Type}</code>. They compute a value instead of using the literal text. <code>x:Name</code> gives an element a field in code-behind; in MVVM you rarely need it.</p>
+  </details>
+</section>
+
+<section id="themes" class="deep">
+  <details>
+  <summary><div class="tnum">Looks</div><h2>Modern look, themes and dark mode in WPF</h2></summary>
+  <p>Out of the box, classic WPF controls look like older Windows. You have three ways to modernize:</p>
+  <ul>
+    <li><b>The built-in Fluent theme.</b> Newer .NET versions ship a Windows 11–style theme for WPF, with light and dark modes. Check the documentation for your .NET version for how to switch it on; it has been evolving between releases.</li>
+    <li><b>An open-source theme library</b> that restyles the standard controls. Pick one that is actively maintained.</li>
+    <li><b>Your own resource dictionary</b> of styles. Most work, most control.</li>
+  </ul>
+  <p>Whichever you choose, keep colors in resources (never typed on controls), and use <code>DynamicResource</code> for the brushes that change between light and dark.</p>
+  </details>
+</section>
+
+<section id="cross-platform" class="deep">
+  <details>
+  <summary><div class="tnum">Beyond Windows</div><h2>If the app must run beyond Windows</h2></summary>
+  <table class="data">
+    <tr><th>Option</th><th>Runs on</th><th>Good to know</th></tr>
+    <tr><td>.NET MAUI</td><td>Windows, macOS, Android, iOS</td><td>Microsoft's cross-platform UI; strong on mobile. On Windows it is built on WinUI 3</td></tr>
+    <tr><td>Avalonia</td><td>Windows, macOS, Linux (and more)</td><td>Third-party, open source; XAML that feels close to WPF, popular for desktop tools</td></tr>
+    <tr><td>Uno Platform</td><td>Windows, macOS, Linux, mobile, web</td><td>Third-party, open source; follows the WinUI API</td></tr>
+  </table>
+  <p>This is a separate decision from WPF versus WinUI 3 and outside this course's focus. The good news: MVVM ViewModels and services with no UI references move to any of these with little change.</p>
+  </details>
+</section>

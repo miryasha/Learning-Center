@@ -1,0 +1,51 @@
+<UserControl x:Class="InventoryDesk.App.Backups.RestoreView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:backups="clr-namespace:InventoryDesk.App.Backups"
+             xmlns:conv="clr-namespace:InventoryDesk.App.Converters"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=backups:RestoreViewModel}"
+             d:DesignWidth="900" d:DesignHeight="500">
+  <UserControl.Resources>
+    <conv:UtcToLocalTimeConverter x:Key="UtcToLocal" />
+    <conv:BackupReasonConverter x:Key="Reason" />
+  </UserControl.Resources>
+
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top">
+      <TextBlock Text="Restore from backup" Style="{StaticResource PageTitle}" />
+      <TextBlock TextWrapping="Wrap" MaxWidth="760" HorizontalAlignment="Left" Margin="0,0,0,8">
+        Pick the copy you want to go back to, then press <Bold>Restore selected backup</Bold>. Everything in InventoryDesk
+        now is replaced by that copy. Before anything changes, the data as it is now is backed up too
+        (<Italic>Before a restore</Italic>), so a restore can always be undone.
+      </TextBlock>
+      <TextBlock Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12">
+        <Run Text="Backups are kept in" /> <Run Text="{Binding BackupFolder, Mode=OneWay}" FontFamily="Consolas" />
+      </TextBlock>
+    </StackPanel>
+
+    <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <StackPanel Orientation="Horizontal">
+        <Button Content="Restore selected backup" Command="{Binding RestoreCommand}" Style="{StaticResource PrimaryButton}"
+                AutomationProperties.AutomationId="RestoreSelected" />
+        <Button Content="Back to products" Command="{Binding BackCommand}" Margin="8,0,0,0"
+                AutomationProperties.AutomationId="Back" />
+      </StackPanel>
+      <TextBlock Text="{Binding Error}" Style="{StaticResource ErrorText}" AutomationProperties.AutomationId="Error" />
+      <TextBlock Text="{Binding Message}" Style="{StaticResource OkText}" AutomationProperties.AutomationId="Message" />
+    </StackPanel>
+
+    <DataGrid ItemsSource="{Binding Backups}" SelectedItem="{Binding Selected}" AutoGenerateColumns="False"
+              IsReadOnly="True" SelectionMode="Single" AutomationProperties.AutomationId="BackupsGrid">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Made at" Width="180"
+                            Binding="{Binding WrittenUtc, Converter={StaticResource UtcToLocal}, StringFormat=g}" />
+        <DataGridTextColumn Header="Why" Width="*" Binding="{Binding Reason, Converter={StaticResource Reason}}" />
+        <DataGridTextColumn Header="Size" Width="140" Binding="{Binding Bytes, StringFormat={}{0:N0} bytes}"
+                            ElementStyle="{StaticResource NumberCell}" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

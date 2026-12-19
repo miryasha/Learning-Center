@@ -1,0 +1,284 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>One task, from your sentence to proof you can trust</h2>
+  <p>An AI assistant can read this whole folder, change code and run every check. What keeps it safe is what you learned in the other modules: tests, layers, Git and one command that checks everything. Press <b>Next</b> to follow one task.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 770 196" role="img" aria-label="You give a task; the AI reads AGENTS.md and a skill, does the work, runs the checks; you read the result and keep or undo it">
+      <g data-on="1"><g class="d-in"><rect x="0" y="30" width="116" height="76"/></g><text class="t" x="58" y="56" text-anchor="middle">You</text><text class="s" x="58" y="74" text-anchor="middle">one task</text><text class="m" x="58" y="92" text-anchor="middle">a prompt</text></g>
+      <g data-on="2"><g class="d-set"><rect x="130" y="30" width="116" height="76"/></g><text class="t" x="188" y="56" text-anchor="middle">AGENTS.md</text><text class="s" x="188" y="74" text-anchor="middle">the folder's rules</text><text class="m" x="188" y="92" text-anchor="middle">read first</text></g>
+      <g data-on="3"><g class="d-set"><rect x="260" y="30" width="116" height="76"/></g><text class="t" x="318" y="56" text-anchor="middle">A skill</text><text class="s" x="318" y="74" text-anchor="middle">steps to follow</text><text class="m" x="318" y="92" text-anchor="middle">SKILL.md</text></g>
+      <g data-on="4 5"><g class="d-calc"><rect x="390" y="30" width="116" height="76"/></g><text class="t" x="448" y="56" text-anchor="middle">The work</text><text class="s" x="448" y="74" text-anchor="middle">test first, then code</text><text class="m" x="448" y="92" text-anchor="middle">edits files</text></g>
+      <g data-on="5"><g class="d-tot"><rect x="520" y="30" width="116" height="76"/></g><text class="t" x="578" y="56" text-anchor="middle">The proof</text><text class="s" x="578" y="74" text-anchor="middle">every check</text><text class="m" x="578" y="92" text-anchor="middle">verify.cmd</text></g>
+      <g data-on="6"><g class="d-in"><rect x="650" y="30" width="116" height="76"/></g><text class="t" x="708" y="56" text-anchor="middle">You decide</text><text class="s" x="708" y="74" text-anchor="middle">keep or undo</text><text class="m" x="708" y="92" text-anchor="middle">git diff</text></g>
+      <path data-on="2" class="arrow acc" d="M116,52 L126,52" marker-end="url(#aha)"/>
+      <path data-on="3" class="arrow acc" d="M246,52 L256,52" marker-end="url(#aha)"/>
+      <path data-on="4" class="arrow acc" d="M376,52 L386,52" marker-end="url(#aha)"/>
+      <path data-on="5" class="arrow acc" d="M506,52 L516,52" marker-end="url(#aha)"/>
+      <path data-on="6" class="arrow acc" d="M636,52 L646,52" marker-end="url(#aha)"/>
+      <path data-on="5" class="arrow bad" d="M578,106 L578,128 L448,128 L448,110" marker-end="url(#ahb)"/>
+      <text data-on="5" class="s" x="513" y="144" text-anchor="middle">a check failed: fix it, run again</text>
+      <path data-on="6" class="arrow good" d="M708,106 L708,166 L58,166 L58,110" marker-end="url(#ahg)"/>
+      <text data-on="6" class="s" x="383" y="184" text-anchor="middle">all green and you agree: commit it, then give the next task</text>
+      <text class="zt" x="0" y="18">YOU</text>
+      <text class="zt" x="130" y="18">THE AI ASSISTANT, IN THIS FOLDER</text>
+      <text class="zt" x="650" y="18">YOU</text>
+    </svg>
+    <ol class="steps">
+      <li><b>You.</b> Give one task in one or two sentences, and name the skill to follow. The ready prompts in {{root:skills/prompts.md|skills/prompts.md}} do this for you.</li>
+      <li><b>AGENTS.md.</b> A good AI tool reads {{root:AGENTS.md|AGENTS.md}} first: what is in the folder, the rules it must keep (never delete a test to make it pass, ask before installing anything), and which skill fits which task.</li>
+      <li><b>A skill.</b> A skill is a Markdown file of steps for one kind of task: verify, fix a failure, change an example, change the course, review, keep it current. Any AI can follow it, because it is just text.</li>
+      <li><b>The work.</b> The AI changes files the way the course teaches: the test first, the rule in the service, the screen in the ViewModel. Your tests are what tell it, and you, when it broke something.</li>
+      <li><b>The proof.</b> It runs <code>skills\tools\verify.cmd</code>: every build, every test, every course page in a browser, and a report, <code>verification\VERIFICATION.md</code>. A failed check sends it back to fix the cause, never to skip the check.</li>
+      <li><b>You decide.</b> Read its plain-words summary and the change itself (<code>git diff</code>). Keep it with a commit, or undo it with Git. The AI proposes; you are still the developer.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>You</span><span><i class="l-set"></i>The folder's instructions</span><span><i class="l-calc"></i>The AI's work</span><span><i class="l-tot"></i>The proof</span></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule why"><span class="k">Why</span>Everything in this course makes an AI safer: tests catch its mistakes, layers tell it where code goes, Git lets you undo it.</div>
+    <div class="rule do"><span class="k">Do</span>Open the folder that holds <code>AGENTS.md</code>. Every good AI tool reads it first: it is the folder's rules for the AI.</div>
+    <div class="rule do"><span class="k">Do</span>One task at a time, and name the skill: "Read AGENTS.md and follow skills/…/SKILL.md". Small tasks give small changes you can check.</div>
+    <div class="rule never"><span class="k">Never</span>Never accept "done" without proof: the tests pass and <code>VERIFICATION.md</code> says every check passed.</div>
+    <div class="rule tip"><span class="k">Tip</span>Commit (or start a branch) before you ask for a change. Then <code>git diff</code> shows exactly what it did, and one command undoes it.</div>
+    <div class="rule watch"><span class="k">Watch out</span>A cloud AI sends your code to its company. Never give it passwords, keys or customers' data; use a local model when code must stay on the PC.</div>
+    <div class="rule watch"><span class="k">Watch out</span>A local model is slower and makes more mistakes than a big cloud model. Give it smaller tasks, and check its work the same way.</div>
+    <div class="rule do"><span class="k">Do</span>You decide: installing, deleting, upgrading .NET or a package, and anything outside the folder. The skills tell the AI to ask you first.</div>
+  </div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How to</div>
+  <h2>Start it, give it work, check the work</h2>
+  <div class="tasks">
+
+<details class="task" id="task-start-cloud"><summary><span class="tk">How to</span><h3>Start a cloud assistant in this folder</h3></summary>
+  <p>The default: the strongest models, and it works on any PC. Claude Code runs in a terminal and reads this folder's instructions on its own.</p>
+  <ol>
+    <li>Install it (in PowerShell): <pre class="code term" data-lang="sh">irm https://claude.ai/install.ps1 | iex</pre></li>
+    <li>Open a terminal in the course folder (the one that holds <code>AGENTS.md</code>) and start it. Sign in when it asks. <pre class="code term" data-lang="sh">cd "C:\path\to\the\course"
+claude</pre></li>
+    <li>Paste your first task (next card).</li>
+  </ol>
+  <div class="res"><b>Result:</b> it has already read <code>CLAUDE.md</code>, which includes <code>AGENTS.md</code>, so it knows the folder's rules before you type anything.</div>
+  <div class="note">GitHub Copilot in VS Code works the same way: open the folder, open <span class="ui">Chat</span>, choose <span class="ui">Agent</span>. It reads <code>AGENTS.md</code> by itself. Other tools: {{root:skills/README.md|skills/README.md}}.</div>
+</details>
+
+<details class="task" id="task-start-local"><summary><span class="tk">How to</span><h3>Run the AI on your own PC with Ollama</h3></summary>
+  <p>For code that must not leave the PC. Ollama runs the model on your machine; Claude Code (or another tool) talks to it instead of the cloud.</p>
+  <ol>
+    <li>Install Ollama from <b>ollama.com/download</b> (on Windows, <code>OllamaSetup.exe</code>; it needs no administrator rights).</li>
+    <li>Download a coding model that can use tools (about 18 GB): <pre class="code term" data-lang="sh">ollama pull qwen3-coder:30b</pre></li>
+    <li>Give it room: in the Ollama app, open <span class="ui">Settings</span> and move the <b>context length</b> slider to <b>64k</b> or more. On most PCs the default is only 4k, and the AI then forgets <code>AGENTS.md</code> halfway through a task.</li>
+    <li>Install Claude Code (previous card), then start it from the course folder, on the local model: <pre class="code term" data-lang="sh">cd "C:\path\to\the\course"
+ollama launch claude --model qwen3-coder:30b</pre></li>
+    <li>Check it, in a second terminal: <pre class="code term" data-lang="sh">ollama ps</pre> <code>CONTEXT</code> should say 64000 or more; <code>PROCESSOR</code> says how much runs on the graphics card (faster) or the processor (slower).</li>
+  </ol>
+  <div class="res"><b>Result:</b> Claude Code starts and answers from the model on your PC. Give it the same prompts as a cloud assistant.</div>
+  <div class="note">A model whose name ends in <code>:cloud</code> runs on Ollama's servers, not on your PC: your code leaves the PC. For local work, use names without it. <code>ollama launch</code> alone shows a menu of other tools it can start (OpenCode, Codex, VS Code and more).</div>
+</details>
+
+<details class="task" id="task-first-task"><summary><span class="tk">How to</span><h3>Give it the first task: does everything work?</h3></summary>
+  <ol>
+    <li>Paste this (it is the first prompt in {{root:skills/prompts.md|prompts.md}}): <pre class="code">Read AGENTS.md, then follow skills/verify-everything/SKILL.md. Tell me in plain words whether everything works,
+and if not, what is wrong. Do not change anything.</pre></li>
+    <li>It runs <code>skills\tools\verify.cmd</code>: about 3 minutes, longer the first time. Near the end each example app opens on screen for a while: leave the mouse and keyboard alone then.</li>
+    <li>Open <code>verification\VERIFICATION.md</code> yourself and compare it with what the AI told you.</li>
+  </ol>
+  <div class="res"><b>Result:</b> a table of every check (the course pages, and each app's build, format, tests and UI tests) with PASS, FAIL or SKIPPED, plus screenshots of each app.</div>
+  <div class="note">SKIPPED is not passed. ClinicSuite's database tests are skipped on a PC without SQL Server LocalDB; the report says how to install it.</div>
+</details>
+
+<details class="task" id="task-learn-with-ai"><summary><span class="tk">How to</span><h3>Learn a module with the AI and the real code</h3></summary>
+  <p>The fastest way to learn a module: read its picture and rules, then ask the AI to show you the same idea in a real app.</p>
+  <pre class="code">Read AGENTS.md and Examples/README.md. I am on module 07. Show me where InventoryDesk does what the
+module teaches: the files and the lines, and why it is built that way. Do not change anything.</pre>
+  <ul>
+    <li>Ask "why not the other option?" for each decision in the module: the AI can point at the trade-off in the code.</li>
+    <li>Ask it to run one example for you, step by step, with the "Help me run an example" prompt.</li>
+  </ul>
+  <div class="res"><b>Result:</b> an answer with file paths you can open. Open them: reading real code is the point.</div>
+</details>
+
+<details class="task" id="task-change-with-ai"><summary><span class="tk">How to</span><h3>Let it change an example, then keep or undo it</h3></summary>
+  <ol>
+    <li>Start from a clean state: commit, or cut a branch ({{link:git-github}}). <pre class="code term" data-lang="sh">git switch -c feat/receive-limit</pre></li>
+    <li>Paste a prompt that names the skill and one change: <pre class="code">Read AGENTS.md and skills/improve-the-example/SKILL.md. In InventoryDesk, you cannot receive more than
+10,000 at once. Write the test first, then change the code. Verify, and list what changed.</pre></li>
+    <li>Read its summary, then the change itself: <pre class="code term" data-lang="sh">git status
+git diff</pre></li>
+    <li>Keep it: <pre class="code term" data-lang="sh">git add .
+git commit -m "feat: receive at most 10,000 at once"</pre></li>
+    <li>Or undo all of it (changed files, then new files): <pre class="code term" data-lang="sh">git restore .
+git clean -fd</pre></li>
+  </ol>
+  <div class="res"><b>Result:</b> one small, tested change on its own branch, ready for a pull request.</div>
+  <div class="note"><code>git clean -fd</code> deletes every file Git does not track yet. Run <code>git clean -nd</code> first: it only lists them.</div>
+</details>
+
+<details class="task" id="task-review-ai-change"><summary><span class="tk">How to</span><h3>Review what the AI changed</h3></summary>
+  <p>Review it like a teammate's pull request: a second AI review first, then your own two minutes.</p>
+  <pre class="code">Read AGENTS.md and follow skills/review-a-change/SKILL.md for the uncommitted changes. Write REVIEW.md.
+Do not change the code.</pre>
+  <ol>
+    <li>Is there a new or changed test for every new rule, and did it fail before the fix?</li>
+    <li>Is each piece in the right layer: the rule in the service, nothing in code-behind ({{link:mvvm}})?</li>
+    <li>Did it delete, skip or weaken any test or check? That is never the fix.</li>
+    <li>No secrets, no machine names, no customer data in the change.</li>
+    <li>Docs: a CHANGELOG line for anything a user notices ({{link:documentation}}).</li>
+  </ol>
+  <div class="res"><b>Result:</b> <code>REVIEW.md</code> with what to fix and where, and your own yes or no.</div>
+</details>
+
+<details class="task" id="task-own-agents"><summary><span class="tk">How to</span><h3>Give your own project an AGENTS.md and a skill</h3></summary>
+  <p>Copy the pattern of this folder. Then any AI tool works in your project the same way.</p>
+  <pre class="code" data-file="AGENTS.md (a template to start from)"># AGENTS.md
+
+What is here: src/ (the app), tests/ (xUnit), docs/.
+
+## Rules
+1. Run `dotnet test` before and after every change. Done means green.
+2. Never delete, skip or weaken a test to make it pass.
+3. Business rules live in the services, with a test for each.
+4. Ask me first before: installing anything, changing package versions, deleting files, git push.
+5. Finish with a plain-words summary: what changed and why, and the test result.
+
+## Which skill
+| Task | Read |
+|---|---|
+| Add or change a feature | skills/add-a-feature/SKILL.md |</pre>
+  <pre class="code" data-file="skills/add-a-feature/SKILL.md (the start)">---
+name: add-a-feature
+description: Add or change a feature of the app, with tests first. Use for any change to C# code.
+---
+
+# Add a feature
+1. Read the service the feature belongs to, and its tests.
+2. Write a test that fails without the feature.
+3. Write the smallest code that makes it pass.
+4. Run dotnet test. Fix the cause of any red test.</pre>
+  <div class="res"><b>Result:</b> an AI that starts in your folder already knows your rules. For Claude Code, add a <code>CLAUDE.md</code> holding the one line <code>@AGENTS.md</code>.</div>
+</details>
+
+<details class="task" id="task-when-wrong"><summary><span class="tk">How to</span><h3>When the AI goes wrong</h3></summary>
+  <p>The signs: it says "done" without the report; it deletes or skips a test; it edits generated files (the course's <code>Part …</code> folders); it tries the same fix again and again.</p>
+  <ol>
+    <li>Stop it: <kbd>Esc</kbd> (or <kbd>Ctrl</kbd>+<kbd>C</kbd> in a terminal).</li>
+    <li>Undo with Git (previous cards), so you start again from something that works.</li>
+    <li>Make the task smaller: one rule, one file, one screen.</li>
+    <li>Start a fresh session: a long conversation fills the AI's memory, and a local model forgets first.</li>
+    <li>If a check failed, give it the "fix it" prompt: it follows <code>skills/fix-a-failure/SKILL.md</code>.</li>
+  </ol>
+  <div class="res"><b>Result:</b> back to green, with a smaller next step.</div>
+</details>
+
+  </div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Hand it to the AI, or keep it yours?</h2>
+  <p>Ten things you could ask for. Pick who owns each one. The explanation appears after each answer.</p>
+  <div class="sorter" id="sort-ai">
+    <div class="sh"><span>Who owns it?</span></div>
+    <div class="bins">
+      <button type="button" data-bin="ai">The AI does it, you check the proof</button>
+      <button type="button" data-bin="you">Yours to decide (or never)</button>
+    </div>
+    <ol class="items">
+      <li data-bin="ai">Add a test for a business rule that has none.<div class="why">A clear, checkable task: the test must fail without the rule and pass with it. The report proves it.</div></li>
+      <li data-bin="ai">Explain where InventoryDesk saves a product, file by file.<div class="why">Read-only and fast to check: open the files it names.</div></li>
+      <li data-bin="you">Upgrade the apps to the next major version of .NET.<div class="why">A decision with costs (support dates, packages, the team's PCs). The AI may report what is out of date and propose; you decide. The skills tell it to ask first.</div></li>
+      <li data-bin="ai">Fix what <code>VERIFICATION.md</code> says failed, with the smallest change.<div class="why">The <code>fix-a-failure</code> skill exists for this, and the next verification run proves the fix.</div></li>
+      <li data-bin="you">Skip a red test so the release can go out today.<div class="why">Never. A red test is a bug someone will meet. A good AI refuses; if one does it, undo it.</div></li>
+      <li data-bin="ai">Rename a method everywhere and keep the build green.<div class="why">Mechanical work across many files: exactly what an AI is fast at, and the build and tests check it.</div></li>
+      <li data-bin="you">Paste the production database password so the AI can find a bug.<div class="why">Never. Secrets do not go into a chat, a prompt or the repository. Reproduce the bug on test data.</div></li>
+      <li data-bin="you">Choose SQLite or SQL Server for a new app.<div class="why">The AI can lay out the two options; the decision depends on your users and your team (module 11). Yours.</div></li>
+      <li data-bin="ai">Write the CHANGELOG line and the pull-request description for a change.<div class="why">It knows the diff; you read it before you post it.</div></li>
+      <li data-bin="you">Delete old migrations to tidy the Migrations folder.<div class="why">Never for shipped migrations: databases out there depend on them (module 12). Only you can say what has shipped.</div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Where the AI runs</h2>
+  <div class="choice2" id="dec-cloud-or-local">
+    <p class="cq">Should the AI run in the cloud or on my own PC?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>A cloud assistant (Claude Code or GitHub Copilot)</h4><span class="when">Choose it when</span><ul><li>Your team allows the code to leave the PC</li><li>You want the best results on big tasks, such as a whole feature</li><li>Any PC: the model runs on the provider's servers</li><li>A subscription or pay per use</li></ul></div>
+      <div class="opt2"><h4>A local model with Ollama</h4><span class="when">Choose it when</span><ul><li>The code must stay on the PC: a contract, customer data, or no internet</li><li>The PC has a graphics card with 24 GB of memory, so the whole model fits on it. With less it still works, but every step takes minutes</li><li>You accept slower answers and smaller tasks, checked the same way</li><li>Free after the download</li></ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> cloud by default; local when the code must not leave the PC. Either way the proof is the same: the tests and the report.</p>
+  </div><!--/choice2-->
+  <div class="decide" data-a="A cloud assistant" data-b="A local model with Ollama" data-default="a">
+    <div class="dh">Answer for your project</div>
+    <div class="dq" data-yes="b" data-no="a" data-must="yes"><span>Must the code stay on this PC (a contract, customer data, or no internet)?</span>
+      <span data-why-yes>Then it cannot go to a cloud model: run it locally.</span><span data-why-no>Then a cloud assistant is allowed, and it is stronger and faster.</span></div>
+    <div class="dq" data-yes="b" data-no="a" data-must="no"><span>Does the PC have a graphics card with 24 GB of memory or more?</span>
+      <span data-why-yes>The whole model fits on the card: fast enough to work with.</span><span data-why-no>Part of the model runs on the processor, and every step takes minutes: use a cloud assistant.</span></div>
+    <div class="dq" data-yes="a" data-no="b"><span>Will you ask for big changes, such as a whole feature in one go?</span>
+      <span data-why-yes>Big tasks go much better with a big cloud model.</span><span data-why-no>Small tasks suit a local model well.</span></div>
+    <div class="dres"></div>
+  </div>
+</section>
+
+<section id="practice">
+  <div class="tnum">Practice</div>
+  <h2>Let the AI add a rule, then check it yourself</h2>
+  <div class="exercise"><span class="h">Practice</span>
+    <h3>"You cannot receive more than 10,000 at once"</h3>
+    <ol>
+      <li>Copy the course folder, make the copy a Git repository and commit everything ({{link:git-github}}).</li>
+      <li>Start your AI tool in the copy and give it the prompt from <b>Let it change an example</b> above.</li>
+      <li>When it says it is done, open <code>verification\VERIFICATION.md</code>: did every check pass?</li>
+      <li>Run <code>git diff</code>. Find the new test, then the rule. Is the rule in the right layer?</li>
+      <li>Start InventoryDesk (<code>dotnet run --project src/InventoryDesk.App</code> in its folder) and try to receive 10,001.</li>
+      <li>Ask for a review with the <code>review-a-change</code> skill. Then keep it (commit) or undo it.</li>
+    </ol>
+    <details><summary>Show what a good change looks like</summary>
+      <ul>
+        <li>A new test in <code>tests/InventoryDesk.Tests/Stock/StockServiceTests.cs</code> that receives 10,001 and expects a <code>BusinessRuleException</code>, and one that receives exactly 10,000 and expects it to work.</li>
+        <li>The rule in <code>StockService.ReceiveAsync</code> (<code>src/InventoryDesk.Core/Stock/StockService.cs</code>), with a message a user can read. No change in the View or the ViewModel: the screen already shows rule messages.</li>
+        <li>A line under <b>Unreleased</b> in <code>CHANGELOG.md</code>.</li>
+        <li>No database change: the limit is a rule, not a column.</li>
+        <li>The report says every check passed, and the summary lists exactly these files.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="how-it-finds" class="deep">
+  <details>
+  <summary><div class="tnum">Under the hood</div><h2>How an AI finds the instructions</h2></summary>
+  <ul>
+    <li><b><code>AGENTS.md</code></b> at the top of a folder is read on its own by most coding tools (GitHub Copilot, Cursor, OpenAI Codex, OpenCode and others). <b>Claude Code</b> reads <code>CLAUDE.md</code>; here it holds one line, <code>@AGENTS.md</code>, which pulls the same file in.</li>
+    <li><b>Skills</b> are folders with a <code>SKILL.md</code>: a short header (a name, and a description of when to use it), then the steps. Tools that support skills can load them by that header. Every tool can follow one when you say "Read skills/…/SKILL.md and follow it".</li>
+    <li><b>A chat-only AI</b> (one that cannot open files or run commands) can still explain and suggest: paste it the skill and the files it needs. It cannot prove anything, so run <code>skills\tools\verify.cmd</code> yourself afterwards.</li>
+    <li>Each example app has its own <code>AGENTS.md</code> too, with that app's rules and commands, for when you open only that app's folder.</li>
+  </ul>
+  </details>
+</section>
+
+<section id="local-models" class="deep">
+  <details>
+  <summary><div class="tnum">Local models</div><h2>What to expect from a model on your PC</h2></summary>
+  <ul>
+    <li><b>Memory decides what fits.</b> <code>qwen3-coder:30b</code> is about 18 GB on disk and needs more than that in memory once the context is 64k. A graphics card holds the fast part; what does not fit runs on the processor, which is much slower.</li>
+    <li><b>Measured, so you know what "slower" means.</b> On a PC with an 8 GB graphics card (AMD Radeon RX 6600) and 128 GB of memory, 40 of the model's 49 layers fit on the card. Claude Code's first request is about 25,500 tokens of instructions, and the PC read it at 10 to 40 tokens a second: after 21 minutes it had read 86% of it, and there was no answer yet. Each request stopped after 5 minutes and Claude Code asked again, keeping what was read, so it gets there in the end, too slowly to work with. A card that holds the whole model typically reads hundreds of tokens a second or more.</li>
+    <li><b>Context decides what it remembers.</b> Agents need at least 64k (64000) tokens: <code>AGENTS.md</code>, the skill, the files and the command output all count. Too small, and it quietly forgets the rules. If the app's slider is not there, quit the Ollama app and start the server with the setting instead: <pre class="code term" data-lang="sh">$env:OLLAMA_CONTEXT_LENGTH = "64000"
+ollama serve</pre></li>
+    <li><b>Without <code>ollama launch</code></b>, point Claude Code at Ollama yourself, for one terminal (PowerShell): <pre class="code term" data-lang="sh">$env:ANTHROPIC_BASE_URL = "http://localhost:11434"
+$env:ANTHROPIC_AUTH_TOKEN = "ollama"
+$env:ANTHROPIC_API_KEY = ""
+claude --model qwen3-coder:30b</pre></li>
+    <li><b>Expect more mistakes.</b> A local model skips steps and says "done" sooner. Smaller tasks, the name of the skill in every prompt, and the report as proof make up for most of it.</li>
+    <li><b>Names change fast.</b> New local coding models come out every few months. Ollama's own guide for each tool lists current ones: <b>docs.ollama.com/integrations</b>. Pick one that supports <i>tools</i>, and check it with the first task.</li>
+  </ul>
+  </details>
+</section>

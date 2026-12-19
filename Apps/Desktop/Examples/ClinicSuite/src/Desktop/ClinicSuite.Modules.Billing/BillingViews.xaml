@@ -1,0 +1,8 @@
+<!-- Which View shows which ViewModel. The Shell merges this dictionary. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:invoices="clr-namespace:ClinicSuite.Modules.Billing.Invoices"
+                    xmlns:payments="clr-namespace:ClinicSuite.Modules.Billing.Payments">
+  <DataTemplate DataType="{x:Type invoices:InvoicesViewModel}"><invoices:InvoicesView /></DataTemplate>
+  <DataTemplate DataType="{x:Type payments:PaymentViewModel}"><payments:PaymentView /></DataTemplate>
+</ResourceDictionary>

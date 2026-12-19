@@ -1,0 +1,699 @@
+<style>
+  #freezeDemo .fz-stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.8rem;align-items:start}
+  #freezeDemo .fz-panel{border:1px solid var(--rule);border-radius:8px;background:var(--surface-2);padding:.7rem .8rem;display:flex;flex-direction:column;gap:.5rem}
+  #freezeDemo .fz-track{position:relative;height:1.6rem;border-radius:999px;background:var(--surface);border:1px solid var(--rule);overflow:hidden}
+  #freezeDemo .fz-dot{position:absolute;top:.2rem;left:0;width:1.1rem;height:1.1rem;border-radius:50%;background:var(--accent)}
+  #freezeDemo .fz-nums{font-family:var(--f-mono);font-size:.78rem;color:var(--ink-2);display:flex;gap:1rem;flex-wrap:wrap}
+  #freezeDemo .fz-prog{height:.55rem;border-radius:999px;background:var(--surface);border:1px solid var(--rule);overflow:hidden}
+  #freezeDemo .fz-prog>i{display:block;height:100%;width:0;background:var(--good)}
+  #freezeDemo input[type=text]{width:100%}
+  #freezeDemo .btn.bad{border-color:var(--bad);color:var(--bad)}
+</style>
+
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>One UI thread draws the whole app, so never make it wait</h2>
+  <p>The most common desktop bug is a window that freezes. It has one cause, and once you see it you will never write it again. Press <b>Next</b>.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 240" role="img" aria-label="A message queue feeds the UI thread; slow work goes to the database or the thread pool">
+      <g data-on="1 2 3 4 5"><g class="d-off"><rect x="0" y="60" width="190" height="112"/></g><text class="t" x="95" y="82" text-anchor="middle">Message queue</text>
+        <text class="m" x="95" y="104" text-anchor="middle">click "Save"</text><text class="m" x="95" y="120" text-anchor="middle">key "a"</text><text class="m" x="95" y="136" text-anchor="middle">repaint</text><text class="m" x="95" y="152" text-anchor="middle">key "b"</text><text class="m" x="95" y="166" text-anchor="middle">repaint</text></g>
+      <path data-on="1 2 3 4 5" class="arrow" d="M190,116 L246,116" marker-end="url(#ah)"/>
+      <g data-on="1 2 3 4 5"><g class="d-in"><rect x="250" y="60" width="200" height="112"/></g><text class="t" x="350" y="84" text-anchor="middle">UI thread</text><text class="s" x="350" y="102" text-anchor="middle">takes one message at a time</text><text class="s" x="350" y="118" text-anchor="middle">draws, reads input, runs handlers</text><text class="m" x="350" y="150" text-anchor="middle">SaveCommand runs here</text></g>
+      <g data-on="3 4"><g class="d-set"><rect x="560" y="20" width="220" height="60"/></g><text class="t" x="670" y="46" text-anchor="middle">Database, disk, network</text><text class="s" x="670" y="64" text-anchor="middle">slow: milliseconds to seconds</text></g>
+      <g data-on="5"><g class="d-calc"><rect x="560" y="152" width="220" height="60"/></g><text class="t" x="670" y="178" text-anchor="middle">Thread pool (Task.Run)</text><text class="s" x="670" y="196" text-anchor="middle">for heavy calculation</text></g>
+      <path data-on="3" class="arrow bad" d="M450,88 L556,56" marker-end="url(#ahb)"/>
+      <path data-on="4" class="arrow good" d="M450,88 L556,56" marker-end="url(#ahg)"/>
+      <path data-on="5" class="arrow good" d="M450,146 L556,178" marker-end="url(#ahg)"/>
+      <g data-on="3"><g class="d-warn"><rect x="262" y="184" width="176" height="32"/></g><text class="t" x="350" y="205" text-anchor="middle">(Not Responding)</text><text class="s" x="95" y="194" text-anchor="middle">messages pile up</text></g>
+      <text data-on="4" class="s" x="350" y="232" text-anchor="middle">await: the thread goes back to the queue while it waits</text>
+      <text data-on="2" class="s" x="350" y="52" text-anchor="middle">a few milliseconds: nobody notices</text>
+    </svg>
+    <ol class="steps">
+      <li><b>One thread draws everything.</b> Every window of a WPF app is drawn by one <b>UI thread</b>. It takes messages from a queue, one at a time: a click, a key press, "repaint this area". Each must be handled quickly so the next can run.</li>
+      <li><b>A short handler is invisible.</b> Clicking <span class="ui">Save</span> runs <code>SaveCommand</code> on the UI thread. If it finishes in a few milliseconds, the next repaint runs at once and the app feels instant.</li>
+      <li><b>A blocking handler freezes the window.</b> If the command calls the database synchronously, or waits with <code>.Result</code>, for three seconds, the thread is stuck: no repaint, no typing, no clicks. Messages pile up. After about five seconds Windows marks the window <b>Not Responding</b>.</li>
+      <li><b><code>await</code> frees the thread.</b> With <code>await</code>, the command starts the database call and hands the UI thread back to the queue at once. The window keeps painting and reacting. When the result arrives, the rest of the method continues <b>on the UI thread</b>, so it can update properties safely.</li>
+      <li><b><code>Task.Run</code> is for heavy calculation.</b> Waiting for SQL Server or the network is not work, so <code>await</code> is enough (SQLite is the exception, see below). Crunching numbers for three seconds <i>is</i> work: <code>Task.Run</code> moves it to a thread-pool thread, and <code>await</code> brings the result back.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule never"><span class="k">Never</span>Never block the UI thread: no <code>.Result</code>, <code>.Wait()</code>, <code>Thread.Sleep</code> or long loops in a handler or command.</div>
+    <div class="rule do"><span class="k">Do</span>Await I/O (database, files, network). Use <code>Task.Run</code> only for CPU-heavy work, and only from the UI side.</div>
+    <div class="rule do"><span class="k">Do</span>Start the app through the .NET Generic Host: dependency injection, settings and logging work the same as in ASP.NET Core.</div>
+    <div class="rule do"><span class="k">Do</span>Write data, settings and logs under <code>%LocalAppData%\Company\App</code>. Never next to the exe.</div>
+    <div class="rule do"><span class="k">Do</span>Catch every unhandled exception in one place: log it with details, show the user a short, friendly message.</div>
+    <div class="rule never"><span class="k">Never</span>Never ship a secret inside the app. Anyone can decompile a .NET exe and read its strings and code.</div>
+    <div class="rule watch"><span class="k">Watch out</span>Touch UI-bound collections only on the UI thread. After <code>await</code> in a ViewModel you are back on it; inside <code>Task.Run</code> you are not.</div>
+    <div class="rule tip"><span class="k">Tip</span>Every screen must work with the keyboard alone, with a screen reader, and at 150% display scaling.</div>
+  </div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How to</div>
+  <h2>The desktop essentials, one card each</h2>
+  <div class="tasks">
+
+    <details class="task" id="task-async-command"><summary><span class="tk">How to</span><h3>Load data without freezing the window</h3></summary>
+      <ol><li>Make the command <code>async</code> and <code>await</code> the service. The toolkit turns <code>LoadAsync</code> into <code>LoadCommand</code>, which disables itself while it runs.</li></ol>
+      <div class="tabs">
+        <div class="tab" data-t="Freezes" data-tone="bad">
+          <pre class="code" data-lang="cs">[RelayCommand]
+private void Load()
+{
+    Status = "Loading…";                              // never shown: the thread cannot repaint
+    var products = _products.ListAsync().Result;      // the UI thread waits here, frozen
+    Products = new ObservableCollection&lt;Product&gt;(products);
+    Status = $"{products.Count} products.";
+}</pre>
+          <p class="tabnote"><code>.Result</code> blocks the UI thread. In WPF it can also <b>deadlock</b> for good: the awaited method wants to finish on the UI thread, which is busy waiting for it.</p>
+        </div>
+        <div class="tab" data-t="Responsive" data-tone="good">
+          <pre class="code" data-lang="cs">[RelayCommand]
+private async Task LoadAsync()
+{
+    Status = "Loading…";                              // shown at once
+    var products = await _products.ListAsync();       // the UI thread is free while it waits
+    Products = new ObservableCollection&lt;Product&gt;(products);   // back on the UI thread
+    Status = $"{products.Count} products.";
+}</pre>
+          <p class="tabnote"><code>async</code> all the way down: the service and the repository are async too, so nothing anywhere blocks.</p>
+        </div>
+      </div>
+      <div class="res"><b>Result:</b> the window keeps painting and accepting input while the data loads. Bind a spinner to <code>LoadCommand.IsRunning</code>.</div>
+      <div class="note">The only <code>async void</code> methods you write are event handlers. Everything else returns <code>Task</code>.</div>
+    </details>
+
+    <details class="task" id="task-progress-cancel"><summary><span class="tk">How to</span><h3>Show progress and let the user cancel</h3></summary>
+      <ol>
+        <li>Give the command a <code>CancellationToken</code> and set <code>IncludeCancelCommand = true</code>: the toolkit also creates <code>ImportCancelCommand</code>.</li>
+        <li>Create a <code>Progress&lt;T&gt;</code> in the ViewModel. It reports back on the UI thread because it is created there.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.App/Products/ProductImportViewModel.cs">[ObservableProperty]
+private int _percent;
+
+// IncludeCancelCommand: the toolkit also makes ImportCancelCommand, which cancels this token
+[RelayCommand(CanExecute = nameof(CanImport), IncludeCancelCommand = true)]
+private async Task ImportAsync(CancellationToken ct)
+{
+    Problems.Clear();
+    Percent = 0;
+    Status = "Importing...";
+
+    var path = FilePath.Trim();
+    var progress = new Progress&lt;int&gt;(p =&gt; Percent = p);   // created here, so it reports back on the UI thread
+    try
+    {
+        var result = await Task.Run(() =&gt; import.ImportAsync(path, progress, ct));   // SQLite's "async" is synchronous
+        foreach (var problem in result.Problems)
+            Problems.Add(problem);
+        Status = Summary(result);   // "Imported 12 products. 1 row was not imported (see below)."
+    }
+    catch (OperationCanceledException)
+    {
+        Status = "Import canceled. Products imported before you pressed Cancel are kept.";
+    }
+    // ... also catches BusinessRuleException (no header line) and IOException (the file cannot be read)
+}</pre>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Core/Products/ProductImportService.cs">public async Task&lt;ImportResult&gt; ImportAsync(string path, IProgress&lt;int&gt;? progress, CancellationToken ct = default)
+{
+    var lines = await File.ReadAllLinesAsync(path, ct);
+    if (lines.Length == 0 || !ProductLine.IsHeader(lines[0]))
+        throw new BusinessRuleException($"The first line must be the column names: {ProductLine.Header}");
+
+    var imported = 0;
+    var problems = new List&lt;ImportProblem&gt;();
+    for (var i = 1; i &lt; lines.Length; i++)
+    {
+        ct.ThrowIfCancellationRequested();   // stop between rows: every row before this one is saved
+        if (!string.IsNullOrWhiteSpace(lines[i]))
+        {
+            try
+            {
+                await products.SaveAsync(ProductLine.Parse(lines[i]), ct);   // the same rules as a typed product
+                imported++;
+            }
+            catch (BusinessRuleException ex)
+            {
+                problems.Add(new ImportProblem(Line: i + 1, ex.Message));   // skip this row, keep going
+            }
+        }
+
+        progress?.Report(i * 100 / (lines.Length - 1));
+    }
+
+    return new ImportResult(imported, problems);
+}</pre>
+      <pre class="code" data-lang="xml">&lt;ProgressBar Value="{Binding Percent}" Maximum="100" Height="8" /&gt;
+&lt;Button Content="Cancel" Command="{Binding ImportCancelCommand}" /&gt;</pre>
+      <div class="res"><b>Result:</b> a moving progress bar and a working Cancel button. The service knows nothing about WPF: it takes an <code>IProgress&lt;int&gt;</code> and a token, both easy to fake in tests.</div>
+    </details>
+
+    <details class="task" id="task-cpu-work"><summary><span class="tk">How to</span><h3>Move heavy calculation off the UI thread</h3></summary>
+      <pre class="code" data-lang="cs">[RelayCommand]
+private async Task BuildForecastAsync()
+{
+    var history = await _stock.GetHistoryAsync();                             // I/O: just await
+    Forecast = await Task.Run(() =&gt; ForecastCalculator.Calculate(history));    // CPU: off the UI thread
+}</pre>
+      <ol>
+        <li>Use <code>Task.Run</code> for work that keeps a CPU busy: big calculations, parsing large files, image processing.</li>
+        <li>Do <b>not</b> wrap SQL Server or network calls in <code>Task.Run</code>: they are truly asynchronous. SQLite is the exception: its async calls run synchronously.</li>
+        <li>Call <code>Task.Run</code> from the ViewModel, not inside services. The caller knows whether it is on a UI thread; the service should not guess.</li>
+      </ol>
+      <div class="res"><b>Result:</b> the calculation runs on a thread-pool thread; the window stays responsive; the result lands back on the UI thread.</div>
+      <div class="note">Code inside <code>Task.Run</code> must not touch the View or an <code>ObservableCollection</code> bound to it. Return a result and set properties after the <code>await</code>.</div>
+    </details>
+
+    <details class="task" id="task-host"><summary><span class="tk">How to</span><h3>Start the app with the Generic Host</h3></summary>
+      <ol>
+        <li>Add the packages: <code>Microsoft.Extensions.Hosting</code>, <code>Serilog.Extensions.Hosting</code>, <code>Serilog.Sinks.File</code>.</li>
+        <li>Remove <code>StartupUri</code> from <code>App.xaml</code>: the host will create the main window.</li>
+      </ol>
+      <pre class="code" data-lang="xml" data-file="src/InventoryDesk.App/App.xaml">&lt;!-- No StartupUri: App.xaml.cs builds the host first, then opens the main window. --&gt;
+&lt;Application x:Class="InventoryDesk.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"&gt;
+  &lt;Application.Resources&gt;
+    &lt;ResourceDictionary&gt;
+      &lt;ResourceDictionary.MergedDictionaries&gt;
+        &lt;ResourceDictionary Source="Resources/Styles.xaml" /&gt;
+      &lt;/ResourceDictionary.MergedDictionaries&gt;
+    &lt;/ResourceDictionary&gt;
+  &lt;/Application.Resources&gt;
+&lt;/Application&gt;</pre>
+      <ol start="3"><li>Build the host when the app starts: <code>OnStartup</code> calls <code>BuildHost</code>. This file is the <b>composition root</b>: the one place that knows every concrete class.</li></ol>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.App/App.xaml.cs (shortened)">using System.Globalization;
+using System.IO;
+using System.Windows;
+using InventoryDesk.Core.Common;
+using InventoryDesk.Core.Products;
+using InventoryDesk.Data;
+// + the usings for the App's feature folders (Navigation, Products, Services, Shell, ...)
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Serilog;
+using Serilog.Events;
+
+namespace InventoryDesk.App;
+
+public partial class App : Application
+{
+    private static Mutex? _singleInstance;   // see "Allowing only one copy of the app" below
+    private IHost? _host;
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        // %LocalAppData%\Contoso\InventoryDesk, unless --data-dir or INVENTORYDESK_DATA_DIR names another folder (tests, demos)
+        var paths = AppPaths.Resolve(e.Args);
+        // ... the single-instance check
+
+        base.OnStartup(e);
+        UseWindowsRegionalSettings();   // dates and numbers in the user's Windows format
+        _host = BuildHost(e.Args, paths);
+
+        var logger = _host.Services.GetRequiredService&lt;ILogger&lt;App&gt;&gt;();
+        HookCrashHandlers(logger);
+
+        _host.Start();
+
+        // A local SQLite database: back it up, then bring it up to date, before the first screen (modules 12 and 13)
+        if (!UpgradeDatabase(logger, paths))
+        {
+            Shutdown(1);
+            return;
+        }
+
+        var window = _host.Services.GetRequiredService&lt;MainWindow&gt;();
+        MainWindow = window;
+        window.Show();
+        // ... then open the product list, and make the daily backup if one is due
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _host?.Dispose();   // disposes the services and flushes and closes the log file
+        // ... and releases the single-instance mutex
+        base.OnExit(e);
+    }
+
+    public static IHost BuildHost(string[] args, AppPaths paths)
+    {
+        var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
+        {
+            Args = args,
+            ContentRootPath = AppContext.BaseDirectory,   // find appsettings.json next to the exe
+        });
+
+        // Shipped settings from appsettings.json, read through IOptions&lt;InventoryOptions&gt;
+        builder.Services.Configure&lt;InventoryOptions&gt;(builder.Configuration.GetSection("Inventory"));
+
+        // Logging: one file per day; LogFilesToKeep (14) are kept
+        builder.Services.AddSerilog((services, log) =&gt; log
+            .MinimumLevel.Information()
+            .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+            .WriteTo.File(
+                Path.Combine(paths.LogsFolder, "inventorydesk-.log"),
+                rollingInterval: RollingInterval.Day,
+                retainedFileCountLimit: services.GetRequiredService&lt;IOptions&lt;InventoryOptions&gt;&gt;().Value.LogFilesToKeep,
+                formatProvider: CultureInfo.InvariantCulture));
+
+        // Data: the one call into the Data project
+        builder.Services.AddSingleton(paths);
+        builder.Services.AddInventoryData(services =&gt; new DatabaseOptions(
+            paths.DatabaseFile,
+            paths.BackupsFolder,
+            services.GetRequiredService&lt;IOptions&lt;InventoryOptions&gt;&gt;().Value.BackupsToKeep));
+
+        // Core: rules. Stateless, so one instance each
+        builder.Services.AddSingleton&lt;IClock, SystemClock&gt;();
+        builder.Services.AddSingleton&lt;IProductService, ProductService&gt;();
+        // ... the import and stock services
+
+        // App: UI services, the shell and navigation (one each), and a new ViewModel every time a page opens
+        builder.Services.AddSingleton&lt;IDialogService, DialogService&gt;();
+        builder.Services.AddSingleton&lt;UserSettingsStore&gt;();
+        builder.Services.AddSingleton&lt;ShellViewModel&gt;();
+        builder.Services.AddSingleton&lt;INavigationService, NavigationService&gt;();
+        builder.Services.AddTransient&lt;ProductListViewModel&gt;();
+        // ... the other ViewModels
+        builder.Services.AddTransient&lt;MainWindow&gt;();
+
+        return builder.Build();
+    }
+}</pre>
+      <pre class="code" data-lang="xml" data-file="src/InventoryDesk.App/InventoryDesk.App.csproj (part)">&lt;ItemGroup&gt;
+  &lt;None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" /&gt;
+&lt;/ItemGroup&gt;</pre>
+      <div class="res"><b>Result:</b> the same dependency injection, configuration and logging you would use in an ASP.NET Core server, in a desktop app. Every class gets what it needs through its constructor.</div>
+      <div class="note">If you later add background (hosted) services, stop the host before disposing it so they can finish. <code>HookCrashHandlers</code> is in the crash card below; <code>AppPaths</code> in the settings card. <code>UpgradeDatabase</code> runs the <code>DatabaseUpgrader</code> of module {{link:migrations|12}}: it backs up, then migrates; if that fails, it logs the error, tells the user where the backup is, and the app closes.</div>
+    </details>
+
+    <details class="task" id="task-settings"><summary><span class="tk">How to</span><h3>Keep shipped settings and user settings apart</h3></summary>
+      <table class="data">
+        <tr><th></th><th>Shipped settings</th><th>User settings</th></tr>
+        <tr><td>Example</td><td>How many backups and log files to keep (InventoryDesk's <code>BackupsToKeep</code>, <code>LogFilesToKeep</code>); in other apps, an API address</td><td>The product list's "Low stock only" filter (InventoryDesk's <code>LowStockOnly</code>); in other apps, window size or theme</td></tr>
+        <tr><td>File</td><td><code>appsettings.json</code> next to the exe</td><td><code>usersettings.json</code> in <code>%LocalAppData%\Contoso\InventoryDesk</code></td></tr>
+        <tr><td>Who changes it</td><td>Developers, through a release</td><td>The app, while the user works</td></tr>
+        <tr><td>Read with</td><td><code>IOptions&lt;InventoryOptions&gt;</code></td><td><code>UserSettingsStore</code></td></tr>
+      </table>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.App/Services/AppPaths.cs">using System.IO;
+
+namespace InventoryDesk.App.Services;
+
+public sealed class AppPaths
+{
+    public const string DataFolderVariable = "INVENTORYDESK_DATA_DIR";
+
+    // The normal place: %LocalAppData%\company\product
+    public AppPaths(string company, string product)
+        : this(DefaultRoot(company, product))
+    {
+    }
+
+    // Any folder: a test's temporary folder, or a demo copy (--data-dir)
+    public AppPaths(string root)
+    {
+        Root = Path.GetFullPath(root);
+        Directory.CreateDirectory(Root);
+        Directory.CreateDirectory(LogsFolder);
+    }
+
+    public string Root { get; }
+    public string DatabaseFile =&gt; Path.Combine(Root, "inventory.db");
+    public string UserSettingsFile =&gt; Path.Combine(Root, "usersettings.json");
+    public string LogsFolder =&gt; Path.Combine(Root, "logs");
+    public string BackupsFolder =&gt; Path.Combine(Root, "backups");
+
+    public static string DefaultRoot(string company, string product)
+        =&gt; Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), company, product);
+
+    // --data-dir "folder" first, then INVENTORYDESK_DATA_DIR, then %LocalAppData%\Contoso\InventoryDesk
+    public static AppPaths Resolve(IReadOnlyList&lt;string&gt; args)
+    {
+        string? folder = null;
+        for (var i = 0; i &lt; args.Count - 1; i++)
+        {
+            if (string.Equals(args[i], "--data-dir", StringComparison.OrdinalIgnoreCase))
+                folder = args[i + 1];
+        }
+
+        folder ??= Environment.GetEnvironmentVariable(DataFolderVariable);
+        return string.IsNullOrWhiteSpace(folder) ? new AppPaths("Contoso", "InventoryDesk") : new AppPaths(folder);
+    }
+}</pre>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.App/Services/UserSettingsStore.cs">using System.IO;
+using System.Text.Json;
+
+namespace InventoryDesk.App.Services;
+
+public sealed record UserSettings
+{
+    public bool LowStockOnly { get; init; }   // the product list's "Low stock only" filter
+}
+
+public sealed class UserSettingsStore(AppPaths paths)
+{
+    private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
+
+    public UserSettings Load()
+    {
+        if (!File.Exists(paths.UserSettingsFile)) return new UserSettings();
+        try
+        {
+            return JsonSerializer.Deserialize&lt;UserSettings&gt;(File.ReadAllText(paths.UserSettingsFile), Options)
+                   ?? new UserSettings();
+        }
+        catch (JsonException)
+        {
+            return new UserSettings();   // a damaged file must never stop the app from starting
+        }
+    }
+
+    public void Save(UserSettings settings)
+    {
+        var temp = paths.UserSettingsFile + ".tmp";
+        File.WriteAllText(temp, JsonSerializer.Serialize(settings, Options));
+        File.Move(temp, paths.UserSettingsFile, overwrite: true);   // never leaves a half-written file
+    }
+}</pre>
+      <div class="res"><b>Result:</b> updates replace <code>appsettings.json</code> without touching anyone's preferences, and a corrupted settings file means default settings, not a crash.</div>
+      <div class="note">In an MSIX-packaged app, Windows redirects writes under <code>AppData</code> into the package's own private folder. Your code stays the same.</div>
+    </details>
+
+    <details class="task" id="task-crash"><summary><span class="tk">How to</span><h3>Catch and log every crash</h3></summary>
+      <ol><li>Three events cover every unhandled exception. Register them once, right after the host is built.</li></ol>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.App/App.xaml.cs">private void HookCrashHandlers(ILogger&lt;App&gt; logger)
+{
+    // 1. Exceptions on the UI thread (commands, event handlers, code after await): log, tell the user, keep running
+    DispatcherUnhandledException += (_, e) =&gt;
+    {
+        logger.LogError(e.Exception, "Unhandled exception on the UI thread");
+        MessageBox.Show("Something went wrong. The details are in the log.", "InventoryDesk",
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+        e.Handled = true;   // keep the app running
+    };
+
+    // 2. Exceptions on any other thread: the app will close; log it first so we know why
+    AppDomain.CurrentDomain.UnhandledException += (_, e) =&gt;
+        logger.LogCritical(e.ExceptionObject as Exception, "Unhandled exception; the app will close");
+
+    // 3. A Task that failed and was never awaited
+    TaskScheduler.UnobservedTaskException += (_, e) =&gt;
+    {
+        logger.LogError(e.Exception, "Unobserved task exception");
+        e.SetObserved();
+    };
+}</pre>
+      <div class="res"><b>Result:</b> no crash goes unrecorded. The user sees a calm message; you get the full stack trace in the log, with the time and the app version.</div>
+      <div class="note">This is the safety net, not the plan. Expected problems (a broken business rule, a missing file) are caught where they happen, with a specific message. Add a <span class="ui">Help</span> &rsaquo; <span class="ui">Open log folder</span> menu item so support can find the file.</div>
+    </details>
+
+    <details class="task" id="task-secrets"><summary><span class="tk">How to</span><h3>Keep secrets out of the app</h3></summary>
+      <p>A .NET exe can be decompiled back into readable C# in seconds, with free tools. Anything inside it, or in a file next to it, is readable by every user. Encrypting it does not help when the key ships in the same exe.</p>
+      <table class="data">
+        <tr><th>The secret</th><th>Where it goes instead</th></tr>
+        <tr><td>Password for a shared SQL Server</td><td>Nowhere. Use Windows authentication on the office network, or put the database behind an API (module {{link:architecture|08}}).</td></tr>
+        <tr><td>Key for a paid third-party service</td><td>On your server. The app calls your API; your API calls the service.</td></tr>
+        <tr><td>The signed-in user's own token</td><td>Encrypted for that Windows user with DPAPI (below), or in Windows Credential Manager.</td></tr>
+        <tr><td>Path to the local SQLite file</td><td>Not a secret. Fine in code.</td></tr>
+      </table>
+      <p>InventoryDesk has no secrets and no sign-in, so the two snippets below are illustrations, not files in the example. For real Windows sign-in, open ClinicSuite: its desktop client sends the user's Windows sign-in with every request (<code>CredentialCache.DefaultCredentials</code>, in {{root:Examples/ClinicSuite/src/Desktop/ClinicSuite.ApiClient/DependencyInjection.cs|ClinicSuite.ApiClient/DependencyInjection.cs}}), and its API checks it with Negotiate ({{root:Examples/ClinicSuite/src/Server/ClinicSuite.Api/Program.cs|ClinicSuite.Api/Program.cs}}). Nobody types or stores a password.</p>
+      <pre class="code" data-lang="cs" data-file="Services/TokenStore.cs (an illustration, not in InventoryDesk)">// ProtectedData (DPAPI) is part of the Windows Desktop framework: no package needed in a WPF app
+using System.IO;
+using System.Security.Cryptography;
+using System.Text;
+
+public sealed class TokenStore(AppPaths paths)
+{
+    private string FilePath =&gt; Path.Combine(paths.Root, "token.bin");
+
+    public void Save(string token) =&gt;
+        File.WriteAllBytes(FilePath, ProtectedData.Protect(
+            Encoding.UTF8.GetBytes(token), optionalEntropy: null, DataProtectionScope.CurrentUser));
+
+    public string? Load() =&gt;
+        File.Exists(FilePath)
+            ? Encoding.UTF8.GetString(ProtectedData.Unprotect(
+                  File.ReadAllBytes(FilePath), optionalEntropy: null, DataProtectionScope.CurrentUser))
+            : null;
+}</pre>
+      <pre class="code" data-lang="json" data-file="appsettings.json (an illustration: a LAN tool with Windows authentication)">{
+  "ConnectionStrings": {
+    "Inventory": "Server=sql01;Database=Inventory;Integrated Security=True;Encrypt=True"
+  }
+}</pre>
+      <div class="res"><b>Result:</b> nothing in the exe or its folder is worth stealing. A stolen token file is useless under another Windows account.</div>
+    </details>
+
+    <details class="task" id="task-accessibility"><summary><span class="tk">How to</span><h3>Make a screen work with the keyboard and a screen reader</h3></summary>
+      <pre class="code" data-lang="xml">&lt;!-- Alt+N jumps to the name box; the label is read out with it --&gt;
+&lt;Label Content="_Name" Target="{Binding ElementName=NameBox}" /&gt;
+&lt;TextBox x:Name="NameBox" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" /&gt;
+
+&lt;!-- Enter presses Save; Alt+S too --&gt;
+&lt;Button Content="_Save" Command="{Binding SaveCommand}" IsDefault="True" /&gt;
+
+&lt;!-- An icon-only button needs a name, or a screen reader just says "button" --&gt;
+&lt;Button Command="{Binding RefreshCommand}"
+        AutomationProperties.Name="Refresh the list" ToolTip="Refresh the list"&gt;
+    &lt;Path Data="{StaticResource RefreshIcon}" Fill="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" /&gt;
+&lt;/Button&gt;</pre>
+      <ol>
+        <li>Unplug the mouse and use the screen with <kbd>Tab</kbd>, <kbd>Enter</kbd>, <kbd>Esc</kbd> and the arrow keys. Every action must be reachable, in a sensible order.</li>
+        <li>Turn on Narrator (<kbd>Ctrl</kbd>+<kbd>Win</kbd>+<kbd>Enter</kbd>) and listen: every control should say what it is.</li>
+        <li>Switch Windows to a high-contrast theme: text and icons must stay visible. Prefer system and dynamic brushes over hard-coded colors.</li>
+      </ol>
+      <div class="res"><b>Result:</b> the app works for people who cannot use a mouse or see the screen well, and power users get keyboard shortcuts for free.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Freeze this page, then don't</h2>
+  <p>This browser tab is drawn by <b>one main thread</b>, exactly like a WPF window's UI thread. The moving dot and the counters are redrawn by that thread on every frame. Press <span class="ui">Load (blocking)</span> and try typing in the box while it runs. Then press <span class="ui">Load (async)</span> and do the same.</p>
+  <div class="sim" id="freezeDemo">
+    <div class="sh">Live demo &middot; one thread, two ways to load</div>
+    <div class="fz-stage">
+      <div class="fz-panel">
+        <div class="fz-track" aria-hidden="true"><div class="fz-dot" data-k="dot"></div></div>
+        <div class="fz-nums"><span>Frames drawn: <b data-k="frames">0</b></span><span>Clock: <b data-k="clock">0.0 s</b></span></div>
+        <label>Type here while it loads:<br><input type="text" data-k="typing" autocomplete="off" placeholder="type anything"></label>
+      </div>
+      <div class="fz-panel">
+        <div class="ctl"><button type="button" class="btn bad" data-k="block">Load (blocking)</button><button type="button" class="btn primary" data-k="async">Load (async)</button><button type="button" class="btn" data-k="cancel" disabled>Cancel</button></div>
+        <div class="fz-prog"><i data-k="bar"></i></div>
+        <div class="msg" data-k="status" aria-live="polite">Ready.</div>
+      </div>
+    </div>
+    <div class="log" data-k="log"></div>
+  </div>
+  <script>
+  (function(){
+    var box=document.getElementById('freezeDemo');if(!box)return;
+    var $=function(k){return box.querySelector('[data-k="'+k+'"]')};
+    var frames=0,t0=performance.now(),running=false,cancel=false;
+    function tick(now){
+      frames++;
+      var w=$('dot').parentNode.clientWidth-20,p=((now-t0)/1600)%2;p=p>1?2-p:p;
+      $('dot').style.transform='translateX('+Math.round(p*w)+'px)';
+      $('frames').textContent=frames;$('clock').textContent=((now-t0)/1000).toFixed(1)+' s';
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+    var keys=[];
+    $('typing').addEventListener('keydown',function(e){keys.push({at:e.timeStamp,handled:performance.now()})});
+    function log(t,c){var d=document.createElement('div');d.innerHTML=t;if(c)d.style.color=c;$('log').appendChild(d);$('log').scrollTop=$('log').scrollHeight}
+    function status(t,cls){$('status').className='msg'+(cls?' '+cls:'');$('status').textContent=t}
+    function setBusy(b){running=b;$('block').disabled=b;$('async').disabled=b;$('cancel').disabled=!b}
+    function keyReport(start,end){
+      var during=keys.filter(function(k){return k.at>=start&&k.at<=end});
+      if(!during.length)return 'You did not type during the load. Try again and type while it runs.';
+      var worst=Math.max.apply(null,during.map(function(k){return k.handled-k.at}));
+      return during.length+' key press(es) during the load; the slowest waited '+Math.round(worst)+' ms before the page even saw it.';
+    }
+    $('block').addEventListener('click',function(){
+      if(running)return;
+      status('Loading (blocking)\u2026');            /* like Status = "Loading…" before .Result: it will never be drawn */
+      $('bar').style.width='0%';
+      var f0=frames,start=performance.now(),end=start+2500;
+      while(performance.now()<end){}               /* the UI thread is stuck here, like .Result */
+      var took=performance.now()-start,drawn=frames-f0;
+      $('bar').style.width='100%';
+      status('Loaded (blocking). The window was frozen the whole time.','no');
+      log('<b>Blocking load:</b> '+Math.round(took)+' ms. Frames drawn during the load: <b>'+drawn+'</b>. The text "Loading (blocking)\u2026" was never drawn: the thread never got back to paint it.','var(--bad)');
+      setTimeout(function(){log('&nbsp;&nbsp;'+keyReport(start,start+took))},60);
+    });
+    $('async').addEventListener('click',async function(){
+      if(running)return;
+      setBusy(true);cancel=false;
+      status('Loading (async)\u2026');
+      var f0=frames,start=performance.now(),steps=10;
+      try{
+        for(var i=1;i<=steps;i++){
+          await new Promise(function(r){setTimeout(r,250)});   /* like await _service.ListAsync(): the thread is free meanwhile */
+          if(cancel)throw new Error('canceled');
+          $('bar').style.width=(i*100/steps)+'%';
+          status('Loading (async)\u2026 '+(i*10)+'%');
+        }
+        status('Loaded (async). The window stayed responsive.','ok');
+        log('<b>Async load:</b> '+Math.round(performance.now()-start)+' ms. Frames drawn during the load: <b>'+(frames-f0)+'</b>. Progress was shown at every step.','var(--good)');
+      }catch(e){
+        status('Canceled. Like OperationCanceledException: the load stopped cleanly.','warn');
+        log('<b>Async load canceled</b> after '+Math.round(performance.now()-start)+' ms; the window never froze.','var(--warn)');
+      }
+      var s=start,en=performance.now();
+      setBusy(false);
+      setTimeout(function(){log('&nbsp;&nbsp;'+keyReport(s,en))},60);
+    });
+    $('cancel').addEventListener('click',function(){cancel=true});
+    log('Ready. The dot moves only while the thread is free to draw it.');
+  })();
+  </script>
+  <div class="callout info"><span class="lbl">What you just saw, in WPF terms</span><p>The blocking button is <code>_service.LoadAsync().Result</code> in a command: the dot stops, your key presses wait in the queue, and the "Loading" text never appears. The async button is <code>await _service.LoadAsync()</code>: the thread keeps drawing, progress shows, and Cancel works. The code for both is in the first how-to card above.</p></div>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Two decisions about where things are stored</h2>
+
+  <div class="choice2" id="dec-settings-store">
+    <p class="cq">User settings in a JSON file, or in the Windows registry?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>A JSON file in %LocalAppData%</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>You store the user's own preferences: window size, theme, last choices</li><li>You want to read it, diff it, back it up or delete it to reset the app</li><li>The same code could ever run elsewhere, or be tested without touching the machine</li></ul>
+      </div>
+      <div class="opt2"><h4>The Windows registry</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>IT pushes settings to many PCs through Group Policy, which writes to the registry</li><li>Another program expects to find the value there (file associations, start with Windows)</li><li>It is a few small values, never documents or data</li></ul>
+      </div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> settings the app writes go in a file; settings IT manages go in the registry.</p>
+  </div><!--/choice2-->
+
+  <div class="choice2" id="dec-where-data">
+    <p class="cq">Store the app's data per user, or for all users of the PC?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Per user: %LocalAppData%</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>Each person who signs in to Windows has their own data, settings and logs</li><li>You want it to work without administrator rights or special permissions</li><li>Almost always: this is the default for desktop apps</li></ul>
+      </div>
+      <div class="opt2"><h4>All users: %ProgramData%</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>Several Windows users on one shared PC must see the same local data (a shop-floor terminal)</li><li>Your installer can create the folder and grant users write access to it</li><li>You accept handling two users writing at the same time</li></ul>
+      </div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> per user, unless people genuinely share one PC's data. If they share data across PCs, it belongs on a server.</p>
+  </div><!--/choice2-->
+</section>
+
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="windows-folders" class="deep">
+  <details>
+  <summary><div class="tnum">Windows</div><h2>Where Windows wants you to put things</h2></summary>
+  <table class="data">
+    <tr><th>Folder</th><th>Get it with</th><th>Use it for</th></tr>
+    <tr><td>Local app data</td><td><code>Environment.SpecialFolder.LocalApplicationData</code></td><td>Per-user databases, caches, logs, settings. Stays on this PC. The default.</td></tr>
+    <tr><td>Roaming app data</td><td><code>Environment.SpecialFolder.ApplicationData</code></td><td>Small per-user settings that should follow the user to other PCs in a company network. Never large files.</td></tr>
+    <tr><td>Program data</td><td><code>Environment.SpecialFolder.CommonApplicationData</code></td><td>Data shared by every user of the PC. Needs write permission set up by the installer.</td></tr>
+    <tr><td>Program Files</td><td>(where the installer puts the app)</td><td>The app's own files. Read-only for the app; only installers and updates write here.</td></tr>
+    <tr><td>Documents</td><td><code>Environment.SpecialFolder.MyDocuments</code></td><td>Files the user makes on purpose and wants to find: exports, reports. Always ask first.</td></tr>
+    <tr><td>Temp</td><td><code>Path.GetTempPath()</code></td><td>Throwaway files. May be emptied at any time.</td></tr>
+  </table>
+  </details>
+</section>
+
+<section id="logging-what" class="deep">
+  <details>
+  <summary><div class="tnum">Logs</div><h2>What to log, and what never to log</h2></summary>
+  <table class="data">
+    <tr><th>Level</th><th>Use it for</th><th>Example</th></tr>
+    <tr><td>Information</td><td>Things that happened, for the record</td><td>App started (with version), import finished, user signed in</td></tr>
+    <tr><td>Warning</td><td>Something odd that the app survived</td><td>Settings file damaged, defaults used; a retry was needed</td></tr>
+    <tr><td>Error</td><td>An operation failed</td><td>Save failed: the exception, with what was being saved</td></tr>
+    <tr><td>Critical</td><td>The app cannot continue</td><td>Database cannot be opened; unhandled exception on a worker thread</td></tr>
+  </table>
+  <p>Use message templates, not string interpolation, so log tools can search by value:</p>
+  <pre class="code" data-lang="cs">_log.LogInformation("Imported {Count} products from {File} in {Ms} ms", count, path, elapsed);</pre>
+  <div class="callout warn"><span class="lbl">Never log</span><p>Passwords, tokens, full card numbers, or personal details you do not need. Log files get emailed to support and attached to tickets.</p></div>
+  </details>
+</section>
+
+<section id="single-instance" class="deep">
+  <details>
+  <summary><div class="tnum">Startup</div><h2>Allowing only one copy of the app</h2></summary>
+  <p>Two copies of the same app writing to one SQLite file and one settings file cause strange bugs. A named <code>Mutex</code> lets the second copy notice the first and close.</p>
+  <pre class="code" data-lang="cs" data-file="src/InventoryDesk.App/App.xaml.cs">private static Mutex? _singleInstance;
+
+protected override void OnStartup(StartupEventArgs e)
+{
+    var paths = AppPaths.Resolve(e.Args);
+
+    _singleInstance = new Mutex(initiallyOwned: true, SingleInstanceName(paths), out bool createdNew);
+    if (!createdNew)
+    {
+        _singleInstance.Dispose();
+        _singleInstance = null;   // not ours: nothing to release on exit
+        MessageBox.Show("InventoryDesk is already open.", "InventoryDesk");
+        Shutdown();
+        return;
+    }
+
+    base.OnStartup(e);
+    // ... build the host as before
+}
+
+protected override void OnExit(ExitEventArgs e)
+{
+    _host?.Dispose();
+    _singleInstance?.ReleaseMutex();
+    _singleInstance?.Dispose();
+    base.OnExit(e);
+}
+
+// Local\ = one per signed-in Windows user. The data folder is part of the name,
+// so a test or demo copy started with --data-dir may run next to the real one.
+public static string SingleInstanceName(AppPaths paths)
+{
+    var folder = SHA256.HashData(Encoding.UTF8.GetBytes(paths.Root.ToUpperInvariant()));
+    return @"Local\Contoso.InventoryDesk." + Convert.ToHexString(folder)[..16];
+}</pre>
+  <p><code>Local\</code> means "one per signed-in user". InventoryDesk adds a short code made from the data folder, so the name is <code>Local\Contoso.InventoryDesk.</code> followed by 16 letters and digits. Keep the mutex in a field so it lives as long as the app, and release it in <code>OnExit</code>. Bringing the first copy's window to the front needs a little more work (a message between the two processes); start with the message box.</p>
+  </details>
+</section>
+
+<section id="dpi" class="deep">
+  <details>
+  <summary><div class="tnum">Displays</div><h2>High DPI and display scaling</h2></summary>
+  <p>Most laptops run Windows at 125% to 200% scaling. WPF measures in device-independent units (1/96 inch), so layouts and text scale with the display. What goes wrong is usually images and hard-coded sizes:</p>
+  <ul>
+    <li>Use vector icons (a <code>Path</code> or an icon font) or provide bitmaps large enough for 200%.</li>
+    <li>Size with layout panels (<code>Grid</code> with <code>Auto</code> and <code>*</code>) instead of fixed pixel widths, so longer text and larger fonts still fit.</li>
+    <li>Test at 100%, 150% and 200%, and with two monitors at different scales. If a window looks blurry after moving to the other monitor, check the per-monitor DPI awareness setting in the app manifest.</li>
+  </ul>
+  </details>
+</section>
+
+<section id="configureawait" class="deep">
+  <details>
+  <summary><div class="tnum">async details</div><h2>ConfigureAwait(false): where it belongs</h2></summary>
+  <p>After an <code>await</code>, .NET returns to the "context" you started on. In a ViewModel that is the UI thread, which is exactly what you want: the next line sets a bound property.</p>
+  <ul>
+    <li><b>In ViewModels and code-behind:</b> do not use <code>ConfigureAwait(false)</code>. The code after the await must run on the UI thread.</li>
+    <li><b>In Core and Data:</b> you may add <code>.ConfigureAwait(false)</code> to awaits, since that code never touches the UI. It is required in general-purpose libraries shared with other apps; in your own app's projects it is optional when every caller awaits properly.</li>
+  </ul>
+  <p>The real protection against freezes and deadlocks is simpler: never block on a task. Await all the way.</p>
+  </details>
+</section>

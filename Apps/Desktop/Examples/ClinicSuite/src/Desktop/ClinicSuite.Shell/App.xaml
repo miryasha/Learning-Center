@@ -1,0 +1,13 @@
+<!-- No StartupUri: App.xaml.cs builds the host first, then opens the main window. -->
+<Application x:Class="ClinicSuite.Shell.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <!-- The shared look from Shared.UI. Each module's DataTemplates are merged in code, from IClinicModule.Views. -->
+        <ResourceDictionary Source="pack://application:,,,/ClinicSuite.Shared.UI;component/Styles/Theme.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

@@ -1,0 +1,338 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>From the files you write to an app that runs</h2>
+  <p>Every C# desktop app is built the same way. Press <b>Next</b> to follow your code from the solution to a running <code>.exe</code>. Most of the words you will hear in your first week are in this one picture.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 770 236" role="img" aria-label="Solution and projects are restored, built and run">
+      <text class="zt" x="0" y="12">HELLODESK.SLNX (THE SOLUTION)</text>
+      <rect data-on="1" class="zone acc" x="0" y="20" width="330" height="200"/>
+      <g data-on="1 2"><g class="d-in"><rect x="15" y="36" width="300" height="76"/></g><text class="t" x="165" y="60" text-anchor="middle">HelloDesk.csproj</text><text class="s" x="165" y="78" text-anchor="middle">the WPF app &#183; net10.0-windows</text><text class="m" x="165" y="96" text-anchor="middle">App.xaml &#183; MainWindow.xaml &#183; *.cs</text></g>
+      <g data-on="1"><g class="d-in"><rect x="15" y="128" width="300" height="76"/></g><text class="t" x="165" y="152" text-anchor="middle">HelloDesk.Core.csproj</text><text class="s" x="165" y="170" text-anchor="middle">a class library the app uses</text><text class="m" x="165" y="188" text-anchor="middle">rules and models, no WPF</text></g>
+      <g data-on="3"><g class="d-set"><rect x="360" y="20" width="180" height="64"/></g><text class="t" x="450" y="46" text-anchor="middle">NuGet packages</text><text class="s" x="450" y="64" text-anchor="middle">downloaded on restore</text></g>
+      <g data-on="4"><g class="d-calc"><rect x="360" y="116" width="180" height="64"/></g><text class="t" x="450" y="142" text-anchor="middle">dotnet build</text><text class="s" x="450" y="160" text-anchor="middle">C# + XAML compiled</text></g>
+      <g data-on="4"><g class="d-off"><rect x="580" y="20" width="190" height="56"/></g><text class="t" x="675" y="44" text-anchor="middle">obj/</text><text class="s" x="675" y="62" text-anchor="middle">temporary build files</text></g>
+      <g data-on="5"><g class="d-tot"><rect x="580" y="90" width="190" height="56"/></g><text class="t" x="675" y="114" text-anchor="middle">bin/Debug/</text><text class="s" x="675" y="132" text-anchor="middle">HelloDesk.exe: you, F5</text></g>
+      <g data-on="6"><g class="d-tot"><rect x="580" y="164" width="190" height="56"/></g><text class="t" x="675" y="188" text-anchor="middle">Release + publish</text><text class="s" x="675" y="206" text-anchor="middle">optimized, for users</text></g>
+      <path data-on="4" class="arrow acc" d="M315,74 C340,74 336,148 356,148" marker-end="url(#aha)"/>
+      <path data-on="3 4" class="arrow acc" d="M450,84 L450,112" marker-end="url(#aha)"/>
+      <path data-on="4" class="arrow acc" d="M540,134 C560,134 556,48 576,48" marker-end="url(#aha)"/>
+      <path data-on="5" class="arrow good" d="M540,148 C560,148 558,118 576,118" marker-end="url(#ahg)"/>
+      <path data-on="6" class="arrow good" d="M540,162 C560,162 558,192 576,192" marker-end="url(#ahg)"/>
+      <path data-on="1 2" class="arrow" d="M165,128 L165,116" marker-end="url(#ah)"/>
+    </svg>
+    <ol class="steps">
+      <li><b>Solution.</b> A solution (<code>.slnx</code>, the format .NET 10 creates; older solutions use <code>.sln</code>) is a list of projects that belong to one product. Visual Studio opens the solution; the arrow shows the app <i>referencing</i> the class library, so it can use its code.</li>
+      <li><b>Project.</b> A project (<code>.csproj</code>) builds into one <code>.exe</code> or <code>.dll</code>. Its file says what to build: the target framework (<code>net10.0-windows</code>), that it uses WPF, that nullable checks are on, and which packages it needs.</li>
+      <li><b>NuGet packages.</b> Code other people wrote and published, such as <code>CommunityToolkit.Mvvm</code>. The project lists them; <b>restore</b> downloads them from nuget.org into a cache on your PC. You never copy DLLs around by hand.</li>
+      <li><b>Build.</b> The compiler turns your C# and XAML into an assembly. Temporary files (generated code from XAML, the package list) go to <code>obj/</code>. You never edit or commit <code>obj/</code>.</li>
+      <li><b>Debug build.</b> The result lands in <code>bin/Debug/net10.0-windows/</code>. <b>F5</b> in Visual Studio builds it and starts <code>HelloDesk.exe</code> with the debugger attached, so breakpoints work.</li>
+      <li><b>Release and publish.</b> A Release build is optimized and has fewer checks. <code>dotnet publish -c Release</code> gathers your app and its packages in one folder; the user's PC still needs the .NET Desktop Runtime unless you publish self-contained. Module {{link:release|15}} turns that into an installer.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>What you write</span><span><i class="l-set"></i>What you download</span><span><i class="l-calc"></i>What the tools do</span><span><i class="l-tot"></i>What runs</span><span><i class="l-off"></i>Temporary</span></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule do"><span class="k">Do</span>Install the current <b>LTS</b> .NET SDK and Visual Studio with the <b>.NET desktop development</b> workload.</div>
+    <div class="rule why"><span class="k">Why</span>The <code>.csproj</code> is the truth about how your app builds. It is short: read it.</div>
+    <div class="rule never"><span class="k">Never</span>Never commit <code>bin/</code> or <code>obj/</code>. They are rebuilt from the source every time.</div>
+    <div class="rule do"><span class="k">Do</span>Keep <code>&lt;Nullable&gt;enable&lt;/Nullable&gt;</code> on from day one. New templates already have it.</div>
+    <div class="rule tip"><span class="k">Tip</span>Learn the <code>dotnet</code> commands. The build server runs the very same ones.</div>
+    <div class="rule watch"><span class="k">Watch out</span>In Visual Studio, pick <b>WPF Application</b>, not <b>WPF App (.NET Framework)</b>: that is the old platform.</div>
+    <div class="rule watch"><span class="k">Watch out</span>Debug builds are slower on purpose. Measure speed in a Release build.</div>
+    <div class="rule tip"><span class="k">Tip</span>Find bugs with breakpoints, not with <code>MessageBox.Show</code> or <code>Console.WriteLine</code>.</div>
+  </div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How to</div>
+  <h2>Set up your bench and run your first app</h2>
+  <p>Do these in order the first time. After that, the cards are a reference.</p>
+  <div class="tasks">
+
+    <details class="task" id="task-install"><summary><span class="tk">How to</span><h3>Install the tools</h3></summary>
+      <ol>
+        <li>Install <b>Visual Studio</b> (Community is free for individuals and small teams; at a larger company use the edition your employer licenses) from visualstudio.microsoft.com. In the installer, tick the <span class="ui">.NET desktop development</span> workload. It brings the .NET SDK with it.</li>
+        <li>Install <b>Git for Windows</b>. It includes Git Credential Manager, which signs you in to GitHub through the browser the first time you push.</li>
+      </ol>
+      <pre class="code term" data-lang="sh"># Git, from a terminal (or download it from git-scm.com)
+winget install --id Git.Git -e --source winget
+
+# Check what you have
+dotnet --list-sdks
+git --version</pre>
+      <ol start="3">
+        <li>Create a <b>GitHub</b> account and turn on two-factor authentication. You will use it from module {{link:git-github|02}} on.</li>
+        <li>Optional: <b>Windows Terminal</b> for a better command line, and <b>VS Code</b> with the <b>C# Dev Kit</b> extension for quick edits.</li>
+        <li>Only for the large example app, ClinicSuite: <b>SQL Server LocalDB</b>, a small SQL Server for developers. It is not installed by default: in the Visual Studio Installer choose <span class="ui">Modify</span> &rsaquo; <span class="ui">Individual components</span> and tick <span class="ui">SQL Server Express LocalDB</span>. You need it from module {{link:architecture|08}} on; check it with <code>sqllocaldb versions</code>.</li>
+      </ol>
+      <div class="res"><b>Result:</b> <code>dotnet --list-sdks</code> lists an SDK whose number starts with the current LTS version, and <code>git --version</code> answers.</div>
+      <div class="note">If <code>dotnet</code> is "not recognized", close and reopen the terminal: the installer changes the PATH only for new windows.</div>
+    </details>
+
+    <details class="task" id="task-first-app"><summary><span class="tk">How to</span><h3>Create and run your first WPF app</h3></summary>
+      <ol>
+        <li>From a terminal, in a folder for your practice work:</li>
+      </ol>
+      <pre class="code term" data-lang="sh">dotnet new wpf -n HelloDesk
+cd HelloDesk
+dotnet run</pre>
+      <ol start="2">
+        <li>Or in Visual Studio: <span class="path"><b>Create a new project</b><b>WPF Application</b></span>, name it <code>HelloDesk</code>, choose the LTS framework, then press <b>F5</b>.</li>
+      </ol>
+      <div class="res"><b>Result:</b> an empty window titled "MainWindow" opens. Close it to stop the app.</div>
+      <div class="note">Template names change slightly between Visual Studio versions. The one you want says <b>WPF</b> and does <b>not</b> say ".NET Framework".</div>
+    </details>
+
+    <details class="task" id="task-solution"><summary><span class="tk">How to</span><h3>Make a solution with two projects</h3></summary>
+      <ol>
+        <li>Real apps have more than one project: at least the app and a class library for the rules. Build that shape from the start.</li>
+      </ol>
+      <pre class="code term" data-lang="sh">mkdir HelloDesk
+cd HelloDesk
+dotnet new sln -n HelloDesk
+dotnet new wpf -n HelloDesk -o src/HelloDesk
+dotnet new classlib -n HelloDesk.Core -o src/HelloDesk.Core
+dotnet sln add src/HelloDesk/HelloDesk.csproj src/HelloDesk.Core/HelloDesk.Core.csproj
+dotnet add src/HelloDesk reference src/HelloDesk.Core
+dotnet build</pre>
+      <div class="res"><b>Result:</b> one solution file and a <code>src</code> folder with two projects. The app can use any <code>public</code> class from <code>HelloDesk.Core</code>; Core cannot see the app.</div>
+      <div class="note">The direction matters: the app depends on Core, never the other way. Module {{link:architecture|08}} explains why.</div>
+    </details>
+
+    <details class="task" id="task-csproj"><summary><span class="tk">How to</span><h3>Read the project file</h3></summary>
+      <ol>
+        <li>Double-click the project in Solution Explorer (or open <code>HelloDesk.csproj</code>). A new WPF project looks like this:</li>
+      </ol>
+      <pre class="code" data-lang="xml" data-file="HelloDesk.csproj">&lt;Project Sdk="Microsoft.NET.Sdk"&gt;
+
+  &lt;PropertyGroup&gt;
+    &lt;OutputType&gt;WinExe&lt;/OutputType&gt;                    &lt;!-- a Windows app with no console window --&gt;
+    &lt;TargetFramework&gt;net10.0-windows&lt;/TargetFramework&gt; &lt;!-- .NET 10, Windows-only APIs allowed --&gt;
+    &lt;Nullable&gt;enable&lt;/Nullable&gt;                        &lt;!-- warn about possible nulls --&gt;
+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;            &lt;!-- common usings added for you --&gt;
+    &lt;UseWPF&gt;true&lt;/UseWPF&gt;                              &lt;!-- this project uses WPF --&gt;
+  &lt;/PropertyGroup&gt;
+
+&lt;/Project&gt;</pre>
+      <div class="res"><b>Result:</b> you can say what each line does. Packages you add appear here as <code>&lt;PackageReference&gt;</code> lines; references to other projects as <code>&lt;ProjectReference&gt;</code>.</div>
+      <div class="note">The comments are added here to explain; a real template file has none. Settings shared by every project (like Nullable) can move to one <code>Directory.Build.props</code> file: see module {{link:clean-code|03}}.</div>
+    </details>
+
+    <details class="task" id="task-package"><summary><span class="tk">How to</span><h3>Add a NuGet package</h3></summary>
+      <ol>
+        <li>From the project folder:</li>
+      </ol>
+      <pre class="code term" data-lang="sh">dotnet add package CommunityToolkit.Mvvm</pre>
+      <ol start="2">
+        <li>Or in Visual Studio: right-click the project, <span class="path"><b>Manage NuGet Packages</b><b>Browse</b></span>, search, <span class="ui">Install</span>.</li>
+        <li>Open the <code>.csproj</code>: a new line appeared.</li>
+      </ol>
+      <pre class="code" data-lang="xml">&lt;ItemGroup&gt;
+  &lt;PackageReference Include="CommunityToolkit.Mvvm" Version="..." /&gt;
+&lt;/ItemGroup&gt;</pre>
+      <div class="res"><b>Result:</b> the package's types are available in your code. Anyone who clones the repo gets the same package on their first build.</div>
+      <div class="note">Before adding a package, check that it is maintained (recent releases), widely used, and has a license your company accepts. Every package is code you ship.</div>
+    </details>
+
+    <details class="task" id="task-debug"><summary><span class="tk">How to</span><h3>Debug: stop the app and look inside</h3></summary>
+      <ol>
+        <li>Click in the left margin of a line (or press <b>F9</b>): a red dot, a <b>breakpoint</b>.</li>
+        <li>Press <b>F5</b>. When the line is reached, the app pauses and Visual Studio shows you the current values: hover a variable, or open <span class="ui">Locals</span> and <span class="ui">Watch</span>.</li>
+        <li>Step: <b>F10</b> runs the line (step over), <b>F11</b> goes into the method it calls (step into), <b>Shift+F11</b> finishes the current method (step out). <b>F5</b> runs on to the next breakpoint.</li>
+        <li><span class="ui">Call Stack</span> shows how you got here: which method called which.</li>
+        <li>Right-click a breakpoint for <b>Conditions</b> ("only stop when <code>customerId == 42</code>").</li>
+        <li>While the app runs, change XAML or C# and press <b>Hot Reload</b> (the flame button) to apply many edits without restarting.</li>
+      </ol>
+      <div class="res"><b>Result:</b> you see what the code is really doing instead of guessing. This is the fastest way to find a bug.</div>
+    </details>
+
+    <details class="task" id="task-config"><summary><span class="tk">How to</span><h3>Switch between Debug and Release</h3></summary>
+      <ol>
+        <li>In Visual Studio, use the drop-down next to the Start button. From the terminal, add <code>-c Release</code>:</li>
+      </ol>
+      <pre class="code term" data-lang="sh">dotnet build -c Release
+dotnet run -c Release
+dotnet publish -c Release    # everything needed to run on another PC</pre>
+      <div class="res"><b>Result:</b> output in <code>bin/Release/…</code> instead of <code>bin/Debug/…</code>.</div>
+      <div class="note">Debug: no optimizations, full debugging, what you use all day. Release: optimized, what users get and what you measure speed with.</div>
+    </details>
+
+    <details class="task" id="task-run-examples"><summary><span class="tk">How to</span><h3>Run the three example apps</h3></summary>
+      <ol>
+        <li>The course comes with three working apps in the {{root:Examples/README.md|Examples}} folder. Open a terminal in one app's folder (in File Explorer: the folder, then type <code>cmd</code> in the address bar and press Enter).</li>
+        <li>Build and run it. The first build downloads the packages, so it needs the internet once.</li>
+      </ol>
+      <pre class="code term" data-lang="sh"># Examples\TimeLog (small): needs only the .NET SDK
+dotnet run --project TimeLog
+
+# Examples\InventoryDesk (medium): needs only the .NET SDK
+dotnet run --project src/InventoryDesk.App
+
+# Examples\ClinicSuite (large): needs SQL Server LocalDB too
+dotnet tool restore
+dotnet ef database update --project src/Server/ClinicSuite.Data --startup-project src/Server/ClinicSuite.Api
+dotnet run --project src/Server/ClinicSuite.Api        # terminal 1: the server; leave it running
+dotnet run --project src/Desktop/ClinicSuite.Shell     # terminal 2: the desktop app</pre>
+      <div class="res"><b>Result:</b> the app's window opens. Each app's README has a section <b>What you should see</b>: a short tour, step by step, with the exact text each step shows.</div>
+      <div class="note">Run <code>dotnet test</code> in the same folder to run the app's tests. Some of them open the app on screen and click through it: leave the computer alone for that half minute.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Look inside a new WPF project</h2>
+  <p>This is what <code>dotnet new wpf -n HelloDesk</code> creates, plus what one build adds. Click any file or folder to see what it is for, and whether it belongs in Git.</p>
+  <div class="tree">
+    <ul class="ft">
+      <li><span class="nm">HelloDesk/<span class="lay">project folder</span></span><div class="nt"><p>The project folder. Everything the project needs to build is in here, or downloaded on restore.</p></div>
+        <ul>
+          <li><span class="nm">HelloDesk.csproj</span><div class="nt"><p>The project file: target framework, WPF on, nullable on, packages, references to other projects.</p><p><b>In Git:</b> yes. It is source code.</p></div></li>
+          <li><span class="nm">App.xaml</span><div class="nt"><p>The application itself: app-wide resources (colors, styles) and which window opens first (<code>StartupUri="MainWindow.xaml"</code>).</p><p>In module {{link:desktop-essentials|10}} you remove <code>StartupUri</code> and open the first window through the .NET host instead, so dependency injection works.</p><p><b>In Git:</b> yes.</p></div></li>
+          <li><span class="nm">App.xaml.cs</span><div class="nt"><p>Code behind the application: start-up and shut-down. Empty in a new project. Later it builds the host, registers services and catches crashes.</p><p><b>In Git:</b> yes.</p></div></li>
+          <li><span class="nm">MainWindow.xaml</span><div class="nt"><p>The first window, in XAML: what it looks like, which controls it holds, how they are laid out.</p><p><b>In Git:</b> yes.</p></div></li>
+          <li><span class="nm">MainWindow.xaml.cs</span><div class="nt"><p>The window's code-behind. It calls <code>InitializeComponent()</code>, which loads the XAML. From module {{link:mvvm|07}} on, the only other thing it does is receive its ViewModel.</p><p><b>In Git:</b> yes.</p></div></li>
+          <li><span class="nm">AssemblyInfo.cs</span><div class="nt"><p>Tells WPF where to look for theme resources. You rarely touch it. Version numbers do <i>not</i> go here in modern .NET: they go in the project file (module {{link:release|15}}).</p><p><b>In Git:</b> yes.</p></div></li>
+          <li><span class="nm">obj/<span class="lay">temporary</span></span><div class="nt"><p>Intermediate build files. For example, <code>MainWindow.g.cs</code> is C# generated from your XAML, and <code>project.assets.json</code> is the resolved list of packages.</p><p><b>In Git:</b> never. Safe to delete; the next build recreates it. Deleting <code>bin</code> and <code>obj</code> is the classic fix for a strange build error.</p></div>
+            <ul>
+              <li><span class="nm">project.assets.json</span><div class="nt"><p>What restore worked out: every package and version this project uses, including the packages those packages need.</p></div></li>
+              <li><span class="nm">Debug/net10.0-windows/MainWindow.g.cs</span><div class="nt"><p>Generated from <code>MainWindow.xaml</code> at build time. It is why <code>InitializeComponent()</code> exists and why named controls (<code>x:Name</code>) become fields. Never edit it: it is rewritten on every build.</p></div></li>
+            </ul></li>
+          <li><span class="nm">bin/<span class="lay">output</span></span><div class="nt"><p>Build output. <b>In Git:</b> never.</p></div>
+            <ul>
+              <li><span class="nm">Debug/net10.0-windows/</span><div class="nt"><p>What F5 runs. One folder per configuration (Debug, Release) and per target framework.</p></div>
+                <ul>
+                  <li><span class="nm">HelloDesk.exe</span><div class="nt"><p>A small launcher that starts .NET and loads your code from <code>HelloDesk.dll</code>.</p></div></li>
+                  <li><span class="nm">HelloDesk.dll</span><div class="nt"><p>Your compiled code (IL), plus the compiled XAML as resources.</p></div></li>
+                  <li><span class="nm">HelloDesk.pdb</span><div class="nt"><p>Debug symbols: the map from compiled code back to your source lines. It is what lets a crash log show file names and line numbers.</p></div></li>
+                  <li><span class="nm">HelloDesk.runtimeconfig.json</span><div class="nt"><p>Tells the launcher which .NET runtime to use (for example .NET 10 with the Windows Desktop runtime).</p></div></li>
+                  <li><span class="nm">HelloDesk.deps.json</span><div class="nt"><p>The list of assemblies the app depends on and where to find them.</p></div></li>
+                </ul></li>
+            </ul></li>
+        </ul></li>
+    </ul>
+    <div class="ftnote">Click a file or folder on the left. The two folders marked <b>temporary</b> and <b>output</b> never go into Git.</div>
+  </div>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>The one decision before you write any code</h2>
+  <div class="choice2" id="dec-dotnet-version">
+    <p class="cq">Which .NET version: the current LTS, or the newest release?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Current LTS</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>You are starting an app a company will run for years (almost always)</li><li>You want the longest support window (an LTS gets 36 months from its release; an STS gets 24)</li><li>Your packages and tools must all support it (they always support LTS first)</li></ul>
+      </div>
+      <div class="opt2"><h4>Newest release (STS)</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>You need a feature that only the newest version has</li><li>The team will upgrade again within a year anyway</li><li>It is a learning project or a short-lived tool</li></ul>
+      </div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> a new major .NET version ships every November; the even-numbered ones (8, 10, 12…) are LTS. Start on the LTS and move to the next LTS when it is a few months old.</p>
+  </div><!--/choice2-->
+</section>
+
+<section id="practice">
+  <div class="tnum">Practice</div>
+  <h2>Make the window say hello</h2>
+  <div class="exercise"><span class="h">Practice</span>
+    <h3>A greeting from a text box</h3>
+    <ol>
+      <li>In <code>HelloDesk</code>, put a <code>TextBox</code>, a <code>Button</code> and a <code>TextBlock</code> in <code>MainWindow.xaml</code>.</li>
+      <li>When the button is clicked, the text block shows <code>Hello, &lt;name&gt;!</code>.</li>
+      <li>Set a breakpoint in the click handler, press F5, type your name, click, and look at the value of the text box's <code>Text</code> in <span class="ui">Locals</span>.</li>
+      <li>Extra: if the box is empty, show "Please type a name" instead.</li>
+    </ol>
+    <details><summary>Show a solution</summary>
+      <pre class="code" data-lang="xml" data-file="MainWindow.xaml (inside the Window)">&lt;StackPanel Margin="16"&gt;
+    &lt;TextBlock Text="Your name" /&gt;
+    &lt;TextBox x:Name="NameBox" /&gt;
+    &lt;Button Content="Greet" Click="Greet_Click" Margin="0,8,0,0" /&gt;
+    &lt;TextBlock x:Name="Greeting" Margin="0,8,0,0" FontSize="16" /&gt;
+&lt;/StackPanel&gt;</pre>
+      <pre class="code" data-lang="cs" data-file="MainWindow.xaml.cs">private void Greet_Click(object sender, RoutedEventArgs e)
+{
+    var name = NameBox.Text.Trim();
+
+    Greeting.Text = name.Length == 0
+        ? "Please type a name"
+        : $"Hello, {name}!";
+}</pre>
+      <p>This uses a click handler in code-behind, which is fine for a first app. In module {{link:mvvm|07}} you move this kind of logic into a ViewModel so it can be tested, and the click handler disappears.</p>
+    </details>
+  </div>
+</section>
+
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="cli" class="deep">
+  <details>
+  <summary><div class="tnum">Reference</div><h2>The dotnet commands you will use every week</h2></summary>
+  <table class="data">
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>dotnet new list</code></td><td>Lists the templates you can create from (wpf, classlib, xunit, gitignore, editorconfig…)</td></tr>
+    <tr><td><code>dotnet new wpf -n Name</code></td><td>Creates a project from a template</td></tr>
+    <tr><td><code>dotnet restore</code></td><td>Downloads the packages (build and run do this for you)</td></tr>
+    <tr><td><code>dotnet build</code></td><td>Compiles; shows errors and warnings</td></tr>
+    <tr><td><code>dotnet run</code></td><td>Builds and starts the app</td></tr>
+    <tr><td><code>dotnet test</code></td><td>Builds and runs every test project (module {{link:testing|05}})</td></tr>
+    <tr><td><code>dotnet add package X</code></td><td>Adds a NuGet package to the project. For Microsoft packages (EF Core, Microsoft.Extensions.*) add <code>--version 10.0.*</code> to stay on .NET 10's versions</td></tr>
+    <tr><td><code>dotnet add reference ../Other</code></td><td>Lets this project use another project's code</td></tr>
+    <tr><td><code>dotnet format</code></td><td>Fixes code style to match <code>.editorconfig</code> (module {{link:clean-code|03}})</td></tr>
+    <tr><td><code>dotnet publish -c Release</code></td><td>Prepares the app to run on another PC (module {{link:release|15}})</td></tr>
+  </table>
+  </details>
+</section>
+
+<section id="vs-tour" class="deep">
+  <details>
+  <summary><div class="tnum">Visual Studio</div><h2>A five-minute tour, and the shortcuts worth learning</h2></summary>
+  <p>The windows you will use most: <b>Solution Explorer</b> (your files), <b>Error List</b> (build errors and warnings), <b>Output</b> (what the build and the app print), <b>Test Explorer</b> (run tests), <b>Git Changes</b> (what you changed, ready to commit), and the <b>Package Manager</b> for NuGet.</p>
+  <table class="data">
+    <tr><th>Shortcut</th><th>Does</th></tr>
+    <tr><td>Ctrl+.</td><td>Quick actions: add a missing <code>using</code>, generate a method, fix a warning</td></tr>
+    <tr><td>F12 / Shift+F12</td><td>Go to definition / find all references</td></tr>
+    <tr><td>Ctrl+R, Ctrl+R</td><td>Rename everywhere, safely</td></tr>
+    <tr><td>Ctrl+T</td><td>Go to any file, type or member by name</td></tr>
+    <tr><td>Ctrl+K, Ctrl+D</td><td>Format the document</td></tr>
+    <tr><td>Ctrl+Shift+B</td><td>Build the solution</td></tr>
+    <tr><td>F5 / Ctrl+F5</td><td>Run with / without the debugger</td></tr>
+  </table>
+  </details>
+</section>
+
+<section id="framework" class="deep">
+  <details>
+  <summary><div class="tnum">Names that confuse everyone</div><h2>.NET and .NET Framework are two different things</h2></summary>
+  <table class="data">
+    <tr><th></th><th>.NET Framework (4.x)</th><th>.NET (5, 6, 7, 8, 9, 10…)</th></tr>
+    <tr><td>What it is</td><td>The original platform from 2002, Windows only</td><td>The modern platform (it was called .NET Core until version 5)</td></tr>
+    <tr><td>Status</td><td>Maintained with Windows, no new features</td><td>A new version every November</td></tr>
+    <tr><td>WPF and WinForms</td><td>Yes</td><td>Yes, on Windows</td></tr>
+    <tr><td>Use it for</td><td>Maintaining old apps</td><td><b>Every new app</b></td></tr>
+  </table>
+  <p>You will meet .NET Framework apps at work. Moving one to modern .NET is a project of its own; Microsoft's upgrade tooling helps with it.</p>
+  </details>
+</section>
+
+<section id="pin-sdk" class="deep">
+  <details>
+  <summary><div class="tnum">Team setup</div><h2>Pin the SDK so everyone builds the same way</h2></summary>
+  <p>Without a pin, each PC builds with whatever newest SDK it has installed. A <code>global.json</code> at the root of the repository fixes the SDK line for everyone, including the build server:</p>
+  <pre class="code" data-lang="json" data-file="global.json">{
+  "sdk": {
+    "version": "10.0.100",
+    "rollForward": "latestFeature"
+  }
+}</pre>
+  <p><code>latestFeature</code> allows newer patch and feature updates of the same major version, so people do not all need the exact same install. Change the version on purpose, in its own pull request.</p>
+  </details>
+</section>

@@ -1,0 +1,568 @@
+<style>
+  #shapes .ring1{fill:var(--surface-2);stroke:var(--ink-3);stroke-width:1.5}
+  #shapes .ring2{fill:var(--info-soft);stroke:var(--info);stroke-width:1.5}
+  #shapes .ring3{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5}
+  #shapes .contract rect{fill:var(--info-soft);stroke:var(--info);stroke-width:1.2}
+  #depx svg{width:100%;max-width:46rem;height:auto;display:block}
+  #depx .node{cursor:pointer}
+  #depx .node rect{stroke-width:1.5;transition:stroke-width .15s}
+  #depx .node:hover rect{stroke-width:3}
+  #depx .node.from rect{stroke:var(--accent);stroke-width:3.5}
+  #depx .node.to rect{stroke:var(--ink);stroke-width:3.5}
+  #depx .pkg rect{fill:var(--surface-2);stroke:var(--ink-3);stroke-dasharray:5 3}
+  #depx .ok-line{stroke:var(--ink-3);stroke-width:1.4;fill:none;opacity:.55}
+  #depx .ok-line.lit{stroke:var(--good);stroke-width:3;opacity:1}
+  #depx .bad-line{stroke:var(--bad);stroke-width:3;fill:none;stroke-dasharray:7 5}
+  #depx .hint{font-family:var(--f-display);font-size:.8rem;color:var(--ink-3)}
+  #depx .tally{font-family:var(--f-mono);font-size:.75rem;color:var(--ink-3)}
+</style>
+
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>Four projects, and which way the arrows point</h2>
+  <p>A desktop app that will live for years is split into a few projects. The split matters less than one rule: <b>references point toward the core</b>. Press <b>Next</b> to build the picture one project at a time.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 290" role="img" aria-label="App and Data both reference Core; Tests reference all three; only App's startup references Data">
+      <g data-on="1 2 3 4 5 6"><g class="d-calc"><rect x="215" y="100" width="170" height="64"/></g><text class="t" x="300" y="124" text-anchor="middle">InventoryDesk.Core</text><text class="s" x="300" y="141" text-anchor="middle">entities, rules, interfaces</text><text class="m" x="300" y="156" text-anchor="middle">no WPF, no EF Core</text></g>
+      <g data-on="2 4 5 6"><g class="d-in"><rect x="0" y="100" width="170" height="64"/></g><text class="t" x="85" y="124" text-anchor="middle">InventoryDesk.App</text><text class="s" x="85" y="141" text-anchor="middle">WPF: Views, ViewModels</text><text class="m" x="85" y="156" text-anchor="middle">MVVM lives here</text></g>
+      <g data-on="3 4 5 6"><g class="d-set"><rect x="430" y="100" width="170" height="64"/></g><text class="t" x="515" y="124" text-anchor="middle">InventoryDesk.Data</text><text class="s" x="515" y="141" text-anchor="middle">EF Core, repositories</text><text class="m" x="515" y="156" text-anchor="middle">implements interfaces</text></g>
+      <g data-on="3 6"><g class="d-tot"><rect x="640" y="100" width="140" height="64"/></g><text class="t" x="710" y="128" text-anchor="middle">Database</text><text class="s" x="710" y="146" text-anchor="middle">SQLite / SQL Server</text></g>
+      <g data-on="5 6"><g class="d-off"><rect x="215" y="222" width="170" height="52"/></g><text class="t" x="300" y="244" text-anchor="middle">InventoryDesk.Tests</text><text class="s" x="300" y="261" text-anchor="middle">references all three</text></g>
+      <path data-on="2 6" class="arrow acc" d="M170,132 L211,132" marker-end="url(#aha)"/>
+      <path data-on="3 6" class="arrow acc" d="M430,132 L389,132" marker-end="url(#aha)"/>
+      <path data-on="3 6" class="arrow" d="M600,132 L636,132" marker-end="url(#ah)"/>
+      <path data-on="4 6" class="arrow" style="stroke-dasharray:6 4" d="M85,100 L85,62 L515,62 L515,96" marker-end="url(#ah)"/>
+      <text data-on="4 6" class="s" x="300" y="54" text-anchor="middle">only the startup code (the composition root) uses this one</text>
+      <path data-on="5 6" class="arrow" d="M215,248 L85,248 L85,168" marker-end="url(#ah)"/>
+      <path data-on="5 6" class="arrow" d="M300,222 L300,168" marker-end="url(#ah)"/>
+      <path data-on="5 6" class="arrow" d="M385,248 L515,248 L515,168" marker-end="url(#ah)"/>
+      <text class="zt" x="0" y="20">AN ARROW = "REFERENCES" (A PROJECT REFERENCE IN THE .CSPROJ)</text>
+    </svg>
+    <ol class="steps">
+      <li><b>Core in the middle.</b> <code>InventoryDesk.Core</code> holds what the business is about: entities like <code>Product</code>, the rules in services like <code>ProductService</code>, and <i>interfaces</i> like <code>IProductRepository</code>. It references <b>nothing</b> about screens or databases.</li>
+      <li><b>App points at Core.</b> The WPF project holds Views and ViewModels. ViewModels call Core's services. <b>MVVM is how the App project is organized inside</b>; it is not the architecture of the whole solution.</li>
+      <li><b>Data points at Core too.</b> <code>InventoryDesk.Data</code> implements <code>IProductRepository</code> with EF Core. Core defines what it needs; Data provides it. Core never learns that EF Core exists. This is called <b>dependency inversion</b>.</li>
+      <li><b>Someone has to connect them.</b> App's startup code (<code>App.xaml.cs</code>, the <i>composition root</i>) registers Data's classes against Core's interfaces. So App references Data, but only that one file uses it; ViewModels never see a <code>DbContext</code>.</li>
+      <li><b>Tests reference everything; nothing references Tests.</b> Core's tests run in milliseconds because Core has no database and no window.</li>
+      <li><b>The whole rule:</b> arrows point inward, toward the rules. You can swap the database (Data) or the screens (App) without touching a single business rule. Try breaking the rule in the explorer below.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>The app (WPF project)</span><span><i class="l-calc"></i>Business rules</span><span><i class="l-set"></i>Data access</span><span><i class="l-tot"></i>Storage</span><span><i class="l-off"></i>Tests</span></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule why"><span class="k">Why</span>Architecture decides how far a change travels. Good architecture: one change, one place.</div>
+    <div class="rule do"><span class="k">Do</span>Keep business rules in Core. Core references no WPF and no EF Core, so it runs anywhere, including in tests.</div>
+    <div class="rule do"><span class="k">Do</span>Point references inward: App &rarr; Core &larr; Data. Core declares the interfaces; Data implements them.</div>
+    <div class="rule never"><span class="k">Never</span>Core never references App or Data, and nothing ever references a test project.</div>
+    <div class="rule why"><span class="k">Why</span>MVVM organizes the inside of the App project. It is one layer's pattern, not the whole architecture.</div>
+    <div class="rule tip"><span class="k">Tip</span>Inside App and Core, group by feature (<code>Products/</code>, <code>Stock/</code>): what changes together sits together.</div>
+    <div class="rule watch"><span class="k">Watch out</span>Match the structure to the size. Five projects for a three-screen tool is ceremony, not architecture.</div>
+    <div class="rule never"><span class="k">Never</span>Never rely on the desktop app to protect shared data: it can be decompiled. Secrets and permissions belong on a server.</div>
+  </div>
+</section>
+
+<section id="shapes">
+  <div class="tnum">The shapes</div>
+  <h2>Six shapes modern .NET apps take</h2>
+  <p>You will hear all of these names. They are not rivals: most real apps combine two or three. Click through them; each has a picture, what it is for, and the trap.</p>
+  <div class="tabs">
+    <div class="tab" data-t="Layered">
+      <svg class="diagram" viewBox="0 0 640 240" role="img" aria-label="Four layers stacked, each calling the one below">
+        <g class="d-in"><rect x="120" y="10" width="300" height="44"/></g><text class="t" x="270" y="30" text-anchor="middle">Presentation</text><text class="s" x="270" y="46" text-anchor="middle">WPF: Views + ViewModels (MVVM)</text>
+        <g class="d-calc"><rect x="120" y="68" width="300" height="44"/></g><text class="t" x="270" y="88" text-anchor="middle">Application</text><text class="s" x="270" y="104" text-anchor="middle">services: one use case each</text>
+        <g class="d-calc"><rect x="120" y="126" width="300" height="44"/></g><text class="t" x="270" y="146" text-anchor="middle">Domain</text><text class="s" x="270" y="162" text-anchor="middle">entities and business rules</text>
+        <g class="d-set"><rect x="120" y="184" width="300" height="44"/></g><text class="t" x="270" y="204" text-anchor="middle">Infrastructure</text><text class="s" x="270" y="220" text-anchor="middle">EF Core, files, email, other APIs</text>
+        <path class="arrow" d="M270,54 L270,64" marker-end="url(#ah)"/><path class="arrow" d="M270,112 L270,122" marker-end="url(#ah)"/><path class="arrow bad" d="M270,170 L270,180" marker-end="url(#ahb)"/>
+        <text class="s" x="440" y="150">classic layering: the rules</text><text class="s" x="440" y="164">depend on the data layer.</text><text class="s" x="440" y="182">Clean architecture flips</text><text class="s" x="440" y="196">this one arrow.</text>
+      </svg>
+      <p class="tabnote"><b>What it is:</b> the oldest shape. Each layer only calls the one below it. <b>Use it when:</b> you maintain an existing app built this way; it is easy to explain. <b>The trap:</b> the business rules depend on the data layer, so you cannot test them without a database. That is why modern apps flip the last arrow.</p>
+    </div>
+    <div class="tab" data-t="Clean (onion)">
+      <svg class="diagram" viewBox="0 0 640 260" role="img" aria-label="Rings: Domain in the center, Application around it, UI and Infrastructure outside; arrows point inward">
+        <circle class="ring1" cx="320" cy="130" r="122"/><circle class="ring2" cx="320" cy="130" r="80"/><circle class="ring3" cx="320" cy="130" r="40"/>
+        <text class="t" x="320" y="128" text-anchor="middle">Domain</text><text class="s" x="320" y="142" text-anchor="middle">entities</text>
+        <text class="t" x="320" y="72" text-anchor="middle">Application</text><text class="s" x="320" y="85" text-anchor="middle">services + interfaces</text>
+        <text class="t" x="320" y="30" text-anchor="middle">Outer ring</text><text class="s" x="320" y="43" text-anchor="middle">UI (WPF) &#183; Infrastructure</text>
+        <path class="arrow acc" d="M110,130 L196,130" marker-end="url(#aha)"/><path class="arrow acc" d="M530,130 L444,130" marker-end="url(#aha)"/>
+        <text class="s" x="0" y="118">App project</text><text class="s" x="0" y="148">points inward</text>
+        <text class="s" x="545" y="118">Data project</text><text class="s" x="545" y="148">points inward</text>
+      </svg>
+      <p class="tabnote"><b>What it is:</b> the rules sit in the middle and depend on nothing. The outer rings (screens, database, files) depend on the middle. The Core project <i>declares</i> interfaces such as <code>IProductRepository</code>; the Data project <i>implements</i> them. <b>Use it when:</b> the app is a business app that will grow. This is the course's default (App, Core, Data, Tests). <b>The trap:</b> splitting the middle into four more projects (Domain, Application, Contracts, Abstractions) for a small app. Two inner projects are rarely worth it before you have several teams.</p>
+    </div>
+    <div class="tab" data-t="Vertical slices">
+      <svg class="diagram" viewBox="0 0 640 210" role="img" aria-label="Three feature columns, each owning its screen, rules and data">
+        <text class="zt" x="0" y="72">SCREEN</text><text class="zt" x="0" y="122">RULES</text><text class="zt" x="0" y="172">DATA</text>
+        <g class="d-in"><rect x="70" y="20" width="170" height="180"/></g><text class="t" x="155" y="40" text-anchor="middle">Products/</text><text class="m" x="155" y="76" text-anchor="middle">ProductListViewModel</text><text class="m" x="155" y="126" text-anchor="middle">ProductService</text><text class="m" x="155" y="176" text-anchor="middle">ProductRepository</text>
+        <g class="d-calc"><rect x="260" y="20" width="170" height="180"/></g><text class="t" x="345" y="40" text-anchor="middle">Stock/</text><text class="m" x="345" y="76" text-anchor="middle">StockMovementViewModel</text><text class="m" x="345" y="126" text-anchor="middle">StockService</text><text class="m" x="345" y="176" text-anchor="middle">StockRepository</text>
+        <g class="d-set"><rect x="450" y="20" width="170" height="180"/></g><text class="t" x="535" y="40" text-anchor="middle">Suppliers/</text><text class="m" x="535" y="76" text-anchor="middle">SupplierViewModel</text><text class="m" x="535" y="126" text-anchor="middle">SupplierService</text><text class="m" x="535" y="176" text-anchor="middle">SupplierRepository</text>
+        <path class="arrow" style="stroke-dasharray:4 4" d="M70,98 L620,98"/><path class="arrow" style="stroke-dasharray:4 4" d="M70,148 L620,148"/>
+      </svg>
+      <p class="tabnote"><b>What it is:</b> cut the app by <i>feature</i> instead of by layer: everything for "Products" sits together, from screen to query. <b>Use it when:</b> always, <i>inside</i> the App and Core projects: <code>App/Products/</code>, <code>Core/Products/</code>. A new feature is a new folder; a change to one feature stays in its folders. A small Data project can stay grouped by kind (<code>Configurations/</code>, <code>Repositories/</code>, <code>Migrations/</code>). <b>The trap:</b> features reaching into each other's internals. Share through Core's services, not by calling another feature's repository.</p>
+    </div>
+    <div class="tab" data-t="Modular monolith">
+      <svg class="diagram" viewBox="0 0 640 230" role="img" aria-label="A shell hosting three modules that talk only through small public contracts">
+        <g class="d-in"><rect x="220" y="6" width="200" height="40"/></g><text class="t" x="320" y="24" text-anchor="middle">Shell (the one .exe)</text><text class="s" x="320" y="39" text-anchor="middle">window, navigation, startup</text>
+        <g class="d-calc"><rect x="20" y="96" width="180" height="70"/></g><text class="t" x="110" y="128" text-anchor="middle">Patients module</text><text class="s" x="110" y="146" text-anchor="middle">screens, rules, data</text>
+        <g class="d-calc"><rect x="230" y="96" width="180" height="70"/></g><text class="t" x="320" y="128" text-anchor="middle">Scheduling module</text><text class="s" x="320" y="146" text-anchor="middle">screens, rules, data</text>
+        <g class="d-calc"><rect x="440" y="96" width="180" height="70"/></g><text class="t" x="530" y="128" text-anchor="middle">Billing module</text><text class="s" x="530" y="146" text-anchor="middle">screens, rules, data</text>
+        <g class="contract"><rect x="65" y="84" width="90" height="18"/><rect x="275" y="84" width="90" height="18"/><rect x="485" y="84" width="90" height="18"/></g>
+        <text class="m" x="110" y="97" text-anchor="middle">contract</text><text class="m" x="320" y="97" text-anchor="middle">contract</text><text class="m" x="530" y="97" text-anchor="middle">contract</text>
+        <path class="arrow" d="M260,46 L120,80" marker-end="url(#ah)"/><path class="arrow" d="M320,46 L320,80" marker-end="url(#ah)"/><path class="arrow" d="M380,46 L520,80" marker-end="url(#ah)"/>
+        <path class="arrow acc" d="M275,93 L159,93" marker-end="url(#aha)"/>
+        <text class="s" x="217" y="80" text-anchor="middle">only through</text>
+        <g class="d-off"><rect x="170" y="190" width="300" height="34"/></g><text class="t" x="320" y="211" text-anchor="middle">Shared kernel: IDs, money, dates</text>
+      </svg>
+      <p class="tabnote"><b>What it is:</b> one app (one .exe, one deployment) split into modules with walls between them. Each module keeps its internals private and exposes a small public <i>contract</i>: a few interfaces and messages. <b>Use it when:</b> several developers or teams work on one big app (see ClinicSuite in {{link:three-apps|module 09}}). <b>The trap:</b> modules that quietly share database tables or internal classes. Then the walls are only drawings.</p>
+    </div>
+    <div class="tab" data-t="Client-server">
+      <svg class="diagram" viewBox="0 0 640 150" role="img" aria-label="Desktop app calls a Web API over HTTPS; the API talks to SQL Server">
+        <g class="d-in"><rect x="0" y="30" width="180" height="80"/></g><text class="t" x="90" y="58" text-anchor="middle">Desktop app</text><text class="s" x="90" y="76" text-anchor="middle">ViewModels</text><text class="s" x="90" y="92" text-anchor="middle">&#8594; API client</text>
+        <g class="d-calc"><rect x="230" y="30" width="180" height="80"/></g><text class="t" x="320" y="58" text-anchor="middle">ASP.NET Core Web API</text><text class="s" x="320" y="76" text-anchor="middle">Controllers &#8594; Services</text><text class="s" x="320" y="92" text-anchor="middle">&#8594; Repositories</text>
+        <g class="d-tot"><rect x="460" y="30" width="180" height="80"/></g><text class="t" x="550" y="66" text-anchor="middle">SQL Server</text><text class="s" x="550" y="84" text-anchor="middle">only the API can reach it</text>
+        <path class="arrow acc" d="M180,70 L226,70" marker-end="url(#aha)"/><path class="arrow" d="M410,70 L456,70" marker-end="url(#ah)"/>
+        <text class="s" x="203" y="132" text-anchor="middle">HTTPS + sign-in</text>
+      </svg>
+      <p class="tabnote"><b>What it is:</b> the desktop app never touches the shared database. It calls a Web API, which holds the rules, the permissions and the only connection string. <b>Use it when:</b> many people share data, users work outside the office network, or a web or mobile app needs the same rules. <b>The trap:</b> putting rules in both the client and the server, so they drift apart. The server decides; the client only gives fast feedback.</p>
+    </div>
+    <div class="tab" data-t="Local-first">
+      <svg class="diagram" viewBox="0 0 640 140" role="img" aria-label="Desktop app with its own SQLite database that syncs with a server when online">
+        <g class="d-in"><rect x="0" y="25" width="200" height="86"/></g><text class="t" x="100" y="52" text-anchor="middle">Desktop app</text><text class="s" x="100" y="70" text-anchor="middle">reads and writes its own</text><text class="s" x="100" y="86" text-anchor="middle">local SQLite: works offline</text>
+        <g class="d-calc"><rect x="290" y="25" width="160" height="86"/></g><text class="t" x="370" y="62" text-anchor="middle">Sync API</text><text class="s" x="370" y="80" text-anchor="middle">merges changes</text>
+        <g class="d-tot"><rect x="500" y="25" width="140" height="86"/></g><text class="t" x="570" y="72" text-anchor="middle">Server DB</text>
+        <path class="arrow acc" d="M200,56 L286,56" marker-end="url(#aha)"/><path class="arrow acc" d="M290,82 L204,82" marker-end="url(#aha)"/><path class="arrow" d="M450,68 L496,68" marker-end="url(#ah)"/>
+        <text class="s" x="245" y="130" text-anchor="middle">sync when online</text>
+      </svg>
+      <p class="tabnote"><b>What it is:</b> every PC keeps its own copy of the data and syncs with a server when it can. <b>Use it when:</b> people must keep working with no network (field work, sites, travel). <b>The trap:</b> conflicts. Two people edit the same record offline; something must decide who wins. That is real work. Choose this shape only when offline is a hard requirement.</p>
+    </div>
+  </div>
+  <div class="callout key"><span class="lbl">What this course uses</span><p><b>Clean</b> projects (App, Core, Data, Tests) with <b>feature folders</b> inside App and Core, and <b>MVVM</b> inside App. When data is shared by many users, add <b>client-server</b>; when one app grows to several teams, become a <b>modular monolith</b>. {{link:three-apps|Module 09}} shows all three sizes as real folder trees.</p></div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How to</div>
+  <h2>Set up the dependency rule in a real solution</h2>
+  <p>InventoryDesk, a small-business stock app, from empty folder to a solution where the compiler enforces the rule.</p>
+  <div class="tasks">
+
+    <details class="task" id="task-references"><summary><span class="tk">How to</span><h3>Set the references so the compiler enforces the rule</h3></summary>
+      <ol>
+        <li>Create the four projects (module {{link:three-apps|09}} shows the full scaffold), then add exactly these references:</li>
+      </ol>
+      <pre class="code term" data-lang="sh"># App sees Core (to call services) and Data (only for registration at startup)
+dotnet add src/InventoryDesk.App/InventoryDesk.App.csproj reference src/InventoryDesk.Core/InventoryDesk.Core.csproj src/InventoryDesk.Data/InventoryDesk.Data.csproj
+
+# Data sees Core (to implement its interfaces); Core sees nothing
+dotnet add src/InventoryDesk.Data/InventoryDesk.Data.csproj reference src/InventoryDesk.Core/InventoryDesk.Core.csproj
+
+# Tests see everything (the test project must already target net10.0-windows, or the App reference is refused)
+dotnet add tests/InventoryDesk.Tests/InventoryDesk.Tests.csproj reference src/InventoryDesk.Core/InventoryDesk.Core.csproj src/InventoryDesk.Data/InventoryDesk.Data.csproj src/InventoryDesk.App/InventoryDesk.App.csproj</pre>
+      <ol start="2">
+        <li>Check Core's project file: it has no project references and no WPF or EF Core packages.</li>
+      </ol>
+      <pre class="code" data-lang="xml" data-file="src/InventoryDesk.Core/InventoryDesk.Core.csproj">&lt;Project Sdk="Microsoft.NET.Sdk"&gt;
+
+  &lt;!-- The business: entities, rules and the interfaces they need. Plain net10.0: no WPF, no EF Core, no packages. --&gt;
+  &lt;PropertyGroup&gt;
+    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;
+  &lt;/PropertyGroup&gt;
+
+&lt;/Project&gt;</pre>
+      <div class="res"><b>Result:</b> if anyone writes <code>using InventoryDesk.Data;</code> or uses a WPF type such as <code>MessageBox</code> inside Core, the build fails. The rule is enforced by the compiler, not by memory.</div>
+      <div class="note">Core targets plain <code>net10.0</code>, so it could also run in a web API later. The App and any project that references it target <code>net10.0-windows</code>; that is why the test project targets Windows too when it tests ViewModels.</div>
+    </details>
+
+    <details class="task" id="task-interface-in-core"><summary><span class="tk">How to</span><h3>Declare an interface in Core, implement it in Data</h3></summary>
+      <ol>
+        <li>Core says what it needs, in its own words, with no EF Core types in the signature.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Core/Products/IProductRepository.cs">namespace InventoryDesk.Core.Products;
+
+// Declared here because Core needs it; implemented in the Data project.
+public interface IProductRepository
+{
+    // The product, or null when there is none with that id.
+    Task&lt;Product?&gt; FindAsync(int id, CancellationToken ct = default);
+
+    // True when another product (not exceptId) already uses the SKU.
+    Task&lt;bool&gt; SkuExistsAsync(string sku, int exceptId, CancellationToken ct = default);
+
+    // Stores a new product and returns it with its new id.
+    Task&lt;Product&gt; AddAsync(Product product, CancellationToken ct = default);
+
+    // Saves the name, SKU and reorder level. Returns false when the product no longer exists.
+    Task&lt;bool&gt; UpdateDetailsAsync(Product product, CancellationToken ct = default);
+}</pre>
+      <ol start="2">
+        <li>Data implements it. Each method opens a short-lived <code>DbContext</code> from the factory and closes it when done.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Data/Repositories/ProductRepository.cs">using InventoryDesk.Core.Products;
+using Microsoft.EntityFrameworkCore;
+
+namespace InventoryDesk.Data.Repositories;
+
+public sealed class ProductRepository(IDbContextFactory&lt;AppDbContext&gt; factory) : IProductRepository
+{
+    public async Task&lt;Product?&gt; FindAsync(int id, CancellationToken ct = default)
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        return await db.Products.AsNoTracking().FirstOrDefaultAsync(p =&gt; p.Id == id, ct);
+    }
+
+    public async Task&lt;bool&gt; SkuExistsAsync(string sku, int exceptId, CancellationToken ct = default)
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        return await db.Products.AnyAsync(p =&gt; p.Sku == sku &amp;&amp; p.Id != exceptId, ct);
+    }
+
+    public async Task&lt;Product&gt; AddAsync(Product product, CancellationToken ct = default)
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        db.Products.Add(product);
+        await db.SaveChangesAsync(ct);
+        return product;   // EF Core filled in the new Id
+    }
+
+    // ... UpdateDetailsAsync: one ExecuteUpdateAsync for the name, SKU and reorder level
+}</pre>
+      <div class="res"><b>Result:</b> Core knows "something can find, check and store products". Only Data knows it is EF Core and SQLite. Changing to SQL Server, or to an API, touches Data only.</div>
+      <div class="note">Lists for screens do not go through the repository. They use a lean read query, <code>IProductQueries</code> (see "CQRS-lite" at the end of this page).</div>
+    </details>
+
+    <details class="task" id="task-service-in-core"><summary><span class="tk">How to</span><h3>Write a business rule in Core</h3></summary>
+      <ol>
+        <li>The service takes the interface through its constructor and holds the rules. It never sees a database.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Core/Products/ProductService.cs">using InventoryDesk.Core.Common;
+
+namespace InventoryDesk.Core.Products;
+
+public sealed class ProductService(IProductRepository products) : IProductService
+{
+    public async Task&lt;Product&gt; SaveAsync(Product product, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(product);
+        // ... the name rules (required, at most 100 characters) and "no negative numbers"
+
+        product.Sku = product.Sku.Trim().ToUpperInvariant();
+        if (product.Sku.Length == 0)
+            throw new BusinessRuleException("SKU is required.");
+        if (await products.SkuExistsAsync(product.Sku, exceptId: product.Id, ct))
+            throw new BusinessRuleException($"SKU {product.Sku} is already used.");
+
+        if (product.Id == 0)
+            return await products.AddAsync(product, ct);   // new product
+
+        if (!await products.UpdateDetailsAsync(product, ct))
+            throw new BusinessRuleException("This product no longer exists. Reload the list.");
+        return product;
+    }
+
+    // ... FindAsync
+}</pre>
+      <div class="res"><b>Result:</b> the rule "SKUs are unique and upper-case" lives in one place. Every screen, import or future API that creates products goes through it, and a test proves it with a fake repository in milliseconds.</div>
+    </details>
+
+    <details class="task" id="task-composition-root"><summary><span class="tk">How to</span><h3>Connect the projects in one place (the composition root)</h3></summary>
+      <ol>
+        <li>Give Data one extension method that registers everything it provides.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Data/DependencyInjection.cs">using InventoryDesk.Core.Backups;
+using InventoryDesk.Core.Products;
+using InventoryDesk.Core.Stock;
+using InventoryDesk.Data.Repositories;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace InventoryDesk.Data;
+
+public static class DependencyInjection
+{
+    // options builds the DatabaseOptions (file, backup folder, how many backups) once the container exists,
+    // so the App can fill them from its settings.
+    public static IServiceCollection AddInventoryData(this IServiceCollection services, Func&lt;IServiceProvider, DatabaseOptions&gt; options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+
+        services.AddSingleton(options);
+        services.AddDbContextFactory&lt;AppDbContext&gt;(
+            (provider, o) =&gt; o.UseSqlite(provider.GetRequiredService&lt;DatabaseOptions&gt;().ConnectionString));
+
+        // Repositories and queries hold no state (they create a context per call), so one instance is enough.
+        services.AddSingleton&lt;IProductRepository, ProductRepository&gt;();
+        services.AddSingleton&lt;IProductQueries, ProductQueries&gt;();
+        services.AddSingleton&lt;IStockRepository, StockRepository&gt;();
+
+        services.AddSingleton&lt;IBackupService, BackupService&gt;();
+        services.AddSingleton&lt;DatabaseUpgrader&gt;();
+        return services;
+    }
+}</pre>
+      <ol start="2">
+        <li>In the App's startup (module {{link:desktop-essentials|10}} shows the whole file), call it once, next to Core's services and the screens.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.App/App.xaml.cs (inside BuildHost, shortened)">// Data: the one call into the Data project.
+builder.Services.AddInventoryData(services =&gt; new DatabaseOptions(
+    paths.DatabaseFile,
+    paths.BackupsFolder,
+    services.GetRequiredService&lt;IOptions&lt;InventoryOptions&gt;&gt;().Value.BackupsToKeep));
+
+// Core: rules. Stateless, so one instance each.
+builder.Services.AddSingleton&lt;IProductService, ProductService&gt;();
+
+// App: a new ViewModel every time a page opens.
+builder.Services.AddTransient&lt;ProductListViewModel&gt;();</pre>
+      <div class="res"><b>Result:</b> exactly one file in App mentions Data. Every ViewModel only sees Core's interfaces.</div>
+    </details>
+
+    <details class="task" id="task-arch-test"><summary><span class="tk">How to</span><h3>Guard the rule with a test</h3></summary>
+      <ol>
+        <li>Project references stop most mistakes. A small test catches the rest, for example a package added to Core by accident.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="tests/InventoryDesk.Tests/ArchitectureTests.cs">public class ArchitectureTests
+{
+    [Fact]
+    public void Core_references_no_ui_no_database_and_no_other_project()
+    {
+        var references = typeof(Product).Assembly.GetReferencedAssemblies().Select(a =&gt; a.Name!).ToList();
+
+        string[] forbidden = ["PresentationFramework", "PresentationCore", "WindowsBase", "Microsoft.EntityFrameworkCore",
+                              "Microsoft.Data.Sqlite", "InventoryDesk.Data", "InventoryDesk.App"];
+        Assert.DoesNotContain(references, name =&gt; forbidden.Any(f =&gt; name.StartsWith(f, StringComparison.Ordinal)));
+    }
+
+    // ... Data_never_references_the_app_or_wpf
+    // ... Only_App_xaml_cs_mentions_the_Data_project
+    // ... ViewModels_never_use_WPF_types_so_they_can_be_tested_without_a_window
+}</pre>
+      <div class="res"><b>Result:</b> a pull request that breaks the rule fails in CI, with a test name that says exactly which rule.</div>
+      <div class="note">Libraries such as NetArchTest or ArchUnitNET let you write richer rules ("ViewModels must not reference repositories"). Start with this; add one when the team grows.</div>
+    </details>
+
+    <details class="task" id="task-api-client"><summary><span class="tk">How to</span><h3>Switch from the database to an API without touching the ViewModels</h3></summary>
+      <ol>
+        <li>When the app moves to client-server, the Core interface the ViewModels use (here <code>IProductCatalog</code>) gets a new implementation: an API client. The rules move to the server.</li>
+      </ol>
+      <p>InventoryDesk does not do this today: it uses a local SQLite file. The two snippets below show the change you would make. The names <code>IProductCatalog</code>, <code>ProductCatalogApi</code> and <code>ProductDto</code> are made up for it.</p>
+      <pre class="code" data-lang="cs" data-file="src/InventoryDesk.ApiClient/ProductCatalogApi.cs (a change you would make; not in the example)">using System.Net.Http.Json;
+
+public sealed class ProductCatalogApi(HttpClient http) : IProductCatalog
+{
+    public async Task&lt;IReadOnlyList&lt;ProductDto&gt;&gt; ListAsync(CancellationToken ct = default)
+        =&gt; await http.GetFromJsonAsync&lt;List&lt;ProductDto&gt;&gt;("api/products", ct) ?? [];
+}</pre>
+      <pre class="code" data-lang="cs" data-file="App.xaml.cs (inside the host setup; a change you would make)">// needs the Microsoft.Extensions.Http package
+builder.Services.AddHttpClient&lt;IProductCatalog, ProductCatalogApi&gt;(client =&gt;
+    client.BaseAddress = new Uri(builder.Configuration["Api:BaseUrl"]!));</pre>
+      <div class="res"><b>Result:</b> the ViewModels and their tests do not change. The rules and the connection string now live on the server, where users cannot read them.</div>
+      <div class="note">For a working typed client, open ClinicSuite: {{root:Examples/ClinicSuite/src/Desktop/ClinicSuite.ApiClient/PatientsApi.cs|PatientsApi.cs}} implements <code>IPatientsApi</code> with an <code>HttpClient</code>, and {{root:Examples/ClinicSuite/src/Desktop/ClinicSuite.ApiClient/DependencyInjection.cs|DependencyInjection.cs}} registers it with <code>AddHttpClient</code>. The address comes from <code>Api:BaseUrl</code> in the shell's <code>appsettings.json</code>.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>The dependency rules explorer</h2>
+  <p>Click a project to choose where the reference starts, then click the project or package it should point to. You will see whether that reference is allowed, and why. Grey arrows are the references a healthy solution has.</p>
+  <div class="sim" id="depx">
+    <div class="sh">Try to add a project reference</div>
+    <svg class="diagram" viewBox="0 0 720 300" role="img" aria-label="Clickable projects: App, Core, Data, Tests and the WPF and EF Core packages">
+      <g data-lines></g>
+      <g class="node d-in" data-n="app"><rect x="20" y="30" width="170" height="56" rx="8"/><text class="t" x="105" y="54" text-anchor="middle">App</text><text class="s" x="105" y="71" text-anchor="middle">WPF: Views, ViewModels</text></g>
+      <g class="node d-calc" data-n="core"><rect x="275" y="122" width="170" height="56" rx="8"/><text class="t" x="360" y="146" text-anchor="middle">Core</text><text class="s" x="360" y="163" text-anchor="middle">entities, rules, interfaces</text></g>
+      <g class="node d-set" data-n="data"><rect x="530" y="30" width="170" height="56" rx="8"/><text class="t" x="615" y="54" text-anchor="middle">Data</text><text class="s" x="615" y="71" text-anchor="middle">EF Core, repositories</text></g>
+      <g class="node d-off" data-n="tests"><rect x="275" y="236" width="170" height="50" rx="8"/><text class="t" x="360" y="258" text-anchor="middle">Tests</text><text class="s" x="360" y="274" text-anchor="middle">xUnit</text></g>
+      <g class="node pkg" data-n="wpf"><rect x="20" y="210" width="170" height="50" rx="8"/><text class="t" x="105" y="232" text-anchor="middle">WPF</text><text class="s" x="105" y="248" text-anchor="middle">package / framework</text></g>
+      <g class="node pkg" data-n="ef"><rect x="530" y="210" width="170" height="50" rx="8"/><text class="t" x="615" y="232" text-anchor="middle">EF Core</text><text class="s" x="615" y="248" text-anchor="middle">package</text></g>
+    </svg>
+    <div class="hint" data-k="hint">Step 1: click the project the reference starts from.</div>
+    <div class="msg" data-k="msg">No reference tried yet.</div>
+    <div class="ctl"><button type="button" class="btn" data-k="reset">Clear</button><span class="tally" data-k="tally"></span></div>
+  </div>
+  <script>
+  (function(){
+    var box=document.getElementById('depx');if(!box)return;
+    var svg=box.querySelector('svg'),lines=box.querySelector('[data-lines]'),NS='http://www.w3.org/2000/svg';
+    var $=function(k){return box.querySelector('[data-k="'+k+'"]')};
+    var R={app:[20,30,170,56],core:[275,122,170,56],data:[530,30,170,56],tests:[275,236,170,50],wpf:[20,210,170,50],ef:[530,210,170,50]};
+    var NAME={app:'App',core:'Core',data:'Data',tests:'Tests',wpf:'WPF',ef:'EF Core'};
+    var RULES={
+      'app>core':[1,'Allowed. ViewModels call Core\u2019s services and use its entities. This is the main arrow of the app.'],
+      'app>data':[1,'Allowed, for one reason: the startup code (the composition root) registers Data\u2019s classes. ViewModels must still never use a DbContext or a repository class directly.'],
+      'app>wpf':[1,'Allowed. App is the WPF project: Views, ViewModels, styles and windows live here.'],
+      'app>ef':[0,'Not directly. App gets EF Core only through Data. If App used EF Core itself, a DbContext would soon appear in a ViewModel.'],
+      'app>tests':[0,'Forbidden. Nothing references a test project; tests depend on the app, never the other way around.'],
+      'core>app':[0,'Forbidden. The rules would depend on the screens: no test without a window, and App already references Core, so this would make a circle the compiler refuses.'],
+      'core>data':[0,'Forbidden. This is the arrow Clean architecture flips. Core declares IProductRepository; Data implements it. Core must not know which database exists.'],
+      'core>wpf':[0,'Forbidden. Business rules must run without a window: in tests, in a server, or under a new UI.'],
+      'core>ef':[0,'Forbidden here. Entities stay plain C# classes; EF Core is configured from Data (OnModelCreating). Then Core can be tested, and moved, with no database at all.'],
+      'core>tests':[0,'Forbidden. Nothing references a test project.'],
+      'data>core':[1,'Allowed. Data implements Core\u2019s interfaces and stores Core\u2019s entities. The arrow points inward.'],
+      'data>ef':[1,'Allowed. Data is the only project that talks to EF Core.'],
+      'data>app':[0,'Forbidden. Data would depend on the screens, and App already references Data: a circle.'],
+      'data>wpf':[0,'Forbidden. Data access has nothing to show. A repository that needs a MessageBox is doing the ViewModel\u2019s job.'],
+      'data>tests':[0,'Forbidden. Nothing references a test project.'],
+      'tests>core':[1,'Allowed. Core\u2019s tests are the fastest and most valuable: rules with fake repositories.'],
+      'tests>data':[1,'Allowed. Data tests run real queries against SQLite in memory.'],
+      'tests>app':[1,'Allowed. ViewModel tests. The test project then targets net10.0-windows, like App.'],
+      'tests>ef':[1,'Allowed. Data tests create an in-memory SQLite DbContext.'],
+      'tests>wpf':[0,'Avoid. ViewModels have no WPF types, so their tests need none. A test that needs a real window is a UI test, and those are rare.']
+    };
+    var OK=Object.keys(RULES).filter(function(k){return RULES[k][0]});
+    function center(n){var r=R[n];return [r[0]+r[2]/2,r[1]+r[3]/2]}
+    function edge(n,dx,dy){var r=R[n],hw=r[2]/2,hh=r[3]/2,c=center(n),s=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9);return [c[0]+dx*s,c[1]+dy*s]}
+    function seg(a,b){var ca=center(a),cb=center(b),dx=cb[0]-ca[0],dy=cb[1]-ca[1];var p=edge(a,dx,dy),q=edge(b,-dx,-dy);var L=Math.sqrt(dx*dx+dy*dy);q=[q[0]-dx/L*5,q[1]-dy/L*5];return 'M'+p[0].toFixed(1)+','+p[1].toFixed(1)+' L'+q[0].toFixed(1)+','+q[1].toFixed(1)}
+    function drawBase(){lines.innerHTML='';OK.forEach(function(k){var ab=k.split('>');var p=document.createElementNS(NS,'path');p.setAttribute('d',seg(ab[0],ab[1]));p.setAttribute('class','ok-line');p.setAttribute('data-key',k);p.setAttribute('marker-end','url(#ah)');lines.appendChild(p)})}
+    var from=null,tried={},good=0,bad=0;
+    function clearSel(){box.querySelectorAll('.node').forEach(function(n){n.classList.remove('from','to')})}
+    function tally(){var n=Object.keys(tried).length;$('tally').textContent=n?('Tried '+n+' of 20 possible references \u00b7 '+good+' allowed, '+bad+' forbidden'):''}
+    box.querySelectorAll('.node').forEach(function(g){
+      g.setAttribute('tabindex','0');g.setAttribute('role','button');
+      g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+      g.addEventListener('click',function(){
+        var n=g.getAttribute('data-n');
+        if(!from){
+          if(n==='wpf'||n==='ef'){$('msg').className='msg warn';$('msg').textContent=NAME[n]+' is a package from outside. You do not choose what it references. Start from one of your own projects.';return}
+          drawBase();clearSel();from=n;g.classList.add('from');$('hint').textContent='Step 2: click what '+NAME[n]+' should reference.';return;
+        }
+        if(n===from){from=null;clearSel();$('hint').textContent='Step 1: click the project the reference starts from.';return}
+        var key=from+'>'+n,rule=RULES[key];g.classList.add('to');
+        if(!tried[key]){tried[key]=1;if(rule[0])good++;else bad++}
+        if(rule[0]){var l=lines.querySelector('[data-key="'+key+'"]');if(l){l.setAttribute('class','ok-line lit');l.setAttribute('marker-end','url(#ahg)')}$('msg').className='msg ok';$('msg').innerHTML='<b>'+NAME[from]+' \u2192 '+NAME[n]+'</b> \u00b7 '+rule[1]}
+        else{var p=document.createElementNS(NS,'path');p.setAttribute('d',seg(from,n));p.setAttribute('class','bad-line');p.setAttribute('marker-end','url(#ahb)');lines.appendChild(p);$('msg').className='msg '+(key==='tests>wpf'?'warn':'no');$('msg').innerHTML='<b>'+NAME[from]+' \u2192 '+NAME[n]+'</b> \u00b7 '+rule[1]}
+        from=null;$('hint').textContent='Try another: click the project the next reference starts from.';tally();
+      });
+    });
+    $('reset').addEventListener('click',function(){from=null;tried={};good=0;bad=0;clearSel();drawBase();$('msg').className='msg';$('msg').textContent='No reference tried yet.';$('hint').textContent='Step 1: click the project the reference starts from.';tally()});
+    drawBase();
+  })();
+  </script>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Two architecture decisions for every new app</h2>
+
+  <div class="choice2" id="dec-projects">
+    <p class="cq">One project with folders, or several projects?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Several projects: App, Core, Data, Tests</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>A business will depend on the app, or it will live for more than a few months</li><li>A second developer joins, now or later</li><li>You want the compiler to stop rules leaking into screens or queries leaking into rules</li></ul>
+      </div>
+      <div class="opt2"><h4>One project with folders</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>A small tool one person owns: a handful of screens, one user's data</li><li>You keep the same folders (Views, ViewModels, Services, Data) so a later split is a move, not a rewrite</li><li>You still keep a separate test project</li></ul>
+      </div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> if someone other than you will ever open it, start with App, Core, Data and Tests.</p>
+  </div><!--/choice2-->
+
+  <div class="choice2" id="dec-db-or-api">
+    <p class="cq">Should the app talk to the database directly, or through an API?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Through an API</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>Several people share the data, especially from outside the office network</li><li>Some users may see or change only some data</li><li>Other apps (web, mobile, integrations) need the same rules</li><li>Anything secret is involved: a desktop app can be decompiled, so its connection string and rules are readable</li></ul>
+      </div>
+      <div class="opt2"><h4>Directly to the database</h4>
+        <span class="when">Choose it when</span>
+        <ul><li>The database is a local SQLite file for one user on one PC</li><li>Or: a small internal tool on the office network, where every user may see all the data, signing in with Windows authentication (no password in the app)</li><li>You accept moving to an API if either stops being true</li></ul>
+      </div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> shared data goes through an API; a user's own data stays in a local file.</p>
+  </div><!--/choice2-->
+
+  <div class="decide" data-a="Through an API" data-b="Directly to the database" data-default="a">
+    <div class="dh">Answer for your app</div>
+    <div class="dq" data-yes="b" data-no="a" data-must="yes"><span>Is the data only for one user, in a local file on their own PC?</span>
+      <span data-why-yes>One user's own file: there is no one to protect it from. Use it directly (SQLite).</span><span data-why-no>The data is shared, so you must decide how users reach it safely.</span></div>
+    <div class="dq" data-yes="a" data-no="b" data-must="yes"><span>Will anyone use the app away from the office network (home, travel, another site)?</span>
+      <span data-why-yes>Never open a database port to the internet. An API over HTTPS with sign-in is built for this.</span><span data-why-no>Everyone is on the office network, so direct access is at least possible.</span></div>
+    <div class="dq" data-yes="a" data-no="b"><span>Must some users be stopped from seeing or changing some of the data?</span>
+      <span data-why-yes>Permissions checked inside a desktop app can be bypassed with the app's own connection. A server enforces them.</span><span data-why-no>Everyone may see everything, so there is less to protect.</span></div>
+    <div class="dq" data-yes="a" data-no="b"><span>Will another app (web, mobile, an integration) need the same data and rules?</span>
+      <span data-why-yes>One API serves every client with the same rules, written once.</span><span data-why-no>Only this desktop app uses the data.</span></div>
+    <div class="dq" data-yes="b" data-no="a"><span>Is it a small tool (a few users), signing in with Windows authentication, with no password stored in the app?</span>
+      <span data-why-yes>A small LAN tool with Windows authentication can reasonably talk to SQL Server directly.</span><span data-why-no>Without Windows authentication the app would carry a password, which anyone can read from the exe.</span></div>
+    <div class="dres"></div>
+  </div>
+</section>
+
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="cqrs-lite" class="deep">
+  <details>
+  <summary><div class="tnum">Reads and writes</div><h2>CQRS-lite: read lean, write through the rules</h2></summary>
+  <p>Most screens read far more than they write. A list of 5,000 products does not need full entities, change tracking or rules; it needs a few columns, fast. <b>CQRS</b> (Command Query Responsibility Segregation) in its light form just means: <b>writes</b> go through services and entities, where the rules are; <b>reads</b> for lists and reports use a lean query that returns exactly what the screen shows.</p>
+  <p>Core declares the row and the read interface, next to each other in <code>Products/</code>:</p>
+  <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Core/Products/ProductRow.cs">namespace InventoryDesk.Core.Products;
+
+// One row of the product list: only the columns the grid shows.
+public sealed record ProductRow(int Id, string Sku, string Name, int OnHand, int ReorderLevel)
+{
+    public bool IsLowStock =&gt; Product.IsLow(OnHand, ReorderLevel);   // the same rule as Product.IsLowStock
+}</pre>
+  <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Core/Products/IProductQueries.cs">namespace InventoryDesk.Core.Products;
+
+public interface IProductQueries
+{
+    Task&lt;IReadOnlyList&lt;ProductRow&gt;&gt; ListAsync(string? search, bool lowStockOnly, CancellationToken ct = default);
+}</pre>
+  <p>Data answers with one lean query:</p>
+  <pre class="code" data-lang="cs" data-file="src/InventoryDesk.Data/Repositories/ProductQueries.cs">public sealed class ProductQueries(IDbContextFactory&lt;AppDbContext&gt; factory) : IProductQueries
+{
+    public async Task&lt;IReadOnlyList&lt;ProductRow&gt;&gt; ListAsync(string? search, bool lowStockOnly, CancellationToken ct = default)
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        var query = db.Products.AsNoTracking();
+
+        // ... when search is not blank: name or SKU LIKE %search%
+
+        if (lowStockOnly)
+            query = query.Where(p =&gt; p.Quantity &lt;= p.ReorderLevel);   // Product.IsLow, as SQL: the columns, not a C# method
+
+        return await query
+            .OrderBy(p =&gt; p.Name)
+            .ThenBy(p =&gt; p.Sku)
+            .Select(p =&gt; new ProductRow(p.Id, p.Sku, p.Name, p.Quantity, p.ReorderLevel))
+            .ToListAsync(ct);
+    }
+}</pre>
+  <p>You do not need a framework, a bus or separate databases for this. Two interfaces (<code>IProductService</code> for changes, <code>IProductQueries</code> for lists) are enough.</p>
+  </details>
+</section>
+
+<section id="events" class="deep">
+  <details>
+  <summary><div class="tnum">Decoupling</div><h2>Events and messaging inside one app</h2></summary>
+  <p>When "a product was received" must update the stock screen, the dashboard and the low-stock warning, the service should not call all three. It announces what happened; whoever cares listens.</p>
+  <table class="data">
+    <tr><th>Where</th><th>How</th><th>Use it for</th></tr>
+    <tr><td>Between ViewModels</td><td><code>WeakReferenceMessenger</code> from the MVVM toolkit (see {{link:mvvm#messaging|module 07}})</td><td>Screens refreshing each other</td></tr>
+    <tr><td>From Core to anyone</td><td>A plain C# event on a singleton service, or a small <code>IEventPublisher</code> interface in Core</td><td>"Stock changed", "order saved"</td></tr>
+    <tr><td>Between apps or servers</td><td>A message broker (for example Azure Service Bus or RabbitMQ), behind the API</td><td>Work that crosses process boundaries; not a desktop concern</td></tr>
+  </table>
+  <div class="callout warn"><span class="lbl">Watch out</span><p>Events hide the flow of the program: you cannot follow them with "Go to definition". Use them for notifications ("this happened"), never for questions ("give me X").</p></div>
+  </details>
+</section>
+
+<section id="plugins" class="deep">
+  <details>
+  <summary><div class="tnum">Extensibility</div><h2>Plugins: only when someone else must extend the app</h2></summary>
+  <p>A plugin architecture loads extra assemblies at run time (with <code>AssemblyLoadContext</code>, or older MEF), so other people can add features without rebuilding the app. It brings real costs: versioning the plugin contract, loading and unloading, security of code you did not write, and harder debugging.</p>
+  <p><b>Choose it only when</b> third parties or customers must add features you will never ship yourself. For your own features, separate modules compiled into the app (a modular monolith) give the same structure with none of the cost.</p>
+  </details>
+</section>
+
+<section id="microservices" class="deep">
+  <details>
+  <summary><div class="tnum">A word you will hear</div><h2>What about microservices?</h2></summary>
+  <p>Microservices split a <i>server</i> into many small services, each deployed on its own, usually with its own database. They solve problems of large organizations: many teams releasing independently, very different scaling needs. A desktop app is one process on one PC, so microservices are never its architecture. Even the server behind a desktop app should start as <b>one</b> Web API with feature folders, and split only when a real team or scaling problem forces it. Splitting too early turns every change into a coordinated release of several services.</p>
+  </details>
+</section>
