@@ -1,0 +1,26 @@
+> %USERPROFILE%\AppData\Local\Microsoft\dotnet\dotnet.exe test ClinicSuite.slnx --configuration Release --no-build --filter Category=UI
+
+Test run for %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\tests\ClinicSuite.Modules.Billing.Tests\bin\Release\net10.0-windows\ClinicSuite.Modules.Billing.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+Test run for %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\tests\ClinicSuite.Api.Tests\bin\Release\net10.0\ClinicSuite.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\tests\ClinicSuite.Modules.Patients.Tests\bin\Release\net10.0-windows\ClinicSuite.Modules.Patients.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\tests\ClinicSuite.Domain.Tests\bin\Release\net10.0\ClinicSuite.Domain.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\tests\ClinicSuite.Shell.Tests\bin\Release\net10.0-windows\ClinicSuite.Shell.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\tests\ClinicSuite.Modules.Scheduling.Tests\bin\Release\net10.0-windows\ClinicSuite.Modules.Scheduling.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+No test matches the given testcase filter `Category=UI` in %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\tests\ClinicSuite.Modules.Billing.Tests\bin\Release\net10.0-windows\ClinicSuite.Modules.Billing.Tests.dll
+
+No test matches the given testcase filter `Category=UI` in %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\tests\ClinicSuite.Api.Tests\bin\Release\net10.0\ClinicSuite.Api.Tests.dll
+No test matches the given testcase filter `Category=UI` in %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\tests\ClinicSuite.Modules.Patients.Tests\bin\Release\net10.0-windows\ClinicSuite.Modules.Patients.Tests.dll
+No test matches the given testcase filter `Category=UI` in %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\tests\ClinicSuite.Domain.Tests\bin\Release\net10.0\ClinicSuite.Domain.Tests.dll
+No test matches the given testcase filter `Category=UI` in %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\tests\ClinicSuite.Modules.Scheduling.Tests\bin\Release\net10.0-windows\ClinicSuite.Modules.Scheduling.Tests.dll
+
+
+
+
+
+Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 17 s - ClinicSuite.Shell.Tests.dll (net10.0)

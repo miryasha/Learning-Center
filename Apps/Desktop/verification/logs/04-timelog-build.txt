@@ -1,0 +1,13 @@
+> %USERPROFILE%\AppData\Local\Microsoft\dotnet\dotnet.exe build TimeLog.slnx --configuration Release
+
+  Determining projects to restore...
+  Restored %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\TimeLog\TimeLog.Tests\TimeLog.Tests.csproj (in 1.36 sec).
+  Restored %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\TimeLog\TimeLog\TimeLog.csproj (in 1.35 sec).
+  TimeLog -> %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\TimeLog\TimeLog\bin\Release\net10.0-windows\TimeLog.dll
+  TimeLog.Tests -> %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\TimeLog\TimeLog.Tests\bin\Release\net10.0-windows\TimeLog.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:06.17

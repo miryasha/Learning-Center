@@ -1,0 +1,6 @@
+> %USERPROFILE%\AppData\Local\Microsoft\dotnet\dotnet.exe test TimeLog.slnx --configuration Release --no-build --filter Category!=UI
+
+Test run for %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\TimeLog\TimeLog.Tests\bin\Release\net10.0-windows\TimeLog.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    86, Skipped:     0, Total:    86, Duration: 1 s - TimeLog.Tests.dll (net10.0)

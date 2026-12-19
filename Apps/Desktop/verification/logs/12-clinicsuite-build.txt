@@ -1,0 +1,41 @@
+> %USERPROFILE%\AppData\Local\Microsoft\dotnet\dotnet.exe build ClinicSuite.slnx --configuration Release
+
+  Determining projects to restore...
+  Restored %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\src\Server\ClinicSuite.Domain\ClinicSuite.Domain.csproj (in 113 ms).
+  Restored %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\src\Shared\ClinicSuite.Contracts\ClinicSuite.Contracts.csproj (in 131 ms).
+  Restored %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\src\Desktop\ClinicSuite.Shared.UI\ClinicSuite.Shared.UI.csproj (in 334 ms).
+  Restored %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\src\Desktop\ClinicSuite.ApiClient\ClinicSuite.ApiClient.csproj (in 341 ms).
+  Restored %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\tests\ClinicSuite.Domain.Tests\ClinicSuite.Domain.Tests.csproj (in 341 ms).
+  Restored %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\src\Desktop\ClinicSuite.Modules.Scheduling\ClinicSuite.Modules.Scheduling.csproj (in 362 ms).
+  Restored %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\tests\ClinicSuite.Modules.Patients.Tests\ClinicSuite.Modules.Patients.Tests.csproj (in 163 ms).
+  Restored %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\src\Desktop\ClinicSuite.Modules.Billing\ClinicSuite.Modules.Billing.csproj (in 342 ms).
+  Restored %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\tests\ClinicSuite.Modules.Scheduling.Tests\ClinicSuite.Modules.Scheduling.Tests.csproj (in 364 ms).
+  Restored %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\src\Desktop\ClinicSuite.Shell\ClinicSuite.Shell.csproj (in 366 ms).
+  Restored %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\src\Desktop\ClinicSuite.Modules.Patients\ClinicSuite.Modules.Patients.csproj (in 19 ms).
+  Restored %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\tests\ClinicSuite.Modules.Billing.Tests\ClinicSuite.Modules.Billing.Tests.csproj (in 85 ms).
+  Restored %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\tests\ClinicSuite.Api.Tests\ClinicSuite.Api.Tests.csproj (in 592 ms).
+  Restored %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\tests\ClinicSuite.Shell.Tests\ClinicSuite.Shell.Tests.csproj (in 592 ms).
+  Restored %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\src\Server\ClinicSuite.Data\ClinicSuite.Data.csproj (in 626 ms).
+  Restored %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\src\Server\ClinicSuite.Api\ClinicSuite.Api.csproj (in 426 ms).
+  ClinicSuite.Domain -> %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\src\Server\ClinicSuite.Domain\bin\Release\net10.0\ClinicSuite.Domain.dll
+  ClinicSuite.Contracts -> %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\src\Shared\ClinicSuite.Contracts\bin\Release\net10.0\ClinicSuite.Contracts.dll
+  ClinicSuite.Domain.Tests -> %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\tests\ClinicSuite.Domain.Tests\bin\Release\net10.0\ClinicSuite.Domain.Tests.dll
+  ClinicSuite.Shared.UI -> %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\src\Desktop\ClinicSuite.Shared.UI\bin\Release\net10.0-windows\ClinicSuite.Shared.UI.dll
+  ClinicSuite.ApiClient -> %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\src\Desktop\ClinicSuite.ApiClient\bin\Release\net10.0\ClinicSuite.ApiClient.dll
+  ClinicSuite.Data -> %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\src\Server\ClinicSuite.Data\bin\Release\net10.0\ClinicSuite.Data.dll
+  ClinicSuite.Modules.Billing -> %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\src\Desktop\ClinicSuite.Modules.Billing\bin\Release\net10.0-windows\ClinicSuite.Modules.Billing.dll
+  ClinicSuite.Modules.Patients -> %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\src\Desktop\ClinicSuite.Modules.Patients\bin\Release\net10.0-windows\ClinicSuite.Modules.Patients.dll
+  ClinicSuite.Modules.Scheduling -> %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\src\Desktop\ClinicSuite.Modules.Scheduling\bin\Release\net10.0-windows\ClinicSuite.Modules.Scheduling.dll
+  ClinicSuite.Api -> %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\src\Server\ClinicSuite.Api\bin\Release\net10.0\ClinicSuite.Api.dll
+  ClinicSuite.Modules.Scheduling.Tests -> %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\tests\ClinicSuite.Modules.Scheduling.Tests\bin\Release\net10.0-windows\ClinicSuite.Modules.Scheduling.Tests.dll
+  ClinicSuite.Modules.Billing.Tests -> %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\tests\ClinicSuite.Modules.Billing.Tests\bin\Release\net10.0-windows\ClinicSuite.Modules.Billing.Tests.dll
+  ClinicSuite.Modules.Patients.Tests -> %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\tests\ClinicSuite.Modules.Patients.Tests\bin\Release\net10.0-windows\ClinicSuite.Modules.Patients.Tests.dll
+  ClinicSuite.Shell -> %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\src\Desktop\ClinicSuite.Shell\bin\Release\net10.0-windows\ClinicSuite.Shell.dll
+  ClinicSuite.Api.Tests -> %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\tests\ClinicSuite.Api.Tests\bin\Release\net10.0\ClinicSuite.Api.Tests.dll
+  ClinicSuite.Shell.Tests -> %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\ClinicSuite\tests\ClinicSuite.Shell.Tests\bin\Release\net10.0-windows\ClinicSuite.Shell.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:06.25

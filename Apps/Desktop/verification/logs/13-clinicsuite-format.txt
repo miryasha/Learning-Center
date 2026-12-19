@@ -1,0 +1,3 @@
+> %USERPROFILE%\AppData\Local\Microsoft\dotnet\dotnet.exe format ClinicSuite.slnx --verify-no-changes --no-restore
+
+Warnings were encountered while loading the workspace. Set the verbosity option to the 'diagnostic' level to log warnings.

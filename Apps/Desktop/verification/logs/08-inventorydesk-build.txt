@@ -1,0 +1,19 @@
+> %USERPROFILE%\AppData\Local\Microsoft\dotnet\dotnet.exe build InventoryDesk.slnx --configuration Release
+
+  Determining projects to restore...
+  Restored %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\InventoryDesk\src\InventoryDesk.Core\InventoryDesk.Core.csproj (in 82 ms).
+  Restored %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\InventoryDesk\tests\InventoryDesk.UiTests\InventoryDesk.UiTests.csproj (in 296 ms).
+  Restored %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\InventoryDesk\tests\InventoryDesk.Tests\InventoryDesk.Tests.csproj (in 297 ms).
+  Restored %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\InventoryDesk\src\InventoryDesk.Data\InventoryDesk.Data.csproj (in 319 ms).
+  Restored %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\InventoryDesk\src\InventoryDesk.App\InventoryDesk.App.csproj (in 319 ms).
+  InventoryDesk.Core -> %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\InventoryDesk\src\InventoryDesk.Core\bin\Release\net10.0\InventoryDesk.Core.dll
+  InventoryDesk.Data -> %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\InventoryDesk\src\InventoryDesk.Data\bin\Release\net10.0\InventoryDesk.Data.dll
+  InventoryDesk.App -> %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\InventoryDesk\src\InventoryDesk.App\bin\Release\net10.0-windows\InventoryDesk.App.dll
+  InventoryDesk.UiTests -> %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\InventoryDesk\tests\InventoryDesk.UiTests\bin\Release\net10.0-windows\InventoryDesk.UiTests.dll
+  InventoryDesk.Tests -> %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\InventoryDesk\tests\InventoryDesk.Tests\bin\Release\net10.0-windows\InventoryDesk.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.76

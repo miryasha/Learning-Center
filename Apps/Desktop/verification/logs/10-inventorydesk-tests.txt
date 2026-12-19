@@ -1,0 +1,10 @@
+> %USERPROFILE%\AppData\Local\Microsoft\dotnet\dotnet.exe test InventoryDesk.slnx --configuration Release --no-build --filter Category!=UI
+
+Test run for %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\InventoryDesk\tests\InventoryDesk.UiTests\bin\Release\net10.0-windows\InventoryDesk.UiTests.dll (.NETCoreApp,Version=v10.0)
+Test run for %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\InventoryDesk\tests\InventoryDesk.Tests\bin\Release\net10.0-windows\InventoryDesk.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+No test matches the given testcase filter `Category!=UI` in %USERPROFILE%\Documents\Projects\Learning\Learning-Center\Apps\Desktop\Examples\InventoryDesk\tests\InventoryDesk.UiTests\bin\Release\net10.0-windows\InventoryDesk.UiTests.dll
+
+
+Passed!  - Failed:     0, Passed:   109, Skipped:     0, Total:   109, Duration: 2 s - InventoryDesk.Tests.dll (net10.0)

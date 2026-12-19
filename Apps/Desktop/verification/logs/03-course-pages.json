@@ -1,0 +1,151 @@
+{
+  "browser": "msedge.exe",
+  "pages": 18,
+  "failed": 0,
+  "results": [
+    {
+      "page": "index.html",
+      "ok": true,
+      "problems": [],
+      "sections": 6,
+      "decisions": 0,
+      "taskCards": 0
+    },
+    {
+      "page": "Part 1 - Code like a professional/01 - Start here - tools and your first app/index.html",
+      "ok": true,
+      "problems": [],
+      "sections": 10,
+      "decisions": 1,
+      "taskCards": 8
+    },
+    {
+      "page": "Part 1 - Code like a professional/02 - Git and GitHub - track every change/index.html",
+      "ok": true,
+      "problems": [],
+      "sections": 11,
+      "decisions": 2,
+      "taskCards": 8
+    },
+    {
+      "page": "Part 1 - Code like a professional/03 - Clean code in C#/index.html",
+      "ok": true,
+      "problems": [],
+      "sections": 10,
+      "decisions": 2,
+      "taskCards": 8
+    },
+    {
+      "page": "Part 1 - Code like a professional/04 - SOLID and dependency injection/index.html",
+      "ok": true,
+      "problems": [],
+      "sections": 10,
+      "decisions": 2,
+      "taskCards": 6
+    },
+    {
+      "page": "Part 1 - Code like a professional/05 - Testing your code/index.html",
+      "ok": true,
+      "problems": [],
+      "sections": 9,
+      "decisions": 2,
+      "taskCards": 8
+    },
+    {
+      "page": "Part 2 - Build Windows desktop apps/06 - Pick the UI technology/index.html",
+      "ok": true,
+      "problems": [],
+      "sections": 9,
+      "decisions": 1,
+      "taskCards": 7
+    },
+    {
+      "page": "Part 2 - Build Windows desktop apps/07 - MVVM - where the controller lives/index.html",
+      "ok": true,
+      "problems": [],
+      "sections": 11,
+      "decisions": 2,
+      "taskCards": 7
+    },
+    {
+      "page": "Part 2 - Build Windows desktop apps/08 - Architecture - from layers to modules/index.html",
+      "ok": true,
+      "problems": [],
+      "sections": 10,
+      "decisions": 2,
+      "taskCards": 6
+    },
+    {
+      "page": "Part 2 - Build Windows desktop apps/09 - Three example apps - structured/index.html",
+      "ok": true,
+      "problems": [],
+      "sections": 12,
+      "decisions": 1,
+      "taskCards": 5
+    },
+    {
+      "page": "Part 2 - Build Windows desktop apps/10 - Desktop essentials/index.html",
+      "ok": true,
+      "problems": [],
+      "sections": 10,
+      "decisions": 2,
+      "taskCards": 8
+    },
+    {
+      "page": "Part 3 - Data, docs and shipping/11 - Choose a database/index.html",
+      "ok": true,
+      "problems": [],
+      "sections": 9,
+      "decisions": 2,
+      "taskCards": 8
+    },
+    {
+      "page": "Part 3 - Data, docs and shipping/12 - Migrations - change the schema safely/index.html",
+      "ok": true,
+      "problems": [],
+      "sections": 9,
+      "decisions": 2,
+      "taskCards": 8
+    },
+    {
+      "page": "Part 3 - Data, docs and shipping/13 - Backups and restore/index.html",
+      "ok": true,
+      "problems": [],
+      "sections": 10,
+      "decisions": 1,
+      "taskCards": 7
+    },
+    {
+      "page": "Part 3 - Data, docs and shipping/14 - Documentation that stays true/index.html",
+      "ok": true,
+      "problems": [],
+      "sections": 9,
+      "decisions": 1,
+      "taskCards": 8
+    },
+    {
+      "page": "Part 3 - Data, docs and shipping/15 - Build, version and release/index.html",
+      "ok": true,
+      "problems": [],
+      "sections": 9,
+      "decisions": 2,
+      "taskCards": 8
+    },
+    {
+      "page": "Part 3 - Data, docs and shipping/16 - Capstone - build it, check it/index.html",
+      "ok": true,
+      "problems": [],
+      "sections": 10,
+      "decisions": 0,
+      "taskCards": 4
+    },
+    {
+      "page": "Part 4 - AI on top of everything/17 - Work with an AI assistant/index.html",
+      "ok": true,
+      "problems": [],
+      "sections": 8,
+      "decisions": 1,
+      "taskCards": 8
+    }
+  ]
+}
