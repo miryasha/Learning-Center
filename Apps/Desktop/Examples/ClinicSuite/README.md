@@ -25,7 +25,7 @@ rules and is the only thing that talks to SQL Server. Module 09 explains when yo
 | Windows 10 or 11 | WPF and Windows sign-in run on Windows | |
 | The **.NET 10 SDK** | builds and runs both the desktop app and the API | `dotnet --list-sdks` shows a `10.0.` line |
 | **SQL Server LocalDB** | a small SQL Server for one developer, started on demand; the API keeps its data there | `sqllocaldb versions` lists a version |
-| (optional) Visual Studio 2026, or 2022 version 17.14 or later, workloads *.NET desktop development* and *ASP.NET and web development* | an editor with a designer and a debugger; it can start the API and the desktop together | **Help › About** shows the version |
+| (optional) Visual Studio 2026 (not 2022: it cannot build .NET 10), workloads *.NET desktop development* and *ASP.NET and web development* | an editor with a designer and a debugger; it can start the API and the desktop together | **Help › About** shows the version |
 | (optional) Git | to clone this folder and follow modules 02 and 15 | `git --version` |
 
 To install them:
@@ -63,8 +63,7 @@ dotnet run --project src/Desktop/ClinicSuite.Shell       # terminal 2: the deskt
 Or in Visual Studio: open `ClinicSuite.slnx`, right-click the solution → **Configure Startup Projects** → **Multiple
 startup projects** → set `ClinicSuite.Api` and `ClinicSuite.Shell` to **Start** → **OK**, then press F5.
 `ClinicSuite.slnx` is the solution, the file that lists all sixteen projects: `.slnx` is the newer format the .NET 10 SDK
-creates, so there is no `.sln` file. Visual Studio 2022 before version 17.14 cannot open it: update it (Visual Studio
-Installer › **Update**). File Explorer may show it as just **ClinicSuite**, of type *Microsoft Visual Studio Solution*,
+creates, so there is no `.sln` file. Open it with **Visual Studio 2026**: Visual Studio 2022 opens it but cannot build .NET 10 ("The current Visual Studio version does not support targeting .NET 10.0"), so install Visual Studio 2026 Community (free) next to it. File Explorer may show it as just **ClinicSuite**, of type *Microsoft Visual Studio Solution*,
 because Windows hides file endings (**View › Show › File name extensions** shows them).
 
 Where everything is:

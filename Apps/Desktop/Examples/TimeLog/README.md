@@ -22,7 +22,7 @@ repositories; ClinicSuite (the large app) adds modules. Start here if you are ne
 |---|---|---|
 | Windows 10 or 11 | WPF runs on Windows only | |
 | The **.NET 10 SDK** | builds, runs and tests the app | `dotnet --list-sdks` shows a line that starts with `10.0.` |
-| (optional) Visual Studio 2026, or 2022 version 17.14 or later, with the workload **.NET desktop development** | an editor with a debugger; it installs the .NET 10 SDK too | **Help › About** shows the version |
+| (optional) Visual Studio 2026 (not 2022: it cannot build .NET 10) with the workload **.NET desktop development** | an editor with a debugger; it installs the .NET 10 SDK too | **Help › About** shows the version |
 | (optional) Git | to clone this folder and follow modules 02 and 15 | `git --version` |
 
 To install the SDK from a terminal: `winget install Microsoft.DotNet.SDK.10` (or download it from <https://dot.net>).
@@ -41,8 +41,7 @@ dotnet run --project TimeLog
 ```
 
 Or open `TimeLog.slnx` in Visual Studio and press **F5**. `TimeLog.slnx` is the solution, the file that lists the projects:
-`.slnx` is the newer format the .NET 10 SDK creates, so there is no `.sln` file. Visual Studio 2022 before version 17.14
-cannot open it: update it (Visual Studio Installer › **Update**). File Explorer may show it as just **TimeLog**, of type
+`.slnx` is the newer format the .NET 10 SDK creates, so there is no `.sln` file. Open it with **Visual Studio 2026**: Visual Studio 2022 opens it but cannot build .NET 10 ("The current Visual Studio version does not support targeting .NET 10.0"), so install Visual Studio 2026 Community (free) next to it. File Explorer may show it as just **TimeLog**, of type
 *Microsoft Visual Studio Solution*, because Windows hides file endings (**View › Show › File name extensions** shows
 them): double-click that one, not the `TimeLog` folder.
 

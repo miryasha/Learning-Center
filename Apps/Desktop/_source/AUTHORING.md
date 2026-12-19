@@ -150,8 +150,8 @@ does not exist. Example: `{{root:Examples/InventoryDesk/README.md|README}}`.
 - **Layers:** View → ViewModel → Service → Repository → Database. Services hold business rules and throw a custom
   `BusinessRuleException` (a user-safe message) when a rule is broken; "not found" returns `null` (or a `Try…` method).
 - **Solution and projects:** the .NET 10 SDK creates `.slnx` solutions (`InventoryDesk.slnx`); the examples have no `.sln`.
-  Visual Studio 2026, or Visual Studio 2022 version 17.14 or later, opens a `.slnx` (17.13 only with a preview setting; older
-  versions cannot, and there is no official way back to `.sln`). A test project that references the
+  Building .NET 10 needs Visual Studio 2026: Visual Studio 2022 17.14 opens a `.slnx` but refuses to build .NET 10
+  ("does not support targeting .NET 10.0"). There is no official way back from `.slnx` to `.sln`. A test project that references the
   WPF project targets `net10.0-windows`, set **before** adding the reference. The medium app's context is called `AppDbContext`.
 - **Async and SQLite:** SQL Server and HTTP calls are truly asynchronous (just `await`). Microsoft.Data.Sqlite's async methods run
   synchronously, so long SQLite work (imports, big reports) is wrapped in `Task.Run`.

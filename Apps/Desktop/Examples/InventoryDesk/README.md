@@ -18,7 +18,7 @@ medium app from module 09, built the way the course teaches, with tests that pro
 |---|---|---|
 | Windows 10 or 11 | WPF runs on Windows only | |
 | The **.NET 10 SDK** | builds and runs the app | `dotnet --list-sdks` shows a `10.0.` line |
-| (optional) Visual Studio 2026, or 2022 version 17.14 or later, workload *.NET desktop development* | an editor with a designer and a debugger | **Help › About** shows the version |
+| (optional) Visual Studio 2026 (not 2022: it cannot build .NET 10), workload *.NET desktop development* | an editor with a designer and a debugger | **Help › About** shows the version |
 | (optional) Git | to clone this folder and follow modules 02 and 15 | `git --version` |
 
 To install the SDK: `winget install Microsoft.DotNet.SDK.10` (or download it from dot.net). Nothing else is installed:
@@ -34,8 +34,7 @@ dotnet run --project src/InventoryDesk.App
 ```
 
 Or open `InventoryDesk.slnx` in Visual Studio and press F5. `InventoryDesk.slnx` is the solution, the file that lists the
-five projects: `.slnx` is the newer format the .NET 10 SDK creates, so there is no `.sln` file. Visual Studio 2022 before
-version 17.14 cannot open it: update it (Visual Studio Installer › **Update**). File Explorer may show it as just
+five projects: `.slnx` is the newer format the .NET 10 SDK creates, so there is no `.sln` file. Open it with **Visual Studio 2026**: Visual Studio 2022 opens it but cannot build .NET 10 ("The current Visual Studio version does not support targeting .NET 10.0"), so install Visual Studio 2026 Community (free) next to it. File Explorer may show it as just
 **InventoryDesk**, of type *Microsoft Visual Studio Solution*, because Windows hides file endings (**View › Show › File
 name extensions** shows them).
 

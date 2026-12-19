@@ -19,7 +19,7 @@ New to all this? Start with TimeLog, then InventoryDesk. Open ClinicSuite when y
 | Windows 10 or 11 | yes | yes | yes | | |
 | .NET 10 SDK | yes | yes | yes | `winget install Microsoft.DotNet.SDK.10`, then open a new terminal | `dotnet --list-sdks` shows a line starting `10.0.` |
 | SQL Server LocalDB | | | yes | Visual Studio Installer › **Modify** › **Individual components** › *SQL Server Express LocalDB*; or the SQL Server Express installer › **Download Media** › **LocalDB** | `sqllocaldb versions` lists a version |
-| Visual Studio 2026, or 2022 version 17.14 or later (optional) | | | | workload *.NET desktop development* (and *ASP.NET and web development* for ClinicSuite) | **Help › About** shows the version |
+| Visual Studio 2026 (optional; Visual Studio 2022 cannot build .NET 10) | | | | workload *.NET desktop development* (and *ASP.NET and web development* for ClinicSuite) | **Help › About** shows the version |
 | Git (optional) | | | | `winget install Git.Git` | `git --version` |
 
 Nothing else is installed by hand: the NuGet packages download on the first build (you need the internet once), SQLite is
@@ -55,8 +55,7 @@ dotnet run --project src/Desktop/ClinicSuite.Shell       (terminal 2: the deskto
 
 Or open the app's solution in Visual Studio: `TimeLog.slnx`, `InventoryDesk.slnx` or `ClinicSuite.slnx`, in the app's
 folder. A solution is the file that lists an app's projects so they open together. `.slnx` is the newer format that the
-.NET 10 SDK creates, so there is no `.sln` file. Visual Studio 2022 before version 17.14 cannot open it: update it
-(Visual Studio Installer › **Update**). File Explorer may show it without the ending, as just **TimeLog** (and so on),
+.NET 10 SDK creates, so there is no `.sln` file. Open it with **Visual Studio 2026**: Visual Studio 2022 opens it but cannot build .NET 10 ("The current Visual Studio version does not support targeting .NET 10.0"), so install Visual Studio 2026 Community (free) next to it. File Explorer may show it without the ending, as just **TimeLog** (and so on),
 of type *Microsoft Visual Studio Solution*: Windows hides file endings unless **View › Show › File name extensions** is
 on. Double-click that file, not the folder of the same name.
 
