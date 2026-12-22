@@ -1,0 +1,496 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>One click, five services: "install 7-Zip on the Finance PCs"</h2>
+  <p>An admin opens the DeskOps Console, picks the Finance group and clicks <span class="ui">Install</span>. Press <b>Next</b> to follow that click through the system and back. Watch where someone <b>waits</b> (the top row) and where <b>nobody waits</b> (everything below it).</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 328" role="img" aria-label="The install click travels from the console through Traefik and console-bff to jobs, which stores it and answers at once; the broker carries the job to agent-gateway and the PCs; results come back through the broker to jobs and a live update reaches the console">
+      <text class="zt" x="0" y="10">WHERE SOMEONE WAITS: CALLS</text>
+      <g data-on="1 5 10"><g class="d-in"><rect x="0" y="34" width="110" height="46"/></g><text class="t" x="55" y="54" text-anchor="middle">Console</text><text class="s" x="55" y="70" text-anchor="middle">clicks Install</text></g>
+      <g data-on="1"><path class="arrow acc" d="M110,50 L146,50" marker-end="url(#aha)"/><text class="s" x="130" y="26" text-anchor="middle">HTTPS</text></g>
+      <g data-on="2 5"><g class="d-set"><rect x="150" y="34" width="110" height="46"/></g><text class="t" x="205" y="54" text-anchor="middle">Traefik</text><text class="s" x="205" y="70" text-anchor="middle">the front door</text></g>
+      <g data-on="2"><path class="arrow acc" d="M260,50 L296,50" marker-end="url(#aha)"/><text class="s" x="280" y="26" text-anchor="middle">route</text></g>
+      <g data-on="3 5 10"><g class="d-calc"><rect x="300" y="34" width="130" height="46"/></g><text class="t" x="365" y="54" text-anchor="middle">console-bff</text><text class="s" x="365" y="70" text-anchor="middle">session → token</text></g>
+      <g data-on="3"><path class="arrow acc" d="M430,50 L466,50" marker-end="url(#aha)"/><text class="s" x="450" y="26" text-anchor="middle">POST /jobs</text></g>
+      <g data-on="4 5 9"><g class="d-calc"><rect x="470" y="34" width="110" height="46"/></g><text class="t" x="525" y="54" text-anchor="middle">jobs</text><text class="s" x="525" y="70" text-anchor="middle">checks, stores</text></g>
+      <g data-on="4"><path class="arrow acc" d="M580,50 L616,50" marker-end="url(#aha)"/><text class="s" x="600" y="26" text-anchor="middle">save</text></g>
+      <g data-on="4 6"><g class="d-tot"><rect x="620" y="34" width="160" height="46"/></g><text class="t" x="700" y="54" text-anchor="middle">jobs_db</text><text class="s" x="700" y="70" text-anchor="middle">job + outbox, one commit</text></g>
+      <g data-on="5">
+        <path class="arrow good" d="M470,68 L434,68" marker-end="url(#ahg)"/>
+        <path class="arrow good" d="M300,68 L264,68" marker-end="url(#ahg)"/>
+        <path class="arrow good" d="M150,68 L114,68" marker-end="url(#ahg)"/>
+        <text class="s" x="200" y="96" text-anchor="middle">202 Accepted + job id</text>
+      </g>
+      <text class="zt" x="0" y="170">WHERE NOBODY WAITS: MESSAGES</text>
+      <g data-on="6"><path class="arrow acc" style="stroke-dasharray:5 4" d="M700,80 L700,146" marker-end="url(#aha)"/><text class="s" x="708" y="118">publish</text></g>
+      <g data-on="6 7 9 10"><g class="d-set"><rect x="300" y="150" width="480" height="40"/></g><text class="t" x="540" y="167" text-anchor="middle">Broker (RabbitMQ)</text><text class="m" x="540" y="182" text-anchor="middle">jobs.job-requested.v1 · jobs.job-completed.v1</text></g>
+      <g data-on="7"><path class="arrow acc" style="stroke-dasharray:5 4" d="M375,190 L375,236" marker-end="url(#aha)"/><text class="s" x="381" y="216">job-requested</text></g>
+      <g data-on="7 8 9"><g class="d-calc"><rect x="300" y="240" width="150" height="46"/></g><text class="t" x="375" y="260" text-anchor="middle">agent-gateway</text><text class="s" x="375" y="276" text-anchor="middle">one open line per PC</text></g>
+      <g data-on="7"><path class="arrow acc" d="M450,255 L556,255" marker-end="url(#aha)"/><text class="s" x="503" y="247" text-anchor="middle">push command</text></g>
+      <g data-on="7 8"><g class="d-in"><rect x="560" y="226" width="220" height="74"/></g><text class="t" x="670" y="250" text-anchor="middle">120 Finance PCs</text><text class="s" x="670" y="268" text-anchor="middle">each agent installs 7-Zip</text><text class="s" x="670" y="284" text-anchor="middle">offline PCs: when they return</text></g>
+      <g data-on="8"><path class="arrow good" d="M556,277 L454,277" marker-end="url(#ahg)"/><text class="s" x="505" y="293" text-anchor="middle">result</text></g>
+      <g data-on="9">
+        <path class="arrow good" style="stroke-dasharray:5 4" d="M330,240 L330,194" marker-end="url(#ahg)"/><text class="s" x="324" y="216" text-anchor="end">results</text>
+        <path class="arrow good" style="stroke-dasharray:5 4" d="M560,150 L560,84" marker-end="url(#ahg)"/><text class="s" x="566" y="120">record results</text>
+      </g>
+      <g data-on="10">
+        <path class="arrow good" style="stroke-dasharray:5 4" d="M365,150 L365,84" marker-end="url(#ahg)"/><text class="s" x="371" y="120">job-completed</text>
+        <path class="arrow good" d="M320,80 L320,120 L55,120 L55,84" marker-end="url(#ahg)"/><text class="s" x="187" y="136" text-anchor="middle">live update (WebSocket)</text>
+        <text class="s" x="390" y="320" text-anchor="middle">One correlation id travels with every call and message, so the whole trip is one trace.</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>The click.</b> The console (a single-page app in the browser) sends <code>POST /api/jobs</code> over HTTPS with the admin's session cookie: "install 7-Zip on the Finance group". The browser holds no token; the cookie only means something to <code>console-bff</code>.</li>
+      <li><b>The front door.</b> Traefik ends TLS and routes <code>deskops.test/api/…</code> to <code>console-bff</code>. It decides <i>where</i> the request goes, never <i>whether</i> the job is allowed: that is a business rule.</li>
+      <li><b>The back end for the console.</b> <code>console-bff</code> finds the admin's session, takes the access token stored with it, and calls <code>jobs</code>: <code>POST /jobs</code> with the token, a fresh <b>idempotency key</b> and the <b>correlation id</b>. This is a call: the admin is waiting.</li>
+      <li><b>The owner decides.</b> <code>jobs</code> checks the token (is this person an operator for the Finance group?) and the rules (does the package exist, is a job for it already running?). Then it saves the job <b>and</b> a "job requested" event in its own database, in <b>one transaction</b> (the outbox, {{link:data#outbox|module 05}}).</li>
+      <li><b>Answer at once.</b> <code>jobs</code> answers <code>202 Accepted</code> with the job id, and the answer travels back the chain. The console shows "Queued for 120 PCs" within a fraction of a second. Nobody waits for 120 installs: <b>the waiting part of the trip is over</b>.</li>
+      <li><b>Publish.</b> A background loop in <code>jobs</code> reads the outbox and publishes <code>jobs.job-requested.v1</code> to the broker. If the broker is down, the event waits safely in the outbox and goes out later.</li>
+      <li><b>Push to the PCs.</b> <code>agent-gateway</code> receives the event and pushes the command down each connected PC's open line (SignalR, {{link:hybrid#connection|module 09}}). PCs that are off get it when they reconnect and ask "anything pending for me?" ({{link:hybrid#offline|module 09}}).</li>
+      <li><b>Each PC does the work.</b> Each agent installs 7-Zip and sends its result ("installed", or "failed: disk full") back up its line. Minutes may pass; nothing on the server is blocked.</li>
+      <li><b>Results flow back.</b> <code>agent-gateway</code> publishes the results; <code>jobs</code> records each PC's result in its own database. When every PC has answered (or the deadline passes), <code>jobs</code> publishes <code>jobs.job-completed.v1</code>.</li>
+      <li><b>The admin sees it.</b> <code>console-bff</code> listens for job events and pushes a live update to the browser over its WebSocket: "118 installed, 2 failed". One <b>correlation id</b> rode along every call and message, so {{link:reliability#trace|the trace}} shows the whole trip, click to PC and back.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span></div>
+  <div class="callout key"><span class="lbl">The shape to copy</span><p>Calls for the short part a person waits for; answer fast with <code>202 Accepted</code>; messages for everything that takes time or that other services only need to know. Count the calls in a row: here there are two (console-bff &rarr; jobs, through Traefik). Keep it that short.</p></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule why"><span class="k">Why</span>Every conversation crosses a network. Choose its kind per conversation: does the sender need the answer to carry on?</div>
+    <div class="rule do"><span class="k">Do</span>Call (HTTP or gRPC) when someone waits for the answer. Send a message when others only need to know, or the work takes time.</div>
+    <div class="rule watch"><span class="k">Watch out</span>No more than two or three calls in a row. Each one adds its delay and its chance of failure to the whole.</div>
+    <div class="rule do"><span class="k">Do</span>Name commands as orders (<code>install-package</code>) and events as facts in the past tense (<code>job-completed</code>).</div>
+    <div class="rule never"><span class="k">Never</span>Never break a published contract. Add fields; never rename or remove one. When you must, publish a v2 next to v1.</div>
+    <div class="rule do"><span class="k">Do</span>Make every receiver idempotent: the same message or request twice must change nothing the second time.</div>
+    <div class="rule do"><span class="k">Do</span>Send a correlation id (the trace context) with every call and every message, and write it in every log line.</div>
+    <div class="rule never"><span class="k">Never</span>No business rules in the gateway. It routes, checks tokens and limits traffic; the services decide.</div>
+  </div>
+</section>
+
+<section id="sync-async">
+  <div class="tnum">Two ways to talk</div>
+  <h2>A call waits; a message does not</h2>
+  <p>A <b>call</b> (synchronous) is like a phone call: the caller holds the line until the answer comes. A <b>message</b> (asynchronous) is like a letter through a post office: the sender drops it at the broker and gets on with its day; the receiver reads it when it can.</p>
+  <svg class="diagram" viewBox="0 0 780 206" role="img" aria-label="Left: console-bff calls jobs and waits until the answer comes back. Right: jobs publishes to the broker, which stores the message and delivers it to agent-gateway later">
+    <rect class="zone" x="0" y="4" width="370" height="196"/><text class="zt" x="10" y="20">A CALL: THE CALLER WAITS</text>
+    <g class="d-calc"><rect x="20" y="30" width="130" height="30"/></g><text class="s" x="85" y="49" text-anchor="middle">console-bff</text>
+    <g class="d-calc"><rect x="220" y="30" width="130" height="30"/></g><text class="s" x="285" y="49" text-anchor="middle">jobs</text>
+    <path class="arrow" style="stroke-dasharray:3 4" d="M85,60 L85,166"/>
+    <path class="arrow" style="stroke-dasharray:3 4" d="M285,60 L285,166"/>
+    <path class="arrow acc" d="M85,80 L281,80" marker-end="url(#aha)"/><text class="s" x="185" y="74" text-anchor="middle">POST /jobs</text>
+    <g class="d-warn"><rect x="79" y="80" width="12" height="72"/></g>
+    <text class="s" x="73" y="120" text-anchor="end">waits</text>
+    <g class="d-calc"><rect x="279" y="86" width="12" height="56"/></g>
+    <path class="arrow good" d="M281,150 L95,150" marker-end="url(#ahg)"/><text class="s" x="185" y="144" text-anchor="middle">202 + job id</text>
+    <text class="s" x="185" y="188" text-anchor="middle">If jobs is down or slow, the caller is too.</text>
+    <rect class="zone acc" x="410" y="4" width="370" height="196"/><text class="zt" x="420" y="20">A MESSAGE: NOBODY WAITS</text>
+    <g class="d-calc"><rect x="420" y="30" width="100" height="30"/></g><text class="s" x="470" y="49" text-anchor="middle">jobs</text>
+    <g class="d-set"><rect x="545" y="30" width="100" height="30"/></g><text class="s" x="595" y="49" text-anchor="middle">broker</text>
+    <g class="d-calc"><rect x="670" y="30" width="100" height="30"/></g><text class="s" x="720" y="49" text-anchor="middle">agent-gateway</text>
+    <path class="arrow" style="stroke-dasharray:3 4" d="M470,60 L470,166"/>
+    <path class="arrow" style="stroke-dasharray:3 4" d="M720,60 L720,166"/>
+    <path class="arrow acc" d="M470,80 L585,80" marker-end="url(#aha)"/><text class="s" x="528" y="74" text-anchor="middle">job-requested</text>
+    <g class="d-set"><rect x="589" y="80" width="12" height="72"/></g>
+    <path class="arrow good" d="M589,96 L474,96" marker-end="url(#ahg)"/><text class="s" x="530" y="112" text-anchor="middle">stored</text>
+    <path class="arrow acc" d="M601,150 L716,150" marker-end="url(#aha)"/><text class="s" x="658" y="144" text-anchor="middle">later, when ready</text>
+    <text class="s" x="595" y="188" text-anchor="middle">agent-gateway may be down a while: nothing is lost.</text>
+  </svg>
+  <div class="legend"><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span></div>
+  <div class="tw"><table class="data">
+    <tr><th></th><th>A call (synchronous)</th><th>A message (asynchronous)</th></tr>
+    <tr><td>The sender</td><td>Waits for the answer</td><td>Carries on at once</td></tr>
+    <tr><td>The receiver must be</td><td>Up and fast, right now</td><td>Up some time later</td></tr>
+    <tr><td>Who receives</td><td>Exactly one service, chosen by the caller</td><td>Whoever listens: none, one or many</td></tr>
+    <tr><td>Failure shows up</td><td>At once, to the caller (good for "is this allowed?")</td><td>Later, in a retry or a dead-letter queue</td></tr>
+    <tr><td>Typical tools</td><td>HTTP + JSON, gRPC</td><td>A broker: RabbitMQ, Kafka, NATS</td></tr>
+    <tr><td>In DeskOps</td><td>console-bff &rarr; jobs; the agent asking for a device token</td><td>Every event; jobs &rarr; agent-gateway</td></tr>
+  </table></div>
+</section>
+
+<section id="gateway">
+  <div class="tnum">Front doors</div>
+  <h2>The gateway and the BFF: two doors, two jobs</h2>
+  <p>Every client comes in through the <b>gateway</b>, the system's one front door. Some clients also get a door of their own behind it: a <b>backend for frontend</b> (BFF) built for that one client. DeskOps has one for the console, and an <code>agent-gateway</code> for the agents. Desktop apps need no BFF: they hold their own user token ({{link:sso-flows#desktop-app|module 12}}) and call the service APIs directly at <code>api.deskops.test</code>, where Traefik routes each path prefix (<code>/devices</code>, <code>/jobs</code>, …) to its service.</p>
+  <svg class="diagram" viewBox="0 0 780 226" role="img" aria-label="The console, desktop apps and agents all enter through Traefik; the console goes on to console-bff, agents to agent-gateway, and desktop apps straight to the service APIs">
+    <g class="d-in"><rect x="0" y="20" width="130" height="46"/></g><text class="t" x="65" y="40" text-anchor="middle">Console</text><text class="s" x="65" y="56" text-anchor="middle">in a browser</text>
+    <g class="d-in"><rect x="0" y="96" width="130" height="46"/></g><text class="t" x="65" y="116" text-anchor="middle">Desktop apps</text><text class="s" x="65" y="132" text-anchor="middle">Tray, business apps</text>
+    <g class="d-in"><rect x="0" y="172" width="130" height="46"/></g><text class="t" x="65" y="192" text-anchor="middle">Agents</text><text class="s" x="65" y="208" text-anchor="middle">on 2,000 PCs</text>
+    <path class="arrow acc" d="M130,43 L166,43" marker-end="url(#aha)"/>
+    <path class="arrow acc" d="M130,119 L166,119" marker-end="url(#aha)"/>
+    <path class="arrow acc" d="M130,195 L166,195" marker-end="url(#aha)"/>
+    <g class="d-set"><rect x="170" y="20" width="130" height="198"/></g>
+    <text class="t" x="235" y="104" text-anchor="middle">Traefik</text>
+    <text class="s" x="235" y="122" text-anchor="middle">edge gateway</text>
+    <text class="s" x="235" y="138" text-anchor="middle">TLS · routing</text>
+    <text class="s" x="235" y="154" text-anchor="middle">limits · token check</text>
+    <path class="arrow acc" d="M300,43 L336,43" marker-end="url(#aha)"/>
+    <path class="arrow acc" d="M300,119 L536,119" marker-end="url(#aha)"/>
+    <text class="s" x="418" y="112" text-anchor="middle">desktop apps call service APIs</text>
+    <path class="arrow acc" d="M300,195 L336,195" marker-end="url(#aha)"/>
+    <g class="d-calc"><rect x="340" y="20" width="150" height="46"/></g><text class="t" x="415" y="40" text-anchor="middle">console-bff</text><text class="s" x="415" y="56" text-anchor="middle">made for one client</text>
+    <g class="d-calc"><rect x="340" y="172" width="150" height="46"/></g><text class="t" x="415" y="192" text-anchor="middle">agent-gateway</text><text class="s" x="415" y="208" text-anchor="middle">open lines to PCs</text>
+    <path class="arrow acc" d="M490,43 L536,43" marker-end="url(#aha)"/>
+    <path class="arrow acc" d="M490,195 L536,195" marker-end="url(#aha)"/>
+    <g class="d-calc"><rect x="540" y="20" width="240" height="198"/></g>
+    <text class="t" x="660" y="46" text-anchor="middle">Services</text>
+    <text class="m" x="660" y="76" text-anchor="middle">devices</text>
+    <text class="m" x="660" y="96" text-anchor="middle">jobs</text>
+    <text class="m" x="660" y="116" text-anchor="middle">software</text>
+    <text class="m" x="660" y="136" text-anchor="middle">policies</text>
+    <text class="m" x="660" y="156" text-anchor="middle">telemetry</text>
+    <text class="s" x="660" y="190" text-anchor="middle">each checks the token again</text>
+  </svg>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-calc"></i>Your services</span></div>
+  <div class="tw"><table class="data">
+    <tr><th></th><th>The gateway (Traefik)</th><th>A BFF (console-bff, agent-gateway)</th></tr>
+    <tr><td>Is</td><td>Installed and configured, not written</td><td>A small service you write, owned by the client's team</td></tr>
+    <tr><td>Does</td><td>Ends TLS; routes by host and path; turns away requests without a valid token; rate limits; adds a request id</td><td>Fits the system to one client: holds the console's session (or the agents' connections), combines several service calls into one screen, pushes live updates</td></tr>
+    <tr><td>Must not</td><td>Contain business rules or know what a "job" is</td><td>Own business data, or hold rules that belong to a service (it would become a second owner)</td></tr>
+    <tr><td>One per</td><td>System (or per environment)</td><td>Kind of client that needs one</td></tr>
+  </table></div>
+  <div class="callout info"><span class="lbl">Why the console gets a BFF</span><p>With a BFF the browser never holds an access token: it keeps only an HttpOnly session cookie, and <code>console-bff</code> keeps the tokens. That is safer, and it is how DeskOps does single sign-on for the console ({{link:sso-flows#console|module 12}}).</p></div>
+</section>
+
+<section id="commands-events">
+  <div class="tnum">Kinds of message</div>
+  <h2>Commands and events; queues and streams</h2>
+  <p>Messages come in two kinds, and brokers keep them in two ways. Mixing them up is the most common messaging mistake.</p>
+  <svg class="diagram" viewBox="0 0 780 326" role="img" aria-label="Top: a command goes to one receiver that may refuse it; an event goes to any number of listeners. Bottom: a queue gives each message to one worker and then forgets it; a stream keeps messages and each reader keeps its own position">
+    <rect class="zone" x="0" y="6" width="370" height="144"/><text class="zt" x="10" y="22">A COMMAND: DO THIS</text>
+    <g class="d-calc"><rect x="20" y="50" width="100" height="40"/></g><text class="t" x="70" y="75" text-anchor="middle">jobs</text>
+    <path class="arrow acc" d="M120,70 L226,70" marker-end="url(#aha)"/>
+    <text class="m" x="173" y="62" text-anchor="middle">install-package</text>
+    <text class="s" x="173" y="86" text-anchor="middle">via agent-gateway</text>
+    <g class="d-in"><rect x="230" y="46" width="120" height="46"/></g><text class="t" x="290" y="66" text-anchor="middle">PC-0042 agent</text><text class="s" x="290" y="82" text-anchor="middle">may refuse</text>
+    <text class="s" x="185" y="128" text-anchor="middle">one receiver, an order: it may be refused</text>
+    <rect class="zone" x="410" y="6" width="370" height="144"/><text class="zt" x="420" y="22">AN EVENT: THIS HAPPENED</text>
+    <g class="d-calc"><rect x="430" y="56" width="90" height="40"/></g><text class="t" x="475" y="81" text-anchor="middle">jobs</text>
+    <path class="arrow acc" style="stroke-dasharray:5 4" d="M520,76 L636,43" marker-end="url(#aha)"/>
+    <path class="arrow acc" style="stroke-dasharray:5 4" d="M520,76 L636,75" marker-end="url(#aha)"/>
+    <path class="arrow acc" style="stroke-dasharray:5 4" d="M520,76 L636,107" marker-end="url(#aha)"/>
+    <g class="d-calc"><rect x="640" y="30" width="120" height="26"/></g><text class="s" x="700" y="47" text-anchor="middle">notifications</text>
+    <g class="d-calc"><rect x="640" y="62" width="120" height="26"/></g><text class="s" x="700" y="79" text-anchor="middle">audit</text>
+    <g class="d-calc"><rect x="640" y="94" width="120" height="26"/></g><text class="s" x="700" y="111" text-anchor="middle">console-bff</text>
+    <text class="m" x="475" y="114" text-anchor="middle">job-completed.v1</text>
+    <text class="s" x="595" y="138" text-anchor="middle">a fact: any number of listeners</text>
+    <rect class="zone" x="0" y="170" width="370" height="150"/><text class="zt" x="10" y="186">A QUEUE: TAKEN ONCE, THEN GONE</text>
+    <g class="d-set"><rect x="20" y="204" width="180" height="40"/></g>
+    <g class="d-tot"><rect x="30" y="212" width="34" height="24"/></g><text class="m" x="47" y="228" text-anchor="middle">m4</text>
+    <g class="d-tot"><rect x="72" y="212" width="34" height="24"/></g><text class="m" x="89" y="228" text-anchor="middle">m3</text>
+    <g class="d-tot"><rect x="114" y="212" width="34" height="24"/></g><text class="m" x="131" y="228" text-anchor="middle">m2</text>
+    <g class="d-tot"><rect x="156" y="212" width="34" height="24"/></g><text class="m" x="173" y="228" text-anchor="middle">m1</text>
+    <path class="arrow acc" d="M200,218 L246,211" marker-end="url(#aha)"/>
+    <path class="arrow acc" d="M200,232 L246,251" marker-end="url(#aha)"/>
+    <g class="d-calc"><rect x="250" y="196" width="100" height="30"/></g><text class="s" x="300" y="215" text-anchor="middle">worker 1</text>
+    <g class="d-calc"><rect x="250" y="236" width="100" height="30"/></g><text class="s" x="300" y="255" text-anchor="middle">worker 2</text>
+    <text class="s" x="185" y="290" text-anchor="middle">each message goes to one worker, then it is gone</text>
+    <text class="s" x="185" y="306" text-anchor="middle">RabbitMQ's queues work this way</text>
+    <rect class="zone" x="410" y="170" width="370" height="150"/><text class="zt" x="420" y="186">A STREAM: KEPT, READ BY POSITION</text>
+    <g class="d-tot"><rect x="430" y="200" width="330" height="34"/></g><text class="m" x="595" y="221" text-anchor="middle">1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 · 9</text>
+    <path class="arrow" d="M505,252 L505,238" marker-end="url(#ah)"/>
+    <path class="arrow" d="M685,252 L685,238" marker-end="url(#ah)"/>
+    <g class="d-calc"><rect x="430" y="252" width="150" height="26"/></g><text class="s" x="505" y="269" text-anchor="middle">reader A: at 9</text>
+    <g class="d-calc"><rect x="610" y="252" width="150" height="26"/></g><text class="s" x="685" y="269" text-anchor="middle">reader B: at 4</text>
+    <text class="s" x="595" y="296" text-anchor="middle">kept for days; any reader can replay from any point</text>
+    <text class="s" x="595" y="312" text-anchor="middle">Kafka works this way (RabbitMQ has streams too)</text>
+  </svg>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data (messages at rest)</span></div>
+  <div class="tw"><table class="data">
+    <tr><th></th><th>Command</th><th>Event</th></tr>
+    <tr><td>Says</td><td>"Do this" (an order)</td><td>"This happened" (a fact)</td></tr>
+    <tr><td>Name</td><td>A verb: <code>install-package</code>, <code>collect-logs</code></td><td>Past tense: <code>job-completed</code>, <code>device-enrolled</code></td></tr>
+    <tr><td>Goes to</td><td>Exactly one receiver, who owns the action</td><td>Any number of listeners, unknown to the sender</td></tr>
+    <tr><td>Can be refused?</td><td>Yes: the receiver checks its rules</td><td>No: it already happened; listeners decide what it means to them</td></tr>
+    <tr><td>Who owns the contract</td><td>The receiver</td><td>The publisher</td></tr>
+  </table></div>
+  <div class="callout warn"><span class="lbl">Watch out: commands dressed as events</span><p>An "event" named <code>please-send-email</code> that only <code>notifications</code> reads is really a command, and it hides a dependency. Either publish the real fact (<code>job-completed</code>) and let <code>notifications</code> decide to email, or send an honest command to <code>notifications</code>.</p></div>
+</section>
+
+<section id="contracts">
+  <div class="tnum">Contracts</div>
+  <h2>Change a contract without breaking anyone</h2>
+  <p>A service's API and its events are <b>contracts</b>: other teams build on them. You can never ask every consumer to upgrade at the same moment, so a contract only ever grows, and a breaking change gets a new version beside the old one. Step through a real change to <code>job-completed</code>:</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 226" role="img" aria-label="jobs publishes job-completed v1 to three consumers; a field is added safely; a rename would break readers; v2 is published next to v1 and consumers move over; finally v1 is retired">
+      <g data-on="1 2 3 4 5"><g class="d-calc"><rect x="0" y="90" width="120" height="46"/></g><text class="t" x="60" y="110" text-anchor="middle">jobs</text><text class="s" x="60" y="126" text-anchor="middle">the producer</text></g>
+      <g data-on="1 2 3 4">
+        <path class="arrow acc" d="M120,100 L166,70" marker-end="url(#aha)"/>
+        <g class="d-tot"><rect x="170" y="20" width="260" height="96"/></g>
+        <text class="t" x="300" y="40" text-anchor="middle">job-completed.v1</text>
+        <text class="m" x="300" y="60" text-anchor="middle">jobId, deviceId</text>
+        <text class="m" x="300" y="78" text-anchor="middle">status: ok | failed</text>
+        <path class="arrow acc" d="M430,43 L536,43" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M430,90 L536,113" marker-end="url(#aha)"/>
+      </g>
+      <g data-on="2 3 4"><text class="m" x="300" y="98" text-anchor="middle">+ durationMs (new, optional)</text></g>
+      <g data-on="1 2 3"><path class="arrow acc" d="M430,108 L536,175" marker-end="url(#aha)"/></g>
+      <g data-on="3"><g class="d-warn"><rect x="0" y="170" width="150" height="46"/></g><text class="t" x="75" y="190" text-anchor="middle">Rename a field?</text><text class="s" x="75" y="206" text-anchor="middle">breaks every reader</text></g>
+      <g data-on="4 5">
+        <path class="arrow acc" d="M120,126 L166,170" marker-end="url(#aha)"/>
+        <g class="d-tot"><rect x="170" y="140" width="260" height="76"/></g>
+        <text class="t" x="300" y="160" text-anchor="middle">job-completed.v2</text>
+        <text class="m" x="300" y="180" text-anchor="middle">jobId, deviceId, durationMs</text>
+        <text class="m" x="300" y="198" text-anchor="middle">outcome: installed | failed | skipped</text>
+        <path class="arrow good" d="M430,183 L536,183" marker-end="url(#ahg)"/>
+      </g>
+      <g data-on="5">
+        <path class="arrow good" d="M430,160 L536,50" marker-end="url(#ahg)"/>
+        <path class="arrow good" d="M430,170 L536,120" marker-end="url(#ahg)"/>
+      </g>
+      <g data-on="5" class="alt"><g class="d-off"><rect x="170" y="20" width="260" height="96"/></g><text class="t" x="300" y="58" text-anchor="middle">v1 retired</text><text class="s" x="300" y="78" text-anchor="middle">no reader left: stop publishing it</text></g>
+      <g data-on="1 2 3 4 5">
+        <g class="d-calc"><rect x="540" y="20" width="150" height="46"/></g><text class="t" x="615" y="40" text-anchor="middle">notifications</text><text class="s" x="615" y="56" text-anchor="middle">a consumer</text>
+        <g class="d-calc"><rect x="540" y="90" width="150" height="46"/></g><text class="t" x="615" y="110" text-anchor="middle">audit</text><text class="s" x="615" y="126" text-anchor="middle">a consumer</text>
+        <g class="d-calc"><rect x="540" y="160" width="150" height="46"/></g><text class="t" x="615" y="180" text-anchor="middle">console-bff</text><text class="s" x="615" y="196" text-anchor="middle">a consumer</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>v1 in use.</b> <code>jobs</code> publishes <code>jobs.job-completed.v1</code> with <code>jobId</code>, <code>deviceId</code> and <code>status</code>. Three services read it, owned by two other teams.</li>
+      <li><b>An additive change is safe.</b> <code>jobs</code> adds an optional <code>durationMs</code>. Old consumers ignore fields they do not know (they are <i>tolerant readers</i>); new ones use it. Same name, same version, nobody breaks.</li>
+      <li><b>A breaking change.</b> The team wants <code>status</code> to become <code>outcome</code>, with a new value "skipped". Changing v1 in place would break all three readers at the same moment, in production. <b>Never do it.</b></li>
+      <li><b>v2 beside v1.</b> <code>jobs</code> publishes <b>both</b> versions for a while. Consumers move to v2 one at a time, each in its own release: <code>console-bff</code> first.</li>
+      <li><b>Retire v1.</b> When the broker's metrics show nobody reads v1 any more, <code>jobs</code> stops publishing it. The whole change happened without one coordinated release.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-calc"></i>Your services</span><span><i class="l-tot"></i>The contract (a message's shape)</span><span><i class="l-off"></i>Retired</span></div>
+  <div class="tw"><table class="data">
+    <tr><th>Safe (no new version)</th><th>Breaking (needs a v2 beside v1)</th></tr>
+    <tr><td>Add an optional field</td><td>Rename or remove a field</td></tr>
+    <tr><td>Add a new endpoint or a new event</td><td>Change a field's type or meaning</td></tr>
+    <tr><td>Accept a new optional request parameter</td><td>Make an optional field required</td></tr>
+    <tr><td>Add a new value to a list a reader may ignore</td><td>Add a value readers must understand (like "skipped")</td></tr>
+  </table></div>
+  <p><b>Write contracts down where tools can read them.</b> HTTP APIs: an <b>OpenAPI</b> file per service (ASP.NET Core can generate it). Events: an <b>AsyncAPI</b> file, or a JSON Schema per event, kept with the publisher's code. In the repository, contracts sit in their own folder so a change to one shows up clearly in review ({{link:delivery#repo|module 08}}), and contract tests catch breaks before release ({{link:delivery#tests|module 08}}).</p>
+</section>
+
+<section id="idempotency">
+  <div class="tnum">Twice is normal</div>
+  <h2>Idempotent receivers: the same message twice changes nothing</h2>
+  <p>Brokers promise <b>at-least-once</b> delivery: if the receiver crashes before saying "done", the message comes again. Clients retry requests after a timeout. So every receiver will, some day, see the same thing twice. It must notice and do nothing the second time.</p>
+  <svg class="diagram" viewBox="0 0 780 160" role="img" aria-label="First delivery: the receiver checks its inbox, the id is new, so it does the work and stores the id in one transaction, then acknowledges. The same message again: the id is found, the work is skipped, and it acknowledges">
+    <text class="zt" x="0" y="14">FIRST DELIVERY</text>
+    <g class="d-set"><rect x="0" y="24" width="120" height="46"/></g><text class="t" x="60" y="44" text-anchor="middle">msg 7f3a</text><text class="s" x="60" y="60" text-anchor="middle">from the broker</text>
+    <path class="arrow acc" d="M120,47 L156,47" marker-end="url(#aha)"/>
+    <g class="d-calc"><rect x="160" y="24" width="150" height="46"/></g><text class="t" x="235" y="44" text-anchor="middle">Seen before?</text><text class="s" x="235" y="60" text-anchor="middle">look in the inbox</text>
+    <path class="arrow acc" d="M310,47 L346,47" marker-end="url(#aha)"/><text class="s" x="328" y="38" text-anchor="middle">no</text>
+    <g class="d-tot"><rect x="350" y="24" width="260" height="46"/></g><text class="t" x="480" y="44" text-anchor="middle">Do the work + store the id</text><text class="s" x="480" y="60" text-anchor="middle">one transaction: both or neither</text>
+    <path class="arrow good" d="M610,47 L646,47" marker-end="url(#ahg)"/>
+    <g class="d-calc"><rect x="650" y="24" width="130" height="46"/></g><text class="t" x="715" y="44" text-anchor="middle">Acknowledge</text><text class="s" x="715" y="60" text-anchor="middle">broker deletes it</text>
+    <text class="zt" x="0" y="96">THE SAME MESSAGE AGAIN (A RETRY)</text>
+    <g class="d-set"><rect x="0" y="106" width="120" height="46"/></g><text class="t" x="60" y="126" text-anchor="middle">msg 7f3a</text><text class="s" x="60" y="142" text-anchor="middle">delivered again</text>
+    <path class="arrow acc" d="M120,129 L156,129" marker-end="url(#aha)"/>
+    <g class="d-calc"><rect x="160" y="106" width="150" height="46"/></g><text class="t" x="235" y="126" text-anchor="middle">Seen before?</text><text class="s" x="235" y="142" text-anchor="middle">yes: the id is there</text>
+    <path class="arrow acc" d="M310,129 L346,129" marker-end="url(#aha)"/><text class="s" x="328" y="120" text-anchor="middle">yes</text>
+    <g class="d-off"><rect x="350" y="106" width="260" height="46"/></g><text class="t" x="480" y="126" text-anchor="middle">Skip the work</text><text class="s" x="480" y="142" text-anchor="middle">nothing changes a second time</text>
+    <path class="arrow good" d="M610,129 L646,129" marker-end="url(#ahg)"/>
+    <g class="d-calc"><rect x="650" y="106" width="130" height="46"/></g><text class="t" x="715" y="126" text-anchor="middle">Acknowledge</text><text class="s" x="715" y="142" text-anchor="middle">and move on</text>
+  </svg>
+  <div class="legend"><span><i class="l-set"></i>Platform (the broker)</span><span><i class="l-calc"></i>Your service</span><span><i class="l-tot"></i>Data</span><span><i class="l-off"></i>Skipped</span></div>
+  <div class="twocol">
+    <div class="card"><h3>For messages: an inbox table</h3><p>Every message carries a unique id. The receiver keeps a table of ids it has handled and writes to it <b>in the same transaction</b> as the work. A second delivery finds the id and only acknowledges. Old ids can be deleted after a few days.</p></div>
+    <div class="card"><h3>For HTTP: an idempotency key</h3><p>The caller makes up a key per action and sends it in a header. The service stores the key with its result; a retry with the same key gets the same answer (the same job id), not a second job.</p></div>
+  </div>
+  <pre class="code" data-lang="sh" data-file="console-bff → jobs (the request, shortened)">POST /jobs HTTP/1.1
+Host: jobs
+Authorization: Bearer eyJhbGciOi...
+Idempotency-Key: 6f0c2a4e-1b7d-4c39-9a51-0d6f3e2b8c11
+traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+Content-Type: application/json
+
+{ "packageId": "7zip", "groupId": "finance" }</pre>
+  <div class="callout info"><span class="lbl">Some work is idempotent by nature</span><p>"Set the wallpaper to X" can run twice safely; "add one to the install count" cannot. Prefer actions that <i>set</i> a state over actions that <i>change</i> it by a step. That is one reason DeskOps uses desired state for policies ({{link:hybrid#desired-state|module 09}}).</p></div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How it works</div>
+  <h2>Design the conversations</h2>
+  <div class="tasks">
+
+    <details class="task" id="task-choose"><summary><span class="tk">How to</span><h3>Choose a call or a message for each conversation</h3></summary>
+      <ol>
+        <li>Take one arrow from your map: who talks to whom, about what.</li>
+        <li>Ask: <b>does the sender need the answer to carry on?</b> No: a message.</li>
+        <li>If yes, ask: <b>is it a question (read) or a quick check?</b> Yes: a call. If it is long work, call to <i>start</i> it, answer <code>202 Accepted</code>, and report the end with an event.</li>
+        <li>Count the calls in a row on the busiest path. Over three: copy data with events, or merge services.</li>
+      </ol>
+      <div class="res"><b>Result:</b> every arrow has a kind and a reason; the paths people wait on are short. The decision is summed up in <a href="#dec-sync-async">the first decision below</a>.</div>
+    </details>
+
+    <details class="task" id="task-api"><summary><span class="tk">How to</span><h3>Design a service's HTTP API</h3></summary>
+      <ol>
+        <li>Start from the canvas: the verbs the service offers ("create a job", "cancel a job", "get a job").</li>
+        <li>Write the OpenAPI file first and review it with the consumers' teams before writing code.</li>
+        <li>Long work: return <code>202 Accepted</code> with the new resource's id and a <code>Location</code> to check its status.</li>
+        <li>Errors: one shape for all services (the standard "problem details" JSON), with a code the client can act on and a message safe to show.</li>
+        <li>Lists: always paged. Never return 2,000 PCs in one response by default.</li>
+      </ol>
+      <div class="res"><b>Result:</b> an API other teams can build against from the file alone, with errors and long work handled the same way everywhere.</div>
+    </details>
+
+    <details class="task" id="task-publish"><summary><span class="tk">How it works</span><h3>Publish an event: the envelope</h3></summary>
+      <ol>
+        <li>Save the change and the event in one transaction (the outbox, {{link:data#outbox|module 05}}); a background loop publishes it.</li>
+        <li>Wrap every event in the same envelope: a unique id, the type with its version, the source, the time, the trace context, then the data.</li>
+        <li>Put only facts in the data, with ids, not whole copies of other services' objects.</li>
+      </ol>
+      <pre class="code" data-lang="json" data-file="an event on the wire">{
+  "id": "7f3a9c1e-52d4-4c8e-9b0a-2f6d1e7c4a90",
+  "type": "jobs.job-completed.v1",
+  "source": "jobs",
+  "time": "2026-12-22T10:15:04Z",
+  "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+  "data": { "jobId": "J-1042", "deviceId": "PC-0042", "status": "succeeded" }
+}</pre>
+      <div class="res"><b>Result:</b> every listener can de-duplicate (the id), route (the type), trace (the trace context) and read (the data) every event the same way. This shape follows the CloudEvents standard.</div>
+    </details>
+
+    <details class="task" id="task-receive"><summary><span class="tk">How it works</span><h3>Write a receiver that survives duplicates, disorder and poison</h3></summary>
+      <ol>
+        <li><b>Duplicates:</b> check the inbox table first; store the id with the work in one transaction.</li>
+        <li><b>Disorder:</b> do not assume order. Carry a version or timestamp per thing ("device PC-0042, version 17") and ignore anything older than what you have.</li>
+        <li><b>Failures:</b> retry a few times with a growing delay; after that, move the message to a <b>dead-letter queue</b> and alert, so one bad message does not block the rest.</li>
+        <li>Acknowledge only after the transaction commits.</li>
+      </ol>
+      <div class="res"><b>Result:</b> a receiver that gives the same outcome however many times, and in whatever order, messages arrive.</div>
+    </details>
+
+    <details class="task" id="task-correlation"><summary><span class="tk">How it works</span><h3>Carry one correlation id through everything</h3></summary>
+      <ol>
+        <li>The first service to see a request (Traefik or <code>console-bff</code>) starts a trace; its id is the correlation id.</li>
+        <li>Every HTTP call passes it on in the standard <code>traceparent</code> header; every message carries it in its envelope.</li>
+        <li>Every log line includes it. OpenTelemetry's libraries do all three for you.</li>
+      </ol>
+      <div class="res"><b>Result:</b> paste one id into the trace viewer and see the whole trip from the picture above, with the time spent in each step. {{link:reliability#trace|Module 06}} shows the view.</div>
+    </details>
+
+    <details class="task" id="task-change-contract"><summary><span class="tk">How to</span><h3>Make a breaking change in five steps</h3></summary>
+      <ol>
+        <li>Publish v2 (or serve <code>/v2/…</code>) next to v1. Both work.</li>
+        <li>Tell the consumers' teams; give a date.</li>
+        <li>Each consumer moves to v2 in its own release.</li>
+        <li>Watch who still reads v1 (broker metrics, API logs).</li>
+        <li>At zero, stop v1 and delete its code.</li>
+      </ol>
+      <div class="res"><b>Result:</b> no release ever needs two teams at once. The contract stepper above shows the same steps.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Call or message?</h2>
+  <p>For each conversation in DeskOps, decide whether it should be a call (the sender waits) or a message (nobody waits).</p>
+  <div class="sorter" id="sort-call-or-message"><div class="sh"><span>Call or message?</span></div>
+    <div class="bins"><button type="button" data-bin="a">A call (sync)</button><button type="button" data-bin="b">A message (async)</button></div>
+    <ol class="items">
+      <li data-bin="a"><code>console-bff</code> needs a PC's details to draw the page the admin just opened.<div class="why">A person is waiting for this exact answer: a call.</div></li>
+      <li data-bin="b">When a PC enrolls, <code>policies</code> should send it the group's settings.<div class="why"><code>devices</code> does not need an answer from <code>policies</code>: publish <code>device-enrolled</code> and let <code>policies</code> react.</div></li>
+      <li data-bin="b"><code>jobs</code> must tell <code>audit</code> that an admin created a job.<div class="why"><code>audit</code> only needs to know. If it is down, the record should arrive later, not block the job.</div></li>
+      <li data-bin="a">The agent asks <code>devices</code> for a fresh device token before it connects.<div class="why">The agent cannot carry on without the token: a call.</div></li>
+      <li data-bin="b"><code>jobs</code> hands 120 install commands to <code>agent-gateway</code>.<div class="why">Nobody waits for 120 installs, and <code>agent-gateway</code> may be restarting: a message through the broker.</div></li>
+      <li data-bin="a">The console's search box shows matching PCs while the admin types.<div class="why">An answer is needed within a moment: a call (to a read model, for speed).</div></li>
+      <li data-bin="b"><code>telemetry</code> raises an alert that <code>notifications</code> should email to IT.<div class="why">A fact other services react to: publish <code>telemetry.alert-raised.v1</code>.</div></li>
+      <li data-bin="a">The rollout coordinator in <code>software</code> asks <code>devices</code> how many PCs are in ring 1, and cannot continue without the number.<div class="why">The coordinator needs the answer to take its next step: a call (or a reply message, if <code>devices</code> may be down for long).</div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Three choices for every system</h2>
+  <div class="choice2" id="dec-sync-async">
+    <p class="cq">For this conversation between two services: send a message, or make a call?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>A message (asynchronous)</h4><span class="when">Choose it when</span><ul>
+        <li>The sender can carry on without an answer</li>
+        <li>Several services may care, now or later</li>
+        <li>The receiver may be down or busy for a while</li>
+        <li>The work takes longer than a second</li>
+      </ul></div>
+      <div class="opt2"><h4>A call (synchronous)</h4><span class="when">Choose it when</span><ul>
+        <li>A person or a step is waiting for this answer</li>
+        <li>It is a question (a read) with a quick answer</li>
+        <li>The caller must know at once if it was refused</li>
+        <li>It is the edge: a client talking to the system</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> if the sender can carry on without the answer, send a message. Between services that is most conversations; at the edge, most are calls.</p>
+  </div><!--/choice2-->
+
+  <div class="choice2" id="dec-rest-grpc">
+    <p class="cq">For calls: HTTP with JSON, or gRPC?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>HTTP + JSON</h4><span class="when">Choose it when</span><ul>
+        <li>Browsers, desktop apps, scripts or partners call it</li>
+        <li>You want to test with <code>curl</code> and read traffic in logs</li>
+        <li>Call volume is ordinary (most systems)</li>
+        <li>You want OpenAPI and every tool that reads it</li>
+      </ul></div>
+      <div class="opt2"><h4>gRPC</h4><span class="when">Choose it when</span><ul>
+        <li>Service-to-service calls are very frequent and you measured JSON as the cost</li>
+        <li>You need streaming both ways on one call</li>
+        <li>You want strict, generated contracts (Protocol Buffers)</li>
+        <li>Callers are your own services, not browsers</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> HTTP + JSON at the edge, always; gRPC inside only where you measured a need. Browsers need an extra proxy layer (gRPC-Web) to use gRPC.</p>
+  </div><!--/choice2-->
+
+  <div class="choice2" id="dec-broker">
+    <p class="cq">Which message broker: RabbitMQ or Kafka?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>RabbitMQ</h4><span class="when">Choose it when</span><ul>
+        <li>Commands and events between tens of services</li>
+        <li>You want routing per message (topic exchanges) and work queues</li>
+        <li>Messages are deleted once handled</li>
+        <li>A small team runs it: one node to start, three for high availability</li>
+      </ul></div>
+      <div class="opt2"><h4>Kafka</h4><span class="when">Choose it when</span><ul>
+        <li>Very high volume streams (telemetry from many thousands of PCs)</li>
+        <li>Readers must replay history, each at its own pace</li>
+        <li>You build event sourcing or analytics on the log</li>
+        <li>You can run a cluster of several nodes well</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> RabbitMQ for messages between services; add a stream (Kafka, or RabbitMQ's own streams) only when you need a replayable log at high volume. NATS is a lighter alternative worth a look.</p>
+  </div><!--/choice2-->
+</section>
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="discovery" class="deep">
+  <details>
+  <summary><div class="tnum">Finding services</div><h2>Service discovery: call services by name, never by address</h2></summary>
+  <p>Services move: they restart on another VM, get a new IP address, run as three copies. So a service never calls an IP address; it calls a <b>name</b>, and the platform turns the name into a working address.</p>
+  <ul>
+    <li><b>Docker Compose:</b> each service's name is a DNS name on the Compose network: <code>http://jobs:8080</code>.</li>
+    <li><b>Kubernetes:</b> each Service gets a stable DNS name (<code>jobs.deskops.svc</code>) that spreads calls over its copies.</li>
+    <li><b>Outside both</b> (services on plain VMs): a registry such as Consul (check its license), or plain DNS records you keep up to date.</li>
+  </ul>
+  <p>Put the names in configuration, not in code, so each environment can point elsewhere ({{link:self-host#pieces|module 07}}).</p>
+  </details>
+</section>
+
+<section id="asyncapi" class="deep">
+  <details>
+  <summary><div class="tnum">Writing contracts down</div><h2>OpenAPI for calls, AsyncAPI for messages</h2></summary>
+  <p><b>OpenAPI</b> describes HTTP APIs: paths, methods, request and response bodies, errors. From it you get documentation, client code and tests. <b>AsyncAPI</b> does the same for messages: which channel (exchange, routing key), which message, which schema. Keep both files in the repository next to the producer's code, and review changes to them like code: a diff to a contract file is the moment to ask "is this additive?"</p>
+  <p>The envelope (id, type, source, time, data) follows the <b>CloudEvents</b> standard, so tools from different vendors understand your events.</p>
+  </details>
+</section>
+
+<section id="ordering" class="deep">
+  <details>
+  <summary><div class="tnum">Guarantees</div><h2>Ordering and "exactly once": what brokers really promise</h2></summary>
+  <ul>
+    <li><b>At most once:</b> may be lost, never repeated. Fine for metrics you can afford to lose.</li>
+    <li><b>At least once:</b> never lost, sometimes repeated. The normal setting; receivers de-duplicate.</li>
+    <li><b>Exactly once:</b> end to end, across your database and the broker, it does not exist as a broker feature. You get its <i>effect</i> with at-least-once delivery plus an idempotent receiver.</li>
+    <li><b>Order:</b> a queue keeps order only with one consumer; a stream keeps order per partition key (for example per device id). Design receivers so that order rarely matters, and use a version number where it does.</li>
+  </ul>
+  </details>
+</section>

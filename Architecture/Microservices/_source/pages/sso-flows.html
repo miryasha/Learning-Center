@@ -1,0 +1,526 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>Ana's morning: one sign-in, every client open</h2>
+  <p>Each kind of client signs in its own way, yet the person signs in only once. Follow Ana's first hour at work, message by message. Each vertical dashed line is one program; each arrow is one message between them.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 516" role="img" aria-label="Sequence: Windows gives Ana's PC a Kerberos ticket; the browser opens the console, is sent to Keycloak, signs in with the ticket and brings back a code; console-bff swaps it for tokens and gives the browser a cookie; later the Tray app opens the browser, Keycloak's session answers without a prompt and the app gets its own tokens; both call jobs as Ana">
+      <g class="d-in"><rect x="0" y="8" width="120" height="46"/></g><text class="t" x="60" y="28" text-anchor="middle">Windows</text><text class="s" x="60" y="44" text-anchor="middle">Ana's office PC</text>
+      <g class="d-in"><rect x="130" y="8" width="120" height="46"/></g><text class="t" x="190" y="28" text-anchor="middle">Browser</text><text class="s" x="190" y="44" text-anchor="middle">Edge or Chrome</text>
+      <g class="d-in"><rect x="260" y="8" width="120" height="46"/></g><text class="t" x="320" y="28" text-anchor="middle">Tray app</text><text class="s" x="320" y="44" text-anchor="middle">DeskOps Tray</text>
+      <g class="d-set"><rect x="390" y="8" width="120" height="46"/></g><text class="t" x="450" y="28" text-anchor="middle">Keycloak</text><text class="s" x="450" y="44" text-anchor="middle">id.deskops.test</text>
+      <g class="d-calc"><rect x="520" y="8" width="120" height="46"/></g><text class="t" x="580" y="28" text-anchor="middle">console-bff</text><text class="s" x="580" y="44" text-anchor="middle">deskops.test</text>
+      <g class="d-calc"><rect x="650" y="8" width="120" height="46"/></g><text class="t" x="710" y="28" text-anchor="middle">jobs</text><text class="s" x="710" y="44" text-anchor="middle">a service</text>
+      <path class="arrow" style="stroke-dasharray:2 4" d="M60,54 L60,486"/>
+      <path class="arrow" style="stroke-dasharray:2 4" d="M190,54 L190,486"/>
+      <path class="arrow" style="stroke-dasharray:2 4" d="M320,54 L320,486"/>
+      <path class="arrow" style="stroke-dasharray:2 4" d="M450,54 L450,486"/>
+      <path class="arrow" style="stroke-dasharray:2 4" d="M580,54 L580,486"/>
+      <path class="arrow" style="stroke-dasharray:2 4" d="M710,54 L710,486"/>
+      <g data-on="1 10"><g class="d-off"><rect x="8" y="66" width="104" height="26"/></g><text class="s" x="60" y="83" text-anchor="middle">Kerberos ticket</text></g>
+      <g data-on="2 10"><path class="arrow acc" d="M190,120 L576,120" marker-end="url(#aha)"/><text class="s" x="385" y="113" text-anchor="middle">opens deskops.test</text></g>
+      <g data-on="3 10"><path class="arrow acc" d="M580,150 L194,150" marker-end="url(#aha)"/><text class="s" x="385" y="143" text-anchor="middle">go to Keycloak</text></g>
+      <g data-on="4 10">
+        <path class="arrow good" d="M190,180 L446,180" marker-end="url(#ahg)"/><text class="s" x="255" y="173" text-anchor="middle">Kerberos ticket</text>
+        <g class="d-off"><rect x="458" y="168" width="110" height="24"/></g><text class="s" x="513" y="184" text-anchor="middle">SSO session</text>
+      </g>
+      <g data-on="5 10">
+        <path class="arrow acc" d="M450,220 L194,220" marker-end="url(#aha)"/><text class="s" x="385" y="213" text-anchor="middle">code + session cookie</text>
+        <path class="arrow acc" d="M190,250 L576,250" marker-end="url(#aha)"/><text class="s" x="515" y="243" text-anchor="middle">the code</text>
+      </g>
+      <g data-on="6 10">
+        <path class="arrow acc" d="M580,280 L454,280" marker-end="url(#aha)"/><text class="s" x="515" y="273" text-anchor="middle">code + secret</text>
+        <path class="arrow good" d="M450,305 L576,305" marker-end="url(#ahg)"/><text class="s" x="515" y="298" text-anchor="middle">tokens</text>
+        <path class="arrow acc" d="M580,335 L194,335" marker-end="url(#aha)"/><text class="s" x="385" y="328" text-anchor="middle">cookie only</text>
+      </g>
+      <g data-on="7 10">
+        <path class="arrow acc" d="M320,365 L194,365" marker-end="url(#aha)"/><text class="s" x="255" y="358" text-anchor="middle">open browser</text>
+        <path class="arrow good" d="M190,392 L446,392" marker-end="url(#ahg)"/><text class="s" x="385" y="385" text-anchor="middle">cookie: no prompt</text>
+      </g>
+      <g data-on="8 10"><path class="arrow good" d="M450,420 L324,420" marker-end="url(#ahg)"/><text class="s" x="385" y="413" text-anchor="middle">code to 127.0.0.1</text></g>
+      <g data-on="9 10">
+        <path class="arrow acc" d="M320,450 L706,450" marker-end="url(#aha)"/><text class="s" x="515" y="443" text-anchor="middle">token: sub = Ana</text>
+        <path class="arrow acc" d="M580,478 L706,478" marker-end="url(#aha)"/><text class="s" x="645" y="471" text-anchor="middle">token: sub = Ana</text>
+      </g>
+      <text data-on="10" class="s" x="390" y="508" text-anchor="middle">One sign-in at Windows. Two clients, each with its own short-lived tokens, for the same person.</text>
+    </svg>
+    <ol class="steps">
+      <li><b>8:00, Windows.</b> Ana signs in to her office PC, which is joined to Contoso's domain. Windows quietly gets a <b>Kerberos ticket</b> from the domain controller. Nothing to do with DeskOps yet, but everything below builds on it.</li>
+      <li><b>She opens the console.</b> The browser loads <code>https://deskops.test</code>, which is served by <code>console-bff</code>. It finds no session for this browser.</li>
+      <li><b>Off to Keycloak.</b> <code>console-bff</code> sends the browser to Keycloak with a sign-in request: the <b>authorization code flow with PKCE</b> (a one-time secret that proves the code is collected by the same party that asked).</li>
+      <li><b>Kerberos instead of a password.</b> Keycloak asks the browser to negotiate. Because <code>id.deskops.test</code> is trusted for Windows sign-in, the browser sends Ana's Kerberos ticket. Keycloak checks it, finds Ana in Active Directory, and starts her <b>SSO session</b>. She typed nothing.</li>
+      <li><b>A one-time code.</b> Keycloak sends the browser back to <code>console-bff</code> carrying a short-lived <b>code</b>, and keeps a session cookie for <code>id.deskops.test</code> in the browser. The code alone is useless to a thief: it can be used once, only with the BFF's secret and PKCE verifier.</li>
+      <li><b>Tokens stay in the BFF.</b> <code>console-bff</code> swaps the code (plus its client secret and the PKCE verifier) for tokens, keeps them on the server, and gives the browser only its own <b>HttpOnly cookie</b>. JavaScript in the page never sees a token.</li>
+      <li><b>9:00, the Tray app.</b> Ana presses <span class="ui">Sign in</span> in DeskOps Tray to install approved software. It opens the <b>system browser</b> at Keycloak. The browser still has Keycloak's session cookie, so Keycloak answers at once: no prompt.</li>
+      <li><b>Back to the app.</b> Keycloak sends the code to <code>http://127.0.0.1:{port}</code>, where the Tray app is listening for exactly this moment. The app swaps the code for <b>its own</b> tokens (with PKCE and no secret: a desktop app cannot keep one).</li>
+      <li><b>Same person everywhere.</b> <code>console-bff</code> and the Tray app each call <code>jobs</code> with their own access token. Both say <code>sub</code> = Ana, with her roles and device groups. <code>jobs</code> checks each token itself and treats them as the same person.</li>
+      <li><b>The whole morning.</b> One sign-in, at Windows. Two clients, each with its own tokens, short-lived and refreshed quietly. At home, without a domain controller, step 4 becomes a password and a passkey, once a day; every other step stays the same.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-off"></i>Something remembered</span></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule do"><span class="k">Do</span>Every client a person uses signs in with the <b>authorization code flow and PKCE</b>: the console through its BFF, every desktop app through the system browser.</div>
+    <div class="rule never"><span class="k">Never</span>No tokens in the console's JavaScript. The BFF keeps them; the browser holds only an HttpOnly, SameSite cookie.</div>
+    <div class="rule do"><span class="k">Do</span>Desktop apps sign in through the <b>system browser</b>, never an embedded web view: the SSO session, passkeys and password manager live in the system browser.</div>
+    <div class="rule never"><span class="k">Never</span>Never ship a client secret inside an installer. A desktop app is a public client; PKCE protects it instead.</div>
+    <div class="rule do"><span class="k">Do</span>Every PC gets its own identity at enrollment. Never one shared key for all agents, never a person's account for a machine.</div>
+    <div class="rule do"><span class="k">Do</span>Work a person asked for carries that person (token exchange). Work nobody asked for uses the service's own token (client credentials).</div>
+    <div class="rule watch"><span class="k">Watch out</span>Refresh tokens are the valuable ones. Keep them server-side (the BFF) or encrypted for the Windows user (DPAPI); revoke them at sign-out.</div>
+    <div class="rule tip"><span class="k">Tip</span>Test sign-out as carefully as sign-in: one click should end the session everywhere it reasonably can.</div>
+  </div>
+</section>
+
+<section id="console">
+  <div class="tnum">Client 1 · the control panel</div>
+  <h2>The console: a BFF keeps the tokens, the browser keeps a cookie</h2>
+  <p>A web page's JavaScript can be tricked into running someone else's code (cross-site scripting). If tokens lived in the page, that code could copy them and use them from anywhere for as long as they last. With a <b>backend for frontend</b> (BFF), the page never holds a token at all.</p>
+  <svg class="diagram" viewBox="0 0 780 240" role="img" aria-label="The browser holds only an HttpOnly cookie; console-bff, the confidential client, keeps the tokens in Valkey, gets and refreshes them from Keycloak, and adds an access token to each call to the services">
+    <rect class="zone" x="0" y="8" width="220" height="222"/><text class="zt" x="10" y="24">ANA'S BROWSER</text>
+    <g class="d-in"><rect x="12" y="36" width="196" height="46"/></g>
+    <text class="t" x="110" y="56" text-anchor="middle">DeskOps Console</text>
+    <text class="s" x="110" y="72" text-anchor="middle">React app: no tokens</text>
+    <g class="d-tot"><rect x="12" y="104" width="196" height="60"/></g>
+    <text class="m" x="110" y="124" text-anchor="middle">__Host-deskops</text>
+    <text class="s" x="110" y="142" text-anchor="middle">HttpOnly, Secure</text>
+    <text class="s" x="110" y="157" text-anchor="middle">SameSite=Strict</text>
+    <text class="s" x="110" y="192" text-anchor="middle">JavaScript cannot read it,</text>
+    <text class="s" x="110" y="208" text-anchor="middle">other sites cannot send it</text>
+    <path class="arrow acc" d="M220,70 L296,70" marker-end="url(#aha)"/>
+    <text class="s" x="258" y="62" text-anchor="middle">cookie only</text>
+    <g class="d-calc"><rect x="300" y="30" width="160" height="126"/></g>
+    <text class="t" x="380" y="56" text-anchor="middle">console-bff</text>
+    <text class="s" x="380" y="78" text-anchor="middle">the confidential client</text>
+    <text class="s" x="380" y="96" text-anchor="middle">keeps the tokens</text>
+    <text class="s" x="380" y="114" text-anchor="middle">refreshes them</text>
+    <text class="s" x="380" y="132" text-anchor="middle">adds one to each call</text>
+    <path class="arrow" d="M380,156 L380,180" marker-end="url(#ah)"/>
+    <g class="d-tot"><rect x="300" y="184" width="160" height="46"/></g>
+    <text class="t" x="380" y="204" text-anchor="middle">Valkey</text>
+    <text class="s" x="380" y="220" text-anchor="middle">sessions, encrypted</text>
+    <path class="arrow acc" d="M460,47 L596,47" marker-end="url(#aha)"/>
+    <text class="s" x="528" y="39" text-anchor="middle">client secret + PKCE</text>
+    <g class="d-set"><rect x="600" y="24" width="180" height="46"/></g>
+    <text class="t" x="690" y="44" text-anchor="middle">Keycloak</text>
+    <text class="s" x="690" y="60" text-anchor="middle">code → tokens, refresh</text>
+    <path class="arrow acc" d="M460,143 L596,143" marker-end="url(#aha)"/>
+    <text class="s" x="528" y="135" text-anchor="middle">access token</text>
+    <g class="d-calc"><rect x="600" y="120" width="180" height="46"/></g>
+    <text class="t" x="690" y="140" text-anchor="middle">jobs, devices, …</text>
+    <text class="s" x="690" y="156" text-anchor="middle">Authorization: Bearer</text>
+    <text class="s" x="690" y="196" text-anchor="middle">tokens never reach the browser</text>
+  </svg>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span></div>
+  <ul>
+    <li><b><code>console-bff</code> is the OpenID Connect client</b> (<code>deskops-console</code>, confidential: it has a secret, kept on the server). It runs the code flow with PKCE, exactly as in steps 2 to 6 above.</li>
+    <li><b>The cookie</b> carries only a session id. <code>HttpOnly</code>: scripts cannot read it. <code>Secure</code> and the <code>__Host-</code> prefix: HTTPS only, this host only. <code>SameSite=Strict</code>: other sites cannot make the browser send it.</li>
+    <li><b>Against forged requests (CSRF)</b>, every API call from the page also carries a custom header (for example <code>X-CSRF: 1</code>); the BFF refuses calls without it. A browser will not add such a header to a request another site starts.</li>
+    <li><b>Refresh</b> happens in the BFF, shortly before the access token expires. The page never notices.</li>
+    <li><b>Live updates</b> (SignalR from <code>console-bff</code>) use the same cookie, so the same rules protect them.</li>
+  </ul>
+</section>
+
+<section id="desktop-app">
+  <div class="tnum">Client 2 · desktop apps</div>
+  <h2>Desktop apps: the system browser and a loopback address</h2>
+  <p>A desktop app cannot keep a secret (anyone can open its files), and it should not show its own sign-in window. The standard for native apps (RFC 8252) solves both: sign in through the <b>system browser</b>, then catch the answer on <b>127.0.0.1</b>.</p>
+  <svg class="diagram" viewBox="0 0 780 334" role="img" aria-label="Sequence: the Tray app starts a listener on 127.0.0.1 and opens the system browser at Keycloak; Keycloak uses the Kerberos ticket or its session and redirects with a code to the listener; the app swaps the code and its PKCE verifier for tokens and stores the refresh token encrypted with DPAPI">
+    <g class="d-in"><rect x="20" y="8" width="160" height="46"/></g><text class="t" x="100" y="28" text-anchor="middle">Tray app</text><text class="s" x="100" y="44" text-anchor="middle">DeskOps Tray, WPF</text>
+    <g class="d-in"><rect x="310" y="8" width="160" height="46"/></g><text class="t" x="390" y="28" text-anchor="middle">System browser</text><text class="s" x="390" y="44" text-anchor="middle">Ana's default browser</text>
+    <g class="d-set"><rect x="600" y="8" width="160" height="46"/></g><text class="t" x="680" y="28" text-anchor="middle">Keycloak</text><text class="s" x="680" y="44" text-anchor="middle">id.deskops.test</text>
+    <path class="arrow" style="stroke-dasharray:2 4" d="M100,54 L100,268"/>
+    <path class="arrow" style="stroke-dasharray:2 4" d="M390,54 L390,268"/>
+    <path class="arrow" style="stroke-dasharray:2 4" d="M680,54 L680,268"/>
+    <g class="d-off"><rect x="30" y="64" width="140" height="24"/></g><text class="s" x="100" y="80" text-anchor="middle">listens on 127.0.0.1</text>
+    <path class="arrow acc" d="M100,110 L386,110" marker-end="url(#aha)"/><text class="s" x="243" y="103" text-anchor="middle">1 · open the sign-in page</text>
+    <path class="arrow good" d="M390,140 L676,140" marker-end="url(#ahg)"/><text class="s" x="535" y="133" text-anchor="middle">2 · ticket or session cookie</text>
+    <path class="arrow acc" d="M680,170 L394,170" marker-end="url(#aha)"/><text class="s" x="535" y="163" text-anchor="middle">3 · redirect with a code</text>
+    <path class="arrow acc" d="M390,200 L104,200" marker-end="url(#aha)"/><text class="s" x="245" y="193" text-anchor="middle">4 · code reaches the listener</text>
+    <path class="arrow acc" d="M100,230 L676,230" marker-end="url(#aha)"/><text class="s" x="535" y="223" text-anchor="middle">5 · code + PKCE verifier</text>
+    <path class="arrow good" d="M680,258 L104,258" marker-end="url(#ahg)"/><text class="s" x="535" y="251" text-anchor="middle">6 · access, ID and refresh tokens</text>
+    <path class="arrow" d="M100,262 L100,276" marker-end="url(#ah)"/>
+    <g class="d-tot"><rect x="20" y="280" width="160" height="46"/></g><text class="t" x="100" y="300" text-anchor="middle">refresh token</text><text class="s" x="100" y="316" text-anchor="middle">encrypted with DPAPI</text>
+    <text class="s" x="200" y="307">survives a restart; only this Windows user can open it</text>
+  </svg>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span></div>
+  <ul>
+    <li><b>Client:</b> <code>deskops-desktop</code>, public (no secret), authorization code with PKCE. The Tray app and Contoso's business desktop apps share it, or each gets its own public client if their scopes differ.</li>
+    <li><b>Redirect:</b> <code>http://127.0.0.1:{port}/</code> on a free port the app picks. RFC 8252 asks the identity provider to accept any port on the loopback address; register <code>http://127.0.0.1/*</code> and check that your Keycloak version matches it as expected, or fix the port.</li>
+    <li><b>Silent sign-in</b> comes for free: on a domain PC the browser sends the Kerberos ticket; elsewhere, Keycloak's session cookie in the same browser does it.</li>
+    <li><b>Why not an embedded web view?</b> It does not share the system browser's session (so no SSO), passkeys and password managers work poorly in it, and the app could read what the user types. Keycloak's page belongs in the browser the user trusts.</li>
+    <li><b>Library:</b> an OpenID Connect client library for desktop apps, such as <b>Duende IdentityModel OidcClient</b> for .NET (check its license), handles PKCE, the code swap and refresh.</li>
+    <li><b>The Tray app signs a person in only for self-service.</b> Everything the agent does on its own uses the PC's device identity, below, not Ana's.</li>
+  </ul>
+</section>
+
+<section id="agent-identity">
+  <div class="tnum">Client 3 · the agent</div>
+  <h2>The agent: a device identity, not a person</h2>
+  <p>The agent runs as LocalSystem, around the clock, often with nobody signed in. It cannot open a browser, and it must not borrow a person's account. Instead, every PC gets its <b>own key</b> when it enrolls, and proves itself with it. Step through the life of one PC's identity.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 470" role="img" aria-label="Sequence: the agent is installed with a token, makes a key pair, enrolls its public key with devices, signs assertions to get short device tokens, connects to agent-gateway and calls jobs with them; devices can revoke the PC, and the agent rotates its key">
+      <g class="d-in"><rect x="10" y="8" width="140" height="46"/></g><text class="t" x="80" y="28" text-anchor="middle">DeskOps Agent</text><text class="s" x="80" y="44" text-anchor="middle">key in the PC's store</text>
+      <g class="d-calc"><rect x="230" y="8" width="140" height="46"/></g><text class="t" x="300" y="28" text-anchor="middle">devices</text><text class="s" x="300" y="44" text-anchor="middle">knows public keys</text>
+      <g class="d-calc"><rect x="450" y="8" width="140" height="46"/></g><text class="t" x="520" y="28" text-anchor="middle">agent-gateway</text><text class="s" x="520" y="44" text-anchor="middle">open connections</text>
+      <g class="d-calc"><rect x="650" y="8" width="130" height="46"/></g><text class="t" x="715" y="28" text-anchor="middle">jobs</text><text class="s" x="715" y="44" text-anchor="middle">and other services</text>
+      <path class="arrow" style="stroke-dasharray:2 4" d="M80,54 L80,440"/>
+      <path class="arrow" style="stroke-dasharray:2 4" d="M300,54 L300,440"/>
+      <path class="arrow" style="stroke-dasharray:2 4" d="M520,54 L520,440"/>
+      <path class="arrow" style="stroke-dasharray:2 4" d="M715,54 L715,440"/>
+      <g data-on="1 10"><g class="d-off"><rect x="10" y="64" width="140" height="24"/></g><text class="s" x="80" y="80" text-anchor="middle">installed with a token</text></g>
+      <g data-on="2 10"><g class="d-off"><rect x="10" y="96" width="140" height="24"/></g><text class="s" x="80" y="112" text-anchor="middle">makes its key pair</text></g>
+      <g data-on="3 10">
+        <path class="arrow acc" d="M80,146 L296,146" marker-end="url(#aha)"/><text class="s" x="190" y="139" text-anchor="middle">public key + token</text>
+        <path class="arrow good" d="M300,172 L84,172" marker-end="url(#ahg)"/><text class="s" x="190" y="165" text-anchor="middle">device id</text>
+      </g>
+      <g data-on="4 10"><path class="arrow acc" d="M80,206 L296,206" marker-end="url(#aha)"/><text class="s" x="190" y="199" text-anchor="middle">signed assertion</text></g>
+      <g data-on="5 10"><path class="arrow good" d="M300,232 L84,232" marker-end="url(#ahg)"/><text class="s" x="190" y="225" text-anchor="middle">device token, 10 min</text></g>
+      <g data-on="6 10">
+        <path class="arrow acc" d="M80,266 L516,266" marker-end="url(#aha)"/><text class="s" x="410" y="259" text-anchor="middle">connect with the device token</text>
+        <path class="arrow" style="stroke-dasharray:5 4" d="M520,292 L304,292" marker-end="url(#ah)"/><text class="s" x="410" y="285" text-anchor="middle">public keys (JWKS)</text>
+      </g>
+      <g data-on="7 10"><path class="arrow acc" d="M80,326 L711,326" marker-end="url(#aha)"/><text class="s" x="617" y="319" text-anchor="middle">job result + device token</text></g>
+      <g data-on="8 10">
+        <g class="d-warn"><rect x="230" y="352" width="140" height="24"/></g><text class="s" x="300" y="368" text-anchor="middle">PC disabled: no tokens</text>
+        <path class="arrow bad" d="M304,398 L516,398" marker-end="url(#ahb)"/><text class="s" x="410" y="391" text-anchor="middle">close its connection</text>
+      </g>
+      <g data-on="9 10"><path class="arrow acc" d="M80,428 L296,428" marker-end="url(#aha)"/><text class="s" x="190" y="421" text-anchor="middle">new key, signed by the old</text></g>
+      <text data-on="10" class="s" x="390" y="462" text-anchor="middle">No person signs in as the PC, and no secret is shared between PCs: each one proves itself with its own key.</text>
+    </svg>
+    <ol class="steps">
+      <li><b>Installed with a token.</b> IT installs the agent with a one-time <b>enrollment token</b> in the silent MSI command ({{link:hybrid#enroll|module 09}}). The token says "this PC may join Contoso's DeskOps"; it expires in days and is good for a limited number of PCs.</li>
+      <li><b>A key pair, made on the PC.</b> On first start the agent creates a key pair. The private key is made <b>non-exportable</b> in the Windows certificate store, backed by the TPM where the PC has one: it can sign, but it can never be copied off the machine.</li>
+      <li><b>Enroll.</b> The agent sends its <b>public</b> key, the enrollment token and hardware details to <code>devices</code>. <code>devices</code> checks the token, stores the public key against a new <b>device id</b>, and announces <code>devices.device-enrolled.v1</code>.</li>
+      <li><b>Prove it.</b> Whenever it needs a token, the agent signs a short <b>assertion</b> (its device id, a random id, an expiry a minute away) with its private key and sends it to <code>devices</code>. Nothing secret travels: only a signature.</li>
+      <li><b>A device token.</b> <code>devices</code> checks the signature with the stored public key and refuses replayed or expired assertions and disabled PCs. Then it returns a <b>device token</b>: a JWT signed with <code>devices</code>'s own key, valid 10 minutes, whose <code>sub</code> is the device id.</li>
+      <li><b>Connect.</b> The agent opens its connection to <code>agent-gateway</code> with the device token. <code>agent-gateway</code> checks it with <code>devices</code>'s public keys, fetched once from its JWKS address and cached, exactly as services check Keycloak's tokens.</li>
+      <li><b>Call services.</b> The agent reports a job's result to <code>jobs</code> with the same device token. <code>jobs</code> checks it the same way, and also checks that the job really targeted this device.</li>
+      <li><b>Revoke.</b> A laptop is lost. IT disables it in the console. <code>devices</code> stops issuing tokens to it and tells <code>agent-gateway</code>, which closes the PC's connection at once. Any token the PC still holds expires within 10 minutes.</li>
+      <li><b>Rotate.</b> Once a year, or when asked, the agent makes a new key pair and sends the new public key signed with the old key. <code>devices</code> swaps them. No person, no secret in transit.</li>
+      <li><b>The whole life.</b> The PC's identity is born on the PC, never leaves it, is checked by signature everywhere, and can be switched off in one place. That is the machine's answer to SSO.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-calc"></i>Your services</span><span><i class="l-off"></i>Something on the PC</span></div>
+  <div class="callout info"><span class="lbl">Why not Keycloak for devices too?</span><p>Keycloak could hold one client per PC, but 2,000 clients made and removed by machines is not what it is built for, and the device registry already lives in <code>devices</code>. So people get tokens from Keycloak and PCs get them from <code>devices</code>; services simply trust both issuers. The pattern is the same one OAuth uses for clients that sign a JWT with their own key (RFC 7523).</p></div>
+</section>
+
+<section id="service-to-service">
+  <div class="tnum">Client 4 · service to service</div>
+  <h2>Services calling services: carry the person, or act as yourself</h2>
+  <p>When one service calls another, the callee must know two things: <i>which service</i> is calling, and <i>on whose behalf</i>. There are two honest answers, and the question that picks between them is simple: <b>did a person ask for this?</b></p>
+  <svg class="diagram" viewBox="0 0 780 392" role="img" aria-label="Two sequences: when Ana asks, jobs exchanges her token at Keycloak for one meant for devices and calls devices as Ana; when nobody asks, the software rollout worker gets its own token with client credentials and calls jobs as itself">
+    <text class="zt" x="0" y="14">A · A PERSON ASKED: THE CALL CARRIES ANA (TOKEN EXCHANGE)</text>
+    <g class="d-calc"><rect x="0" y="24" width="140" height="46"/></g><text class="t" x="70" y="44" text-anchor="middle">console-bff</text><text class="s" x="70" y="60" text-anchor="middle">Ana's session</text>
+    <g class="d-calc"><rect x="200" y="24" width="140" height="46"/></g><text class="t" x="270" y="44" text-anchor="middle">jobs</text><text class="s" x="270" y="60" text-anchor="middle">aud = jobs</text>
+    <g class="d-set"><rect x="420" y="24" width="140" height="46"/></g><text class="t" x="490" y="44" text-anchor="middle">Keycloak</text><text class="s" x="490" y="60" text-anchor="middle">token exchange</text>
+    <g class="d-calc"><rect x="640" y="24" width="140" height="46"/></g><text class="t" x="710" y="44" text-anchor="middle">devices</text><text class="s" x="710" y="60" text-anchor="middle">aud = devices</text>
+    <path class="arrow" style="stroke-dasharray:2 4" d="M70,70 L70,206"/>
+    <path class="arrow" style="stroke-dasharray:2 4" d="M270,70 L270,206"/>
+    <path class="arrow" style="stroke-dasharray:2 4" d="M490,70 L490,206"/>
+    <path class="arrow" style="stroke-dasharray:2 4" d="M710,70 L710,206"/>
+    <path class="arrow acc" d="M70,96 L266,96" marker-end="url(#aha)"/><text class="s" x="170" y="89" text-anchor="middle">Ana's token, aud jobs</text>
+    <path class="arrow acc" d="M270,126 L486,126" marker-end="url(#aha)"/><text class="s" x="380" y="119" text-anchor="middle">exchange it for devices</text>
+    <path class="arrow good" d="M490,156 L274,156" marker-end="url(#ahg)"/><text class="s" x="380" y="149" text-anchor="middle">new token: aud devices, sub Ana</text>
+    <path class="arrow acc" d="M270,186 L706,186" marker-end="url(#aha)"/><text class="s" x="600" y="179" text-anchor="middle">call with the new token</text>
+    <text class="zt" x="0" y="236">B · NOBODY ASKED: THE SERVICE ACTS AS ITSELF (CLIENT CREDENTIALS)</text>
+    <text class="s" x="0" y="272">a rollout reaches</text>
+    <text class="s" x="0" y="288">ring 2 at 02:00:</text>
+    <text class="s" x="0" y="304">nobody is signed in</text>
+    <g class="d-calc"><rect x="200" y="246" width="140" height="46"/></g><text class="t" x="270" y="266" text-anchor="middle">software</text><text class="s" x="270" y="282" text-anchor="middle">rollout worker</text>
+    <g class="d-set"><rect x="420" y="246" width="140" height="46"/></g><text class="t" x="490" y="266" text-anchor="middle">Keycloak</text><text class="s" x="490" y="282" text-anchor="middle">client credentials</text>
+    <g class="d-calc"><rect x="640" y="246" width="140" height="46"/></g><text class="t" x="710" y="266" text-anchor="middle">jobs</text><text class="s" x="710" y="282" text-anchor="middle">aud = jobs</text>
+    <path class="arrow" style="stroke-dasharray:2 4" d="M270,292 L270,382"/>
+    <path class="arrow" style="stroke-dasharray:2 4" d="M490,292 L490,382"/>
+    <path class="arrow" style="stroke-dasharray:2 4" d="M710,292 L710,382"/>
+    <path class="arrow acc" d="M270,318 L486,318" marker-end="url(#aha)"/><text class="s" x="380" y="311" text-anchor="middle">svc-software + its secret</text>
+    <path class="arrow good" d="M490,344 L274,344" marker-end="url(#ahg)"/><text class="s" x="380" y="337" text-anchor="middle">token: sub svc-software</text>
+    <path class="arrow acc" d="M270,370 L706,370" marker-end="url(#aha)"/><text class="s" x="600" y="363" text-anchor="middle">create the ring's jobs</text>
+  </svg>
+  <div class="legend"><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span></div>
+  <ul>
+    <li><b>A · Token exchange</b> (RFC 8693, supported by Keycloak). <code>jobs</code> may not simply forward Ana's token to <code>devices</code>: that token's audience is <code>jobs</code>, and <code>devices</code> rightly refuses it. <code>jobs</code> asks Keycloak to swap it for a token meant for <code>devices</code>, still about Ana, still with her limits. The audit trail shows Ana, and <code>devices</code> applies her device groups.</li>
+    <li><b>B · Client credentials.</b> At 02:00 nobody is signed in. The rollout worker in <code>software</code> signs in <i>as itself</i> (client <code>svc-software</code>) and gets a token whose <code>sub</code> is the service account. <code>jobs</code> gives that account exactly the rights a rollout needs, nothing more.</li>
+    <li><b>Every service checks every token</b>: signature, issuer, its own name in <code>aud</code>, expiry. Being "inside the network" proves nothing.</li>
+    <li><b>Messages too.</b> An event on the broker is not a request on someone's behalf; the receiver acts as itself. If an event must record who caused it (for <code>audit</code>), put the person's id in the event, not their token.</li>
+    <li><b>Optional, later:</b> mutual TLS between services (a service mesh can add it, {{link:styles}}) encrypts and authenticates every connection inside the network as well. It adds to tokens; it does not replace them.</li>
+  </ul>
+</section>
+
+<section id="logout">
+  <div class="tnum">The way out</div>
+  <h2>Sign out everywhere, and switch off what was lost</h2>
+  <p>Sign-in is one session at Keycloak shared by many clients, so sign-out must reach all of them. Some can be told at once; the rest find out at their next refresh. Short access tokens close the gap.</p>
+  <svg class="diagram" viewBox="0 0 780 246" role="img" aria-label="Ana signs out in the console; console-bff deletes its session and asks Keycloak to end the SSO session; Keycloak tells other web clients by back-channel logout, refuses the desktop apps' next refresh, and services stop accepting old access tokens within five minutes">
+    <g class="d-in"><rect x="0" y="20" width="160" height="46"/></g>
+    <text class="t" x="80" y="40" text-anchor="middle">Ana: Sign out</text>
+    <text class="s" x="80" y="56" text-anchor="middle">in the console</text>
+    <path class="arrow acc" d="M80,66 L80,106" marker-end="url(#aha)"/>
+    <text class="s" x="86" y="90">1 · click</text>
+    <g class="d-calc"><rect x="0" y="110" width="160" height="46"/></g>
+    <text class="t" x="80" y="130" text-anchor="middle">console-bff</text>
+    <text class="s" x="80" y="146" text-anchor="middle">deletes its session</text>
+    <path class="arrow acc" d="M160,133 L296,133" marker-end="url(#aha)"/>
+    <text class="s" x="228" y="125" text-anchor="middle">2 · end the session</text>
+    <g class="d-set"><rect x="300" y="30" width="180" height="126"/></g>
+    <text class="t" x="390" y="80" text-anchor="middle">Keycloak</text>
+    <text class="s" x="390" y="98" text-anchor="middle">ends the SSO session</text>
+    <text class="s" x="390" y="114" text-anchor="middle">revokes its refresh tokens</text>
+    <path class="arrow acc" d="M480,43 L616,43" marker-end="url(#aha)"/>
+    <text class="s" x="548" y="35" text-anchor="middle">3 · back-channel logout</text>
+    <g class="d-in"><rect x="620" y="20" width="160" height="46"/></g>
+    <text class="t" x="700" y="40" text-anchor="middle">Other web clients</text>
+    <text class="s" x="700" y="56" text-anchor="middle">end their sessions</text>
+    <path class="arrow" style="stroke-dasharray:5 4" d="M480,133 L616,133" marker-end="url(#ah)"/>
+    <text class="s" x="548" y="125" text-anchor="middle">4 · refresh refused</text>
+    <g class="d-in"><rect x="620" y="110" width="160" height="46"/></g>
+    <text class="t" x="700" y="130" text-anchor="middle">Tray + desktop apps</text>
+    <text class="s" x="700" y="146" text-anchor="middle">sign in again</text>
+    <path class="arrow" style="stroke-dasharray:5 4" d="M390,156 L390,186" marker-end="url(#ah)"/>
+    <text class="s" x="396" y="176">5 · tokens expire</text>
+    <g class="d-calc"><rect x="300" y="190" width="180" height="46"/></g>
+    <text class="t" x="390" y="210" text-anchor="middle">Services</text>
+    <text class="s" x="390" y="226" text-anchor="middle">old token: 5 min at most</text>
+  </svg>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span></div>
+  <ol class="steps-plain">
+    <li><b>Click.</b> Ana presses <span class="ui">Sign out</span> in the console.</li>
+    <li><b>End the session.</b> <code>console-bff</code> deletes its session (and the tokens in it) and sends the browser to Keycloak's end-session address, so Keycloak's own session ends too.</li>
+    <li><b>Back-channel logout.</b> Keycloak calls the back-channel logout address of every other web client in that session, server to server, so each ends its own session. (Front-channel logout, through the browser, also exists, but browsers now block much of it; prefer back-channel.)</li>
+    <li><b>Refresh refused.</b> Desktop apps have no address Keycloak can call. Their next refresh fails, because the session's refresh tokens are gone, and they show "signed out". A desktop app's own <span class="ui">Sign out</span> deletes its stored refresh token and revokes it at Keycloak.</li>
+    <li><b>Tokens expire.</b> Services do not look anything up per request, so an access token already issued works until it expires: five minutes at most. That is the price of fast, local checks, and the reason tokens are short.</li>
+  </ol>
+  <div class="callout warn"><span class="lbl">Leavers and lost PCs</span><p><b>A person leaves:</b> disable them in Active Directory (no new sign-ins) and end their sessions in Keycloak (one click). <b>A PC is lost:</b> disable it in the console; <code>devices</code> issues it no more tokens and <code>agent-gateway</code> drops its connection at once. Both actions go to <code>audit</code>.</p></div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How it works</div>
+  <h2>Wire each flow in DeskOps</h2>
+  <p>What each piece must do, with short excerpts. The build brief ({{link:ai-build}}) asks an AI assistant for exactly these.</p>
+  <div class="tasks">
+
+    <details class="task" id="task-bff"><summary><span class="tk">How to</span><h3>Wire the console through its BFF</h3></summary>
+      <ol>
+        <li>In <code>console-bff</code>, add cookie authentication and OpenID Connect with the client <code>deskops-console</code>.</li>
+        <li>Keep the session on the server (a ticket store in Valkey) so the cookie carries only a session id.</li>
+        <li>Forward <code>/api/*</code> to the services through the BFF (for example with YARP), adding the access token, and refuse calls without the anti-forgery header.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="services/console-bff/Program.cs (part)">builder.Services.AddAuthentication(o =&gt;
+{
+    o.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+    o.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme;
+})
+.AddCookie(o =&gt;
+{
+    o.Cookie.Name = "__Host-deskops";                 // this host only, HTTPS only
+    o.Cookie.HttpOnly = true;                         // scripts cannot read it
+    o.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    o.Cookie.SameSite = SameSiteMode.Strict;          // other sites cannot send it
+})
+.AddOpenIdConnect(o =&gt;
+{
+    o.Authority = "https://id.deskops.test/realms/deskops";
+    o.ClientId = "deskops-console";
+    o.ClientSecret = builder.Configuration["Oidc:ClientSecret"]; // from a secret store
+    o.ResponseType = "code";                          // authorization code flow
+    o.UsePkce = true;
+    o.SaveTokens = true;                              // tokens stay with the server-side session
+    o.Scope.Add("jobs.write");
+    o.Scope.Add("devices.read");
+});</pre>
+      <div class="res"><b>Result:</b> opening <code>https://deskops.test</code> signs Ana in through Keycloak and back; the browser's storage holds no token, only the cookie.</div>
+      <div class="note">A BFF library such as Duende.BFF does the session store, the token refresh and the anti-forgery check for you (check its license). Without one, it is a few dozen lines on top of the code above.</div>
+    </details>
+
+    <details class="task" id="task-desktop-signin"><summary><span class="tk">How to</span><h3>Sign a desktop app in through the system browser</h3></summary>
+      <ol>
+        <li>Use an OpenID Connect library for native apps: client <code>deskops-desktop</code>, no secret, PKCE on, redirect <code>http://127.0.0.1:{port}/</code>, the system browser as the "browser".</li>
+        <li>At start-up, try the stored refresh token first; if it fails, open the browser (silent when Ana already has a session).</li>
+        <li>Store the refresh token encrypted for the current Windows user, under <code>%LocalAppData%\Contoso\DeskOps\</code>.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="DeskOps.Tray/Auth/TokenStore.cs (part)">// Only this Windows user, on this PC, can turn the file back into the token.
+byte[] sealedToken = ProtectedData.Protect(
+    Encoding.UTF8.GetBytes(refreshToken),
+    optionalEntropy: null,
+    DataProtectionScope.CurrentUser);
+
+File.WriteAllBytes(_tokenPath, sealedToken);   // %LocalAppData%\Contoso\DeskOps\token.bin</pre>
+      <div class="res"><b>Result:</b> the app signs in once, survives restarts, and never shows its own password box.</div>
+      <div class="note"><code>ProtectedData</code> is Windows' DPAPI, in the <code>System.Security.Cryptography.ProtectedData</code> package. Never store tokens in the registry or in plain settings files.</div>
+    </details>
+
+    <details class="task" id="task-device-token"><summary><span class="tk">How it works</span><h3>Issue and check device tokens</h3></summary>
+      <ol>
+        <li><code>devices</code> accepts an assertion signed by the PC's private key. It checks the signature with the stored public key, that the assertion expires within a minute, that its random id was never seen before, and that the PC is not disabled.</li>
+        <li>It answers with a JWT signed by its own key (ES256 or RS256): <code>sub</code> = device id, the audiences of the services agents call, valid 10 minutes.</li>
+        <li>It publishes its public keys at a JWKS address. <code>agent-gateway</code> and the services add a second token scheme for this issuer.</li>
+      </ol>
+      <pre class="code" data-lang="json" data-file="the agent's assertion (decoded)">{
+  "iss": "dev-3f9a1c",     // the device id, given at enrollment
+  "sub": "dev-3f9a1c",
+  "aud": "devices",         // meant only for the devices service
+  "jti": "b7e2c4d1-…",      // random: devices refuses it the second time
+  "exp": 1766395260         // one minute from now
+}</pre>
+      <div class="res"><b>Result:</b> each PC holds a 10-minute token at most; a disabled PC is locked out within minutes, and at once from its live connection.</div>
+    </details>
+
+    <details class="task" id="task-token-exchange"><summary><span class="tk">How to</span><h3>Call another service as the same person</h3></summary>
+      <ol>
+        <li>Turn on token exchange for the calling service's client (<code>svc-jobs</code>) in Keycloak, and allow only the audiences it needs.</li>
+        <li>When <code>jobs</code> must call <code>devices</code> for Ana, it swaps her token for one with audience <code>devices</code>, and caches it until it expires.</li>
+      </ol>
+      <pre class="code" data-lang="sh" data-file="the request jobs sends to Keycloak (shown with curl)"># Swap Ana's token for one that devices will accept (RFC 8693)
+curl -s https://id.deskops.test/realms/deskops/protocol/openid-connect/token \
+  -u "svc-jobs:$JOBS_CLIENT_SECRET" \
+  -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
+  -d subject_token="$ANAS_ACCESS_TOKEN" \
+  -d subject_token_type=urn:ietf:params:oauth:token-type:access_token \
+  -d audience=devices</pre>
+      <div class="res"><b>Result:</b> <code>devices</code> sees a token about Ana, meant for <code>devices</code>, requested by <code>jobs</code>: it applies her device groups and writes her name in the audit trail.</div>
+      <div class="note">Keycloak checks that the token being swapped was issued for the service that asks (its audience must name that service's client). Set the audience mappers accordingly, and test the exchange before relying on it.</div>
+    </details>
+
+    <details class="task" id="task-logout"><summary><span class="tk">How to</span><h3>Make sign-out reach every client</h3></summary>
+      <ol>
+        <li>Give <code>console-bff</code> a <code>/logout</code> endpoint: delete the server session, then redirect to Keycloak's end-session address with the ID token hint.</li>
+        <li>Register a back-channel logout address on <code>deskops-console</code>, so a sign-out started anywhere else ends the BFF's sessions too.</li>
+        <li>In desktop apps, <span class="ui">Sign out</span> deletes the stored refresh token and revokes it at Keycloak; a refused refresh shows "signed out", never an error.</li>
+      </ol>
+      <div class="res"><b>Result:</b> one click signs Ana out of the console, the other web clients and, at their next refresh, the desktop apps.</div>
+    </details>
+
+    <details class="task" id="task-test-sso"><summary><span class="tk">How to</span><h3>Test the whole chain before anyone relies on it</h3></summary>
+      <ol>
+        <li>Office PC: sign in to Windows, open the console, then the Tray app. Expect no prompt at all.</li>
+        <li>Home PC (or a PC off the domain): expect one Keycloak page with password and passkey, then no more prompts.</li>
+        <li>Remove Ana from <code>DeskOps-Helpdesk</code> in AD, wait for the sync, refresh: her role is gone from the next token.</li>
+        <li>Sign out in the console: the Tray app must report "signed out" within minutes.</li>
+        <li>Disable a test PC: its connection drops at once, and it gets no new device token.</li>
+        <li>Send a token for <code>jobs</code> to <code>devices</code>: expect 401.</li>
+      </ol>
+      <div class="res"><b>Result:</b> a short, repeatable script. Keep it with the system's tests and run it after every Keycloak update.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Which flow for which client?</h2>
+  <p>For each client, pick the way it should get its token.</p>
+  <div class="sorter" id="sort-which-flow"><div class="sh"><span>Which flow?</span></div>
+    <div class="bins"><button type="button" data-bin="a">Code + PKCE, via BFF</button><button type="button" data-bin="b">Code + PKCE, system browser</button><button type="button" data-bin="c">Device key, device token</button><button type="button" data-bin="d">Client credentials</button><button type="button" data-bin="e">Token exchange</button></div>
+    <ol class="items">
+      <li data-bin="a">The DeskOps Console, in a browser.<div class="why">It has its own server side, <code>console-bff</code>, which is the confidential client and keeps the tokens.</div></li>
+      <li data-bin="b">The DeskOps Tray app, when Ana opens self-service.<div class="why">A desktop app: a public client, PKCE, the system browser and a loopback redirect.</div></li>
+      <li data-bin="c">The DeskOps Agent, running as LocalSystem with nobody signed in.<div class="why">There is no person. The PC proves itself with its own key and gets short device tokens from <code>devices</code>.</div></li>
+      <li data-bin="d"><code>software</code> starts ring 2 of a rollout at 02:00.<div class="why">Nobody asked at that moment: the service acts as itself, with its own client.</div></li>
+      <li data-bin="e"><code>jobs</code>, while handling Ana's request, needs PCs from <code>devices</code> as Ana.<div class="why">A person asked, so the call should carry her: swap her token for one meant for <code>devices</code>.</div></li>
+      <li data-bin="b">A Contoso business WPF app that calls an API as the signed-in user.<div class="why">The same as the Tray app: system browser, PKCE, and the SSO session makes it silent.</div></li>
+      <li data-bin="d">A nightly job in <code>telemetry</code> that reads from <code>audit</code>.<div class="why">Background work with no person behind it: client credentials.</div></li>
+      <li data-bin="a">The help-desk page in the console that lists a user's PCs.<div class="why">It is part of the console, so its calls go through the BFF like every other page.</div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Three choices for DeskOps's sign-in</h2>
+  <div class="choice2" id="dec-console-tokens">
+    <p class="cq">Should the console's tokens live in a BFF, or in the browser?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>BFF with a cookie</h4><span class="when">Choose it when</span><ul>
+        <li>The app has, or can have, its own small server (DeskOps already has <code>console-bff</code>)</li>
+        <li>It handles anything sensitive: admin actions, other people's data</li>
+        <li>You want a cross-site scripting bug to be unable to steal tokens</li>
+        <li>You want token refresh to keep working as browsers block more third-party cookies</li>
+      </ul></div>
+      <div class="opt2"><h4>Tokens in the browser</h4><span class="when">Choose it when</span><ul>
+        <li>The app is purely static files with no server of its own</li>
+        <li>It calls APIs on many other domains directly</li>
+        <li>You accept the risk and add the defenses: code flow with PKCE, short tokens, refresh token rotation, a strict content security policy</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> if the app has a server, the tokens live there. Keep only a cookie in the browser.</p>
+  </div><!--/choice2-->
+  <div class="choice2" id="dec-device-id">
+    <p class="cq">How should each PC prove who it is?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Key pair + device token</h4><span class="when">Choose it when</span><ul>
+        <li>You want it to work through any proxy, router or TLS-inspecting firewall (it is plain HTTPS)</li>
+        <li>Traefik should end TLS as it does for everything else</li>
+        <li>You want short tokens that services check exactly like user tokens</li>
+        <li>You do not run your own certificate authority for machines</li>
+      </ul></div>
+      <div class="opt2"><h4>Client certificate (mTLS)</h4><span class="when">Choose it when</span><ul>
+        <li>The company already issues machine certificates to every PC (for example by auto-enrollment from its certificate authority)</li>
+        <li>The network path is yours end to end, with no TLS inspection in between</li>
+        <li>You can verify client certificates at the edge and pass the identity on safely</li>
+        <li>You need the connection itself, not just each request, to be bound to the PC</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> both rest on a private key that never leaves the PC. Pick the device token unless a machine-certificate system is already running and the network path is yours.</p>
+  </div><!--/choice2-->
+  <div class="choice2" id="dec-s2s">
+    <p class="cq">When a service calls another, whose token should it use?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Carry the person (token exchange)</h4><span class="when">Choose it when</span><ul>
+        <li>A person asked for this work, and is waiting for it</li>
+        <li>The callee must apply that person's limits (roles, device groups)</li>
+        <li>The audit trail must show who asked, not just which service</li>
+      </ul></div>
+      <div class="opt2"><h4>The service's own token (client credentials)</h4><span class="when">Choose it when</span><ul>
+        <li>Nobody asked: a schedule, a timer, an event from the broker</li>
+        <li>The work is the service's own job (a rollout ring, a nightly report)</li>
+        <li>You can give the service account exactly the rights that job needs</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> a person asked: carry the person. Nobody asked: act as yourself. Never forward a token to a service that is not in its audience.</p>
+  </div><!--/choice2-->
+</section>
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="device-code" class="deep">
+  <details>
+  <summary><div class="tnum">No browser</div><h2>Tools with no browser: the device authorization grant</h2></summary>
+  <p>Some clients are used by a person but cannot open a browser: a command-line tool on a server console, a script an admin runs over SSH. For these, OAuth has the <b>device authorization grant</b> (RFC 8628), and Keycloak supports it:</p>
+  <ol class="steps-plain">
+    <li>The tool asks Keycloak for a code and shows: "Go to <code>https://id.deskops.test/realms/deskops/device</code> and enter <b>WDJB-MJHT</b>".</li>
+    <li>The admin opens that page on any device (signed in already, thanks to SSO), and approves.</li>
+    <li>Meanwhile the tool polls Keycloak; once approved, it receives tokens for the admin.</li>
+  </ol>
+  <p>Do not confuse it with the DeskOps Agent: that is a machine with no person, and it uses its own key. The device grant is for a <i>person</i> using a device without a browser.</p>
+  </details>
+</section>
+
+<section id="token-theft" class="deep">
+  <details>
+  <summary><div class="tnum">Damage control</div><h2>Limit the damage of a stolen token</h2></summary>
+  <ul>
+    <li><b>Short access tokens</b> (5 minutes) and short device tokens (10 minutes): a stolen one dies quickly.</li>
+    <li><b>Narrow audiences and scopes</b>: a token for <code>devices.read</code> cannot create jobs, and a token for <code>jobs</code> is refused by <code>devices</code>.</li>
+    <li><b>Refresh token rotation</b>: each refresh returns a new refresh token and retires the old one; reuse of an old one signals theft and ends the session.</li>
+    <li><b>Sender-constrained tokens</b> (DPoP or mTLS-bound tokens) tie a token to a key the client holds, so a copied token is useless elsewhere. Recent Keycloak versions support DPoP; consider it for the most powerful clients.</li>
+    <li><b>Never log tokens</b>, never put them in URLs, and strip the <code>Authorization</code> header from traces and error reports ({{link:reliability}}).</li>
+    <li><b>Admins use a second factor</b> every time, and admin actions are written to <code>audit</code> with the person's id.</li>
+  </ul>
+  </details>
+</section>
+
+<section id="home-workers" class="deep">
+  <details>
+  <summary><div class="tnum">Off site</div><h2>People working from home: no Kerberos, still one sign-in</h2></summary>
+  <p>Kerberos needs the PC to reach a domain controller. At home, without a VPN, it cannot, so:</p>
+  <ul>
+    <li><b>Keycloak's public pages</b> (<code>/realms/…</code> on <code>id.deskops.test</code>) are reachable from the internet through Traefik; its admin pages are not ({{link:self-host#network}}).</li>
+    <li>The first app of the day shows Keycloak's page: <b>password plus passkey</b>. Every other app then uses the session: one sign-in a day.</li>
+    <li>Turn on Keycloak's <b>brute-force detection</b> and rate-limit sign-in at the edge, because this page now faces the internet.</li>
+    <li>The <b>agent</b> does not care where the PC is: its device identity works the same at home, in the office or on a train ({{link:hybrid#connection}}).</li>
+    <li>With a VPN that reaches the domain controllers, home PCs get the silent office experience back.</li>
+  </ul>
+  </details>
+</section>

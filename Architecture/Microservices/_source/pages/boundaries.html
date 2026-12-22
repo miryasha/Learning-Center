@@ -1,0 +1,412 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>From what the business does to DeskOps's service map</h2>
+  <p>Services are not invented; they are found in what the business does. Press <b>Next</b> to turn DeskOps's list of actions into its service map, one step at a time.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 356" role="img" aria-label="DeskOps's actions grouped into seven business capabilities, each with its own database, plus two services that serve the clients, connected only by APIs and events">
+      <text class="zt" x="0" y="14">WHAT DESKOPS DOES, GROUPED</text>
+      <g data-on="1"><g class="d-off"><rect x="0" y="24" width="180" height="84"/></g><g class="d-off"><rect x="200" y="24" width="180" height="84"/></g><g class="d-off"><rect x="400" y="24" width="180" height="84"/></g><g class="d-off"><rect x="600" y="24" width="180" height="84"/></g><g class="d-off"><rect x="0" y="160" width="180" height="84"/></g><g class="d-off"><rect x="200" y="160" width="180" height="84"/></g><g class="d-off"><rect x="400" y="160" width="180" height="84"/></g></g>
+      <g data-on="2 3 4 5 6"><g class="d-calc"><rect x="0" y="24" width="180" height="84"/></g><g class="d-calc"><rect x="200" y="24" width="180" height="84"/></g><g class="d-calc"><rect x="400" y="24" width="180" height="84"/></g><g class="d-calc"><rect x="600" y="24" width="180" height="84"/></g><g class="d-calc"><rect x="0" y="160" width="180" height="84"/></g><g class="d-calc"><rect x="200" y="160" width="180" height="84"/></g><g class="d-calc"><rect x="400" y="160" width="180" height="84"/></g></g>
+      <g data-on="2 3 4 5 6">
+        <text class="t" x="90" y="44" text-anchor="middle">devices</text>
+        <text class="t" x="290" y="44" text-anchor="middle">jobs</text>
+        <text class="t" x="490" y="44" text-anchor="middle">software</text>
+        <text class="t" x="690" y="44" text-anchor="middle">policies</text>
+        <text class="t" x="90" y="180" text-anchor="middle">telemetry</text>
+        <text class="t" x="290" y="180" text-anchor="middle">notifications</text>
+        <text class="t" x="490" y="180" text-anchor="middle">audit</text>
+      </g>
+      <g data-on="1 2 3 4 5 6">
+        <text class="s" x="90" y="64" text-anchor="middle">enroll a PC</text><text class="s" x="90" y="80" text-anchor="middle">list the PCs in a group</text><text class="s" x="90" y="96" text-anchor="middle">record what each PC has</text>
+        <text class="s" x="290" y="64" text-anchor="middle">send a command to PCs</text><text class="s" x="290" y="80" text-anchor="middle">track each PC's result</text><text class="s" x="290" y="96" text-anchor="middle">retry or cancel a job</text>
+        <text class="s" x="490" y="64" text-anchor="middle">add a package version</text><text class="s" x="490" y="80" text-anchor="middle">sign and store the files</text><text class="s" x="490" y="96" text-anchor="middle">roll out ring by ring</text>
+        <text class="s" x="690" y="64" text-anchor="middle">required software per group</text><text class="s" x="690" y="80" text-anchor="middle">settings per group</text><text class="s" x="690" y="96" text-anchor="middle">what a PC should look like</text>
+        <text class="s" x="90" y="200" text-anchor="middle">collect health reports</text><text class="s" x="90" y="216" text-anchor="middle">spot a failing PC</text><text class="s" x="90" y="232" text-anchor="middle">raise an alert</text>
+        <text class="s" x="290" y="200" text-anchor="middle">email the IT team</text><text class="s" x="290" y="216" text-anchor="middle">post to a chat channel</text><text class="s" x="290" y="232" text-anchor="middle">live updates to screens</text>
+        <text class="s" x="490" y="200" text-anchor="middle">record who did what</text><text class="s" x="490" y="216" text-anchor="middle">never change a record</text><text class="s" x="490" y="232" text-anchor="middle">answer the auditors</text>
+      </g>
+      <g data-on="3 4 5 6">
+        <g class="d-tot"><rect x="30" y="114" width="120" height="22"/></g><text class="m" x="90" y="129" text-anchor="middle">devices_db</text>
+        <g class="d-tot"><rect x="230" y="114" width="120" height="22"/></g><text class="m" x="290" y="129" text-anchor="middle">jobs_db</text>
+        <g class="d-tot"><rect x="430" y="114" width="120" height="22"/></g><text class="m" x="490" y="129" text-anchor="middle">software_db</text>
+        <g class="d-tot"><rect x="630" y="114" width="120" height="22"/></g><text class="m" x="690" y="129" text-anchor="middle">policies_db</text>
+        <g class="d-tot"><rect x="30" y="250" width="120" height="22"/></g><text class="m" x="90" y="265" text-anchor="middle">telemetry_db</text>
+        <g class="d-tot"><rect x="230" y="250" width="120" height="22"/></g><text class="m" x="290" y="265" text-anchor="middle">notifications_db</text>
+        <g class="d-tot"><rect x="430" y="250" width="120" height="22"/></g><text class="m" x="490" y="265" text-anchor="middle">audit_db</text>
+      </g>
+      <g data-on="4 5 6">
+        <text class="zt" x="0" y="296">SERVING THE CLIENTS · NO BUSINESS DATA</text>
+        <g class="d-calc"><rect x="0" y="304" width="380" height="46"/></g><text class="t" x="190" y="324" text-anchor="middle">agent-gateway</text><text class="s" x="190" y="340" text-anchor="middle">holds the agents' open connections</text>
+        <g class="d-calc"><rect x="400" y="304" width="380" height="46"/></g><text class="t" x="590" y="324" text-anchor="middle">console-bff</text><text class="s" x="590" y="340" text-anchor="middle">shapes data for the console's screens</text>
+      </g>
+      <g data-on="5 6">
+        <path class="arrow acc" d="M200,90 L184,90" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M400,90 L384,90" marker-end="url(#aha)"/>
+        <path class="arrow" style="stroke-dasharray:5 4" d="M760,108 L760,156" marker-end="url(#ah)"/>
+        <path class="arrow" style="stroke-dasharray:5 4" d="M600,202 L584,202" marker-end="url(#ah)"/>
+        <g class="d-set"><rect x="600" y="160" width="180" height="84"/></g>
+        <text class="t" x="690" y="186" text-anchor="middle">Broker</text>
+        <text class="s" x="690" y="206" text-anchor="middle">events between them</text>
+        <text class="s" x="690" y="222" text-anchor="middle">audit hears everything</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>Start from what the business does.</b> Write every action as a short phrase in the business's own words. Here are DeskOps's, already in rough piles: phrases that share the same nouns and change for the same reasons sit together. No names yet, no technology.</li>
+      <li><b>Name each pile.</b> Give each pile a word the business already uses. Each named pile is a <b>business capability</b>, and a candidate service: <code>devices</code>, <code>jobs</code>, <code>software</code>, <code>policies</code>, <code>telemetry</code>, <code>notifications</code>, <code>audit</code>.</li>
+      <li><b>Give each its own data.</b> Every table belongs to exactly one capability. If you cannot decide who owns a table, the piles are wrong: move a phrase and try again.</li>
+      <li><b>Add the services that serve clients.</b> <code>agent-gateway</code> and <code>console-bff</code> own no business data. They exist because the agents and the console each need a door that fits them: thousands of open connections, and data shaped for screens. Their reason to be separate is technical, so they sit apart.</li>
+      <li><b>Connect them only through APIs and events.</b> <code>jobs</code> asks <code>devices</code> which PCs are in a group; <code>software</code>'s rollout asks <code>jobs</code> to install; <code>policies</code> publishes its changes; <code>audit</code> listens to everything. Nobody reads another service's tables.</li>
+      <li><b>The map.</b> Seven business capabilities, two services for the clients, and every piece of data with one owner. The rest of this module shows how to check each line, and the mistakes that make a split go bad.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-off"></i>Not yet named</span><span><i class="l-calc"></i>Your services</span><span><i class="l-tot"></i>Data</span><span><i class="l-set"></i>Platform (installed)</span></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule why"><span class="k">Why</span>A good boundary lets one team change its service without asking anyone. That is the whole test.</div>
+    <div class="rule do"><span class="k">Do</span>Split by business capability (what the business does), never by technical layer (UI, logic, data).</div>
+    <div class="rule do"><span class="k">Do</span>Give every table exactly one owning service. Everyone else asks it, or listens to its events.</div>
+    <div class="rule never"><span class="k">Never</span>Never make "entity services" that only store one noun. The rules end up scattered across their callers.</div>
+    <div class="rule watch"><span class="k">Watch out</span>The same word can mean different things in different services ("device"). That is fine: each keeps its own model.</div>
+    <div class="rule do"><span class="k">Do</span>Keep together what changes together. Two services that always deploy together should be one.</div>
+    <div class="rule tip"><span class="k">Tip</span>Right size: one team owns it, a newcomer is useful in it within a week, and it could be rewritten in weeks.</div>
+    <div class="rule watch"><span class="k">Watch out</span>A service that must call three others to answer anything is in the wrong place.</div>
+  </div>
+</section>
+
+<section id="capabilities">
+  <div class="tnum">Capabilities and contexts</div>
+  <h2>One word, three meanings: bounded contexts</h2>
+  <p>A <b>business capability</b> is something the business does (enroll PCs, roll out software). Inside each capability, words have a precise meaning that can differ from the meaning next door. That area of one consistent meaning is a <b>bounded context</b>. Look at what "device" means in three DeskOps services:</p>
+  <svg class="diagram" viewBox="0 0 780 252" role="img" aria-label="The word device in three services: devices keeps identity and ownership fields, telemetry keeps health fields, jobs keeps a target with status and attempts; only the device id crosses between them">
+    <rect class="zone" x="0" y="8" width="250" height="200"/><text class="zt" x="10" y="24">IN DEVICES</text>
+    <g class="d-calc"><rect x="12" y="34" width="226" height="164"/></g>
+    <text class="t" x="125" y="56" text-anchor="middle">Device</text>
+    <text class="s" x="125" y="72" text-anchor="middle">a PC Contoso owns</text>
+    <text class="m" x="125" y="96" text-anchor="middle">id</text>
+    <text class="m" x="125" y="112" text-anchor="middle">name, serial_number</text>
+    <text class="m" x="125" y="128" text-anchor="middle">owner, group</text>
+    <text class="m" x="125" y="144" text-anchor="middle">enrolled_at</text>
+    <text class="m" x="125" y="160" text-anchor="middle">public_key</text>
+    <text class="m" x="125" y="176" text-anchor="middle">os_version</text>
+    <rect class="zone" x="265" y="8" width="250" height="200"/><text class="zt" x="275" y="24">IN TELEMETRY</text>
+    <g class="d-calc"><rect x="277" y="34" width="226" height="164"/></g>
+    <text class="t" x="390" y="56" text-anchor="middle">Device</text>
+    <text class="s" x="390" y="72" text-anchor="middle">a source of health reports</text>
+    <text class="m" x="390" y="96" text-anchor="middle">device_id</text>
+    <text class="m" x="390" y="112" text-anchor="middle">cpu_percent</text>
+    <text class="m" x="390" y="128" text-anchor="middle">disk_free_gb</text>
+    <text class="m" x="390" y="144" text-anchor="middle">last_crash_at</text>
+    <text class="m" x="390" y="160" text-anchor="middle">health_score</text>
+    <text class="m" x="390" y="176" text-anchor="middle">reported_at</text>
+    <rect class="zone" x="530" y="8" width="250" height="200"/><text class="zt" x="540" y="24">IN JOBS</text>
+    <g class="d-calc"><rect x="542" y="34" width="226" height="164"/></g>
+    <text class="t" x="655" y="56" text-anchor="middle">Target</text>
+    <text class="s" x="655" y="72" text-anchor="middle">a PC this job must reach</text>
+    <text class="m" x="655" y="96" text-anchor="middle">job_id, device_id</text>
+    <text class="m" x="655" y="112" text-anchor="middle">status</text>
+    <text class="m" x="655" y="128" text-anchor="middle">attempts</text>
+    <text class="m" x="655" y="144" text-anchor="middle">last_error</text>
+    <text class="m" x="655" y="160" text-anchor="middle">deadline</text>
+    <text class="m" x="655" y="176" text-anchor="middle">finished_at</text>
+    <path class="arrow good" d="M125,208 L125,226 L655,226 L655,208"/>
+    <path class="arrow good" d="M390,208 L390,226"/>
+    <text class="s" x="390" y="244" text-anchor="middle">Only the device id crosses the lines. Each service keeps the fields it needs, in its own words.</text>
+  </svg>
+  <div class="legend"><span><i class="l-calc"></i>One service's model</span></div>
+  <p>Trying to build one shared "Device" with every field for everyone is how a shared database starts. Instead, each service keeps its own small model and shares only the <b>id</b>. Inside a context, everyone (code, screens, people) uses the same words with the same meaning: in DDD (domain-driven design) this is the <b>ubiquitous language</b>.</p>
+  <table class="data">
+    <tr><th>Signal</th><th>What it tells you</th></tr>
+    <tr><td>The same word means different things to two groups of people</td><td>A context boundary runs between them</td></tr>
+    <tr><td>Two phrases always change together ("add a package version" and "sign the files")</td><td>They belong in the same service</td></tr>
+    <tr><td>Different people decide about two things (IT security sets policies; the help desk runs jobs)</td><td>Likely two services</td></tr>
+    <tr><td>Two things need very different load or uptime (open agent connections versus admin screens)</td><td>A technical reason to split, even inside one capability</td></tr>
+  </table>
+</section>
+
+<section id="ownership">
+  <div class="tnum">Data ownership</div>
+  <h2>Every table has exactly one owner</h2>
+  <p>The single most important line to draw is around the data. When two services write the same table, neither can change it, and they are no longer independent. When one service owns it, the others either <b>ask</b> (an API call) or <b>listen</b> (events) and keep their own copy of what they need.</p>
+  <svg class="diagram" viewBox="0 0 780 216" role="img" aria-label="On the left, jobs and devices both write one devices table, which breaks; on the right, devices owns devices_db, jobs asks devices through its API or listens to its events and keeps its own copy">
+    <rect class="zone" x="0" y="6" width="370" height="184"/><text class="zt" x="10" y="22">SHARED TABLE: BREAKS LATER</text>
+    <g class="d-calc"><rect x="20" y="40" width="130" height="46"/></g><text class="t" x="85" y="60" text-anchor="middle">jobs</text><text class="s" x="85" y="76" text-anchor="middle">writes devices rows</text>
+    <g class="d-calc"><rect x="220" y="40" width="130" height="46"/></g><text class="t" x="285" y="60" text-anchor="middle">devices</text><text class="s" x="285" y="76" text-anchor="middle">writes them too</text>
+    <path class="arrow bad" d="M85,86 L150,126" marker-end="url(#ahb)"/>
+    <path class="arrow bad" d="M285,86 L220,126" marker-end="url(#ahb)"/>
+    <g class="d-warn"><rect x="95" y="130" width="180" height="46"/></g><text class="t" x="185" y="150" text-anchor="middle">devices table</text><text class="s" x="185" y="166" text-anchor="middle">two writers, no owner</text>
+    <rect class="zone acc" x="410" y="6" width="370" height="184"/><text class="zt" x="420" y="22">ONE OWNER: ASK OR LISTEN</text>
+    <g class="d-calc"><rect x="430" y="40" width="130" height="46"/></g><text class="t" x="495" y="60" text-anchor="middle">devices</text><text class="s" x="495" y="76" text-anchor="middle">the owner</text>
+    <g class="d-calc"><rect x="630" y="40" width="130" height="46"/></g><text class="t" x="695" y="60" text-anchor="middle">jobs</text><text class="s" x="695" y="76" text-anchor="middle">asks or listens</text>
+    <path class="arrow acc" d="M630,54 L564,54" marker-end="url(#aha)"/>
+    <text class="s" x="595" y="48" text-anchor="middle">ask (API)</text>
+    <path class="arrow acc" style="stroke-dasharray:5 4" d="M560,74 L626,74" marker-end="url(#aha)"/>
+    <text class="s" x="595" y="92" text-anchor="middle">events</text>
+    <path class="arrow good" d="M495,86 L495,126" marker-end="url(#ahg)"/>
+    <path class="arrow good" d="M695,86 L695,126" marker-end="url(#ahg)"/>
+    <g class="d-tot"><rect x="430" y="130" width="130" height="46"/></g><text class="t" x="495" y="150" text-anchor="middle">devices_db</text><text class="s" x="495" y="166" text-anchor="middle">only devices writes</text>
+    <g class="d-tot"><rect x="630" y="130" width="130" height="46"/></g><text class="t" x="695" y="150" text-anchor="middle">jobs_db</text><text class="s" x="695" y="166" text-anchor="middle">a copy of PC names</text>
+    <text class="s" x="185" y="208" text-anchor="middle">Change a column, and jobs breaks.</text>
+    <text class="s" x="595" y="208" text-anchor="middle">devices changes its tables freely.</text>
+  </svg>
+  <div class="legend"><span><i class="l-calc"></i>Your services</span><span><i class="l-tot"></i>Data</span></div>
+  <div class="twocol">
+    <div class="card"><h3>Ask (an API call)</h3><p>Use it when you need the latest answer now and rarely: "which PCs are in Finance?" when a job is created. Simple, always fresh, but the owner must be up.</p></div>
+    <div class="card"><h3>Listen and keep a copy</h3><p>Use it when you need the data often or when the owner may be down: <code>jobs</code> keeps PC names from <code>devices.device-enrolled.v1</code> to show them in results. Fast and independent, a moment behind the owner.</p></div>
+  </div>
+  <div class="callout key"><span class="lbl">A copy is not shared ownership</span><p><code>jobs</code>'s copy of PC names is read-only and rebuilt from events. If <code>jobs</code> ever needs to <i>change</i> a PC's name, it asks <code>devices</code>. Exactly one service decides; the others remember. {{link:data#per-service|Module 05}} shows how each database is kept private.</p></div>
+</section>
+
+<section id="size">
+  <div class="tnum">Size</div>
+  <h2>Not too small, not too big</h2>
+  <p>"Micro" does not mean "as small as possible". A service is the right size when one team can own it and most changes stay inside it. These signs tell you which way you are off:</p>
+  <svg class="diagram" viewBox="0 0 780 160" role="img" aria-label="Signs that a service is too small, about right, or too big">
+    <g class="d-warn"><rect x="0" y="4" width="240" height="150"/></g>
+    <text class="t" x="120" y="26" text-anchor="middle">Too small</text>
+    <text class="s" x="120" y="48" text-anchor="middle">always deployed with another</text>
+    <text class="s" x="120" y="66" text-anchor="middle">one table, only CRUD</text>
+    <text class="s" x="120" y="84" text-anchor="middle">each request calls three others</text>
+    <text class="s" x="120" y="102" text-anchor="middle">more services than people</text>
+    <text class="s" x="120" y="120" text-anchor="middle">a change needs four pull requests</text>
+    <g class="d-calc"><rect x="270" y="4" width="240" height="150"/></g>
+    <text class="t" x="390" y="26" text-anchor="middle">About right</text>
+    <text class="s" x="390" y="48" text-anchor="middle">one team owns it</text>
+    <text class="s" x="390" y="66" text-anchor="middle">one capability and its data</text>
+    <text class="s" x="390" y="84" text-anchor="middle">a newcomer is useful in a week</text>
+    <text class="s" x="390" y="102" text-anchor="middle">could be rewritten in weeks</text>
+    <text class="s" x="390" y="120" text-anchor="middle">most changes stay inside it</text>
+    <g class="d-warn"><rect x="540" y="4" width="240" height="150"/></g>
+    <text class="t" x="660" y="26" text-anchor="middle">Too big</text>
+    <text class="s" x="660" y="48" text-anchor="middle">two teams step on each other</text>
+    <text class="s" x="660" y="66" text-anchor="middle">parts need different scaling</text>
+    <text class="s" x="660" y="84" text-anchor="middle">every deploy needs a freeze</text>
+    <text class="s" x="660" y="102" text-anchor="middle">nobody knows all of it</text>
+    <text class="s" x="660" y="120" text-anchor="middle">unrelated features together</text>
+  </svg>
+  <p>A useful check is services per team. Two to five services per team is comfortable; ten per team means each one gets little care. DeskOps's split:</p>
+  <table class="data">
+    <tr><th>Team</th><th>Owns</th><th>Why together</th></tr>
+    <tr><td>Desktop team</td><td>DeskOps Agent, DeskOps Tray, <code>agent-gateway</code></td><td>Both ends of the agent connection change together</td></tr>
+    <tr><td>Server team</td><td><code>devices</code>, <code>jobs</code>, <code>software</code>, <code>policies</code>, <code>telemetry</code></td><td>The core of the business: the fleet and what runs on it</td></tr>
+    <tr><td>Console team</td><td>DeskOps Console, <code>console-bff</code>, <code>notifications</code>, <code>audit</code></td><td>What people see and are told; <code>audit</code> and <code>notifications</code> are small and change rarely</td></tr>
+  </table>
+</section>
+
+<section id="smells">
+  <div class="tnum">When a split goes bad</div>
+  <h2>Five smells of a bad boundary</h2>
+  <p>Each of these looks like microservices and behaves worse than a monolith. Step through them; all five have the same root cause.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 340" role="img" aria-label="Five bad splits: a distributed monolith, chatty services, a shared database, entity services and a split by layer">
+      <g data-on="1 6">
+        <rect class="zone" x="0" y="4" width="250" height="150"/><text class="zt" x="10" y="20">DISTRIBUTED MONOLITH</text>
+        <g class="d-calc"><rect x="15" y="40" width="60" height="30"/></g><text class="s" x="45" y="59" text-anchor="middle">devices</text>
+        <g class="d-calc"><rect x="95" y="40" width="60" height="30"/></g><text class="s" x="125" y="59" text-anchor="middle">jobs</text>
+        <g class="d-calc"><rect x="175" y="40" width="60" height="30"/></g><text class="s" x="205" y="59" text-anchor="middle">software</text>
+        <path class="arrow bad" d="M75,55 L91,55" marker-end="url(#ahb)"/>
+        <path class="arrow bad" d="M155,55 L171,55" marker-end="url(#ahb)"/>
+        <g class="d-warn"><rect x="15" y="94" width="220" height="40"/></g><text class="s" x="125" y="118" text-anchor="middle">change one, redeploy all three</text>
+      </g>
+      <g data-on="2 6">
+        <rect class="zone" x="265" y="4" width="250" height="150"/><text class="zt" x="275" y="20">CHATTY SERVICES</text>
+        <g class="d-calc"><rect x="280" y="40" width="80" height="70"/></g><text class="s" x="320" y="79" text-anchor="middle">console-bff</text>
+        <g class="d-calc"><rect x="420" y="40" width="80" height="70"/></g><text class="s" x="460" y="79" text-anchor="middle">devices</text>
+        <path class="arrow bad" d="M360,50 L416,50" marker-end="url(#ahb)"/>
+        <path class="arrow bad" d="M420,64 L364,64" marker-end="url(#ahb)"/>
+        <path class="arrow bad" d="M360,78 L416,78" marker-end="url(#ahb)"/>
+        <path class="arrow bad" d="M420,92 L364,92" marker-end="url(#ahb)"/>
+        <text class="s" x="390" y="136" text-anchor="middle">40 calls to draw one screen</text>
+      </g>
+      <g data-on="3 6">
+        <rect class="zone" x="530" y="4" width="250" height="150"/><text class="zt" x="540" y="20">SHARED DATABASE</text>
+        <g class="d-calc"><rect x="545" y="34" width="90" height="30"/></g><text class="s" x="590" y="53" text-anchor="middle">jobs</text>
+        <g class="d-calc"><rect x="675" y="34" width="90" height="30"/></g><text class="s" x="720" y="53" text-anchor="middle">policies</text>
+        <path class="arrow bad" d="M590,64 L640,96" marker-end="url(#ahb)"/>
+        <path class="arrow bad" d="M720,64 L670,96" marker-end="url(#ahb)"/>
+        <g class="d-warn"><rect x="590" y="100" width="130" height="36"/></g><text class="s" x="655" y="122" text-anchor="middle">one shared database</text>
+      </g>
+      <g data-on="4 6">
+        <rect class="zone" x="132" y="184" width="250" height="150"/><text class="zt" x="142" y="200">ENTITY SERVICES</text>
+        <g class="d-calc"><rect x="142" y="214" width="70" height="30"/></g><text class="s" x="177" y="233" text-anchor="middle">jobs</text>
+        <g class="d-calc"><rect x="222" y="214" width="70" height="30"/></g><text class="s" x="257" y="233" text-anchor="middle">policies</text>
+        <g class="d-calc"><rect x="302" y="214" width="70" height="30"/></g><text class="s" x="337" y="233" text-anchor="middle">console</text>
+        <path class="arrow bad" d="M177,244 L227,284" marker-end="url(#ahb)"/>
+        <path class="arrow bad" d="M257,244 L257,284" marker-end="url(#ahb)"/>
+        <path class="arrow bad" d="M337,244 L287,284" marker-end="url(#ahb)"/>
+        <g class="d-off"><rect x="172" y="288" width="170" height="34"/></g><text class="s" x="257" y="309" text-anchor="middle">devices: CRUD only</text>
+      </g>
+      <g data-on="5 6">
+        <rect class="zone" x="397" y="184" width="250" height="150"/><text class="zt" x="407" y="200">SPLIT BY LAYER</text>
+        <g class="d-calc"><rect x="412" y="212" width="150" height="26"/></g><text class="s" x="487" y="229" text-anchor="middle">UI service</text>
+        <g class="d-calc"><rect x="412" y="246" width="150" height="26"/></g><text class="s" x="487" y="263" text-anchor="middle">logic service</text>
+        <g class="d-calc"><rect x="412" y="280" width="150" height="26"/></g><text class="s" x="487" y="297" text-anchor="middle">data service</text>
+        <path class="arrow bad" d="M590,212 L590,302" marker-end="url(#ahb)"/>
+        <text class="s" x="487" y="324" text-anchor="middle">1 feature = 3 deploys</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>Distributed monolith.</b> The services call each other synchronously for everything and share models, so a change in one forces a release of all three, in the right order. You pay for a network and get none of the independence. <i>Fix:</i> merge them, or cut the dependencies with events and versioned contracts.</li>
+      <li><b>Chatty services.</b> To draw one screen, <code>console-bff</code> calls <code>devices</code> forty times: once per PC, once per field. Every call adds delay and a chance of failure. <i>Fix:</i> one call that returns what the screen needs, or a read model built from events.</li>
+      <li><b>Shared database.</b> <code>jobs</code> and <code>policies</code> read and write the same tables. Neither can change a column without breaking the other, and neither owns the rules about that data. <i>Fix:</i> give the tables one owner; the other asks or listens.</li>
+      <li><b>Entity services.</b> A <code>devices</code> service that only stores and returns rows ("CRUD only"). The real rules (who may be enrolled, when a PC counts as offline) end up copied in every caller. <i>Fix:</i> move the rules into the service that owns the data, so it offers verbs ("enroll", "retire"), not just rows.</li>
+      <li><b>Split by layer.</b> A UI service, a logic service and a data service. Every feature touches all three, so every feature is three coordinated deploys. <i>Fix:</i> split vertically, by capability: each service has its own API, rules and data.</li>
+      <li><b>One root cause.</b> All five draw the line where the code is, not where the business is. When a line is wrong, moving it (merging, or moving a table to its real owner) is the fix, not more infrastructure.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-calc"></i>Your services</span><span><i class="l-off"></i>A service with no rules</span></div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How to</div>
+  <h2>Find and test the lines</h2>
+  <div class="tasks">
+
+    <details class="task" id="task-event-storm"><summary><span class="tk">How to</span><h3>Find the capabilities in one workshop (event storming)</h3></summary>
+      <ol>
+        <li>Put the people who know the business in one room (IT staff, the help desk, a developer) with a long wall and sticky notes.</li>
+        <li>Each person writes things that <b>happen</b>, in the past tense: "PC enrolled", "package signed", "ring 1 finished", "alert raised". Put them on the wall in time order.</li>
+        <li>Add who or what causes each one ("an admin starts a rollout") and the questions nobody can answer (a different color).</li>
+        <li>Draw lines where the words change meaning or the people in charge change. Each area is a candidate context.</li>
+      </ol>
+      <div class="res"><b>Result:</b> in two or three hours, a wall that shows the capabilities, their events, and where the boundaries probably are. The events become your first event contracts ({{link:communication#commands-events|module 04}}).</div>
+    </details>
+
+    <details class="task" id="task-ownership-table"><summary><span class="tk">How to</span><h3>Make an ownership table: every table, one owner</h3></summary>
+      <ol>
+        <li>List every table (or entity) the system needs, even the ones that do not exist yet.</li>
+        <li>Next to each, write the one service that may change it. No ties.</li>
+        <li>Next to that, list the services that need to read it, and how: <b>ask</b> (API) or <b>listen</b> (events, keep a copy).</li>
+      </ol>
+      <pre class="code" data-lang="yaml" data-file="docs/ownership.md">devices        owner: devices    read by: jobs (listen), console-bff (ask), telemetry (listen)
+device_groups  owner: devices    read by: jobs (ask), policies (ask)
+jobs           owner: jobs       read by: console-bff (ask), audit (listen)
+packages       owner: software   read by: policies (ask), console-bff (ask)
+rollouts       owner: software   read by: console-bff (ask), notifications (listen)
+group_policies owner: policies   read by: agents through agent-gateway (listen)</pre>
+      <div class="res"><b>Result:</b> a page that settles every "who owns this?" argument before it becomes a shared table.</div>
+    </details>
+
+    <details class="task" id="task-context-map"><summary><span class="tk">How to</span><h3>Draw the context map: who depends on whom</h3></summary>
+      <ol>
+        <li>For each pair of services that talk, draw an arrow from the one that depends to the one it depends on (upstream).</li>
+        <li>Mark systems you do not control (Active Directory, a partner's API). Put a thin translating layer, an <b>anti-corruption layer</b>, between them and your services so their model does not leak into yours.</li>
+        <li>Look for cycles (A depends on B, B depends on A). A cycle means the line is wrong or an event is missing.</li>
+      </ol>
+      <div class="res"><b>Result:</b> a one-page map of dependencies. No cycles, few arrows into each service, and outside systems wrapped behind your own words.</div>
+    </details>
+
+    <details class="task" id="task-test-boundary"><summary><span class="tk">How to</span><h3>Test a boundary with four questions</h3></summary>
+      <ol>
+        <li><b>Can it deploy alone?</b> Would a typical change ship without releasing another service?</li>
+        <li><b>Does it own its data?</b> Does it write tables nobody else writes?</li>
+        <li><b>Can it answer alone?</b> Does its most common request need at most one call to another service?</li>
+        <li><b>Can one team own it?</b> Does one team decide its changes?</li>
+      </ol>
+      <div class="res"><b>Result:</b> four yeses: a good boundary. A "no" points at the smell above that you are close to.</div>
+    </details>
+
+    <details class="task" id="task-merge"><summary><span class="tk">How it works</span><h3>Fix a bad line: merge, or move a table</h3></summary>
+      <ol>
+        <li><b>Two services that always change together:</b> merge them into one service with two modules inside. Fewer deploys, one transaction where needed.</li>
+        <li><b>A table in the wrong service:</b> make the real owner publish the data and serve the API, let the old service read from it, then stop the old writes and drop the old table.</li>
+        <li>Do it behind the gateway, so clients never notice.</li>
+      </ol>
+      <div class="res"><b>Result:</b> the map gets simpler. Merging services is not a failure; it is the cheapest way to fix a boundary drawn too early.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Spot the bad split</h2>
+  <p>For each design, decide whether the split is good or bad. The explanation names the smell.</p>
+  <div class="sorter" id="sort-bad-split"><div class="sh"><span>Good split or bad split?</span></div>
+    <div class="bins"><button type="button" data-bin="a">Good split</button><button type="button" data-bin="b">Bad split</button></div>
+    <ol class="items">
+      <li data-bin="a"><code>devices</code> and <code>jobs</code> each own their tables; <code>jobs</code> keeps a copy of PC names from <code>devices</code>' events.<div class="why">One owner per table, and a read-only copy built from events: independent and fast.</div></li>
+      <li data-bin="b">A "DeviceData" service holds every table; all other services call it to read and write.<div class="why">A split by layer: every feature now changes the data service too, and the rules end up in its callers.</div></li>
+      <li data-bin="b"><code>jobs</code> and <code>software</code> are always deployed together, because a change in one breaks the other.<div class="why">A distributed monolith. Merge them, or version the contract between them so each can ship alone.</div></li>
+      <li data-bin="b">To draw the inventory screen, <code>console-bff</code> calls <code>devices</code> once per PC: 2,000 calls.<div class="why">Chatty services. One call that returns the page, or a read model, fixes it.</div></li>
+      <li data-bin="a"><code>policies</code> stores what a PC <i>should</i> have; <code>devices</code> stores what it <i>does</i> have. The agent compares the two.<div class="why">Two different questions with two different owners: a clean line.</div></li>
+      <li data-bin="a"><code>telemetry</code> has its own "Device" model with health fields, separate from <code>devices</code>' "Device".<div class="why">Bounded contexts: the same word, two models, only the id shared.</div></li>
+      <li data-bin="b"><code>notifications</code> reads <code>jobs</code>' database directly to find failed jobs.<div class="why">A shared database. <code>notifications</code> should listen to <code>jobs.job-completed.v1</code> instead.</div></li>
+      <li data-bin="b">A new service for each table: Packages, PackageVersions, PackageFiles.<div class="why">Entity services, far too small: they always change together. One <code>software</code> service owns all three.</div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Where the lines go, and how many</h2>
+  <div class="choice2" id="dec-split">
+    <p class="cq">Draw the service lines by business capability, or by how often things change and which team changes them?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>By business capability</h4><span class="when">Choose it when</span><ul>
+        <li>You are drawing the map for the first time</li>
+        <li>The business's words and owners are clear</li>
+        <li>You want lines that stay right as teams change</li>
+        <li>Most features belong to one capability</li>
+      </ul></div>
+      <div class="opt2"><h4>By volatility or team</h4><span class="when">Choose it when</span><ul>
+        <li>One part changes every day and the rest rarely</li>
+        <li>One part has very different load or uptime (agent connections)</li>
+        <li>Team lines are fixed and will not move</li>
+        <li>A capability is too big for one team</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> draw by capability first; move a line only for a concrete reason of change rate, load or team. DeskOps did that once: <code>agent-gateway</code>.</p>
+  </div><!--/choice2-->
+
+  <div class="choice2" id="dec-size">
+    <p class="cq">Fewer, bigger services, or more, smaller ones?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Fewer, bigger services</h4><span class="when">Choose it when</span><ul>
+        <li>You have a few small teams (two to five services each)</li>
+        <li>The boundaries may still move</li>
+        <li>Many actions touch several capabilities at once</li>
+        <li>Your platform is new</li>
+      </ul></div>
+      <div class="opt2"><h4>More, smaller services</h4><span class="when">Choose it when</span><ul>
+        <li>Many teams, each needing its own deploys</li>
+        <li>Parts scale or change at very different rates</li>
+        <li>Boundaries are proven by months of use</li>
+        <li>Adding a service costs almost nothing (template, pipeline, dashboards)</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> never more services than you can run well. Splitting a big service later is easy; merging many small ones is painful.</p>
+  </div><!--/choice2-->
+</section>
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="context-map" class="deep">
+  <details>
+  <summary><div class="tnum">DDD</div><h2>Bounded contexts, the context map, and an anti-corruption layer</h2></summary>
+  <p>Domain-driven design (DDD) gives names to the ideas on this page. A <b>bounded context</b> is an area where a model and its words mean one thing. A <b>context map</b> shows how contexts relate: which one is <i>upstream</i> (others depend on it) and which <i>downstream</i>.</p>
+  <ul>
+    <li><b>Customer and supplier.</b> <code>jobs</code> (downstream) needs device groups from <code>devices</code> (upstream). They agree on a contract; <code>devices</code> keeps it stable.</li>
+    <li><b>Published language.</b> Events like <code>devices.device-enrolled.v1</code> are a shared, versioned language that any context can read.</li>
+    <li><b>Anti-corruption layer.</b> When <code>devices</code> reads computer accounts from Active Directory, a small translator turns AD's model (distinguished names, organizational units) into DeskOps's own (device, group). AD's words never spread into the rest of the system.</li>
+  </ul>
+  <p>You do not need the whole DDD vocabulary to draw good lines. You need its main habit: listen for where words change meaning, and draw the line there.</p>
+  </details>
+</section>
+
+<section id="moving-lines" class="deep">
+  <details>
+  <summary><div class="tnum">Later</div><h2>Moving data to a new owner without stopping the system</h2></summary>
+  <p>Say device groups started in <code>policies</code> and you now see they belong to <code>devices</code>. Move them in small, safe steps:</p>
+  <ol class="steps-plain">
+    <li><b>Copy.</b> <code>devices</code> creates its own groups table and fills it from <code>policies</code>' events (plus a one-time backfill).</li>
+    <li><b>Serve reads.</b> <code>devices</code> offers the groups API; readers switch to it one by one.</li>
+    <li><b>Move writes.</b> Writes go to <code>devices</code>; it publishes group events; <code>policies</code> now listens.</li>
+    <li><b>Remove.</b> When nothing reads the old table (check the logs), <code>policies</code> drops it.</li>
+  </ol>
+  <p>At every step the system works and each step can be undone. The gateway hides the change from clients.</p>
+  </details>
+</section>

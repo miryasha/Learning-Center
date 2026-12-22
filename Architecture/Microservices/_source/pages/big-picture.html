@@ -1,0 +1,476 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>A microservice system, built up one layer at a time</h2>
+  <p>Before any technology, learn the shape. Every microservice system has these parts, whatever language or tools it uses. Press <b>Next</b> to add them one at a time. The example is <b>DeskOps</b>, the system this course builds (introduced <a href="#deskops">below</a>).</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 420" role="img" aria-label="The map of a microservice system: clients, the gateway, the identity provider, services with their own databases, the message broker, the platform, observability, configuration and delivery">
+      <text class="zt" x="0" y="14">CLIENTS</text>
+      <text class="zt" x="620" y="14">ACROSS EVERYTHING</text>
+      <g data-on="1 2 3 4 5 6 7 8 9 10">
+        <g class="d-in"><rect x="0" y="24" width="134" height="46"/></g><text class="t" x="67" y="44" text-anchor="middle">Control panel</text><text class="s" x="67" y="60" text-anchor="middle">admins, in a browser</text>
+        <g class="d-in"><rect x="152" y="24" width="134" height="46"/></g><text class="t" x="219" y="44" text-anchor="middle">Desktop app</text><text class="s" x="219" y="60" text-anchor="middle">people at their PC</text>
+        <g class="d-in"><rect x="304" y="24" width="134" height="46"/></g><text class="t" x="371" y="44" text-anchor="middle">Desktop agent</text><text class="s" x="371" y="60" text-anchor="middle">a service on each PC</text>
+        <g class="d-in"><rect x="456" y="24" width="134" height="46"/></g><text class="t" x="523" y="44" text-anchor="middle">Other systems</text><text class="s" x="523" y="60" text-anchor="middle">scripts and partners</text>
+      </g>
+      <g data-on="2 3 4 5 6 7 8 9 10">
+        <path class="arrow acc" d="M67,70 L67,92" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M219,70 L219,92" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M371,70 L371,92" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M523,70 L523,92" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="0" y="96" width="590" height="44"/></g>
+        <text class="t" x="295" y="115" text-anchor="middle">Gateway: the one front door</text>
+        <text class="s" x="295" y="131" text-anchor="middle">TLS, routing to the right service, a first token check, rate limits</text>
+      </g>
+      <g data-on="3 4 5 6 7 8 9 10">
+        <path class="arrow" style="stroke-dasharray:5 4" d="M590,47 L616,47" marker-end="url(#ah)"/>
+        <path class="arrow" style="stroke-dasharray:5 4" d="M590,118 L616,118" marker-end="url(#ah)"/>
+        <g class="d-set"><rect x="620" y="24" width="160" height="116"/></g>
+        <text class="t" x="700" y="58" text-anchor="middle">Identity provider</text>
+        <text class="s" x="700" y="78" text-anchor="middle">sign in here, once</text>
+        <text class="s" x="700" y="94" text-anchor="middle">get a token</text>
+        <text class="s" x="700" y="110" text-anchor="middle">every service trusts it</text>
+      </g>
+      <g data-on="4 5 6 7 8 9 10">
+        <path class="arrow acc" d="M67,140 L67,170" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M219,140 L219,170" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M371,140 L371,170" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M523,140 L523,170" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="0" y="174" width="134" height="92"/></g><text class="t" x="67" y="193" text-anchor="middle">devices</text><text class="s" x="67" y="209" text-anchor="middle">the PC registry</text>
+        <g class="d-calc"><rect x="152" y="174" width="134" height="92"/></g><text class="t" x="219" y="193" text-anchor="middle">jobs</text><text class="s" x="219" y="209" text-anchor="middle">commands to PCs</text>
+        <g class="d-calc"><rect x="304" y="174" width="134" height="92"/></g><text class="t" x="371" y="193" text-anchor="middle">software</text><text class="s" x="371" y="209" text-anchor="middle">packages, rollouts</text>
+        <g class="d-calc"><rect x="456" y="174" width="134" height="92"/></g><text class="t" x="523" y="193" text-anchor="middle">policies</text><text class="s" x="523" y="209" text-anchor="middle">desired settings</text>
+      </g>
+      <g data-on="5 6 7 8 9 10">
+        <g class="d-tot"><rect x="17" y="220" width="100" height="34"/></g><text class="s" x="67" y="241" text-anchor="middle">own database</text>
+        <g class="d-tot"><rect x="169" y="220" width="100" height="34"/></g><text class="s" x="219" y="241" text-anchor="middle">own database</text>
+        <g class="d-tot"><rect x="321" y="220" width="100" height="34"/></g><text class="s" x="371" y="241" text-anchor="middle">own database</text>
+        <g class="d-tot"><rect x="473" y="220" width="100" height="34"/></g><text class="s" x="523" y="241" text-anchor="middle">own database</text>
+      </g>
+      <g data-on="6 7 8 9 10">
+        <path class="arrow" d="M67,266 L67,286" marker-end="url(#ah)"/>
+        <path class="arrow" d="M219,266 L219,286" marker-end="url(#ah)"/>
+        <path class="arrow" d="M371,266 L371,286" marker-end="url(#ah)"/>
+        <path class="arrow" d="M523,266 L523,286" marker-end="url(#ah)"/>
+        <g class="d-set"><rect x="0" y="290" width="590" height="40"/></g>
+        <text class="t" x="295" y="307" text-anchor="middle">Message broker</text>
+        <text class="s" x="295" y="322" text-anchor="middle">services announce events; others react in their own time</text>
+      </g>
+      <g data-on="7 8 9 10">
+        <g class="d-set"><rect x="0" y="346" width="590" height="40"/></g>
+        <text class="t" x="295" y="363" text-anchor="middle">Platform: runs, restarts and scales every container</text>
+        <text class="s" x="295" y="378" text-anchor="middle">Docker Compose on one VM, or Kubernetes on several VMs</text>
+        <g class="d-set"><rect x="620" y="290" width="160" height="40"/></g>
+        <text class="t" x="700" y="307" text-anchor="middle">Config &amp; secrets</text>
+        <text class="s" x="700" y="322" text-anchor="middle">per environment</text>
+      </g>
+      <g data-on="8 9 10">
+        <path class="arrow" style="stroke-dasharray:5 4" d="M590,220 L616,220" marker-end="url(#ah)"/>
+        <g class="d-set"><rect x="620" y="174" width="160" height="92"/></g>
+        <text class="t" x="700" y="204" text-anchor="middle">Observability</text>
+        <text class="s" x="700" y="222" text-anchor="middle">logs, metrics, traces</text>
+        <text class="s" x="700" y="238" text-anchor="middle">from every service</text>
+      </g>
+      <g data-on="9 10">
+        <g class="d-set"><rect x="620" y="346" width="160" height="40"/></g>
+        <text class="t" x="700" y="363" text-anchor="middle">Build &amp; deploy</text>
+        <text class="s" x="700" y="378" text-anchor="middle">each service on its own</text>
+      </g>
+      <text data-on="10" class="s" x="390" y="410" text-anchor="middle">The four middle boxes are code you write. Almost everything else is a platform piece you install.</text>
+    </svg>
+    <ol class="steps">
+      <li><b>Clients.</b> Who uses the system: admins in a browser (the control panel), people in a desktop app, a background agent on every PC, and other systems such as scripts or partners. None of them knows, or needs to know, how many services sit behind the door.</li>
+      <li><b>One front door.</b> Everything comes in through the <b>gateway</b> (a reverse proxy). It ends TLS, sends each request to the right service, turns away requests without a valid token, and limits abuse. Clients never call a service directly, so you can move, split or merge services without changing a single client.</li>
+      <li><b>Sign in once.</b> People and devices sign in at one place, the <b>identity provider</b>, and get a <b>token</b>: a signed note that says who they are and what they may do. Every service checks the token itself. Sign in once, use everything: that is single sign-on ({{link:identity|Part 5}}).</li>
+      <li><b>Services.</b> Behind the door, each <b>service</b> owns one business capability: <code>devices</code> (the PC registry), <code>jobs</code> (commands to PCs), <code>software</code> (packages and rollouts), <code>policies</code> (desired settings). Each is a separate program with its own API, built, tested and deployed on its own, usually by one team.</li>
+      <li><b>Each service owns its data.</b> Every service has its own database, and no other service may touch it. To get another service's data you ask its API or listen to its events. This rule is what makes services independent, and it is the one most often broken ({{link:data}}).</li>
+      <li><b>The broker.</b> Services tell each other what happened through a <b>message broker</b>: <code>devices</code> announces "a PC enrolled", and <code>jobs</code> and <code>policies</code> react when they are ready. The sender does not wait, and does not need to know who listens ({{link:communication}}).</li>
+      <li><b>The platform.</b> Something has to run all these programs. The platform starts each service in a container, restarts it when it crashes, runs more copies under load, and hands each one the settings and secrets for this environment. On your own VMs: Docker Compose first, Kubernetes later ({{link:self-host}}).</li>
+      <li><b>Observability.</b> One click now touches several programs. Every service sends <b>logs, metrics and traces</b> to one place, so you can follow a request from the click to the database and see which part was slow or failed ({{link:reliability}}).</li>
+      <li><b>Build and deploy.</b> Each service has its own pipeline: build, test, package as a container image, deploy. A change to <code>jobs</code> ships without touching <code>devices</code>. That is the main reason to have microservices at all ({{link:delivery}}).</li>
+      <li><b>The whole map.</b> The four boxes in the middle are the code you write; nearly everything else is a platform piece you install and run. That ratio is the real cost of microservices. Decide below whether you need them, then every later module zooms into one part of this map.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule why"><span class="k">Why</span>Microservices trade simple code for independent teams, deploys and scaling. Make the trade only when you need those.</div>
+    <div class="rule do"><span class="k">Do</span>One service = one business capability, owned by one team, deployed on its own.</div>
+    <div class="rule never"><span class="k">Never</span>Never share a database between services. If two services read the same tables, they are really one service.</div>
+    <div class="rule do"><span class="k">Do</span>Everything enters through one front door (the gateway), and everyone signs in at one identity provider.</div>
+    <div class="rule watch"><span class="k">Watch out</span>A call across the network can be lost, slow, or arrive twice. Every conversation between services must plan for that.</div>
+    <div class="rule do"><span class="k">Do</span>Build the platform before the second service: a pipeline per service, central logs and traces, health checks.</div>
+    <div class="rule never"><span class="k">Never</span>Never split by technical layer (a "database service", a "UI service"). Split by what the business does.</div>
+    <div class="rule tip"><span class="k">Tip</span>Not sure? Start as a modular monolith with clean walls, and cut a module out into a service the day a real reason appears.</div>
+  </div>
+</section>
+
+<section id="spectrum">
+  <div class="tnum">From one program to many</div>
+  <h2>Four shapes, from monolith to microservices</h2>
+  <p>"Monolith or microservices" is not a yes-or-no question. There is a scale, and most good systems sit somewhere in the middle of it. Step through the four shapes; the same four parts of DeskOps appear in each.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 296" role="img" aria-label="Four shapes side by side: a tangled monolith, a modular monolith, a few service-based services sharing a database, and many microservices each with its own database">
+      <g data-on="1 5">
+        <text class="zt" x="0" y="14">MONOLITH</text>
+        <g class="d-calc"><rect x="0" y="24" width="180" height="128"/></g>
+        <text class="t" x="90" y="43" text-anchor="middle">One program</text>
+        <g class="d-off"><rect x="12" y="54" width="70" height="28"/></g><text class="s" x="47" y="72" text-anchor="middle">devices</text>
+        <g class="d-off"><rect x="98" y="54" width="70" height="28"/></g><text class="s" x="133" y="72" text-anchor="middle">jobs</text>
+        <g class="d-off"><rect x="12" y="112" width="70" height="28"/></g><text class="s" x="47" y="130" text-anchor="middle">software</text>
+        <g class="d-off"><rect x="98" y="112" width="70" height="28"/></g><text class="s" x="133" y="130" text-anchor="middle">policies</text>
+        <path class="arrow bad" d="M82,68 L98,68"/><path class="arrow bad" d="M47,82 L47,112"/><path class="arrow bad" d="M133,82 L133,112"/>
+        <path class="arrow bad" d="M82,126 L98,126"/><path class="arrow bad" d="M82,82 L98,112"/><path class="arrow bad" d="M98,82 L82,112"/>
+        <path class="arrow" d="M90,152 L90,166" marker-end="url(#ah)"/>
+        <g class="d-tot"><rect x="40" y="170" width="100" height="34"/></g><text class="s" x="90" y="191" text-anchor="middle">one database</text>
+        <text class="s" x="90" y="226" text-anchor="middle">1 deploy · 1 database</text>
+        <text class="s" x="90" y="242" text-anchor="middle">everything touches everything</text>
+      </g>
+      <g data-on="2 5">
+        <text class="zt" x="200" y="14">MODULAR MONOLITH</text>
+        <g class="d-calc"><rect x="200" y="24" width="180" height="128"/></g>
+        <text class="t" x="290" y="43" text-anchor="middle">One program</text>
+        <g class="d-calc"><rect x="212" y="54" width="70" height="28"/></g><text class="s" x="247" y="72" text-anchor="middle">devices</text>
+        <g class="d-calc"><rect x="298" y="54" width="70" height="28"/></g><text class="s" x="333" y="72" text-anchor="middle">jobs</text>
+        <g class="d-calc"><rect x="212" y="112" width="70" height="28"/></g><text class="s" x="247" y="130" text-anchor="middle">software</text>
+        <g class="d-calc"><rect x="298" y="112" width="70" height="28"/></g><text class="s" x="333" y="130" text-anchor="middle">policies</text>
+        <path class="arrow good" d="M282,68 L294,68" marker-end="url(#ahg)"/>
+        <path class="arrow" d="M290,152 L290,166" marker-end="url(#ah)"/>
+        <g class="d-tot"><rect x="240" y="170" width="100" height="34"/></g><text class="s" x="290" y="191" text-anchor="middle">a schema each</text>
+        <text class="s" x="290" y="226" text-anchor="middle">1 deploy · walls inside</text>
+        <text class="s" x="290" y="242" text-anchor="middle">the best place to start</text>
+      </g>
+      <g data-on="3 5">
+        <text class="zt" x="400" y="14">SERVICE-BASED</text>
+        <g class="d-calc"><rect x="400" y="24" width="174" height="36"/></g><text class="t" x="487" y="47" text-anchor="middle">devices + policies</text>
+        <g class="d-calc"><rect x="400" y="70" width="174" height="36"/></g><text class="t" x="487" y="93" text-anchor="middle">jobs</text>
+        <g class="d-calc"><rect x="400" y="116" width="174" height="36"/></g><text class="t" x="487" y="139" text-anchor="middle">software</text>
+        <path class="arrow" d="M574,42 L586,42 L586,187 L544,187" marker-end="url(#ah)"/>
+        <path class="arrow" d="M574,88 L586,88"/><path class="arrow" d="M574,134 L586,134"/>
+        <g class="d-tot"><rect x="440" y="170" width="100" height="34"/></g><text class="s" x="490" y="191" text-anchor="middle">shared database</text>
+        <text class="s" x="490" y="226" text-anchor="middle">a few deploys · 1 database</text>
+        <text class="s" x="490" y="242" text-anchor="middle">a pragmatic middle</text>
+      </g>
+      <g data-on="4 5">
+        <text class="zt" x="604" y="14">MICROSERVICES</text>
+        <g class="d-calc"><rect x="604" y="24" width="80" height="30"/></g><text class="s" x="644" y="43" text-anchor="middle">devices</text>
+        <g class="d-calc"><rect x="700" y="24" width="80" height="30"/></g><text class="s" x="740" y="43" text-anchor="middle">jobs</text>
+        <g class="d-tot"><rect x="614" y="58" width="60" height="20"/></g><text class="s" x="644" y="72" text-anchor="middle">own db</text>
+        <g class="d-tot"><rect x="710" y="58" width="60" height="20"/></g><text class="s" x="740" y="72" text-anchor="middle">own db</text>
+        <g class="d-calc"><rect x="604" y="88" width="80" height="30"/></g><text class="s" x="644" y="107" text-anchor="middle">software</text>
+        <g class="d-calc"><rect x="700" y="88" width="80" height="30"/></g><text class="s" x="740" y="107" text-anchor="middle">policies</text>
+        <g class="d-tot"><rect x="614" y="122" width="60" height="20"/></g><text class="s" x="644" y="136" text-anchor="middle">own db</text>
+        <g class="d-tot"><rect x="710" y="122" width="60" height="20"/></g><text class="s" x="740" y="136" text-anchor="middle">own db</text>
+        <g class="d-set"><rect x="604" y="170" width="176" height="34"/></g><text class="s" x="692" y="191" text-anchor="middle">broker: events between them</text>
+        <text class="s" x="692" y="226" text-anchor="middle">many deploys · a db each</text>
+        <text class="s" x="692" y="242" text-anchor="middle">independent, and more to run</text>
+      </g>
+      <g data-on="5">
+        <path class="arrow acc" d="M0,262 L776,262" marker-end="url(#aha)"/>
+        <text class="s" x="0" y="282">simpler to build and run</text>
+        <text class="s" x="780" y="282" text-anchor="end">more independence, more moving parts</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>Monolith.</b> One program, one database. Inside, any part can call any other part and read any table. Simple to build and deploy; hard to change once it is big, because everything is tangled. Many good systems are monoliths, and stay that way.</li>
+      <li><b>Modular monolith.</b> Still one program and one database, but split into <b>modules with walls</b>: each module owns its own tables (its own schema), and the others may call only its public interface (the green arrow). Most of the benefit of services, with none of the network. The best starting point for almost everything.</li>
+      <li><b>Service-based.</b> A few large services, deployed separately, often still sharing one database. A pragmatic middle: the big parts deploy and scale on their own, without splitting the data yet. Watch the shared database: it ties the services together.</li>
+      <li><b>Microservices.</b> Many small services, each with its own database, talking by API calls and by events through a broker. Teams and deploys are fully independent, at the price of a network between every part.</li>
+      <li><b>The scale.</b> Moving right buys independence and pays in moving parts. Move right only as far as a real problem pushes you. Because a module with clean walls is easy to cut out later, a modular monolith is never wasted work.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-calc"></i>Your code</span><span><i class="l-tot"></i>Data</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-off"></i>Parts with no walls</span></div>
+  <table class="data">
+    <tr><th></th><th>Monolith</th><th>Modular monolith</th><th>Service-based</th><th>Microservices</th></tr>
+    <tr><td>Deploys</td><td>1</td><td>1</td><td>3 to 10</td><td>one per service</td></tr>
+    <tr><td>Databases</td><td>1</td><td>1, a schema per module</td><td>usually 1, shared</td><td>one per service</td></tr>
+    <tr><td>Teams it suits</td><td>1</td><td>1 to 3</td><td>2 to 5</td><td>many</td></tr>
+    <tr><td>Talks by</td><td>method calls</td><td>method calls through interfaces</td><td>HTTP, sometimes events</td><td>HTTP or gRPC, and events</td></tr>
+    <tr><td>Hardest part</td><td>changing it when big</td><td>keeping the walls</td><td>the shared database</td><td>running it, and data across services</td></tr>
+  </table>
+  <div class="callout info"><span class="lbl">Module {{link:styles|02}} goes further</span><p>These four are the shapes. {{link:styles}} shows the different <i>ways</i> to build the right-hand ones: request-driven, event-driven, orchestrated, CQRS, sidecars and mesh, functions, micro-frontends.</p></div>
+</section>
+
+<section id="costs">
+  <div class="tnum">What it costs</div>
+  <h2>One method call becomes one network call</h2>
+  <p>Everything hard about microservices comes from one change: a call that used to happen inside one program now crosses a network. Inside a program it always arrives, once, at once. Across a network, all of these happen, every day.</p>
+  <svg class="diagram" viewBox="0 0 780 196" role="img" aria-label="Inside one program a method call always arrives once; across the network a call can be lost, slow, arrive twice, find the receiver down, arrive out of order or meet a newer version">
+    <rect class="zone" x="0" y="6" width="330" height="184"/>
+    <text class="zt" x="10" y="24">INSIDE ONE PROGRAM</text>
+    <g class="d-calc"><rect x="20" y="60" width="100" height="46"/></g><text class="t" x="70" y="88" text-anchor="middle">jobs</text>
+    <g class="d-calc"><rect x="210" y="60" width="100" height="46"/></g><text class="t" x="260" y="88" text-anchor="middle">devices</text>
+    <path class="arrow good" d="M120,83 L206,83" marker-end="url(#ahg)"/>
+    <text class="s" x="165" y="74" text-anchor="middle">a method call</text>
+    <text class="s" x="165" y="136" text-anchor="middle">always arrives, exactly once,</text>
+    <text class="s" x="165" y="152" text-anchor="middle">in a microsecond, same version</text>
+    <rect class="zone acc" x="380" y="6" width="400" height="184"/>
+    <text class="zt" x="390" y="24">ACROSS THE NETWORK</text>
+    <g class="d-calc"><rect x="400" y="40" width="100" height="46"/></g><text class="t" x="450" y="68" text-anchor="middle">jobs</text>
+    <g class="d-calc"><rect x="660" y="40" width="100" height="46"/></g><text class="t" x="710" y="68" text-anchor="middle">devices</text>
+    <path class="arrow acc" style="stroke-dasharray:5 4" d="M500,63 L656,63" marker-end="url(#aha)"/>
+    <text class="s" x="578" y="54" text-anchor="middle">an HTTP call or a message</text>
+    <g class="d-warn"><rect x="397" y="110" width="118" height="28"/></g><text class="s" x="456" y="128" text-anchor="middle">lost on the way</text>
+    <g class="d-warn"><rect x="521" y="110" width="118" height="28"/></g><text class="s" x="580" y="128" text-anchor="middle">slow to answer</text>
+    <g class="d-warn"><rect x="645" y="110" width="118" height="28"/></g><text class="s" x="704" y="128" text-anchor="middle">arrives twice</text>
+    <g class="d-warn"><rect x="397" y="148" width="118" height="28"/></g><text class="s" x="456" y="166" text-anchor="middle">receiver is down</text>
+    <g class="d-warn"><rect x="521" y="148" width="118" height="28"/></g><text class="s" x="580" y="166" text-anchor="middle">out of order</text>
+    <g class="d-warn"><rect x="645" y="148" width="118" height="28"/></g><text class="s" x="704" y="166" text-anchor="middle">a newer version</text>
+  </svg>
+  <p>Each of those six has a standard answer, and each answer is a module of this course: timeouts and retries for "slow" and "down" ({{link:reliability}}), idempotent receivers for "twice" and versioned contracts for "a newer version" ({{link:communication}}), sagas and the outbox for "lost" between two databases ({{link:data}}).</p>
+  <table class="data">
+    <tr><th>What you get</th><th>What you pay</th></tr>
+    <tr><td>Each team ships its service alone, any day</td><td>A network between every part: every call can fail</td></tr>
+    <tr><td>Scale only the busy part (DeskOps's agent connections)</td><td>No transaction across services: sagas and "eventually consistent" data</td></tr>
+    <tr><td>A crash in one service does not stop the others</td><td>A platform to run: gateway, broker, identity provider, observability, pipelines</td></tr>
+    <tr><td>Each service can use the tool that fits it</td><td>Harder testing and debugging: one bug can span five programs</td></tr>
+    <tr><td>Small code bases that one person can understand</td><td>More servers, more memory, more things to update and secure</td></tr>
+  </table>
+</section>
+
+<section id="deskops">
+  <div class="tnum">The example in every module</div>
+  <h2>DeskOps: software on 2,000 desktops, one control panel</h2>
+  <p>Contoso's IT team must install, configure and watch the company's desktop software on about <b>2,000 Windows PCs</b>: three offices, plus people working from home. They want one web control panel, no cloud provider, and everything running on <b>their own virtual machines</b>. That system is <b>DeskOps</b>, and this course designs it piece by piece. Module {{link:ai-build|13}} turns the design into a build brief.</p>
+  <svg class="diagram" viewBox="0 0 780 304" role="img" aria-label="DeskOps: office PCs, home PCs and the IT team's browser connect over HTTPS to Contoso's own servers, where Traefik, the DeskOps services, Keycloak, RabbitMQ, Grafana, PostgreSQL and Valkey run">
+    <rect class="zone" x="0" y="8" width="250" height="86"/><text class="zt" x="10" y="24">3 OFFICES</text>
+    <g class="d-in"><rect x="12" y="34" width="226" height="46"/></g><text class="t" x="125" y="54" text-anchor="middle">1,700 office PCs</text><text class="s" x="125" y="70" text-anchor="middle">agent + tray app + business apps</text>
+    <rect class="zone" x="0" y="108" width="250" height="86"/><text class="zt" x="10" y="124">AT HOME</text>
+    <g class="d-in"><rect x="12" y="134" width="226" height="46"/></g><text class="t" x="125" y="154" text-anchor="middle">300 home PCs</text><text class="s" x="125" y="170" text-anchor="middle">same software, over the internet</text>
+    <rect class="zone" x="0" y="208" width="250" height="86"/><text class="zt" x="10" y="224">IT TEAM AND HELP DESK</text>
+    <g class="d-in"><rect x="12" y="234" width="226" height="46"/></g><text class="t" x="125" y="254" text-anchor="middle">DeskOps Console</text><text class="s" x="125" y="270" text-anchor="middle">the control panel, in a browser</text>
+    <path class="arrow acc" d="M238,57 L342,57" marker-end="url(#aha)"/><text class="s" x="290" y="49" text-anchor="middle">HTTPS, out</text>
+    <path class="arrow acc" d="M238,157 L342,157" marker-end="url(#aha)"/><text class="s" x="290" y="149" text-anchor="middle">internet</text>
+    <path class="arrow acc" d="M238,257 L342,257" marker-end="url(#aha)"/><text class="s" x="290" y="249" text-anchor="middle">HTTPS</text>
+    <rect class="zone acc" x="330" y="8" width="450" height="286"/><text class="zt" x="340" y="24">CONTOSO'S OWN SERVERS (VMS)</text>
+    <g class="d-set"><rect x="346" y="34" width="120" height="246"/></g>
+    <text class="t" x="406" y="150" text-anchor="middle">Traefik</text><text class="s" x="406" y="166" text-anchor="middle">the front door</text>
+    <path class="arrow" d="M466,110 L486,110" marker-end="url(#ah)"/>
+    <g class="d-calc"><rect x="490" y="34" width="150" height="150"/></g>
+    <text class="t" x="565" y="56" text-anchor="middle">DeskOps services</text>
+    <text class="m" x="565" y="80" text-anchor="middle">devices · jobs</text>
+    <text class="m" x="565" y="98" text-anchor="middle">software · policies</text>
+    <text class="m" x="565" y="116" text-anchor="middle">telemetry · audit</text>
+    <text class="m" x="565" y="134" text-anchor="middle">notifications</text>
+    <text class="m" x="565" y="152" text-anchor="middle">agent-gateway</text>
+    <text class="m" x="565" y="170" text-anchor="middle">console-bff</text>
+    <path class="arrow" d="M640,56 L652,56" marker-end="url(#ah)"/>
+    <path class="arrow" d="M640,108 L652,108" marker-end="url(#ah)"/>
+    <path class="arrow" d="M640,160 L652,160" marker-end="url(#ah)"/>
+    <g class="d-set"><rect x="656" y="34" width="112" height="44"/></g><text class="t" x="712" y="53" text-anchor="middle">Keycloak</text><text class="s" x="712" y="69" text-anchor="middle">sign-in, SSO</text>
+    <g class="d-set"><rect x="656" y="86" width="112" height="44"/></g><text class="t" x="712" y="105" text-anchor="middle">RabbitMQ</text><text class="s" x="712" y="121" text-anchor="middle">events</text>
+    <g class="d-set"><rect x="656" y="138" width="112" height="46"/></g><text class="t" x="712" y="157" text-anchor="middle">Grafana</text><text class="s" x="712" y="173" text-anchor="middle">see everything</text>
+    <path class="arrow" d="M565,184 L565,196" marker-end="url(#ah)"/>
+    <g class="d-tot"><rect x="490" y="200" width="278" height="80"/></g>
+    <text class="t" x="629" y="232" text-anchor="middle">PostgreSQL · Valkey</text>
+    <text class="s" x="629" y="250" text-anchor="middle">a database per service · a cache</text>
+  </svg>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span></div>
+  <p>The services, and what each one owns. {{link:boundaries}} explains how these lines were drawn; the platform pieces are chosen in {{link:self-host}}.</p>
+  <div class="tw"><table class="data">
+    <tr><th>Service</th><th>Owns</th><th>Database</th></tr>
+    <tr><td><code>devices</code></td><td>Enrollment, the device registry, hardware and software inventory, last seen; issues device tokens</td><td><code>devices_db</code></td></tr>
+    <tr><td><code>jobs</code></td><td>One-off commands to PCs ("install now", "collect logs") and their results</td><td><code>jobs_db</code></td></tr>
+    <tr><td><code>software</code></td><td>The package catalog, versions, signed package files, rollouts in rings</td><td><code>software_db</code> + package files</td></tr>
+    <tr><td><code>policies</code></td><td>Desired configuration per device group</td><td><code>policies_db</code></td></tr>
+    <tr><td><code>telemetry</code></td><td>Health and usage reports from agents, alerts</td><td><code>telemetry_db</code></td></tr>
+    <tr><td><code>notifications</code></td><td>Emails, chat webhooks, live updates to the console</td><td><code>notifications_db</code></td></tr>
+    <tr><td><code>audit</code></td><td>Who did what, when (never changed, only added to)</td><td><code>audit_db</code></td></tr>
+    <tr><td><code>agent-gateway</code></td><td>The agents' open connections; routes commands to the right PC</td><td>none (a connection map in Valkey)</td></tr>
+    <tr><td><code>console-bff</code></td><td>The control panel's own back end: session, calls to services, live updates</td><td>none (sessions in Valkey)</td></tr>
+  </table></div>
+  <div class="callout key"><span class="lbl">Why DeskOps really is a microservices case</span>
+    <p>Three honest reasons, none of them fashion: <b>very different load</b> (2,000 always-open agent connections versus a handful of admins), <b>different uptime</b> (the agent side must stay up while the console is redeployed), and <b>several teams</b> (desktop, server and console). Take away those three and a modular monolith would serve Contoso better.</p>
+  </div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How to start</div>
+  <h2>From a blank page to a first map</h2>
+  <p>Before a line of code, do these in order. Each one is a page of notes, not a program.</p>
+  <div class="tasks">
+
+    <details class="task" id="task-capabilities"><summary><span class="tk">How to</span><h3>List what the business does before drawing any box</h3></summary>
+      <ol>
+        <li>Write down what the business does as short verb phrases: "enroll a PC", "install software on a group", "see which PCs are offline", "roll out a new version slowly".</li>
+        <li>Group the phrases that share the same nouns and change for the same reasons. Each group is a <b>business capability</b>.</li>
+        <li>Name each group with a noun the business uses: <i>devices</i>, <i>jobs</i>, <i>software</i>, <i>policies</i>.</li>
+      </ol>
+      <div class="res"><b>Result:</b> a list of capabilities. These, not your database tables or your screens, are the candidates for services. {{link:boundaries}} turns them into boundaries.</div>
+    </details>
+
+    <details class="task" id="task-front-door"><summary><span class="tk">How to</span><h3>Decide the front door and the sign-in first</h3></summary>
+      <ol>
+        <li>Pick one hostname per kind of client: <code>deskops.test</code> for the console, <code>agents.deskops.test</code> for the agents, <code>id.deskops.test</code> for sign-in.</li>
+        <li>Put a gateway (reverse proxy) behind those names. Every service sits behind it; none is reachable from outside.</li>
+        <li>Put an identity provider in place before the first service, so every service is born checking tokens.</li>
+      </ol>
+      <div class="res"><b>Result:</b> clients only ever know three addresses. Behind them you can add, split or move services without anyone noticing.</div>
+    </details>
+
+    <details class="task" id="task-platform"><summary><span class="tk">How to</span><h3>Build the platform before the second service</h3></summary>
+      <ol>
+        <li>A <b>template</b> for a new service: folder layout, health endpoints, logging, tracing, a Dockerfile, a pipeline.</li>
+        <li><b>One command</b> starts everything on a laptop (Docker Compose, {{link:delivery}}).</li>
+        <li><b>Central logs, metrics and traces</b>, so you can follow a request across services ({{link:reliability}}).</li>
+        <li><b>Config and secrets</b> per environment, never in the code.</li>
+        <li><b>Backups</b> of every database, tested by restoring ({{link:self-host}}).</li>
+      </ol>
+      <div class="res"><b>Result:</b> the second, third and tenth service cost almost nothing to add, and each one is visible from day one.</div>
+      <div class="note">Skipping this step is the most common way microservices fail: five services you cannot see into are worse than one program.</div>
+    </details>
+
+    <details class="task" id="task-canvas"><summary><span class="tk">How to</span><h3>Write one page per service: the service canvas</h3></summary>
+      <ol>
+        <li>For each service, fill in the same short page and keep it next to its code (<code>services/jobs/SERVICE.md</code>).</li>
+        <li>If a section is hard to fill in, the boundary is probably wrong.</li>
+      </ol>
+      <pre class="code" data-lang="yaml" data-file="services/jobs/SERVICE.md">name: jobs
+owner: server team
+purpose: one-off commands to PCs, and their results
+owns data: jobs, job targets, job results            # nobody else reads these tables
+api (sync):
+  - POST /jobs             create a job for a device group
+  - GET  /jobs/{id}        status and results
+publishes events:
+  - jobs.job-requested.v1
+  - jobs.job-completed.v1
+listens to:
+  - devices.device-enrolled.v1    # new PCs may have pending jobs
+calls:
+  - devices: GET /groups/{id}/devices   # which PCs are in the group
+service level: 99.5% of API calls answered under 300 ms
+on-call: server team rota</pre>
+      <div class="res"><b>Result:</b> anyone can see in a minute what a service owns, who depends on it, and who to call when it breaks.</div>
+    </details>
+
+    <details class="task" id="task-walk"><summary><span class="tk">How to</span><h3>Walk one user action through the map</h3></summary>
+      <ol>
+        <li>Pick a real action: "install 7-Zip on the Finance PCs".</li>
+        <li>Trace it on the map: console &rarr; gateway &rarr; <code>console-bff</code> &rarr; <code>jobs</code> (store the job) &rarr; broker &rarr; <code>agent-gateway</code> &rarr; each PC's agent &rarr; back again.</li>
+        <li>Count the <b>synchronous</b> hops (where someone waits). More than two or three in a row is a warning sign.</li>
+        <li>Check that each step's data has exactly one owner.</li>
+      </ol>
+      <div class="res"><b>Result:</b> you find bad boundaries on paper, where moving a line costs nothing. {{link:communication#picture|Module 04}} walks this exact action step by step.</div>
+    </details>
+
+    <details class="task" id="task-grow"><summary><span class="tk">How to</span><h3>Grow from a modular monolith to services, one piece at a time</h3></summary>
+      <ol>
+        <li>Put the gateway in front of the monolith first. Clients now talk to the gateway, not to the monolith.</li>
+        <li>Pick the module with the strongest reason to leave (its own load, uptime or team).</li>
+        <li>Build it as a service; at the gateway, route its paths to the new service.</li>
+        <li>Move its tables to the service's own database; the monolith now asks the service or listens to its events.</li>
+        <li>Delete the old module. Repeat only when the next real reason appears.</li>
+      </ol>
+      <div class="res"><b>Result:</b> the system keeps working at every step. This is called the <b>strangler fig</b> pattern: the new grows around the old until the old can go.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Do microservices help here?</h2>
+  <p>For each situation, decide whether splitting into services would help, or whether one program (a modular monolith) is the better answer.</p>
+  <div class="sorter" id="sort-help-or-hurt"><div class="sh"><span>Microservices: help or hurt?</span></div>
+    <div class="bins"><button type="button" data-bin="a">Services help</button><button type="button" data-bin="b">Stay one program</button></div>
+    <ol class="items">
+      <li data-bin="a">Two teams keep blocking each other: one cannot release until the other is ready.<div class="why">Separate deploys are the main thing microservices buy. If teams must release together, splitting lets each ship alone.</div></li>
+      <li data-bin="b">One developer builds an internal tool for 40 users.<div class="why">Nothing here needs independent deploys or scaling. One program is faster to build, test and run.</div></li>
+      <li data-bin="a">Holding 2,000 open agent connections needs ten times the servers the control panel needs.<div class="why">Parts with very different load are a good reason: scale the connection part alone.</div></li>
+      <li data-bin="b">Every screen changes data in five areas at once, and it must all succeed or fail together.<div class="why">One transaction across many areas is easy in one program and hard across services ({{link:data}}). Keep tightly bound data together.</div></li>
+      <li data-bin="b">You are not sure yet where the boundaries in the business are.<div class="why">Wrong boundaries are expensive to move between services and cheap to move inside one program. Find them in a modular monolith first.</div></li>
+      <li data-bin="a">The agent side must keep running while the rest of the system is being updated.<div class="why">Different uptime needs: deploying one part must not interrupt another. Separate services make that possible.</div></li>
+      <li data-bin="b">The team has no pipelines, no central logs and no monitoring yet.<div class="why">Microservices without a platform are a distributed mess. Build the platform first, or stay with one program.</div></li>
+      <li data-bin="a">One part needs Python for machine learning; everything else is C#.<div class="why">A different runtime is a fair reason to run that part as its own service, behind an API.</div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Where to start</h2>
+  <div class="choice2" id="dec-start">
+    <p class="cq">Should we start with a modular monolith, or with microservices from day one?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Modular monolith first</h4><span class="when">Choose it when</span><ul>
+        <li>One team (up to about eight people) builds it</li>
+        <li>You are still learning the business and its boundaries</li>
+        <li>You do not yet run the platform: a pipeline per service, central logs, traces</li>
+        <li>Most actions change data in several areas at once</li>
+      </ul></div>
+      <div class="opt2"><h4>Microservices from day one</h4><span class="when">Choose it when</span><ul>
+        <li>Several teams must ship on their own from the start</li>
+        <li>Parts have very different load or uptime needs (like DeskOps's agent side)</li>
+        <li>You already run the platform, or will build it first</li>
+        <li>You know the boundaries well: you are rebuilding a system you understand</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> start where the walls are cheap to move. Cut a module out into a service the day a team, a load or an uptime need forces it.</p>
+  </div><!--/choice2-->
+  <div class="decide" data-a="Modular monolith first" data-b="Microservices" data-default="a">
+    <div class="dh">Answer for your system</div>
+    <div class="dq" data-yes="b" data-no="a"><span>Will more than one team change this system every week?</span><span data-why-yes>Several teams need separate deploys.</span><span data-why-no>One team ships one program fastest.</span></div>
+    <div class="dq" data-yes="b" data-no="a"><span>Do some parts need very different scaling or uptime from the rest?</span><span data-why-yes>Scale and deploy those parts on their own.</span><span data-why-no>Everything can scale and deploy together.</span></div>
+    <div class="dq" data-yes="b" data-no="a" data-must="no"><span>Will you have a pipeline per service, central logs and tracing before the second service?</span><span data-why-yes>The platform is in place, or will be first.</span><span data-why-no>Without the platform, services cannot be run or debugged: stay one program for now.</span></div>
+    <div class="dq" data-yes="b" data-no="a"><span>Do you already know the business boundaries well?</span><span data-why-yes>Known boundaries are safe to split along.</span><span data-why-no>Find the boundaries inside one program first; they are cheap to move there.</span></div>
+    <div class="dres"></div>
+  </div>
+  <div class="callout info"><span class="lbl">DeskOps's answers</span><p>Yes to all four: three teams, an agent side with very different load and uptime, a platform built first ({{link:self-host}}), and boundaries Contoso's IT team knows well. That is why the rest of this course builds DeskOps as services. Your system may answer differently, and that is fine.</p></div>
+</section>
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="glossary" class="deep">
+  <details>
+  <summary><div class="tnum">Words</div><h2>Words you will hear, in plain English</h2></summary>
+  <div class="tw"><table class="data">
+    <tr><th>Word</th><th>Means</th><th>Module</th></tr>
+    <tr><td>Service</td><td>A separate program with its own API and its own data, deployed on its own</td><td>{{link:boundaries|03}}</td></tr>
+    <tr><td>Gateway / reverse proxy</td><td>The front door: receives every request and passes it to the right service</td><td>{{link:communication|04}}</td></tr>
+    <tr><td>BFF (backend for frontend)</td><td>A small back end made for one client, such as the control panel</td><td>{{link:communication|04}}</td></tr>
+    <tr><td>Message broker</td><td>A post office for services: holds messages until the receiver takes them</td><td>{{link:communication|04}}</td></tr>
+    <tr><td>Event</td><td>A message that says something happened ("device enrolled"); nobody is told what to do</td><td>{{link:communication|04}}</td></tr>
+    <tr><td>Saga</td><td>A business process across services, step by step, with an undo for each step</td><td>{{link:data|05}}</td></tr>
+    <tr><td>Eventual consistency</td><td>All services will agree, a moment later, not at the same instant</td><td>{{link:data|05}}</td></tr>
+    <tr><td>Circuit breaker</td><td>Stops calling a service that keeps failing, so the failure does not spread</td><td>{{link:reliability|06}}</td></tr>
+    <tr><td>Trace</td><td>The record of one request's path through every service it touched</td><td>{{link:reliability|06}}</td></tr>
+    <tr><td>Container</td><td>A program packed with everything it needs, so it runs the same on any machine</td><td>{{link:self-host|07}}</td></tr>
+    <tr><td>Orchestrator</td><td>Runs containers across machines: Docker Compose (one VM) or Kubernetes (many)</td><td>{{link:self-host|07}}</td></tr>
+    <tr><td>Sidecar / service mesh</td><td>A helper process next to each service that handles network concerns for it</td><td>{{link:styles|02}}</td></tr>
+    <tr><td>Agent</td><td>A background program installed on each PC that the server can talk to</td><td>{{link:hybrid|09}}</td></tr>
+    <tr><td>Identity provider (IdP)</td><td>The one place people and devices sign in; it issues tokens</td><td>{{link:identity|11}}</td></tr>
+    <tr><td>Token</td><td>A signed note saying who someone is and what they may do, for a short time</td><td>{{link:identity|11}}</td></tr>
+    <tr><td>SSO (single sign-on)</td><td>Sign in once, use every part of the system</td><td>{{link:identity|11}}</td></tr>
+  </table></div>
+  </details>
+</section>
+
+<section id="conway" class="deep">
+  <details>
+  <summary><div class="tnum">Teams</div><h2>Conway's law: the system copies the team chart</h2></summary>
+  <p>In 1968 Melvin Conway observed that a system's structure ends up copying the communication structure of the organization that builds it. Two teams build two parts that talk through a narrow interface; one team builds one tangled part.</p>
+  <p>Use it on purpose: <b>draw the teams and the services together</b>. If one service needs two teams, or one team must change four services for every feature, the lines are in the wrong place. DeskOps has three teams (desktop, server, console), and its services are drawn so that most changes stay inside one team's services.</p>
+  <div class="callout warn"><span class="lbl">Watch out</span><p>A single small team that builds ten microservices gets all the cost (ten things to run) and none of the benefit (there is nobody to be independent from). Fewer, larger services suit a small team.</p></div>
+  </details>
+</section>
+
+<section id="fallacies" class="deep">
+  <details>
+  <summary><div class="tnum">Networks</div><h2>Eight things that are false about networks</h2></summary>
+  <p>Engineers at Sun Microsystems listed the false assumptions people make when they first build distributed systems. Every one of them breaks a microservice system sooner or later:</p>
+  <ol class="steps-plain">
+    <li><b>The network is reliable.</b> It is not: plan for lost calls (retries, the outbox).</li>
+    <li><b>Latency is zero.</b> Each hop adds milliseconds; ten hops in a row add up.</li>
+    <li><b>Bandwidth is infinite.</b> Do not send a whole inventory when a change will do.</li>
+    <li><b>The network is secure.</b> Encrypt and authenticate inside the network too.</li>
+    <li><b>Topology does not change.</b> Services move and scale; find them by name, never by IP address.</li>
+    <li><b>There is one administrator.</b> Offices, home networks and firewalls belong to different people.</li>
+    <li><b>Transport cost is zero.</b> Serializing, encrypting and sending all cost CPU and money.</li>
+    <li><b>The network is homogeneous.</b> PCs at home sit behind routers and proxies you do not control.</li>
+  </ol>
+  </details>
+</section>

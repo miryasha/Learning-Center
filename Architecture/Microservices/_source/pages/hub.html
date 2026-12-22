@@ -1,0 +1,74 @@
+  <section id="map">
+    <div class="tnum">The whole course on one picture</div>
+    <h2>A microservice system, and where you learn each part</h2>
+    <p>This is the shape of the system you will design: services on your own servers, software on every desktop, one control panel, one sign-in. Click a box to jump to the module that teaches it.</p>
+    <svg class="diagram" viewBox="0 0 780 444" role="img" aria-label="The course mapped onto a microservice system: clients, gateway, identity, services, data, broker, observability, platform, delivery, and the AI build brief">
+      <a href="{{href:big-picture}}"><g class="d-off"><rect x="0" y="8" width="780" height="40"/></g><text class="t" x="390" y="33" text-anchor="middle">Start here: the whole system on one page (01), and the different ways to build it (02)</text></a>
+      <a href="{{href:hybrid}}"><g class="d-in"><rect x="0" y="64" width="285" height="46"/></g><text class="t" x="142" y="84" text-anchor="middle">Desktops: agent, tray, business apps</text><text class="s" x="142" y="100" text-anchor="middle">the hybrid architecture 09 · the PC side 10</text></a>
+      <a href="{{href:sso-flows}}"><g class="d-in"><rect x="305" y="64" width="285" height="46"/></g><text class="t" x="447" y="84" text-anchor="middle">Control panel (DeskOps Console)</text><text class="s" x="447" y="100" text-anchor="middle">in a browser, through its own BFF · 09, 12</text></a>
+      <path class="arrow acc" d="M142,110 L142,128" marker-end="url(#aha)"/>
+      <path class="arrow acc" d="M447,110 L447,128" marker-end="url(#aha)"/>
+      <a href="{{href:communication}}"><g class="d-set"><rect x="0" y="132" width="590" height="44"/></g><text class="t" x="295" y="151" text-anchor="middle">The front door, and how services talk</text><text class="s" x="295" y="167" text-anchor="middle">gateway and BFF, calls and messages, contracts that never break a consumer · 04</text></a>
+      <a href="{{href:identity}}"><g class="d-set"><rect x="620" y="64" width="160" height="112"/></g><text class="t" x="700" y="100" text-anchor="middle">Identity and SSO</text><text class="s" x="700" y="120" text-anchor="middle">one sign-in · 11</text><text class="s" x="700" y="136" text-anchor="middle">a flow per client · 12</text><text class="s" x="700" y="152" text-anchor="middle">Part 5</text></a>
+      <path class="arrow acc" d="M93,176 L93,194" marker-end="url(#aha)"/>
+      <path class="arrow acc" d="M295,176 L295,194" marker-end="url(#aha)"/>
+      <path class="arrow acc" d="M497,176 L497,194" marker-end="url(#aha)"/>
+      <a href="{{href:boundaries}}"><g class="d-calc"><rect x="0" y="198" width="186" height="70"/></g><text class="t" x="93" y="226" text-anchor="middle">Boundaries</text><text class="s" x="93" y="244" text-anchor="middle">what one service owns · 03</text></a>
+      <a href="{{href:data}}"><g class="d-calc"><rect x="202" y="198" width="186" height="70"/></g><text class="t" x="295" y="226" text-anchor="middle">Data per service</text><text class="s" x="295" y="244" text-anchor="middle">sagas, outbox, reports · 05</text></a>
+      <a href="{{href:styles}}"><g class="d-calc"><rect x="404" y="198" width="186" height="70"/></g><text class="t" x="497" y="226" text-anchor="middle">Styles</text><text class="s" x="497" y="244" text-anchor="middle">the ways to build it · 02</text></a>
+      <a href="{{href:reliability}}"><g class="d-set"><rect x="620" y="198" width="160" height="70"/></g><text class="t" x="700" y="222" text-anchor="middle">Keep it running</text><text class="s" x="700" y="240" text-anchor="middle">failures, health · 06</text><text class="s" x="700" y="256" text-anchor="middle">logs, metrics, traces</text></a>
+      <path class="arrow" d="M93,268 L93,280" marker-end="url(#ah)"/>
+      <path class="arrow" d="M295,268 L295,280" marker-end="url(#ah)"/>
+      <path class="arrow" d="M497,268 L497,280" marker-end="url(#ah)"/>
+      <a href="{{href:communication#commands-events}}"><g class="d-set"><rect x="0" y="284" width="590" height="34"/></g><text class="t" x="295" y="306" text-anchor="middle">Message broker: events between services · 04, 05</text></a>
+      <a href="{{href:self-host}}"><g class="d-set"><rect x="0" y="334" width="590" height="46"/></g><text class="t" x="295" y="354" text-anchor="middle">Your own VMs: Docker Compose first, then k3s</text><text class="s" x="295" y="370" text-anchor="middle">the hosting ladder, and the open-source piece for every job a cloud would do · 07</text></a>
+      <a href="{{href:delivery}}"><g class="d-set"><rect x="620" y="284" width="160" height="96"/></g><text class="t" x="700" y="316" text-anchor="middle">Ship each service</text><text class="s" x="700" y="336" text-anchor="middle">repos and tests · 08</text><text class="s" x="700" y="352" text-anchor="middle">pipelines, rollouts</text></a>
+      <a href="{{href:ai-build}}"><g class="d-off"><rect x="0" y="396" width="780" height="40"/></g><text class="t" x="390" y="421" text-anchor="middle">Finally: hand it to an AI assistant, with a build brief, phase by phase (13)</text></a>
+    </svg>
+    <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-off"></i>Start and finish</span></div>
+  </section>
+
+  <section id="how">
+    <div class="tnum">How this course works</div>
+    <h2>High view first, then how it must work, then where it runs</h2>
+    <p>The course goes from the big picture down. Concepts and the rules that make microservices work come before any technology; technologies are named for the job they do, and every one of them runs on your own virtual machines. No AWS, Azure or Google Cloud account is needed anywhere.</p>
+    <div class="hero-modes">
+      <div class="card"><span class="no">PART 1 &middot; THE HIGH VIEW</span><span class="ct">The big picture</span><span class="cd">The whole system on one page, and the different ways to build it. <b>What microservices are, and when they are worth it.</b></span></div>
+      <div class="card"><span class="no">PART 2 &middot; THE RULES</span><span class="ct">How it must work</span><span class="cd">Boundaries, communication, data, failures and observability. <b>What makes services work, whatever the technology.</b></span></div>
+      <div class="card"><span class="no">PART 3 &middot; WHERE IT RUNS</span><span class="ct">Run it on your own servers</span><span class="cd">From Docker Compose on one VM to k3s on several, and shipping each service on its own. <b>The open-source piece for every job.</b></span></div>
+      <div class="card"><span class="no">PART 4 &middot; HYBRID</span><span class="ct">Desktops and one control panel</span><span class="cd">Software installed on users' PCs, run from one web console. <b>Agents, connections, commands and updates.</b></span></div>
+      <div class="card"><span class="no">PART 5 &middot; IDENTITY</span><span class="ct">Single sign-on</span><span class="cd">One sign-in for the console, the desktop apps and the services; a device identity for the agents. <b>Yes, it is possible: here is how.</b></span></div>
+      <div class="card"><span class="no">PART 6 &middot; BUILD</span><span class="ct">Build the base with AI</span><span class="cd">A build brief an AI assistant can follow, phase by phase, with proof. <b>From design to running code.</b></span></div>
+    </div>
+    <p>Every module page runs the same way:</p>
+    <div class="rules" style="grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))">
+      <div class="rule why"><span class="k">1 &middot; See it</span>A diagram first. Most can be stepped through: press <b>Next</b> and watch the picture build up. Then the rules on short cards.</div>
+      <div class="rule do"><span class="k">2 &middot; Understand it</span>Topic sections, each led by a picture, and folded "how it works" cards. Light on typing: the build brief hands that to an AI.</div>
+      <div class="rule tip"><span class="k">2 &middot; Decide</span>Every choice has exactly two options and a default to start from. The decisions feed the build brief.</div>
+      <div class="rule watch"><span class="k">3 &middot; Move on</span>No quizzes, no scores. A sorting game or a simulator to try the idea, then mark the module done.</div>
+    </div>
+  </section>
+
+  <section id="paths">
+    <div class="tnum">Three ways through</div>
+    <h2>Pick the path that fits what you need now</h2>
+    <div class="twocol">
+      <div class="card"><h3>The whole course</h3><p>All thirteen modules in order, about eight hours plus practice. The default: each part builds on the last.</p></div>
+      <div class="card"><h3>Design a hybrid system fast</h3><p>{{link:big-picture|01}}, {{link:boundaries|03}}, {{link:hybrid|09}}, {{link:desktop-agent|10}}, {{link:identity|11}}, {{link:sso-flows|12}}, then {{link:ai-build|13}}. Come back for the rest when a question comes up.</p></div>
+      <div class="card"><h3>Start building with AI today</h3><p>{{link:big-picture|01}}, {{link:self-host|07}} and {{link:ai-build|13}}, then hand over {{root:AI-BUILD-BRIEF.md|the build brief}}. Use the other modules to review each phase the assistant delivers.</p></div>
+    </div>
+  </section>
+
+  <section id="use">
+    <div class="tnum">Before you start</div>
+    <h2>What you need, and the defaults used</h2>
+    <ol class="steps-plain">
+      <li><b>You can build one app.</b> A web API or a desktop app, in any language. The examples use C#; the ideas do not depend on it. Part 4's desktop side builds on the Learning Center's {{root:../../Apps/Desktop/index.html|Desktop C# course}}.</li>
+      <li><b>One example all the way through.</b> <b>DeskOps</b>, Contoso's system for running the software on 2,000 desktops from one control panel, appears in every module. {{link:big-picture#deskops|Module 01}} introduces it.</li>
+      <li><b>Diagrams first.</b> Step through each one before reading on. If a diagram makes sense, the rules below it will too.</li>
+      <li><b>Mark each module done</b> at the bottom of its page. Nothing is scored; progress is saved in this browser.</li>
+    </ol>
+    <div class="callout key"><span class="lbl">Defaults used in this course</span>
+      <p>Your own <b>virtual machines</b> (Hyper-V, Proxmox, VMware or bare metal) &middot; <b>Docker Compose</b> on one VM, then <b>k3s</b> on three &middot; <b>Traefik</b> at the front door &middot; <b>Keycloak</b> for sign-in and SSO &middot; <b>RabbitMQ</b> for events &middot; <b>PostgreSQL</b> with one database per service &middot; <b>Valkey</b> for cache &middot; <b>OpenTelemetry</b> with Prometheus, Loki, Tempo and <b>Grafana</b> &middot; services in <b>C# on .NET 10</b> &middot; a Windows service and a WPF tray app on each PC. Each default is explained where it first appears, together with the one alternative worth knowing.</p>
+    </div>
+  </section>

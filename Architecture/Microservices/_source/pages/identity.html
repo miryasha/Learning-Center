@@ -1,0 +1,578 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>Who trusts whom: one identity provider in the middle</h2>
+  <p>Single sign-on rests on one idea: there is <b>one place where people prove who they are</b>, and every other part of the system trusts what that place says. Press <b>Next</b> to follow Ana, who works on Contoso's help desk, through DeskOps.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 400" role="img" aria-label="Ana's account lives in Active Directory; Keycloak reads it, signs her in once and gives tokens to the console and the desktop apps; services check the tokens with Keycloak's public keys; the agent gets device tokens from the devices service">
+      <g data-on="1 2 3 4 5 6 7 8 9 10">
+        <circle cx="60" cy="32" r="10" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+        <path d="M42,62 Q60,38 78,62 Z" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+        <text class="s" x="60" y="80" text-anchor="middle">Ana, help desk</text>
+        <g class="d-tot"><rect x="0" y="92" width="160" height="46"/></g>
+        <text class="t" x="80" y="112" text-anchor="middle">Active Directory</text>
+        <text class="s" x="80" y="128" text-anchor="middle">people, groups, passwords</text>
+      </g>
+      <g data-on="2 3 4 5 6 7 8 9 10">
+        <path class="arrow" style="stroke-dasharray:5 4" d="M86,44 L216,44" marker-end="url(#ah)"/>
+        <text class="s" x="151" y="36" text-anchor="middle">signs in only here</text>
+        <path class="arrow" d="M160,100 L216,100" marker-end="url(#ah)"/>
+        <text class="s" x="188" y="92" text-anchor="middle">LDAP</text>
+        <g class="d-set"><rect x="220" y="24" width="340" height="100"/></g>
+        <text class="t" x="390" y="46" text-anchor="middle">Identity provider: Keycloak</text>
+        <text class="s" x="390" y="64" text-anchor="middle">the only place a password is typed</text>
+        <text class="s" x="390" y="80" text-anchor="middle">remembers each person's session (SSO)</text>
+        <text class="s" x="390" y="96" text-anchor="middle">signs tokens with its private key</text>
+        <text class="s" x="390" y="112" text-anchor="middle">publishes the public keys (JWKS)</text>
+      </g>
+      <g data-on="3 4 5 6 7 8 9 10">
+        <g class="d-in"><rect x="220" y="176" width="160" height="46"/></g>
+        <text class="t" x="300" y="196" text-anchor="middle">DeskOps Console</text>
+        <text class="s" x="300" y="212" text-anchor="middle">through console-bff</text>
+        <g class="d-in"><rect x="400" y="176" width="160" height="46"/></g>
+        <text class="t" x="480" y="196" text-anchor="middle">Tray + desktop apps</text>
+        <text class="s" x="480" y="212" text-anchor="middle">on Ana's PC</text>
+      </g>
+      <g data-on="4 5 6 7 8 9 10">
+        <path class="arrow acc" d="M280,176 L280,128" marker-end="url(#aha)"/>
+        <text class="s" x="274" y="154" text-anchor="end">sign in</text>
+      </g>
+      <g data-on="5 6 7 8 9 10">
+        <path class="arrow good" d="M320,124 L320,172" marker-end="url(#ahg)"/>
+        <text class="s" x="326" y="154">token</text>
+      </g>
+      <g data-on="6 7 8 9 10">
+        <path class="arrow acc" d="M300,222 L300,296" marker-end="url(#aha)"/>
+        <text class="s" x="306" y="262">call + token</text>
+        <g class="d-calc"><rect x="220" y="300" width="160" height="46"/></g>
+        <text class="t" x="300" y="320" text-anchor="middle">jobs</text>
+        <text class="s" x="300" y="336" text-anchor="middle">checks every token</text>
+        <g class="d-calc"><rect x="400" y="300" width="160" height="46"/></g>
+        <text class="t" x="480" y="320" text-anchor="middle">software</text>
+        <text class="s" x="480" y="336" text-anchor="middle">checks every token</text>
+      </g>
+      <g data-on="7 8 9 10">
+        <path class="arrow" style="stroke-dasharray:5 4" d="M220,118 L196,118 L196,323 L216,323" marker-end="url(#ah)"/>
+        <text class="s" x="190" y="262" text-anchor="end">public keys</text>
+        <text class="s" x="190" y="276" text-anchor="end">(JWKS), cached</text>
+      </g>
+      <g data-on="8 9 10">
+        <path class="arrow acc" d="M460,176 L460,128" marker-end="url(#aha)"/>
+        <text class="s" x="454" y="154" text-anchor="end">sign in</text>
+        <path class="arrow good" d="M500,124 L500,172" marker-end="url(#ahg)"/>
+        <text class="s" x="506" y="154">token</text>
+        <path class="arrow acc" d="M480,222 L480,296" marker-end="url(#aha)"/>
+        <text class="s" x="486" y="262">call + token</text>
+      </g>
+      <g data-on="9 10">
+        <g class="d-in"><rect x="620" y="176" width="160" height="46"/></g>
+        <text class="t" x="700" y="196" text-anchor="middle">DeskOps Agent</text>
+        <text class="s" x="700" y="212" text-anchor="middle">no person: a device</text>
+        <path class="arrow acc" d="M680,222 L680,296" marker-end="url(#aha)"/>
+        <text class="s" x="674" y="256" text-anchor="end">proves itself</text>
+        <path class="arrow good" d="M720,300 L720,226" marker-end="url(#ahg)"/>
+        <text class="s" x="726" y="256">device</text>
+        <text class="s" x="726" y="270">token</text>
+        <g class="d-calc"><rect x="620" y="300" width="160" height="46"/></g>
+        <text class="t" x="700" y="320" text-anchor="middle">devices</text>
+        <text class="s" x="700" y="336" text-anchor="middle">issues device tokens</text>
+      </g>
+      <text data-on="10" class="s" x="390" y="388" text-anchor="middle">A service believes a token only when its signature, issuer, audience and expiry all check out.</text>
+    </svg>
+    <ol class="steps">
+      <li><b>One person, one account.</b> Ana's account (her name, password and groups) lives in one place: the company directory, Active Directory. Nothing in DeskOps keeps a copy of her password, now or later.</li>
+      <li><b>The identity provider.</b> <b>Keycloak</b> sits in the middle. It reads people and groups from the directory (over LDAP) and is the <b>only</b> place where a password is ever typed. Its realm <code>deskops</code> holds DeskOps's clients, roles and settings.</li>
+      <li><b>Clients are registered.</b> The console (through <code>console-bff</code>) and the desktop apps are registered in Keycloak as <b>clients</b>, each with a client id and the exact addresses Keycloak may send people back to. Keycloak hands tokens only to clients it knows.</li>
+      <li><b>Sign in.</b> Ana opens the console. It sends her browser to Keycloak, which checks who she is (her Windows sign-in on an office PC, or a password and a second factor) and starts an <b>SSO session</b> for her.</li>
+      <li><b>A token.</b> Keycloak gives the console a signed <b>access token</b>: who Ana is, which roles she has, which services it is for, and when it expires (in a few minutes).</li>
+      <li><b>The call.</b> The console calls <code>jobs</code> with the token. <code>jobs</code> does not phone anyone to ask whether it is real: it checks the token itself.</li>
+      <li><b>Trust comes from keys.</b> Keycloak signs every token with its <b>private key</b> and publishes the matching <b>public keys</b> (a JWKS document). Services download them once, cache them, and check each signature locally, in microseconds.</li>
+      <li><b>Single sign-on.</b> Ana opens a desktop app. It also sends her to Keycloak, but Keycloak already has her session: the app gets its own token at once, and Ana types nothing. That is single sign-on.</li>
+      <li><b>Devices are not people.</b> The agent runs with nobody signed in. It proves itself with its own key to <code>devices</code>, which issues <b>device tokens</b> and publishes its own public keys. Services trust two issuers: Keycloak for people, <code>devices</code> for PCs.</li>
+      <li><b>The whole picture.</b> Passwords meet only Keycloak; everything else carries tokens; and a service believes a token only when the signature matches a key it trusts, the issuer is right, its own name is in the audience, and it has not expired.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule why"><span class="k">Why</span>SSO works because every part trusts one identity provider, and nobody else ever sees a password.</div>
+    <div class="rule do"><span class="k">Do</span>Use OpenID Connect (built on OAuth 2.0) for everything new: the console, the desktop apps, the services.</div>
+    <div class="rule never"><span class="k">Never</span>Never build a login form or a password table inside a service. Send people to the identity provider.</div>
+    <div class="rule do"><span class="k">Do</span>Every service checks every token itself: signature, issuer, audience and expiry. The gateway's check is only an extra layer.</div>
+    <div class="rule watch"><span class="k">Watch out</span>An access token works for whoever holds it. Keep it short-lived (about 5 minutes) and never write it to a log.</div>
+    <div class="rule do"><span class="k">Do</span>Keep people in one directory, and turn directory groups into roles in the identity provider, not in each service.</div>
+    <div class="rule do"><span class="k">Do</span>Require a second factor (a passkey or an authenticator app) for admins always, and for everyone who signs in without Windows.</div>
+    <div class="rule tip"><span class="k">Tip</span>Run the identity provider like a database: its own backed-up database, two nodes once people depend on it, and prompt updates.</div>
+  </div>
+</section>
+
+<section id="possible">
+  <div class="tnum">Is it possible?</div>
+  <h2>Yes: one sign-in covers the panel, the desktop apps and the services</h2>
+  <p>SSO is possible in a hybrid, self-hosted system like DeskOps, with no cloud provider. How it <i>feels</i> depends on where the person is, and one part of the system is not a person at all:</p>
+  <svg class="diagram" viewBox="0 0 780 262" role="img" aria-label="An office PC signs in to Keycloak with its Kerberos ticket and a home PC with a password and passkey; Keycloak's one session then lets the console and the desktop apps in without a prompt; the agent is not a person and uses its own key and device tokens instead">
+    <g class="d-in"><rect x="0" y="30" width="170" height="46"/></g>
+    <text class="t" x="85" y="50" text-anchor="middle">Office PC (domain)</text>
+    <text class="s" x="85" y="66" text-anchor="middle">Windows sign-in</text>
+    <path class="arrow good" d="M170,53 L286,53" marker-end="url(#ahg)"/>
+    <text class="s" x="228" y="45" text-anchor="middle">Kerberos ticket</text>
+    <g class="d-in"><rect x="0" y="130" width="170" height="46"/></g>
+    <text class="t" x="85" y="150" text-anchor="middle">Home PC</text>
+    <text class="s" x="85" y="166" text-anchor="middle">not on the domain</text>
+    <path class="arrow acc" d="M170,153 L286,153" marker-end="url(#aha)"/>
+    <text class="s" x="228" y="145" text-anchor="middle">password + passkey</text>
+    <text class="s" x="228" y="169" text-anchor="middle">once a day</text>
+    <g class="d-set"><rect x="290" y="30" width="160" height="146"/></g>
+    <text class="t" x="370" y="92" text-anchor="middle">Keycloak</text>
+    <text class="s" x="370" y="110" text-anchor="middle">one SSO session</text>
+    <text class="s" x="370" y="126" text-anchor="middle">per person</text>
+    <path class="arrow good" d="M450,53 L576,53" marker-end="url(#ahg)"/>
+    <text class="s" x="513" y="45" text-anchor="middle">session cookie</text>
+    <path class="arrow good" d="M450,119 L576,119" marker-end="url(#ahg)"/>
+    <text class="s" x="513" y="111" text-anchor="middle">same session</text>
+    <g class="d-in"><rect x="580" y="30" width="200" height="46"/></g>
+    <text class="t" x="680" y="50" text-anchor="middle">DeskOps Console</text>
+    <text class="s" x="680" y="66" text-anchor="middle">no prompt</text>
+    <g class="d-in"><rect x="580" y="96" width="200" height="46"/></g>
+    <text class="t" x="680" y="116" text-anchor="middle">Tray + desktop apps</text>
+    <text class="s" x="680" y="132" text-anchor="middle">no prompt: same browser</text>
+    <text class="zt" x="0" y="202">NOT A PERSON: NO SSO, A DEVICE IDENTITY INSTEAD</text>
+    <g class="d-in"><rect x="0" y="210" width="170" height="46"/></g>
+    <text class="t" x="85" y="230" text-anchor="middle">DeskOps Agent</text>
+    <text class="s" x="85" y="246" text-anchor="middle">runs as LocalSystem</text>
+    <path class="arrow acc" d="M170,233 L286,233" marker-end="url(#aha)"/>
+    <text class="s" x="228" y="225" text-anchor="middle">its own key</text>
+    <g class="d-calc"><rect x="290" y="210" width="160" height="46"/></g>
+    <text class="t" x="370" y="230" text-anchor="middle">devices</text>
+    <text class="s" x="370" y="246" text-anchor="middle">issues device tokens</text>
+    <path class="arrow good" d="M450,233 L576,233" marker-end="url(#ahg)"/>
+    <text class="s" x="513" y="225" text-anchor="middle">device token</text>
+    <g class="d-calc"><rect x="580" y="210" width="200" height="46"/></g>
+    <text class="t" x="680" y="230" text-anchor="middle">Services</text>
+    <text class="s" x="680" y="246" text-anchor="middle">trust both issuers</text>
+  </svg>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span></div>
+  <div class="tw"><table class="data">
+    <tr><th>Who, where</th><th>What they experience</th><th>What makes it work</th></tr>
+    <tr><td>Office PC on the domain</td><td><b>Fully silent.</b> Ana signs in to Windows in the morning; the console and every desktop app open without a prompt.</td><td>Keycloak accepts her Windows <b>Kerberos</b> ticket (SPNEGO), then keeps its own SSO session.</td></tr>
+    <tr><td>Home PC, or a PC off the domain</td><td><b>One sign-in a day.</b> The first app shows Keycloak's page once (password plus a passkey); every other app then opens without a prompt.</td><td>Kerberos needs a domain controller in reach. Without it, the Keycloak session in the system browser does the job.</td></tr>
+    <tr><td>A desktop app, after the first sign-in</td><td><b>Silent</b>, even after a restart, until the session ends.</td><td>The app keeps its refresh token, encrypted for that Windows user ({{link:sso-flows#desktop-app|module 12}}).</td></tr>
+    <tr><td>An old business app that only speaks SAML</td><td><b>Silent too</b>, once Keycloak is its identity provider.</td><td>Keycloak speaks SAML 2.0 as well as OpenID Connect.</td></tr>
+    <tr><td>The DeskOps Agent</td><td><b>Not SSO</b>: there is no person. It must work at 3 a.m. with nobody signed in.</td><td>Its own key pair, made at enrollment, and short device tokens from <code>devices</code> ({{link:sso-flows#agent-identity|module 12}}).</td></tr>
+    <tr><td>Service to service</td><td><b>Not SSO either</b>: no person types anything.</td><td>The person's identity travels in tokens, or the service uses its own ({{link:sso-flows#service-to-service|module 12}}).</td></tr>
+  </table></div>
+  <div class="callout key"><span class="lbl">The honest answer</span><p>Yes, it is possible, and it is the normal way to build this kind of system. Where it cannot be silent (a PC that is not on the domain) it is <b>one</b> sign-in a day, never one per app. And where there is no person (the agent, the services) you do not need SSO: you need a <b>machine identity</b>, which modules {{link:sso-flows|12}} and {{link:hybrid|09}} cover.</p></div>
+</section>
+
+<section id="protocols">
+  <div class="tnum">The protocols</div>
+  <h2>Four protocols, four jobs, one identity provider</h2>
+  <p>The names sound alike, but each protocol does a different job. Keycloak speaks all of them, so DeskOps's own code only ever deals with one: OpenID Connect and OAuth 2.0.</p>
+  <svg class="diagram" viewBox="0 0 780 236" role="img" aria-label="Keycloak in the middle: LDAPS to Active Directory, Kerberos from office PCs, brokering to a cloud directory, OpenID Connect to the console and desktop apps, OAuth 2.0 tokens to services, SAML 2.0 to an older business app">
+    <g class="d-tot"><rect x="0" y="20" width="170" height="46"/></g>
+    <text class="t" x="85" y="40" text-anchor="middle">Active Directory</text>
+    <text class="s" x="85" y="56" text-anchor="middle">people and groups</text>
+    <path class="arrow" d="M170,43 L230,43 L230,110 L296,110" marker-end="url(#ah)"/>
+    <text class="s" x="236" y="80">LDAPS</text>
+    <g class="d-in"><rect x="0" y="180" width="170" height="46"/></g>
+    <text class="t" x="85" y="200" text-anchor="middle">Office PC</text>
+    <text class="s" x="85" y="216" text-anchor="middle">signed in to Windows</text>
+    <path class="arrow" d="M170,203 L230,203 L230,150 L296,150" marker-end="url(#ah)"/>
+    <text class="s" x="236" y="186">Kerberos</text>
+    <g class="d-off"><rect x="300" y="8" width="180" height="46"/></g>
+    <text class="t" x="390" y="28" text-anchor="middle">Cloud directory</text>
+    <text class="s" x="390" y="44" text-anchor="middle">e.g. Entra ID, Google</text>
+    <path class="arrow" style="stroke-dasharray:5 4" d="M390,54 L390,86" marker-end="url(#ah)"/>
+    <text class="s" x="396" y="74">brokering</text>
+    <g class="d-set"><rect x="300" y="90" width="180" height="80"/></g>
+    <text class="t" x="390" y="118" text-anchor="middle">Keycloak</text>
+    <text class="s" x="390" y="136" text-anchor="middle">identity provider</text>
+    <text class="s" x="390" y="152" text-anchor="middle">realm deskops</text>
+    <path class="arrow acc" d="M480,110 L540,110 L540,43 L606,43" marker-end="url(#aha)"/>
+    <text class="s" x="546" y="82">OpenID Connect</text>
+    <g class="d-in"><rect x="610" y="20" width="170" height="46"/></g>
+    <text class="t" x="695" y="40" text-anchor="middle">Console, desktop apps</text>
+    <text class="s" x="695" y="56" text-anchor="middle">sign people in</text>
+    <path class="arrow acc" d="M480,130 L606,130" marker-end="url(#aha)"/>
+    <text class="s" x="566" y="124" text-anchor="middle">OAuth 2.0</text>
+    <g class="d-calc"><rect x="610" y="107" width="170" height="46"/></g>
+    <text class="t" x="695" y="127" text-anchor="middle">Services</text>
+    <text class="s" x="695" y="143" text-anchor="middle">check access tokens</text>
+    <path class="arrow" d="M480,150 L540,150 L540,203 L606,203" marker-end="url(#ah)"/>
+    <text class="s" x="546" y="180">SAML 2.0</text>
+    <g class="d-in"><rect x="610" y="180" width="170" height="46"/></g>
+    <text class="t" x="695" y="200" text-anchor="middle">Older business app</text>
+    <text class="s" x="695" y="216" text-anchor="middle">only speaks SAML</text>
+  </svg>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span><span><i class="l-off"></i>Optional or outside your control</span></div>
+  <div class="tw"><table class="data">
+    <tr><th>Protocol</th><th>Its one job</th><th>Use it in DeskOps for</th><th>Do not use it for</th></tr>
+    <tr><td>OAuth 2.0</td><td><b>Access</b>: gives a client a token that lets it call an API for a while</td><td>Every call to a service (access tokens), service-to-service calls</td><td>Knowing who signed in (that is OpenID Connect's job)</td></tr>
+    <tr><td>OpenID Connect (OIDC)</td><td><b>Sign-in</b>: OAuth 2.0 plus an ID token that says who signed in</td><td>Signing people in to the console and every desktop app; brokering to a cloud directory</td><td>(it is the default for everything new)</td></tr>
+    <tr><td>SAML 2.0</td><td>Sign-in for web apps, with signed XML documents; older than OIDC</td><td>Business apps that speak only SAML; partners that ask for it</td><td>New apps, desktop apps, APIs</td></tr>
+    <tr><td>Kerberos (SPNEGO)</td><td>Windows' own sign-in: a ticket the PC already holds after Windows sign-in</td><td>Silent sign-in to Keycloak from domain-joined PCs</td><td>Anything off the domain network; calling APIs</td></tr>
+    <tr><td>LDAP (over TLS: LDAPS)</td><td>Reading a directory: people, groups, checking a password</td><td>Keycloak reading Active Directory</td><td>Apps or services talking to the directory themselves</td></tr>
+    <tr><td>SCIM</td><td>Creating and removing accounts in other systems automatically</td><td>Later: pushing joiners and leavers to tools that keep their own accounts</td><td>Signing in (it does not)</td></tr>
+  </table></div>
+  <div class="callout info"><span class="lbl">SCIM in practice</span><p>Keycloak's support for SCIM depends on its version and on extensions. If you need automatic provisioning into other tools, check what your version offers before you plan on it; DeskOps does not need it, because accounts already come from Active Directory.</p></div>
+</section>
+
+<section id="tokens">
+  <div class="tnum">Tokens</div>
+  <h2>Three tokens, three receivers</h2>
+  <p>After a sign-in, Keycloak hands the client up to three tokens. Each one has a single receiver; sending one to the wrong place is a classic mistake.</p>
+  <svg class="diagram" viewBox="0 0 780 206" role="img" aria-label="Keycloak gives the client an ID token that stays with the client, an access token that the client sends to services, and a refresh token that only goes back to Keycloak">
+    <g class="d-set"><rect x="0" y="20" width="150" height="166"/></g>
+    <text class="t" x="75" y="98" text-anchor="middle">Keycloak</text>
+    <text class="s" x="75" y="116" text-anchor="middle">issues all three</text>
+    <path class="arrow" d="M150,50 L296,50" marker-end="url(#ah)"/>
+    <text class="m" x="223" y="42" text-anchor="middle">ID token</text>
+    <text class="s" x="223" y="66" text-anchor="middle">who signed in</text>
+    <path class="arrow acc" d="M150,103 L296,103" marker-end="url(#aha)"/>
+    <text class="m" x="223" y="95" text-anchor="middle">access token</text>
+    <text class="s" x="223" y="119" text-anchor="middle">about 5 minutes</text>
+    <path class="arrow" d="M150,156 L296,156" marker-end="url(#ah)"/>
+    <text class="m" x="223" y="148" text-anchor="middle">refresh token</text>
+    <text class="s" x="223" y="172" text-anchor="middle">hours; kept safe</text>
+    <g class="d-in"><rect x="300" y="20" width="160" height="166"/></g>
+    <text class="t" x="380" y="92" text-anchor="middle">The client</text>
+    <text class="s" x="380" y="110" text-anchor="middle">console-bff, or</text>
+    <text class="s" x="380" y="126" text-anchor="middle">a desktop app</text>
+    <text class="s" x="470" y="54">stays in the client</text>
+    <path class="arrow acc" d="M460,103 L616,103" marker-end="url(#aha)"/>
+    <text class="m" x="538" y="95" text-anchor="middle">access token only</text>
+    <text class="s" x="538" y="119" text-anchor="middle">Authorization: Bearer …</text>
+    <text class="s" x="470" y="160">only ever sent back to Keycloak</text>
+    <g class="d-calc"><rect x="620" y="74" width="160" height="58"/></g>
+    <text class="t" x="700" y="98" text-anchor="middle">Services</text>
+    <text class="s" x="700" y="116" text-anchor="middle">jobs, devices, …</text>
+  </svg>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span></div>
+  <p>An access token is a <b>JWT</b>: three base64 parts (header, claims, signature) joined by dots. Anyone can read the claims; only the issuer's private key can make a valid signature. Here is the middle part of one of Ana's tokens, with what each claim is for:</p>
+  <pre class="code" data-lang="json" data-file="an access token's claims (decoded)">{
+  "iss": "https://id.deskops.test/realms/deskops",   // who signed it: must be your Keycloak, exactly
+  "sub": "7c1e9f2a-5b0d-4c55-9b8e-2f6a1d3e8c40",     // who: a stable id (never use the email as a key)
+  "aud": ["jobs", "devices"],                         // for which services: each checks its own name is here
+  "azp": "deskops-console",                           // which client asked for it
+  "iat": 1766395200,                                  // issued at
+  "exp": 1766395500,                                  // expires 5 minutes later: reject it after that
+  "scope": "openid jobs.write devices.read",          // what the client may do with it
+  "realm_access": { "roles": ["deskops-helpdesk"] },  // what the person may do (Keycloak's default place for roles)
+  "device_groups": ["finance-pcs"],                   // which PCs: added by a mapper, checked in the services
+  "preferred_username": "ana"                         // for display and logs only
+}</pre>
+  <div class="rules">
+    <div class="rule do"><span class="k">Do</span>Check the signature with the issuer's public keys (its JWKS address), then <code>iss</code>, <code>aud</code> and <code>exp</code>. A library does all four; configure it, do not write it.</div>
+    <div class="rule never"><span class="k">Never</span>Never put a secret or private data in a token. Anyone who holds it can read it: it is signed, not encrypted.</div>
+    <div class="rule watch"><span class="k">Watch out</span>Do not send the ID token to an API. It proves a sign-in to the client; the access token is the one for services.</div>
+  </div>
+</section>
+
+<section id="federation">
+  <div class="tnum">Connect the directory</div>
+  <h2>Federation: people stay where they already are</h2>
+  <p>Contoso's people already exist in Active Directory. Keycloak does not copy them; it <b>federates</b>: it reads them where they live. If a company keeps its people in a cloud directory instead, Keycloak <b>brokers</b>: it sends them there to sign in and trusts the answer. Step through both.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 270" role="img" aria-label="Keycloak federates Active Directory over LDAPS and accepts Kerberos tickets from domain PCs, or brokers sign-in to a cloud directory; either way DeskOps clients get the same tokens with the same roles">
+      <text class="zt" x="0" y="20">USER FEDERATION</text>
+      <text class="zt" x="610" y="20">IDENTITY BROKERING</text>
+      <g data-on="1 2 3 6">
+        <g class="d-tot"><rect x="0" y="30" width="170" height="46"/></g>
+        <text class="t" x="85" y="50" text-anchor="middle">Active Directory</text>
+        <text class="s" x="85" y="66" text-anchor="middle">users and groups stay here</text>
+        <path class="arrow" d="M170,53 L235,53 L235,120 L296,120" marker-end="url(#ah)"/>
+        <text class="s" x="241" y="90">LDAPS</text>
+      </g>
+      <g data-on="4 6">
+        <g class="d-in"><rect x="0" y="210" width="170" height="46"/></g>
+        <text class="t" x="85" y="230" text-anchor="middle">Ana's PC</text>
+        <text class="s" x="85" y="246" text-anchor="middle">on the domain</text>
+        <path class="arrow good" d="M170,233 L235,233 L235,170 L296,170" marker-end="url(#ahg)"/>
+        <text class="s" x="241" y="206">Kerberos</text>
+      </g>
+      <g data-on="1 2 3 4 5 6">
+        <g class="d-set"><rect x="300" y="96" width="180" height="94"/></g>
+        <text class="t" x="390" y="122" text-anchor="middle">Keycloak</text>
+        <text class="s" x="390" y="140" text-anchor="middle">linked users, no passwords</text>
+        <text class="s" x="390" y="156" text-anchor="middle">groups become roles</text>
+        <text class="s" x="390" y="172" text-anchor="middle">first-login flow</text>
+      </g>
+      <g data-on="5 6">
+        <g class="d-off"><rect x="610" y="30" width="170" height="46"/></g>
+        <text class="t" x="695" y="50" text-anchor="middle">Cloud directory</text>
+        <text class="s" x="695" y="66" text-anchor="middle">e.g. Entra ID, Google</text>
+        <path class="arrow" style="stroke-dasharray:5 4" d="M480,120 L545,120 L545,53 L606,53" marker-end="url(#ah)"/>
+        <text class="s" x="551" y="92">OIDC or SAML</text>
+      </g>
+      <g data-on="2 3 4 5 6">
+        <g class="d-in"><rect x="610" y="210" width="170" height="46"/></g>
+        <text class="t" x="695" y="230" text-anchor="middle">DeskOps clients</text>
+        <text class="s" x="695" y="246" text-anchor="middle">same tokens either way</text>
+        <path class="arrow good" d="M480,170 L545,170 L545,233 L606,233" marker-end="url(#ahg)"/>
+        <text class="s" x="551" y="206">tokens</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>Connect.</b> Keycloak connects to Active Directory over <b>LDAPS</b> (LDAP over TLS, port 636) with a read-only service account. People, passwords and groups stay in AD. Keycloak never stores a copy of a password.</li>
+      <li><b>First sign-in.</b> Ana types her AD name and password on Keycloak's page. Keycloak checks the password with AD (an LDAP "bind"), then creates a <b>local user linked to her AD account</b>, so it has somewhere to attach her sessions and roles. The client gets its tokens.</li>
+      <li><b>Groups become roles.</b> A group mapper reads Ana's AD groups. The AD group <code>DeskOps-Helpdesk</code> is mapped to the realm role <code>deskops-helpdesk</code>, which then appears in her tokens. Move her to another AD group, and her next token changes too: IT manages access where it always has.</li>
+      <li><b>Silent from now on.</b> On a domain PC, Keycloak accepts Ana's Windows <b>Kerberos</b> ticket instead of a password (SPNEGO). It needs a service principal for <code>id.deskops.test</code> in AD, a keytab file, and browsers that trust the site for Windows sign-in.</li>
+      <li><b>Or broker to a cloud directory.</b> If a company's people live in a cloud directory (Microsoft Entra ID, Google Workspace), Keycloak sends them there to sign in and trusts the answer (OIDC or SAML). The <b>first-login flow</b> links or creates the local user; mappers turn the cloud's groups into the same roles.</li>
+      <li><b>Same tokens either way.</b> Whichever path Ana takes, DeskOps clients get the same kind of token with the same roles. Services never know, or care, where her password lives, so you can change the directory later without touching a single service.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span><span><i class="l-off"></i>Optional or outside your control</span></div>
+  <div class="callout warn"><span class="lbl">Leavers</span><p>Disabling someone in Active Directory stops <b>new</b> sign-ins at once. Sessions already open live on until they end or are cut. For a fast cut, also sign the person out in Keycloak (one click on their sessions), and keep access tokens short. {{link:sso-flows#logout|Module 12}} covers sign-out.</p></div>
+</section>
+
+<section id="roles">
+  <div class="tnum">Who may do what</div>
+  <h2>Roles in the token, rules in the service</h2>
+  <p>A token says <i>who</i> someone is and <i>what kind</i> of user they are. Whether they may touch <i>this</i> PC is a question only the service that owns the data can answer. So the checks happen in three places:</p>
+  <svg class="diagram" viewBox="0 0 780 200" role="img" aria-label="A request to create a job passes three checks: the gateway checks the token is valid, jobs checks the role and scope, and jobs checks the PCs are in a device group the person may touch; each check can refuse with 401 or 403">
+    <text class="zt" x="0" y="18">THREE CHECKS, THREE PLACES</text>
+    <g class="d-in"><rect x="0" y="30" width="150" height="72"/></g>
+    <text class="t" x="75" y="52" text-anchor="middle">Console</text>
+    <text class="s" x="75" y="70" text-anchor="middle">create a job for</text>
+    <text class="s" x="75" y="86" text-anchor="middle">the Finance PCs</text>
+    <path class="arrow acc" d="M150,66 L192,66" marker-end="url(#aha)"/>
+    <g class="d-set"><rect x="196" y="30" width="160" height="72"/></g>
+    <text class="t" x="276" y="52" text-anchor="middle">Gateway</text>
+    <text class="s" x="276" y="70" text-anchor="middle">is the token valid?</text>
+    <text class="s" x="276" y="86" text-anchor="middle">signature, expiry</text>
+    <path class="arrow acc" d="M356,66 L398,66" marker-end="url(#aha)"/>
+    <g class="d-calc"><rect x="402" y="30" width="160" height="72"/></g>
+    <text class="t" x="482" y="52" text-anchor="middle">jobs: the role</text>
+    <text class="s" x="482" y="70" text-anchor="middle">deskops-operator?</text>
+    <text class="s" x="482" y="86" text-anchor="middle">scope jobs.write?</text>
+    <path class="arrow acc" d="M562,66 L616,66" marker-end="url(#aha)"/>
+    <g class="d-calc"><rect x="620" y="30" width="160" height="72"/></g>
+    <text class="t" x="700" y="52" text-anchor="middle">jobs: the data</text>
+    <text class="s" x="700" y="70" text-anchor="middle">are these PCs in a group</text>
+    <text class="s" x="700" y="86" text-anchor="middle">this person may touch?</text>
+    <path class="arrow bad" d="M276,102 L276,136" marker-end="url(#ahb)"/>
+    <text class="s" x="276" y="152" text-anchor="middle">401: no valid token</text>
+    <path class="arrow bad" d="M482,102 L482,136" marker-end="url(#ahb)"/>
+    <text class="s" x="482" y="152" text-anchor="middle">403: role or scope missing</text>
+    <path class="arrow bad" d="M700,102 L700,136" marker-end="url(#ahb)"/>
+    <text class="s" x="700" y="152" text-anchor="middle">403: not your PCs</text>
+    <text class="s" x="690" y="184" text-anchor="middle">all three pass: the job is created</text>
+  </svg>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span></div>
+  <div class="tw"><table class="data">
+    <tr><th>Realm role</th><th>From AD group</th><th>May do (inside their device groups)</th></tr>
+    <tr><td><code>deskops-admin</code></td><td><code>DeskOps-Admins</code></td><td>Everything, including settings, device groups and who may touch them. Must use a second factor.</td></tr>
+    <tr><td><code>deskops-operator</code></td><td><code>DeskOps-Operators</code></td><td>Publish software, start rollouts, change policies, send any job</td></tr>
+    <tr><td><code>deskops-helpdesk</code></td><td><code>DeskOps-Helpdesk</code></td><td>See PCs, run safe jobs ("collect logs", "restart the agent"), never install or remove software</td></tr>
+    <tr><td><code>deskops-viewer</code></td><td><code>DeskOps-Viewers</code></td><td>Read only: dashboards, inventory, reports</td></tr>
+  </table></div>
+  <ul>
+    <li><b>Roles</b> say what kind of user someone is. They come from AD groups, so IT manages them where it already manages everything.</li>
+    <li><b>Scopes</b> say what a <i>client</i> may do with the token: the console asks for <code>jobs.write</code>; a read-only report tool asks only for <code>devices.read</code>. Each service's API defines its own scopes.</li>
+    <li><b>Device groups</b> say which PCs a person may touch. They travel in the token as a <code>device_groups</code> claim (filled by a mapper from AD groups such as <code>DeskOps-Scope-Finance</code>), and <b>every service filters its data by them</b>. The gateway never does this check: it does not know which PCs a job targets.</li>
+  </ul>
+  <div class="callout info"><span class="lbl">When roles are not enough</span><p>If permissions become per-object and change often ("Ana may manage these 12 PCs until Friday"), move them out of the token into a fine-grained authorization service such as <b>OpenFGA</b>, which every service asks. Start with roles and device groups; most systems never need more.</p></div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How it works</div>
+  <h2>Set up the identity provider for DeskOps</h2>
+  <p>What to configure, in order. The build brief ({{link:ai-build}}) hands the typing to an AI assistant; these cards tell you what it should produce.</p>
+  <div class="tasks">
+
+    <details class="task" id="task-realm"><summary><span class="tk">How to</span><h3>Run Keycloak and create the realm and clients</h3></summary>
+      <ol>
+        <li>Run Keycloak from its official image, in production mode, with its own database (<code>keycloak_db</code> on the shared PostgreSQL server) and behind Traefik at <code>id.deskops.test</code>.</li>
+        <li>Create the realm <code>deskops</code>. Create the clients: <code>deskops-console</code> (confidential, standard flow, PKCE), <code>deskops-desktop</code> (public, standard flow, PKCE, loopback redirect), and one client per service with only "service account" (client credentials) enabled: <code>svc-jobs</code>, <code>svc-software</code>, …</li>
+        <li>Export the realm to a file and keep it in Git, so a new environment starts from the same settings.</li>
+      </ol>
+      <pre class="code" data-lang="yaml" data-file="deploy/compose.yaml (the keycloak part)">keycloak:
+  image: quay.io/keycloak/keycloak:VERSION     # pin the exact version you tested; update it often
+  command: start                               # production mode (never start-dev outside a laptop)
+  environment:
+    KC_DB: postgres
+    KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak_db
+    KC_DB_USERNAME: keycloak
+    KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}    # from a secret, never in Git
+    KC_HOSTNAME: https://id.deskops.test
+    KC_PROXY_HEADERS: xforwarded               # Traefik ends TLS in front of it
+    KC_HTTP_ENABLED: "true"                    # plain HTTP only on the internal network
+    KC_HEALTH_ENABLED: "true"                  # health endpoints for the platform</pre>
+      <div class="res"><b>Result:</b> <code>https://id.deskops.test/realms/deskops/.well-known/openid-configuration</code> answers with the realm's addresses and its JWKS link. Every client and service is configured from that one address.</div>
+      <div class="note">The admin console must not be reachable from the internet: let Traefik route only <code>/realms/</code> and <code>/resources/</code> publicly, and the admin paths only from the IT network.</div>
+    </details>
+
+    <details class="task" id="task-ldap"><summary><span class="tk">How to</span><h3>Connect Active Directory</h3></summary>
+      <ol>
+        <li>In AD, create a read-only service account for Keycloak (it only needs to read users and groups).</li>
+        <li>In the realm, add a <b>User federation</b> provider of type LDAP: vendor <i>Active Directory</i>, connection <code>ldaps://dc01.contoso.local:636</code>, the service account as bind user, the users' OU as users DN, edit mode <b>read only</b>.</li>
+        <li>Add a <b>group mapper</b> that imports the <code>DeskOps-*</code> groups, and give each group its realm role (<code>DeskOps-Helpdesk</code> &rarr; <code>deskops-helpdesk</code>).</li>
+        <li>Turn on synchronization (for example every hour), so new groups and disabled accounts show up without a sign-in.</li>
+      </ol>
+      <div class="res"><b>Result:</b> any Contoso employee can sign in with their usual Windows name and password; their roles follow their AD groups.</div>
+      <div class="note">LDAPS needs Keycloak to trust the domain controllers' certificate: add the company's root certificate to Keycloak's truststore. Never fall back to plain LDAP on port 389 across a network.</div>
+    </details>
+
+    <details class="task" id="task-kerberos"><summary><span class="tk">How to</span><h3>Make sign-in silent on domain PCs (Kerberos)</h3></summary>
+      <ol>
+        <li>In AD, give Keycloak's service account the service principal name <code>HTTP/id.deskops.test</code> and export a <b>keytab</b> for it. Keep the keytab as a secret; it is a password.</li>
+        <li>In the LDAP provider, turn on <b>Allow Kerberos authentication</b> with the realm (<code>CONTOSO.LOCAL</code>), the principal and the keytab's path.</li>
+        <li>With Group Policy, tell Edge and Chrome that <code>id.deskops.test</code> may use Windows sign-in (the <code>AuthServerAllowlist</code> policy, or the Local intranet zone).</li>
+      </ol>
+      <div class="res"><b>Result:</b> in the office, Keycloak's page never appears: the browser sends the Kerberos ticket and Ana goes straight in. Off the domain network, Keycloak falls back to its normal sign-in page.</div>
+    </details>
+
+    <details class="task" id="task-audience"><summary><span class="tk">How to</span><h3>Make tokens name the services they are for</h3></summary>
+      <ol>
+        <li>For each service, create a <b>client scope</b> (for example <code>jobs.write</code>, <code>jobs.read</code>) with an <b>audience mapper</b> that adds <code>jobs</code> to <code>aud</code>.</li>
+        <li>Add the scopes the console needs to <code>deskops-console</code>, and the ones desktop apps need to <code>deskops-desktop</code>. Nothing gets a scope it does not use.</li>
+        <li>Add a mapper that puts the person's device groups in a <code>device_groups</code> claim.</li>
+      </ol>
+      <div class="res"><b>Result:</b> a token for the console says <code>"aud": ["jobs", "devices", …]</code>. A token stolen from a report tool cannot be used to create jobs: its audience and scopes do not allow it.</div>
+    </details>
+
+    <details class="task" id="task-validate"><summary><span class="tk">How it works</span><h3>Check tokens in a service</h3></summary>
+      <ol>
+        <li>Each service trusts two issuers: Keycloak (people) and <code>devices</code> (PCs). Give each its own authentication scheme.</li>
+        <li>The library downloads each issuer's public keys from its JWKS address, caches them, and checks signature, issuer, audience and expiry on every request.</li>
+        <li>Roles, scopes and device groups are then checked by authorization policies and by the service's own queries.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="services/jobs/Program.cs (part)">builder.Services.AddAuthentication()
+    .AddJwtBearer("people", o =&gt;
+    {
+        o.Authority = "https://id.deskops.test/realms/deskops"; // issuer; its JWKS gives the keys
+        o.Audience = "jobs";                                     // this service's own name
+        o.MapInboundClaims = false;                              // keep claim names as Keycloak wrote them
+    })
+    .AddJwtBearer("devices", o =&gt;
+    {
+        o.Authority = builder.Configuration["DeviceTokens:Issuer"]; // the devices service's issuer address
+        o.Audience = "jobs";
+        o.MapInboundClaims = false;
+    });</pre>
+      <div class="res"><b>Result:</b> a request without a valid token never reaches the controller (401). Business rules only ever see checked identities.</div>
+      <div class="note">Code is C# on .NET; every mainstream language has a JWT library that does the same four checks. Configure it, never write your own.</div>
+    </details>
+
+    <details class="task" id="task-mfa"><summary><span class="tk">How to</span><h3>Turn on a second factor where it matters</h3></summary>
+      <ol>
+        <li>In the realm's browser sign-in flow, keep <b>Kerberos</b> first: a domain PC's ticket already proves the person and the machine.</li>
+        <li>After the password step, add a <b>conditional</b> second factor: <b>WebAuthn</b> (passkeys or security keys) preferred, an authenticator app (TOTP) as the fallback.</li>
+        <li>Make it required for anyone with <code>deskops-admin</code>, every time.</li>
+      </ol>
+      <div class="res"><b>Result:</b> in the office, nothing changes for Ana. At home she signs in once a day with her password and passkey. An admin always proves a second factor.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Which protocol does the job?</h2>
+  <p>For each need, pick the protocol that does that job.</p>
+  <div class="sorter" id="sort-which-protocol"><div class="sh"><span>Which protocol?</span></div>
+    <div class="bins"><button type="button" data-bin="a">OIDC / OAuth 2.0</button><button type="button" data-bin="b">SAML 2.0</button><button type="button" data-bin="c">Kerberos</button><button type="button" data-bin="d">LDAP</button></div>
+    <ol class="items">
+      <li data-bin="a">The new DeskOps Console signs Ana in.<div class="why">Everything new signs in with OpenID Connect: an ID token for the client, an access token for the services.</div></li>
+      <li data-bin="b">A 2015 HR web app that understands only SAML should use the same sign-in.<div class="why">Keycloak speaks SAML 2.0 too, so the old app joins SSO without changing its code.</div></li>
+      <li data-bin="c">Ana's office PC should get her into Keycloak without any prompt.<div class="why">Her PC already holds a Kerberos ticket from Windows sign-in; Keycloak accepts it through SPNEGO.</div></li>
+      <li data-bin="d">Keycloak must read people and groups from Active Directory.<div class="why">LDAP (over TLS) is how a program reads a directory. Only Keycloak talks to AD; no service does.</div></li>
+      <li data-bin="a"><code>jobs</code> decides what the caller may do.<div class="why">It reads the OAuth 2.0 access token: audience, scopes, roles and device groups.</div></li>
+      <li data-bin="a">The DeskOps Tray app on Ana's PC signs her in for self-service.<div class="why">A desktop app is an OpenID Connect client too: authorization code with PKCE, in the system browser.</div></li>
+      <li data-bin="d">On Ana's first sign-in, Keycloak must check her AD password.<div class="why">Keycloak checks it with an LDAP bind against AD. The password is never stored in Keycloak.</div></li>
+      <li data-bin="b">A partner's older portal accepts sign-ins only through SAML.<div class="why">Keycloak can act as the SAML identity provider for that portal.</div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>The identity provider, and where people live</h2>
+  <div class="choice2" id="dec-idp">
+    <p class="cq">Which identity provider should we run on our own servers?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Keycloak</h4><span class="when">Choose it when</span><ul>
+        <li>You need Active Directory, Kerberos sign-in, SAML and OpenID Connect from one product</li>
+        <li>You want standard features built in: token exchange, back-channel logout, device flow, fine-grained client settings</li>
+        <li>You want a large community and a long track record (a CNCF project)</li>
+        <li>You can give it a database, about 1 to 2 GB of memory per node, and regular updates</li>
+      </ul></div>
+      <div class="opt2"><h4>Authentik</h4><span class="when">Choose it when</span><ul>
+        <li>A small team wants a friendlier admin screen and visual sign-in flows</li>
+        <li>You also want its proxy to put sign-in in front of apps that have none</li>
+        <li>Your needs are mostly OpenID Connect and SAML for web apps</li>
+        <li>You have checked that it covers what you need (silent Windows sign-in, token exchange) and which features its paid edition holds</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> a Windows company with Active Directory and desktop apps: Keycloak. A small, web-only setup that values a simple admin screen: Authentik. Both are self-hosted and both speak the standards, so clients and services do not change if you switch.</p>
+  </div><!--/choice2-->
+  <div class="choice2" id="dec-directory">
+    <p class="cq">Should people come from Active Directory, or live only in the identity provider?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Federate Active Directory</h4><span class="when">Choose it when</span><ul>
+        <li>The company already has Active Directory (or a cloud directory)</li>
+        <li>IT already manages joiners, leavers and groups there</li>
+        <li>You want silent sign-in on domain PCs (Kerberos)</li>
+        <li>One account per person, removed in one place when they leave</li>
+      </ul></div>
+      <div class="opt2"><h4>Users only in the identity provider</h4><span class="when">Choose it when</span><ul>
+        <li>There is no directory: a small company, or users from outside (customers, contractors)</li>
+        <li>The system's users are not the company's staff</li>
+        <li>You accept handling joiners and leavers in Keycloak yourself</li>
+        <li>Passkeys and passwords are held by Keycloak, in its own database</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> never create a second home for people who already have one. Federate the directory you have; keep users only in Keycloak when there is no directory to federate.</p>
+  </div><!--/choice2-->
+</section>
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="lifetimes" class="deep">
+  <details>
+  <summary><div class="tnum">Timing</div><h2>Sessions and token lifetimes: the numbers to start with</h2></summary>
+  <p>Shorter is safer; longer is more convenient. These are Keycloak's defaults or close to them, and a good start for DeskOps:</p>
+  <table class="data">
+    <tr><th>Setting</th><th>Start with</th><th>Why</th></tr>
+    <tr><td>Access token lifespan</td><td>5 minutes</td><td>A stolen token is useful only briefly; clients refresh it quietly</td></tr>
+    <tr><td>SSO session idle</td><td>30 minutes</td><td>Refreshing counts as activity, so an app in use stays signed in</td></tr>
+    <tr><td>SSO session max</td><td>10 hours</td><td>One working day; the next morning starts with a (silent, in the office) sign-in</td></tr>
+    <tr><td>Device token (from <code>devices</code>)</td><td>10 minutes</td><td>A disabled PC is locked out within minutes, even if its connection stays open</td></tr>
+    <tr><td>Signing keys</td><td>rotate yearly, or at once if exposed</td><td>Services follow the JWKS document, so rotating needs no deploy</td></tr>
+  </table>
+  <p>A desktop app that must keep working for days without its user (rare) can ask for an <b>offline token</b> (scope <code>offline_access</code>). It outlives the SSO session, so treat it like a password: encrypt it, and revoke it on sign-out.</p>
+  </details>
+</section>
+
+<section id="run-keycloak" class="deep">
+  <details>
+  <summary><div class="tnum">Operations</div><h2>Running Keycloak on your own servers</h2></summary>
+  <ul>
+    <li><b>Database:</b> its own database on the PostgreSQL server, backed up with the others ({{link:self-host#backups|module 07}}). Losing it loses clients, roles and links to AD accounts (not the AD accounts themselves).</li>
+    <li><b>Two nodes</b> once people depend on it: Keycloak nodes share sessions through a built-in cache cluster. One node is fine for development and a small start.</li>
+    <li><b>Updates:</b> it guards every door, so update it promptly; read the upgrade notes, test on the staging realm export, keep the image version pinned.</li>
+    <li><b>Configuration as code:</b> the realm export in Git, imported in development and staging, so every environment has the same clients and mappers.</li>
+    <li><b>Watch it:</b> sign-in failures, slow sign-ins and LDAP errors go to the same dashboards as everything else ({{link:reliability}}).</li>
+    <li><b>If it is down:</b> people cannot sign in, but services keep accepting the tokens already issued (they check signatures with cached keys). That is why access tokens are short and Keycloak gets two nodes.</li>
+  </ul>
+  </details>
+</section>
+
+<section id="other-idps" class="deep">
+  <details>
+  <summary><div class="tnum">Alternatives</div><h2>Other identity providers you will hear about</h2></summary>
+  <table class="data">
+    <tr><th>Product</th><th>What it is</th><th>Fits when</th></tr>
+    <tr><td>Keycloak</td><td>Open source (CNCF), Java; OIDC, SAML, LDAP, Kerberos</td><td>The default here</td></tr>
+    <tr><td>Authentik</td><td>Open source core with a paid edition; Python and Go; flows editor, app proxy</td><td>Small teams, mostly web apps</td></tr>
+    <tr><td>Zitadel</td><td>Open source (check the license of the version you use); multi-tenant by design</td><td>Products that serve many customer organizations</td></tr>
+    <tr><td>Authelia</td><td>Small open-source sign-in portal and OIDC provider in front of a reverse proxy</td><td>Home labs and small internal tools</td></tr>
+    <tr><td>AD FS</td><td>Microsoft's older on-premises federation server</td><td>Already in place; not a choice for something new</td></tr>
+    <tr><td>Microsoft Entra ID, Google Workspace</td><td>Cloud directories with their own sign-in</td><td>The company already uses one: broker Keycloak to it, or use it directly if a cloud service is acceptable</td></tr>
+  </table>
+  <p>Because every option speaks OpenID Connect, DeskOps's clients and services do not depend on the choice: they only know an issuer address, a client id and an audience.</p>
+  </details>
+</section>

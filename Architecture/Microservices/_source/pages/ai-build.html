@@ -1,0 +1,248 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>The base of DeskOps, phase by phase</h2>
+  <p>An AI assistant can type a whole system, but not all at once and not without a plan. The build brief splits DeskOps into five phases. Each one adds a few parts, and the system runs end to end at the end of every phase. Press <b>Next</b> to watch it grow.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 356" role="img" aria-label="DeskOps built in five phases: the platform first, then enrollment and the console, then jobs, then software and policies with the installer, then production readiness">
+      <rect class="zone" x="0" y="8" width="200" height="316"/><text class="zt" x="10" y="24">CLIENTS AND PCS</text>
+      <rect class="zone" x="220" y="8" width="340" height="316"/><text class="zt" x="230" y="24">SERVICES (YOUR CODE)</text>
+      <rect class="zone" x="580" y="8" width="200" height="316"/><text class="zt" x="590" y="24">PLATFORM (INSTALLED)</text>
+      <g data-on="1 2 3 4 5 6">
+        <g class="d-calc"><rect x="394" y="266" width="154" height="46"/></g><text class="t" x="471" y="286" text-anchor="middle">building-blocks</text><text class="s" x="471" y="302" text-anchor="middle">phase 0: shared plumbing</text>
+        <g class="d-set"><rect x="592" y="34" width="176" height="46"/></g><text class="t" x="680" y="54" text-anchor="middle">Traefik · Keycloak</text><text class="s" x="680" y="70" text-anchor="middle">phase 0: door, sign-in</text>
+        <g class="d-set"><rect x="592" y="92" width="176" height="46"/></g><text class="t" x="680" y="112" text-anchor="middle">PostgreSQL · RabbitMQ</text><text class="s" x="680" y="128" text-anchor="middle">phase 0: data, events</text>
+        <g class="d-set"><rect x="592" y="150" width="176" height="46"/></g><text class="t" x="680" y="170" text-anchor="middle">Valkey</text><text class="s" x="680" y="186" text-anchor="middle">phase 0: cache, backplane</text>
+        <g class="d-set"><rect x="592" y="208" width="176" height="46"/></g><text class="t" x="680" y="228" text-anchor="middle">Grafana stack</text><text class="s" x="680" y="244" text-anchor="middle">phase 0: see everything</text>
+      </g>
+      <g data-on="2 3 4 5 6">
+        <g class="d-in"><rect x="12" y="34" width="176" height="46"/></g><text class="t" x="100" y="54" text-anchor="middle">DeskOps Console</text><text class="s" x="100" y="70" text-anchor="middle">phase 1: React</text>
+        <g class="d-in"><rect x="12" y="92" width="176" height="46"/></g><text class="t" x="100" y="112" text-anchor="middle">DeskOps Agent</text><text class="s" x="100" y="128" text-anchor="middle">phase 1: Windows service</text>
+        <g class="d-off"><rect x="12" y="150" width="176" height="46"/></g><text class="t" x="100" y="170" text-anchor="middle">agent-sim</text><text class="s" x="100" y="186" text-anchor="middle">phase 1: 500 simulated PCs</text>
+        <g class="d-calc"><rect x="232" y="34" width="154" height="46"/></g><text class="t" x="309" y="54" text-anchor="middle">devices</text><text class="s" x="309" y="70" text-anchor="middle">phase 1: PCs, tokens</text>
+        <g class="d-calc"><rect x="394" y="34" width="154" height="46"/></g><text class="t" x="471" y="54" text-anchor="middle">agent-gateway</text><text class="s" x="471" y="70" text-anchor="middle">phase 1: connections</text>
+        <g class="d-calc"><rect x="232" y="92" width="154" height="46"/></g><text class="t" x="309" y="112" text-anchor="middle">console-bff</text><text class="s" x="309" y="128" text-anchor="middle">phase 1: the BFF</text>
+      </g>
+      <g data-on="3 4 5 6">
+        <g class="d-calc"><rect x="394" y="92" width="154" height="46"/></g><text class="t" x="471" y="112" text-anchor="middle">jobs</text><text class="s" x="471" y="128" text-anchor="middle">phase 2: commands</text>
+        <g class="d-in"><rect x="12" y="208" width="176" height="46"/></g><text class="t" x="100" y="228" text-anchor="middle">DeskOps Tray</text><text class="s" x="100" y="244" text-anchor="middle">phase 2: WPF, named pipe</text>
+      </g>
+      <g data-on="4 5 6">
+        <g class="d-calc"><rect x="232" y="150" width="154" height="46"/></g><text class="t" x="309" y="170" text-anchor="middle">software</text><text class="s" x="309" y="186" text-anchor="middle">phase 3: packages, rings</text>
+        <g class="d-calc"><rect x="394" y="150" width="154" height="46"/></g><text class="t" x="471" y="170" text-anchor="middle">policies</text><text class="s" x="471" y="186" text-anchor="middle">phase 3: desired state</text>
+        <g class="d-in"><rect x="12" y="266" width="176" height="46"/></g><text class="t" x="100" y="286" text-anchor="middle">MSI + self-update</text><text class="s" x="100" y="302" text-anchor="middle">phase 3: WiX installer</text>
+      </g>
+      <g data-on="5 6">
+        <g class="d-calc"><rect x="232" y="208" width="154" height="46"/></g><text class="t" x="309" y="228" text-anchor="middle">telemetry</text><text class="s" x="309" y="244" text-anchor="middle">phase 4: health, alerts</text>
+        <g class="d-calc"><rect x="394" y="208" width="154" height="46"/></g><text class="t" x="471" y="228" text-anchor="middle">notifications</text><text class="s" x="471" y="244" text-anchor="middle">phase 4: email, chat</text>
+        <g class="d-calc"><rect x="232" y="266" width="154" height="46"/></g><text class="t" x="309" y="286" text-anchor="middle">audit</text><text class="s" x="309" y="302" text-anchor="middle">phase 4: who did what</text>
+        <g class="d-set"><rect x="592" y="266" width="176" height="46"/></g><text class="t" x="680" y="286" text-anchor="middle">CI · registry · k3s</text><text class="s" x="680" y="302" text-anchor="middle">phase 4: ship, back up</text>
+      </g>
+      <text data-on="6" class="s" x="390" y="346" text-anchor="middle">Every phase ends with the whole system running, and with proof shown, before the next one starts.</text>
+    </svg>
+    <ol class="steps">
+      <li><b>Phase 0: the platform.</b> No business feature yet: the repository, the shared plumbing (<code>building-blocks</code>: token checks, telemetry, health, the outbox), and every platform piece running in Docker Compose. Proof: every container healthy, Keycloak's sign-in page, one request visible as a trace in Grafana.</li>
+      <li><b>Phase 1: enroll PCs and see them.</b> The agent enrolls, gets its own identity and stays connected; <code>devices</code> keeps the registry; the console shows PCs going online and offline, live. <code>agent-sim</code> fakes 500 PCs on one laptop, so you test at scale from day one.</li>
+      <li><b>Phase 2: jobs.</b> One-off commands from the console to a group of PCs, including offline ones that catch up when they reconnect. The tray app appears on the PC. Proof includes the hard cases: the same message twice, the broker down for a minute.</li>
+      <li><b>Phase 3: software and policies.</b> The package catalog, rollouts in rings that pause by themselves, desired-state policies, the MSI installer, and the agent updating itself safely. This is the first phase that needs a real Windows VM to prove.</li>
+      <li><b>Phase 4: production.</b> Pipelines, the registry, backups with a tested restore, dashboards and alerts, the remaining services, and k3s when one VM is no longer enough. You agree its details with the assistant first: it depends on your servers.</li>
+      <li><b>The rule.</b> Each phase is a working system, not a pile of half-finished parts. If phase 2 goes wrong, you still have phase 1 running. That is the same idea as the modular monolith and the strangler fig in {{link:big-picture}}: grow in steps that each work.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>Clients and PCs</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-off"></i>A test tool</span></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule why"><span class="k">Why</span>The design is yours; the typing is the assistant's. A brief carries every decision you made in this course, so it does not have to guess.</div>
+    <div class="rule do"><span class="k">Do</span>Hand over a written brief in the repository, never a chat summary. The assistant reads it again at every phase.</div>
+    <div class="rule do"><span class="k">Do</span>One phase at a time. Each one runs end to end before the next starts.</div>
+    <div class="rule never"><span class="k">Never</span>Never accept "all tests pass" without the output. No output, no pass.</div>
+    <div class="rule tip"><span class="k">Tip</span>Ask for the plan first. Correcting a plan costs a minute; correcting a phase of code costs a day.</div>
+    <div class="rule watch"><span class="k">Watch out</span>Assistants add packages freely. Check every new one's license: some popular .NET libraries became commercial.</div>
+    <div class="rule do"><span class="k">Do</span>Read the diff where security lives: token checks, the named pipe, package verification, secrets.</div>
+    <div class="rule never"><span class="k">Never</span>Never let the assistant weaken a check to make it pass: no deleted tests, no skipped checks, no disabled warnings.</div>
+  </div>
+</section>
+
+<section id="brief">
+  <div class="tnum">The brief</div>
+  <h2>What is in the brief, and the loop you run with it</h2>
+  <p>The file is {{root:AI-BUILD-BRIEF.md|AI-BUILD-BRIEF.md}}, next to this course. Copy it to the root of a new, empty repository, change its stack table if you want a different one, and start your assistant there. Every section answers a question the assistant would otherwise guess at:</p>
+  <div class="tw"><table class="data">
+    <tr><th>Section</th><th>Answers</th><th>From module</th></tr>
+    <tr><td>0. Rules for the assistant</td><td>How to work: one phase, proof, what to ask first, no secrets, small commits</td><td>this one</td></tr>
+    <tr><td>1. What we are building</td><td>DeskOps's parts, and which service owns which data</td><td>{{link:big-picture|01}}, {{link:boundaries|03}}</td></tr>
+    <tr><td>2. The stack</td><td>Every technology choice, in one table you can change</td><td>{{link:self-host|07}} and the decisions in every module</td></tr>
+    <tr><td>3. Repository layout</td><td>Where every file goes</td><td>{{link:delivery|08}}</td></tr>
+    <tr><td>4. Conventions</td><td>Hostnames, health, tokens, events, outbox, ids, logs, the agent's allow-list</td><td>{{link:communication|04}}, {{link:data|05}}, {{link:reliability|06}}, {{link:sso-flows|12}}</td></tr>
+    <tr><td>5. The phases</td><td>What to build in each phase, and the checks that prove it</td><td>{{link:hybrid|09}}, {{link:desktop-agent|10}}</td></tr>
+    <tr><td>6. Security checklist</td><td>What must be true after every phase</td><td>{{link:identity|11}}, {{link:sso-flows|12}}</td></tr>
+    <tr><td>7. The phase report</td><td>What the assistant shows you at the end of each phase</td><td>this one</td></tr>
+    <tr><td>9. The prompt</td><td>The exact words to start with</td><td>this one</td></tr>
+  </table></div>
+  <p>Then you run the same loop for every phase. Press <b>Next</b>.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 184" role="img" aria-label="The loop for each phase: the brief, the assistant's plan, your OK, the build, the proof, your review; a failed check goes back to the build, a passed review starts the next phase">
+      <g data-on="1 7"><g class="d-in"><rect x="0" y="40" width="110" height="56"/></g><text class="t" x="55" y="64" text-anchor="middle">The brief</text><text class="s" x="55" y="81" text-anchor="middle">you hand it over</text></g>
+      <path data-on="2 7" class="arrow acc" d="M110,68 L130,68" marker-end="url(#aha)"/>
+      <g data-on="2 7"><g class="d-calc"><rect x="134" y="40" width="110" height="56"/></g><text class="t" x="189" y="64" text-anchor="middle">A plan</text><text class="s" x="189" y="81" text-anchor="middle">AI says what, how</text></g>
+      <path data-on="3 7" class="arrow acc" d="M244,68 L264,68" marker-end="url(#aha)"/>
+      <g data-on="3 7"><g class="d-in"><rect x="268" y="40" width="110" height="56"/></g><text class="t" x="323" y="64" text-anchor="middle">Your OK</text><text class="s" x="323" y="81" text-anchor="middle">or a correction</text></g>
+      <path data-on="4 7" class="arrow acc" d="M378,68 L398,68" marker-end="url(#aha)"/>
+      <g data-on="4 7"><g class="d-calc"><rect x="402" y="40" width="110" height="56"/></g><text class="t" x="457" y="64" text-anchor="middle">The build</text><text class="s" x="457" y="81" text-anchor="middle">small commits</text></g>
+      <path data-on="5 7" class="arrow acc" d="M512,68 L532,68" marker-end="url(#aha)"/>
+      <g data-on="5 7"><g class="d-calc"><rect x="536" y="40" width="110" height="56"/></g><text class="t" x="591" y="64" text-anchor="middle">The proof</text><text class="s" x="591" y="81" text-anchor="middle">real check output</text></g>
+      <path data-on="6 7" class="arrow acc" d="M646,68 L666,68" marker-end="url(#aha)"/>
+      <g data-on="6 7"><g class="d-in"><rect x="670" y="40" width="110" height="56"/></g><text class="t" x="725" y="64" text-anchor="middle">Your review</text><text class="s" x="725" y="81" text-anchor="middle">diff + proof</text></g>
+      <path data-on="5 7" class="arrow bad" d="M591,96 L591,126 L457,126 L457,100" marker-end="url(#ahb)"/>
+      <text data-on="5 7" class="s" x="524" y="118" text-anchor="middle">a check failed: fix</text>
+      <path data-on="6 7" class="arrow good" d="M725,96 L725,152 L189,152 L189,100" marker-end="url(#ahg)"/>
+      <text data-on="6 7" class="s" x="457" y="170" text-anchor="middle">proven: next phase</text>
+      <text class="zt" x="0" y="20">ONE PHASE, START TO FINISH</text>
+    </svg>
+    <ol class="steps">
+      <li><b>The brief.</b> It lives in the repository, so the assistant can read it again at any time, and so can you. Start the session with the prompt from the brief's section 9.</li>
+      <li><b>A plan first.</b> Ask the assistant to list what it will build in this phase and how it will check it, and to wait. Most mistakes show up here: a missing check, a package you did not ask for, a shortcut around the outbox.</li>
+      <li><b>Your OK.</b> Correct the plan in plain words ("the device token must expire in 10 minutes, not an hour"). Then say go.</li>
+      <li><b>The build.</b> Small commits, one concern each, the system runnable after every one. You can watch, or come back later.</li>
+      <li><b>The proof.</b> The assistant runs every check of the phase and shows the real output. A failed check sends it back to the build, with the output, never to the test (red arrow).</li>
+      <li><b>Your review.</b> Read the phase report, the check output and the diff (the checklist below), and run the system once yourself: open the console, see a PC appear.</li>
+      <li><b>Next phase.</b> Proven work becomes the base for the next phase (green arrow). The same loop, five times, and DeskOps's base is built.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>You</span><span><i class="l-calc"></i>The assistant</span></div>
+  <p>The prompt that starts phase 0, from the brief:</p>
+  <pre class="code" data-lang="sh">You are building DeskOps, described in AI-BUILD-BRIEF.md at the root of this repository.
+Read the whole brief before you write anything.
+Then build Phase 0 only, following section 0's rules.
+Ask me before anything section 0 says to ask about.
+At the end, run every Phase 0 check, show me the real output, write the phase report
+(section 7), and stop.</pre>
+</section>
+
+<section id="phases">
+  <div class="tnum">The phases</div>
+  <h2>Five phases, each one a running system</h2>
+  <div class="tw"><table class="data">
+    <tr><th>Phase</th><th>Builds</th><th>Proved by (in short)</th><th>You need</th></tr>
+    <tr><td>0 · Platform</td><td>Repository, <code>building-blocks</code>, Compose with Traefik, Keycloak, PostgreSQL, RabbitMQ, Valkey, the Grafana stack; empty services</td><td>Zero warnings; all containers healthy; a trace in Grafana</td><td>A PC with Docker and the .NET 10 SDK</td></tr>
+    <tr><td>1 · Enroll and see</td><td><code>devices</code>, <code>agent-gateway</code>, <code>console-bff</code>, the console, the agent, <code>agent-sim</code></td><td>A real PC appears in 10 s and goes offline in 3 min, live; 500 simulated PCs; role checks</td><td>The same PC (the agent runs with <code>dotnet run</code>)</td></tr>
+    <tr><td>2 · Jobs</td><td><code>jobs</code>, job delivery and results, the tray app</td><td>Offline PCs catch up; duplicates run once; no event lost with the broker down</td><td>The same</td></tr>
+    <tr><td>3 · Software and policies</td><td><code>software</code> (rollouts in rings), <code>policies</code>, the MSI, self-update</td><td>Silent install enrolls; a failing ring pauses; a tampered package is refused; rollback works</td><td>A clean Windows VM, a code-signing certificate (a test one is fine)</td></tr>
+    <tr><td>4 · Production</td><td>CI, registry, backups, dashboards and alerts, <code>telemetry</code>, <code>notifications</code>, <code>audit</code>, k3s</td><td>Agreed with you first</td><td>Your servers (VMs) and their network</td></tr>
+  </table></div>
+  <div class="callout info"><span class="lbl">How long?</span><p>With a capable assistant and a reviewer who reads every report, phase 0 and phase 1 take a day or two each. The time goes into your reviews, and that is where it should go.</p></div>
+</section>
+
+<section id="checks">
+  <div class="tnum">Check the work</div>
+  <h2>Review a phase against proof, not against the summary</h2>
+  <p>An assistant's summary always sounds finished. These are the things to check yourself after every phase. Ticks are saved in this browser.</p>
+  <ul class="checklist" id="cl-phase-review">
+    <li>Every check of the phase is in the report with its <b>real output</b>, and you ran at least one of them yourself.</li>
+    <li><code>dotnet build</code> shows 0 warnings, and the number of tests went up, not down.</li>
+    <li>No test was deleted, skipped (<code>Skip =</code>), or weakened since the last phase (search the diff).</li>
+    <li>No new package, tool or image you did not approve; every new one's license is checked; no <code>latest</code> image tags.</li>
+    <li>No secret in the diff: no passwords, keys or connection strings outside <code>.env.example</code> placeholders.</li>
+    <li>Every service still validates tokens itself (issuer, audience, lifetime, signature), and no service reads another's database.</li>
+    <li>Every state-changing endpoint writes through the outbox; every event handler is idempotent.</li>
+    <li>Each changed service's <code>SERVICE.md</code> and the <code>README.md</code> say what is now true.</li>
+    <li>You opened the console and saw the phase work with your own eyes.</li>
+  </ul>
+  <div class="callout warn"><span class="lbl">Red flags in a diff</span><p>A <code>catch</code> that swallows every error; a <code>TODO</code> where a check should be; a token check turned off "for development"; a retry around something that is not idempotent; an agent action that runs any command it is sent. Ask the assistant to explain each one before you accept the phase.</p></div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How to</div>
+  <h2>From an empty folder to phase 1</h2>
+  <div class="tasks">
+
+    <details class="task" id="task-repo"><summary><span class="tk">How to</span><h3>Set up the repository and hand over the brief</h3></summary>
+      <ol>
+        <li>Create an empty Git repository (on your own Forgejo or Gitea server, or on GitHub) and clone it.</li>
+        <li>Copy {{root:AI-BUILD-BRIEF.md|AI-BUILD-BRIEF.md}} to its root. Read section 2 and change anything you want different now: the language, the identity provider, the broker.</li>
+        <li>Commit it: <code>docs: add the build brief</code>.</li>
+        <li>Start your assistant in that folder and paste the prompt from the brief's section 9.</li>
+      </ol>
+      <div class="res"><b>Result:</b> the assistant answers with a plan for phase 0 (or starts phase 0, then stops at the end with its report).</div>
+    </details>
+
+    <details class="task" id="task-phase0"><summary><span class="tk">How to</span><h3>Run phase 0 and read its report</h3></summary>
+      <ol>
+        <li>When the assistant stops, read its phase report: built, how to run, checks with output, decisions, gaps, next.</li>
+        <li>Run <code>docker compose up -d</code> yourself and open <code>https://id.deskops.test</code>.</li>
+        <li>Open Grafana and find the trace the report mentions.</li>
+        <li>Go through the checklist above. Anything missing goes back to the assistant as one clear sentence each.</li>
+      </ol>
+      <div class="res"><b>Result:</b> a platform you have seen working, which every later phase builds on.</div>
+    </details>
+
+    <details class="task" id="task-review"><summary><span class="tk">How to</span><h3>Review a phase in twenty minutes</h3></summary>
+      <ol>
+        <li>Five minutes: the report and its check output.</li>
+        <li>Ten minutes: the diff, in this order: tests, security code (tokens, the pipe, package checks), configuration, then the rest.</li>
+        <li>Five minutes: use the system yourself for the phase's main action.</li>
+        <li>Ask a second assistant session to review against the brief (the review prompt is at the end of the brief).</li>
+      </ol>
+      <div class="res"><b>Result:</b> you accept a phase because you saw it work, not because it was described well.</div>
+    </details>
+
+    <details class="task" id="task-stuck"><summary><span class="tk">How to</span><h3>Get the assistant back on course</h3></summary>
+      <ol>
+        <li>Stop it. Ask: "What are you trying to do, and which section of the brief says so?"</li>
+        <li>If it has wandered, point at the section: "Section 4 says the outbox; do not publish directly."</li>
+        <li>If one task is too big, cut it: "Only the enrollment endpoint and its tests, nothing else."</li>
+        <li>If a branch is a mess, throw it away and restart the task from the last proven commit. Cheap with small commits.</li>
+      </ol>
+      <div class="res"><b>Result:</b> you spend minutes steering, not hours untangling.</div>
+    </details>
+
+    <details class="task" id="task-local-model"><summary><span class="tk">How to</span><h3>Decide where the assistant runs</h3></summary>
+      <ol>
+        <li>The default is a cloud assistant (Claude Code, or GitHub Copilot in agent mode): this is a large, many-file project.</li>
+        <li>A local model with Ollama keeps the code on your PC, but needs a graphics card that holds the whole model, or every step takes minutes. The Desktop course explains the setup: {{root:../../Apps/Desktop/Part 4 - AI on top of everything/17 - Work with an AI assistant/index.html|module 17, Work with an AI assistant}}.</li>
+        <li>Either way, the brief, the phases and the checks are the same.</li>
+      </ol>
+      <div class="res"><b>Result:</b> the choice changes speed and privacy, not the process.</div>
+    </details>
+
+    <details class="task" id="task-own-system"><summary><span class="tk">How to</span><h3>Write a brief for your own system</h3></summary>
+      <ol>
+        <li>Keep sections 0, 4, 6 and 7 almost as they are: they are about how any service system must work.</li>
+        <li>Rewrite section 1 from your service map ({{link:boundaries}}): each service, what it owns, its database.</li>
+        <li>Rewrite section 2 from the decisions you made in this course (the two-option boxes in each module).</li>
+        <li>Rewrite section 5: phases that each end with a running system and checks a person can see.</li>
+      </ol>
+      <div class="res"><b>Result:</b> the same safe process for a system that is not DeskOps.</div>
+    </details>
+
+  </div>
+</section>
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="adapt" class="deep">
+  <details>
+  <summary><div class="tnum">Adapt</div><h2>Change the stack, keep the design</h2></summary>
+  <p>The brief's section 2 is the only place a technology is chosen. Change a row there and the rest still holds, because the rest is design, not technology:</p>
+  <div class="tw"><table class="data">
+    <tr><th>If you want</th><th>Change section 2 to</th><th>What stays exactly the same</th></tr>
+    <tr><td>Services in another language</td><td>Node.js (NestJS), Java (Spring Boot) or Go; keep one language unless a service has a reason</td><td>Boundaries, one database per service, outbox and inbox, versioned events, token checks in every service</td></tr>
+    <tr><td>A smaller start</td><td>One <code>deskops-server</code> program with modules for devices, jobs, software and policies, plus <code>agent-gateway</code> on its own (its load is different)</td><td>The module walls, a schema per module, events between modules, the phases ({{link:big-picture#decide|module 01's decision}})</td></tr>
+    <tr><td>Another identity provider</td><td>Authentik instead of Keycloak</td><td>OpenID Connect, the BFF, PKCE for desktop apps, device tokens from <code>devices</code> ({{link:identity}})</td></tr>
+    <tr><td>Another broker</td><td>Kafka (or NATS) instead of RabbitMQ</td><td>Events with versions, idempotent handlers, the outbox ({{link:communication}})</td></tr>
+    <tr><td>Kubernetes from the start</td><td>k3s manifests in phase 0 instead of Compose</td><td>Health checks, configuration from the environment, one image per service ({{link:self-host}})</td></tr>
+  </table></div>
+  <div class="callout warn"><span class="lbl">Licenses move</span><p>Before you name a library in section 2, check its license today. Some well-known .NET libraries (MassTransit from v9, Duende's BFF and IdentityServer) need paid licenses for commercial use, and Redis, Vault and MinIO changed theirs. The brief already avoids them; keep it that way unless you decide to pay.</p></div>
+  </details>
+</section>
+
+<section id="agents-md" class="deep">
+  <details>
+  <summary><div class="tnum">Files for assistants</div><h2>AGENTS.md: the rules every assistant reads</h2></summary>
+  <p>In phase 0 the assistant copies the brief's section 0 into <code>AGENTS.md</code> at the root, with a <code>CLAUDE.md</code> that includes it. Most coding assistants read that file at the start of every session, so the rules survive after the brief's phases are done: one change at a time, proof before "done", ask before adding packages, no secrets, small commits.</p>
+  <p>This Learning Center uses the same idea: the Desktop course's {{root:../../Apps/Desktop/AGENTS.md|AGENTS.md}} and its skills tell any assistant how to verify, fix and improve that course with proof. Grow DeskOps's <code>AGENTS.md</code> the same way: when you correct the assistant twice for the same thing, add a line.</p>
+  </details>
+</section>

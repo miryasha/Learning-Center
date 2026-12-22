@@ -1,0 +1,556 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>One database server, one database per service, and no shortcuts</h2>
+  <p>You do not need a database server per service: one PostgreSQL server on one VM can hold the data of every DeskOps service. What matters is that each service's data stays <b>private</b>. Press <b>Next</b> to see how, and what <code>jobs</code> does when it needs data that <code>devices</code> owns.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 320" role="img" aria-label="Four services, each with its own database and login on one PostgreSQL server; jobs may not read devices_db, so it asks the devices API or keeps a copy fed by events">
+      <g data-on="1 2 3 4 5 6 7">
+        <g class="d-calc"><rect x="0" y="20" width="150" height="44"/></g><text class="t" x="75" y="39" text-anchor="middle">devices</text><text class="s" x="75" y="55" text-anchor="middle">logs in as devices_svc</text>
+        <g class="d-calc"><rect x="210" y="20" width="150" height="44"/></g><text class="t" x="285" y="39" text-anchor="middle">jobs</text><text class="s" x="285" y="55" text-anchor="middle">logs in as jobs_svc</text>
+        <g class="d-calc"><rect x="420" y="20" width="150" height="44"/></g><text class="t" x="495" y="39" text-anchor="middle">software</text><text class="s" x="495" y="55" text-anchor="middle">logs in as software_svc</text>
+        <g class="d-calc"><rect x="630" y="20" width="150" height="44"/></g><text class="t" x="705" y="39" text-anchor="middle">policies</text><text class="s" x="705" y="55" text-anchor="middle">logs in as policies_svc</text>
+        <rect class="zone acc" x="0" y="100" width="780" height="150"/>
+        <text class="zt" x="16" y="242">ONE POSTGRESQL SERVER, ON ONE VM</text>
+      </g>
+      <g data-on="2 3 4 5 6 7">
+        <g class="d-tot"><rect x="15" y="150" width="120" height="70"/></g><text class="t" x="75" y="168" text-anchor="middle">devices_db</text>
+        <g class="d-tot"><rect x="225" y="150" width="120" height="70"/></g><text class="t" x="285" y="168" text-anchor="middle">jobs_db</text>
+        <g class="d-tot"><rect x="435" y="150" width="120" height="70"/></g><text class="t" x="495" y="168" text-anchor="middle">software_db</text>
+        <g class="d-tot"><rect x="645" y="150" width="120" height="70"/></g><text class="t" x="705" y="168" text-anchor="middle">policies_db</text>
+      </g>
+      <g data-on="3 4 5 6 7">
+        <text class="s" x="75" y="184" text-anchor="middle">only devices_svc</text>
+        <text class="s" x="285" y="184" text-anchor="middle">only jobs_svc</text>
+        <text class="s" x="495" y="184" text-anchor="middle">only software_svc</text>
+        <text class="s" x="705" y="184" text-anchor="middle">only policies_svc</text>
+        <path class="arrow acc" d="M75,64 L75,146" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M285,64 L285,146" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M495,64 L495,146" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M705,64 L705,146" marker-end="url(#aha)"/>
+      </g>
+      <g data-on="4" class="alt">
+        <path class="arrow bad" style="stroke-dasharray:5 4" d="M220,64 L138,144" marker-end="url(#ahb)"/>
+        <path class="x" d="M170,96 L188,114 M188,96 L170,114"/>
+        <text class="s" x="196" y="122">never</text>
+      </g>
+      <g data-on="5 6 7">
+        <path class="arrow good" d="M210,36 L154,36" marker-end="url(#ahg)"/>
+        <text class="s" x="182" y="12" text-anchor="middle">ask its API</text>
+      </g>
+      <g data-on="6 7">
+        <g class="d-tot"><rect x="231" y="190" width="108" height="24"/></g><text class="s" x="285" y="206" text-anchor="middle">copy: id + group</text>
+        <path class="arrow" d="M8,64 L8,266" marker-end="url(#ah)"/>
+        <path class="arrow good" d="M355,270 L355,68" marker-end="url(#ahg)"/>
+        <g class="d-set"><rect x="0" y="270" width="780" height="40"/></g>
+        <text class="t" x="560" y="287" text-anchor="middle">Message broker</text>
+        <text class="s" x="560" y="302" text-anchor="middle">devices.device-enrolled.v1 reaches jobs, which updates its copy</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>One server.</b> A single PostgreSQL server on one VM holds the data of every service. That is perfectly fine: one server to run, back up, patch and watch. "Database per service" does not mean "server per service".</li>
+      <li><b>A database each.</b> Inside the server, each service gets its own <b>database</b>: <code>devices_db</code>, <code>jobs_db</code>, <code>software_db</code>, <code>policies_db</code>. Separate databases, not just separate tables: in PostgreSQL a query in one database cannot join a table in another.</li>
+      <li><b>A login each.</b> Each service connects with its own login, and that login may open only its own database. The rule is enforced by the server, not by good intentions, and a leaked password exposes one service's data, not everyone's.</li>
+      <li><b>The forbidden shortcut.</b> <code>jobs</code> needs the PCs in the Finance group. Reading <code>devices_db</code> directly would be quickest, and it would tie <code>jobs</code> to the inside of <code>devices</code> forever: <code>devices</code> could never rename a column again. The login makes it impossible anyway.</li>
+      <li><b>Way one: ask.</b> <code>jobs</code> calls <code>devices</code>'s API: <code>GET /groups/{id}/devices</code>. Always fresh, but <code>jobs</code> now needs <code>devices</code> to be up and fast at that moment ({{link:reliability}}).</li>
+      <li><b>Way two: listen and copy.</b> <code>devices</code> announces every enrolled or moved PC as an event. <code>jobs</code> keeps a small copy (device id and group, nothing else) in its own database. <code>jobs</code> now works even while <code>devices</code> is down; the copy is a moment behind.</li>
+      <li><b>The rule.</b> Every piece of data has exactly <b>one owner</b>. Others ask the owner, or keep a read-only copy fed by its events. Never a shared table, never a query into someone else's database.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-calc"></i>Your services</span><span><i class="l-tot"></i>Data</span><span><i class="l-set"></i>Platform (installed)</span></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule do"><span class="k">Do</span>Give each service its own database and its own login. Even on one shared server, no service can open another's database.</div>
+    <div class="rule never"><span class="k">Never</span>Never join across services' databases or read another service's tables, not even "just for a report".</div>
+    <div class="rule why"><span class="k">Why</span>There is no transaction across services. A business process that spans services is a <b>saga</b>: steps, each with an undo.</div>
+    <div class="rule do"><span class="k">Do</span>Save the change and its event in one local transaction (the <b>outbox</b>). Never "save, then publish".</div>
+    <div class="rule watch"><span class="k">Watch out</span>Messages arrive at least once. Every receiver must handle the same message twice without harm.</div>
+    <div class="rule do"><span class="k">Do</span>Need another service's data often? Keep a small local copy fed by its events. The copy is read-only; the owner is the truth.</div>
+    <div class="rule do"><span class="k">Do</span>Screens and reports that combine services read from a <b>read model</b> or a reporting database built from events.</div>
+    <div class="rule tip"><span class="k">Tip</span>Tell users the truth: "Rollout started, results arriving" beats a fake "Done".</div>
+  </div>
+</section>
+
+<section id="per-service">
+  <div class="tnum">Database per service</div>
+  <h2>The owner keeps the truth; others keep only what they need</h2>
+  <p>When <code>jobs</code> keeps a copy of device data, it copies <b>only the columns it uses</b>. Everything else stays with <code>devices</code>. A smaller copy is cheaper to keep right, and it does not break when <code>devices</code> changes a column <code>jobs</code> never needed.</p>
+  <svg class="diagram" viewBox="0 0 780 210" role="img" aria-label="devices_db holds the full device table; jobs_db holds a small read-only copy with only device id and group, fed by events">
+    <g class="d-tot"><rect x="0" y="10" width="330" height="190"/></g>
+    <text class="t" x="165" y="32" text-anchor="middle">devices_db · devices (the truth)</text>
+    <text class="m" x="20" y="58">id</text><text class="s" x="200" y="58">copied</text>
+    <text class="m" x="20" y="76">name</text>
+    <text class="m" x="20" y="94">group_id</text><text class="s" x="200" y="94">copied</text>
+    <text class="m" x="20" y="112">os_version</text>
+    <text class="m" x="20" y="130">hardware</text>
+    <text class="m" x="20" y="148">installed_software</text>
+    <text class="m" x="20" y="166">last_seen</text>
+    <text class="m" x="20" y="184">enrolled_at</text>
+    <path class="arrow good" d="M330,105 L446,105" marker-end="url(#ahg)"/>
+    <text class="s" x="388" y="96" text-anchor="middle">events</text>
+    <text class="s" x="388" y="124" text-anchor="middle">id + group only</text>
+    <g class="d-tot"><rect x="450" y="10" width="330" height="190"/></g>
+    <text class="t" x="615" y="32" text-anchor="middle">jobs_db · device_copy (read-only)</text>
+    <text class="m" x="470" y="58">device_id</text>
+    <text class="m" x="470" y="76">group_id</text>
+    <text class="m" x="470" y="94">updated_at</text>
+    <text class="s" x="470" y="140">written only by the event handler</text>
+    <text class="s" x="470" y="158">never edited by jobs's own code</text>
+    <text class="s" x="470" y="176">can be rebuilt from devices's API</text>
+  </svg>
+  <div class="legend"><span><i class="l-tot"></i>Data</span></div>
+  <table class="data">
+    <tr><th></th><th>Ask the owner (API call)</th><th>Keep a copy (events)</th></tr>
+    <tr><td>Freshness</td><td>Always current</td><td>A moment behind (usually under a second)</td></tr>
+    <tr><td>When the owner is down</td><td>You fail too, or show a fallback</td><td>You keep working on the copy</td></tr>
+    <tr><td>Cost</td><td>A network call every time</td><td>A handler, a table, and a way to rebuild it</td></tr>
+    <tr><td>Use it for</td><td>Rare lookups; decisions that need the latest value</td><td>Data you read on every request; lists to filter and sort</td></tr>
+    <tr><td>DeskOps example</td><td><code>software</code> asks <code>devices</code> for a ring's PCs once, when a ring starts</td><td><code>jobs</code> keeps device id + group to target jobs</td></tr>
+  </table>
+  <div class="callout warn"><span class="lbl">Watch out: shared tables in disguise</span><p>A "shared reference data" database, a view that two services read, or a nightly copy of another service's tables are all shared databases with extra steps. Each ties the two services' release schedules together again.</p></div>
+</section>
+
+<section id="saga">
+  <div class="tnum">Processes across services</div>
+  <h2>A saga: a rollout across three services, with an undo path</h2>
+  <p>Rolling out new software touches <code>software</code> (the rollout), <code>jobs</code> (the install commands) and every PC. No database transaction can cover all of that, and none should: a rollout lasts hours. Instead, the rollout is a <b>saga</b>: a series of local steps, each saved in one service, each with an undo. Here <code>software</code> coordinates it. Step through a rollout that goes wrong in ring 1.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 516" role="img" aria-label="A sequence: the console starts a rollout; software plans ring 0; jobs sends installs to PCs; results return; ring 0 passes; ring 1 fails above the threshold; software pauses, cancels pending jobs and tells the console">
+      <path class="arrow" style="stroke-dasharray:3 4" d="M60,54 L60,510"/>
+      <path class="arrow" style="stroke-dasharray:3 4" d="M260,54 L260,510"/>
+      <path class="arrow" style="stroke-dasharray:3 4" d="M470,54 L470,510"/>
+      <path class="arrow" style="stroke-dasharray:3 4" d="M680,54 L680,510"/>
+      <g class="d-in"><rect x="0" y="10" width="120" height="44"/></g><text class="t" x="60" y="30" text-anchor="middle">Console</text><text class="s" x="60" y="46" text-anchor="middle">an admin</text>
+      <g class="d-calc"><rect x="200" y="10" width="120" height="44"/></g><text class="t" x="260" y="30" text-anchor="middle">software</text><text class="s" x="260" y="46" text-anchor="middle">runs the saga</text>
+      <g class="d-calc"><rect x="410" y="10" width="120" height="44"/></g><text class="t" x="470" y="30" text-anchor="middle">jobs</text><text class="s" x="470" y="46" text-anchor="middle">commands to PCs</text>
+      <g class="d-in"><rect x="620" y="10" width="120" height="44"/></g><text class="t" x="680" y="30" text-anchor="middle">PCs</text><text class="s" x="680" y="46" text-anchor="middle">via agent-gateway</text>
+      <g data-on="1 2 3 4 5 6 7 8 9">
+        <path class="arrow acc" d="M60,84 L256,84" marker-end="url(#aha)"/><text class="s" x="160" y="76" text-anchor="middle">start rollout: 7-Zip, all PCs</text>
+        <g class="d-tot"><rect x="172" y="98" width="176" height="28"/></g><text class="s" x="260" y="116" text-anchor="middle">saved: ring 0 = 40 PCs</text>
+      </g>
+      <g data-on="2 3 4 5 6 7 8 9">
+        <path class="arrow acc" d="M260,146 L466,146" marker-end="url(#aha)"/><text class="s" x="365" y="138" text-anchor="middle">create 40 install jobs</text>
+        <path class="arrow acc" d="M470,174 L676,174" marker-end="url(#aha)"/><text class="s" x="575" y="166" text-anchor="middle">install 7-Zip</text>
+      </g>
+      <g data-on="3 4 5 6 7 8 9">
+        <path class="arrow good" d="M680,204 L474,204" marker-end="url(#ahg)"/><text class="s" x="575" y="196" text-anchor="middle">39 ok, 1 failed</text>
+        <path class="arrow good" d="M470,232 L264,232" marker-end="url(#ahg)"/><text class="s" x="365" y="224" text-anchor="middle">results</text>
+      </g>
+      <g data-on="4 5 6 7 8 9">
+        <g class="d-tot"><rect x="172" y="244" width="176" height="28"/></g><text class="s" x="260" y="262" text-anchor="middle">ring 0: 2.5% failed, go on</text>
+      </g>
+      <g data-on="5 6 7 8 9">
+        <path class="arrow acc" d="M260,296 L466,296" marker-end="url(#aha)"/><text class="s" x="365" y="288" text-anchor="middle">create 100 jobs: ring 1</text>
+        <path class="arrow acc" d="M470,324 L676,324" marker-end="url(#aha)"/><text class="s" x="575" y="316" text-anchor="middle">install 7-Zip</text>
+        <path class="arrow bad" d="M680,352 L474,352" marker-end="url(#ahb)"/><text class="s" x="575" y="344" text-anchor="middle">12 failed so far</text>
+        <path class="arrow bad" d="M470,380 L264,380" marker-end="url(#ahb)"/><text class="s" x="365" y="372" text-anchor="middle">results</text>
+      </g>
+      <g data-on="6 7 8 9">
+        <g class="d-warn"><rect x="172" y="392" width="176" height="28"/></g><text class="s" x="260" y="410" text-anchor="middle">12% failed, over 5%: pause</text>
+      </g>
+      <g data-on="7 8 9">
+        <path class="arrow bad" style="stroke-dasharray:5 4" d="M260,446 L466,446" marker-end="url(#ahb)"/><text class="s" x="365" y="438" text-anchor="middle">cancel pending jobs</text>
+        <path class="arrow bad" style="stroke-dasharray:5 4" d="M470,474 L676,474" marker-end="url(#ahb)"/><text class="s" x="575" y="466" text-anchor="middle">cancel if not started</text>
+      </g>
+      <g data-on="8 9">
+        <path class="arrow bad" d="M260,502 L64,502" marker-end="url(#ahb)"/><text class="s" x="160" y="494" text-anchor="middle">paused: 12 failed, see list</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>Start.</b> An admin starts a rollout of 7-Zip to all PCs. <code>software</code> saves the rollout and plans ring 0 (IT's own 40 PCs) in one local transaction; its outbox announces <code>software.rollout-started.v1</code>.</li>
+      <li><b>Ring 0 goes out.</b> <code>software</code> asks <code>jobs</code> for 40 install jobs. <code>jobs</code> stores them, and <code>agent-gateway</code> delivers them to the PCs that are online; the others get theirs when they connect ({{link:hybrid#command|module 09}}).</li>
+      <li><b>Results come back.</b> 39 PCs report success, one fails. <code>jobs</code> records each result and announces it with <code>jobs.job-completed.v1</code>, which <code>software</code> listens to.</li>
+      <li><b>Decide.</b> <code>software</code> counts: 1 of 40 failed (2.5%), under the 5% threshold. It saves "ring 0 done", announces <code>software.rollout-ring-completed.v1</code>, and plans ring 1.</li>
+      <li><b>Ring 1.</b> 100 pilot PCs get install jobs. This time failures come in fast: 12 so far.</li>
+      <li><b>Pause.</b> 12 failures in a ring of 100 is 12%, over the threshold. <code>software</code> pauses the rollout by itself and saves that state. No further ring starts, whatever happens next.</li>
+      <li><b>Undo what can be undone.</b> <code>software</code> asks <code>jobs</code> to cancel every job of this rollout that has not started, and <code>jobs</code> tells the PCs. These are <b>compensating actions</b>: business steps that undo earlier business steps, not a database rollback.</li>
+      <li><b>Tell people.</b> The console shows "Paused: 12 failures" with the list of PCs, and <code>notifications</code> emails the admins. PCs that already installed 7-Zip keep it; rolling them back to the previous version, if the admin wants that, is a new rollout: a new saga.</li>
+      <li><b>The whole saga.</b> Every step was one local transaction plus a message. No step locked another service's data, and at every moment the rollout was in a known, saved state that a person can see and act on.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-calc"></i>Your services</span><span><i class="l-tot"></i>Saved state</span></div>
+  <p>Designing a saga means writing down, for every step, what undoes it. Some steps cannot be undone (software already installed on a PC); put those as late as possible, and let a person decide what happens next.</p>
+  <table class="data">
+    <tr><th>Step</th><th>Done by</th><th>Undo (compensation)</th></tr>
+    <tr><td>Save the rollout, plan a ring</td><td><code>software</code></td><td>Mark the rollout cancelled</td></tr>
+    <tr><td>Create install jobs</td><td><code>jobs</code></td><td>Cancel the jobs that have not started</td></tr>
+    <tr><td>Install on a PC</td><td>the agent</td><td>None automatically. A person may start a "previous version" rollout</td></tr>
+    <tr><td>Notify admins</td><td><code>notifications</code></td><td>None needed: send a follow-up</td></tr>
+  </table>
+  <div class="callout info"><span class="lbl">Two ways to run a saga</span><p>Here <code>software</code> <b>orchestrates</b>: it owns the rollout, holds its state and tells the others what to do. Short chains are usually <b>choreographed</b> instead: each service reacts to the previous one's event, and nobody is in charge. When a PC enrolls, <code>devices</code> announces it, <code>policies</code> assigns the default policy and <code>jobs</code> delivers any pending jobs, with no coordinator. The decision is <a href="#dec-saga">below</a>; {{link:styles#styles|module 02}} draws both styles.</p></div>
+</section>
+
+<section id="outbox">
+  <div class="tnum">Never lose an event</div>
+  <h2>The outbox: save the change and the event together</h2>
+  <p>Every step of a saga is "change my data, then tell the others". Those are two different systems (the database and the broker), and something can fail between them. The <b>outbox</b> pattern closes that gap with a table and a small background loop.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 252" role="img" aria-label="The outbox: jobs writes the job and an outbox row in one transaction; a relay publishes unsent rows to the broker and marks them sent; agent-gateway skips duplicates with an inbox">
+      <g data-on="1" class="alt">
+        <path class="arrow bad" style="stroke-dasharray:5 4" d="M75,70 L75,10 L725,10 L725,66" marker-end="url(#ahb)"/>
+        <path class="x" d="M392,2 L408,18 M408,2 L392,18"/>
+        <text class="s" x="575" y="32" text-anchor="middle">then publish: may never happen</text>
+        <text class="s" x="200" y="113" text-anchor="middle">save</text>
+        <g class="d-warn"><rect x="0" y="190" width="230" height="50"/></g><text class="t" x="115" y="211" text-anchor="middle">The trap</text><text class="s" x="115" y="227" text-anchor="middle">crash after save = event lost</text>
+      </g>
+      <g data-on="1 2 3 4 5 6">
+        <g class="d-calc"><rect x="0" y="70" width="150" height="50"/></g><text class="t" x="75" y="91" text-anchor="middle">jobs</text><text class="m" x="75" y="108" text-anchor="middle">POST /jobs</text>
+        <path class="arrow acc" d="M150,95 L246,95" marker-end="url(#aha)"/>
+        <g class="d-tot"><rect x="250" y="24" width="220" height="150"/></g><text class="t" x="360" y="44" text-anchor="middle">jobs_db</text>
+        <g class="d-tot"><rect x="266" y="56" width="188" height="36"/></g><text class="m" x="360" y="78" text-anchor="middle">jobs: +1 row (#7781)</text>
+        <g class="d-set"><rect x="670" y="70" width="110" height="50"/></g><text class="t" x="725" y="91" text-anchor="middle">broker</text><text class="s" x="725" y="107" text-anchor="middle">RabbitMQ</text>
+      </g>
+      <g data-on="2 3 4 5 6">
+        <text class="s" x="200" y="87" text-anchor="middle">1 transaction</text>
+        <g class="d-tot"><rect x="266" y="102" width="188" height="36"/></g><text class="m" x="360" y="124" text-anchor="middle">outbox: +1 event</text>
+        <text class="s" x="360" y="160" text-anchor="middle">both rows, or neither</text>
+      </g>
+      <g data-on="3 4 5 6">
+        <g class="d-calc"><rect x="520" y="70" width="110" height="50"/></g><text class="t" x="575" y="91" text-anchor="middle">relay</text><text class="s" x="575" y="107" text-anchor="middle">every second</text>
+        <path class="arrow" d="M470,110 L516,110" marker-end="url(#ah)"/>
+        <text class="s" x="575" y="136" text-anchor="middle">reads unsent rows</text>
+        <path class="arrow acc" d="M630,95 L666,95" marker-end="url(#aha)"/>
+      </g>
+      <g data-on="4 5 6">
+        <path class="arrow good" d="M516,84 L474,84" marker-end="url(#ahg)"/>
+        <text class="s" x="575" y="54" text-anchor="middle">then marks them sent</text>
+      </g>
+      <g data-on="5 6">
+        <path class="arrow acc" d="M725,120 L725,186" marker-end="url(#aha)"/>
+        <text class="s" x="715" y="160" text-anchor="end">may arrive twice</text>
+        <g class="d-calc"><rect x="600" y="190" width="180" height="50"/></g><text class="t" x="690" y="211" text-anchor="middle">agent-gateway</text><text class="s" x="690" y="227" text-anchor="middle">inbox: seen #7781? skip</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>The trap.</b> <code>jobs</code> saves the job, then publishes <code>jobs.job-requested.v1</code>. If the process stops between the two (a deploy, a crash, the broker unreachable), the job exists and nobody ever hears of it. Publishing first is no better: a failed save leaves an event about a job that does not exist.</li>
+      <li><b>One transaction, two rows.</b> <code>jobs</code> writes the job row <i>and</i> an <b>outbox</b> row (the event, as JSON) in the same local transaction. The database guarantees both or neither. Nothing is sent yet.</li>
+      <li><b>The relay.</b> A background loop inside <code>jobs</code> reads unsent outbox rows, oldest first, and publishes each to the broker.</li>
+      <li><b>Mark as sent.</b> When the broker confirms, the relay marks the row sent. If the relay dies before marking it, it publishes the row again after a restart. The event is never lost, but it can go out twice: delivery is <b>at least once</b>.</li>
+      <li><b>The receiver removes duplicates.</b> <code>agent-gateway</code> remembers the ids of messages it has handled (an <b>inbox</b>; for it, a short-lived key in Valkey) and skips one it has seen. Module {{link:communication#idempotency|04}} covers this in full.</li>
+      <li><b>Together.</b> The outbox turns "maybe never" into "at least once"; the inbox turns "at least once" into "exactly once, in effect". Every DeskOps service that publishes events uses both.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-calc"></i>Your services</span><span><i class="l-tot"></i>Data</span><span><i class="l-set"></i>Platform (installed)</span></div>
+</section>
+
+<section id="read-models">
+  <div class="tnum">Screens that combine services</div>
+  <h2>Read models: a screen's own table, built from events</h2>
+  <p>The console's <b>device overview</b> lists every PC with its group, its last job and its health, and lets an admin sort and filter 2,000 rows. That data lives in three services. There are two ways to build the screen.</p>
+  <ul>
+    <li><b>API composition:</b> <code>console-bff</code> calls <code>devices</code>, <code>jobs</code> and <code>telemetry</code> in parallel and merges the answers. Simple, always fresh, fine for one PC's detail page. Too slow for "sort 2,000 PCs by health", and it fails when any of the three is down.</li>
+    <li><b>A read model:</b> a table shaped exactly like the screen, kept up to date from events. One fast query; still works when <code>jobs</code> or <code>telemetry</code> is down; a moment behind.</li>
+  </ul>
+  <svg class="diagram" viewBox="0 0 780 210" role="img" aria-label="jobs and telemetry publish events to the broker; devices keeps a device_overview table in devices_db from them; console-bff reads it with one query for the console">
+    <g class="d-calc"><rect x="0" y="20" width="150" height="44"/></g><text class="t" x="75" y="39" text-anchor="middle">jobs</text><text class="s" x="75" y="55" text-anchor="middle">job events</text>
+    <g class="d-calc"><rect x="0" y="84" width="150" height="44"/></g><text class="t" x="75" y="103" text-anchor="middle">telemetry</text><text class="s" x="75" y="119" text-anchor="middle">health events</text>
+    <path class="arrow" d="M150,42 L206,42" marker-end="url(#ah)"/>
+    <path class="arrow" d="M150,106 L206,106" marker-end="url(#ah)"/>
+    <g class="d-set"><rect x="210" y="20" width="120" height="108"/></g><text class="t" x="270" y="70" text-anchor="middle">broker</text><text class="s" x="270" y="86" text-anchor="middle">events</text>
+    <path class="arrow" d="M330,74 L386,74" marker-end="url(#ah)"/>
+    <g class="d-calc"><rect x="390" y="20" width="170" height="108"/></g>
+    <text class="t" x="475" y="48" text-anchor="middle">devices</text>
+    <text class="s" x="475" y="68" text-anchor="middle">keeps the overview</text>
+    <text class="s" x="475" y="84" text-anchor="middle">up to date from</text>
+    <text class="s" x="475" y="100" text-anchor="middle">job and health events</text>
+    <path class="arrow" d="M560,74 L616,74" marker-end="url(#ah)"/>
+    <g class="d-tot"><rect x="620" y="20" width="160" height="108"/></g>
+    <text class="t" x="700" y="48" text-anchor="middle">devices_db</text>
+    <text class="m" x="700" y="68" text-anchor="middle">device_overview</text>
+    <text class="s" x="700" y="86" text-anchor="middle">one row per PC:</text>
+    <text class="s" x="700" y="102" text-anchor="middle">group, last job, health</text>
+    <g class="d-calc"><rect x="390" y="156" width="170" height="44"/></g><text class="t" x="475" y="175" text-anchor="middle">console-bff</text><text class="s" x="475" y="191" text-anchor="middle">one query, paged</text>
+    <path class="arrow acc" d="M475,156 L475,132" marker-end="url(#aha)"/>
+    <g class="d-in"><rect x="620" y="156" width="160" height="44"/></g><text class="t" x="700" y="175" text-anchor="middle">Console</text><text class="s" x="700" y="191" text-anchor="middle">sort, filter: fast</text>
+    <path class="arrow acc" d="M620,178 L564,178" marker-end="url(#aha)"/>
+  </svg>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span></div>
+  <div class="rules">
+    <div class="rule do"><span class="k">Do</span>Let the service that serves the screen own its read model. In DeskOps that is <code>devices</code>, which already owns the PC list.</div>
+    <div class="rule watch"><span class="k">Watch out</span>A read model is a copy. Never decide anything important from it: <code>jobs</code> is still the truth about jobs.</div>
+    <div class="rule tip"><span class="k">Tip</span>Make every read model rebuildable: delete it, replay the events (or call the owners' APIs) and it comes back. This is <b>CQRS</b> in its simplest form: writes go to the owner, reads come from a model made for them.</div>
+  </div>
+</section>
+
+<section id="honest-ui">
+  <div class="tnum">Eventually consistent</div>
+  <h2>Honest screens: show what is true right now</h2>
+  <p>Across services, data agrees <b>a moment later</b>, not at the same instant. That is called <b>eventual consistency</b>. It is not a bug to hide; it is a fact the screen should show plainly. Users trust a screen that says what is happening.</p>
+  <table class="data">
+    <tr><th>Situation</th><th>Honest screen</th><th>Misleading screen</th></tr>
+    <tr><td>Admin starts a rollout</td><td>"Rollout started. Results are arriving: 12 of 40 PCs reported."</td><td>"Done!" (nothing is installed yet)</td></tr>
+    <tr><td>A command to an offline PC</td><td>"Waiting: PC is offline, last seen 2 days ago. It will run when it connects."</td><td>A spinner that never ends</td></tr>
+    <tr><td>The overview is a few seconds behind</td><td>"Updated 4 seconds ago" in small print, and a refresh that shows new data</td><td>Pretending the list is live, then contradicting the detail page</td></tr>
+    <tr><td><code>telemetry</code> is down</td><td>The overview loads; the health column says "health unavailable"</td><td>The whole page fails</td></tr>
+  </table>
+  <div class="callout key"><span class="lbl">Read your own writes</span><p>One case users always notice: they change something and the list does not show it yet. Fix it in the screen, not with a distributed transaction: after a save, show the saved item from the save's answer (or mark it "saving…") until the read model catches up.</p></div>
+</section>
+
+<section id="reports">
+  <div class="tnum">Reports</div>
+  <h2>Reports come from events, never from the services' databases</h2>
+  <p>Management wants "installs per month by office" and "PCs that failed more than three jobs this quarter". That needs data from every service, and history the services may not keep. Give reports their own database, filled from the events every service already publishes.</p>
+  <svg class="diagram" viewBox="0 0 780 180" role="img" aria-label="Every service's events flow through the broker into a report loader that writes wide tables into reporting_db, which a reporting tool reads">
+    <g class="d-calc"><rect x="0" y="10" width="130" height="34"/></g><text class="t" x="65" y="32" text-anchor="middle">devices</text>
+    <g class="d-calc"><rect x="0" y="52" width="130" height="34"/></g><text class="t" x="65" y="74" text-anchor="middle">jobs</text>
+    <g class="d-calc"><rect x="0" y="94" width="130" height="34"/></g><text class="t" x="65" y="116" text-anchor="middle">software</text>
+    <g class="d-calc"><rect x="0" y="136" width="130" height="34"/></g><text class="t" x="65" y="158" text-anchor="middle">telemetry</text>
+    <path class="arrow" d="M130,27 L186,27" marker-end="url(#ah)"/>
+    <path class="arrow" d="M130,69 L186,69" marker-end="url(#ah)"/>
+    <path class="arrow" d="M130,111 L186,111" marker-end="url(#ah)"/>
+    <path class="arrow" d="M130,153 L186,153" marker-end="url(#ah)"/>
+    <g class="d-set"><rect x="190" y="10" width="110" height="160"/></g><text class="t" x="245" y="86" text-anchor="middle">broker</text><text class="s" x="245" y="102" text-anchor="middle">every event</text>
+    <path class="arrow" d="M300,90 L356,90" marker-end="url(#ah)"/>
+    <g class="d-off"><rect x="360" y="62" width="140" height="56"/></g><text class="t" x="430" y="85" text-anchor="middle">report loader</text><text class="s" x="430" y="102" text-anchor="middle">flattens events</text>
+    <path class="arrow" d="M500,80 L522,80 L522,45 L546,45" marker-end="url(#ah)"/>
+    <g class="d-tot"><rect x="550" y="10" width="230" height="70"/></g><text class="t" x="665" y="38" text-anchor="middle">reporting_db</text><text class="s" x="665" y="56" text-anchor="middle">wide tables, full history</text>
+    <path class="arrow" d="M665,80 L665,106" marker-end="url(#ah)"/>
+    <g class="d-set"><rect x="550" y="110" width="230" height="60"/></g><text class="t" x="665" y="135" text-anchor="middle">Grafana or Metabase</text><text class="s" x="665" y="152" text-anchor="middle">reports and charts</text>
+  </svg>
+  <div class="legend"><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span><span><i class="l-off"></i>Optional or later</span></div>
+  <ul>
+    <li>The <b>report loader</b> is a small consumer with its own queue: it turns each event into rows in wide, report-friendly tables (one row per install, with the PC's office and group already filled in).</li>
+    <li>Reports may join anything they like in <code>reporting_db</code>: it belongs to nobody's live traffic. A heavy report can never slow down a rollout.</li>
+    <li>It can be rebuilt: keep the events long enough (or archive them), and a new report can be loaded from history.</li>
+    <li>Start without it. Until reports are needed, the read models and Grafana's dashboards ({{link:reliability#observability|module 06}}) are enough.</li>
+  </ul>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How it works</div>
+  <h2>Data across services, in practice</h2>
+  <div class="tasks">
+
+    <details class="task" id="task-db-login"><summary><span class="tk">How to</span><h3>Give each service its own database and login on one server</h3></summary>
+      <ol>
+        <li>For each service, create a login and a database owned by it.</li>
+        <li>Take away the default right of every login to connect to every database.</li>
+        <li>Put each service's connection string in its own secret ({{link:self-host}}); no service ever sees another's password.</li>
+      </ol>
+      <pre class="code" data-lang="sql" data-file="deploy/postgres/init/02-jobs.sql">CREATE ROLE jobs_svc LOGIN PASSWORD :'jobs_password';   -- the password comes from a secret
+CREATE DATABASE jobs_db OWNER jobs_svc;
+REVOKE CONNECT ON DATABASE jobs_db FROM PUBLIC;          -- only jobs_svc may connect</pre>
+      <div class="res"><b>Result:</b> <code>jobs_svc</code> can open <code>jobs_db</code> and nothing else. A query from <code>jobs</code> into <code>devices_db</code> fails at the server.</div>
+      <div class="note">Each service runs its own schema migrations against its own database ({{link:delivery}}). Backups still cover the whole server at once ({{link:self-host#backups|module 07}}).</div>
+    </details>
+
+    <details class="task" id="task-local-copy"><summary><span class="tk">How it works</span><h3>Keep a local copy of another service's data</h3></summary>
+      <ol>
+        <li>Decide the few fields you need (for <code>jobs</code>: device id and group).</li>
+        <li>Subscribe to the owner's events (<code>devices.device-enrolled.v1</code>, and a "device moved" or "device removed" event).</li>
+        <li>On each event, upsert the row by id. Ignore an event older than the row you hold (compare a version number the owner sends).</li>
+        <li>Write a rebuild command that reloads the copy from the owner's API, for the day the copy is lost or a bug corrupts it.</li>
+      </ol>
+      <div class="res"><b>Result:</b> fast local reads that keep working while the owner is down, and a known way back when the copy is wrong.</div>
+    </details>
+
+    <details class="task" id="task-design-saga"><summary><span class="tk">How to</span><h3>Design a saga on paper first</h3></summary>
+      <ol>
+        <li>List the steps in order, and for each one the service that does it.</li>
+        <li>Next to each step, write its undo. If a step has none, move it as late as possible.</li>
+        <li>Write the states the process can be in (planned, running, paused, completed, cancelled) and who stores them.</li>
+        <li>Decide what happens on a timeout: a PC that never answers must not hold the rollout forever (here: a job deadline, then "no answer" counts as failed).</li>
+      </ol>
+      <div class="res"><b>Result:</b> a table like the one above and a state list. If you cannot fill them in, the process is not ready to build.</div>
+    </details>
+
+    <details class="task" id="task-add-outbox"><summary><span class="tk">How it works</span><h3>Add an outbox to a service</h3></summary>
+      <ol>
+        <li>Add an <code>outbox</code> table to the service's own database.</li>
+        <li>In the same transaction as the business change, insert the event into it.</li>
+        <li>A background service (the relay) reads unsent rows in order, publishes them with publisher confirms, then marks them sent. Delete old sent rows on a schedule.</li>
+      </ol>
+      <pre class="code" data-lang="sql" data-file="services/jobs/migrations/003_outbox.sql">CREATE TABLE outbox (
+  id           uuid PRIMARY KEY,        -- also the message id receivers deduplicate on
+  type         text NOT NULL,           -- 'jobs.job-requested.v1'
+  payload      jsonb NOT NULL,
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  sent_at      timestamptz              -- null until the broker confirmed it
+);
+CREATE INDEX outbox_unsent ON outbox (created_at) WHERE sent_at IS NULL;</pre>
+      <div class="res"><b>Result:</b> no event is ever lost between the database and the broker.</div>
+      <div class="note">Messaging libraries such as Wolverine (and MassTransit v8) ship a ready-made outbox; check the license before you choose one. The table above is all the pattern needs.</div>
+    </details>
+
+    <details class="task" id="task-inbox"><summary><span class="tk">How it works</span><h3>Make a receiver safe to run twice</h3></summary>
+      <ol>
+        <li>Every message carries a unique id (the outbox row's id).</li>
+        <li>In the same transaction as its own change, the receiver inserts that id into an <code>inbox</code> table with a unique key. A duplicate fails the insert: skip it.</li>
+        <li>Better still, make the change itself idempotent: "set status to completed" can run twice; "add 1 to the count" cannot.</li>
+      </ol>
+      <div class="res"><b>Result:</b> a redelivered <code>jobs.job-completed.v1</code> does not count a PC twice in the rollout's numbers. Details: {{link:communication#idempotency|module 04}}.</div>
+    </details>
+
+    <details class="task" id="task-build-read-model"><summary><span class="tk">How to</span><h3>Build and rebuild a read model</h3></summary>
+      <ol>
+        <li>Design the table from the screen: one row per line the user sees, every column the screen sorts or filters on.</li>
+        <li>Write one small handler per event type that updates the affected row.</li>
+        <li>Keep, per row, the last event position or version applied; ignore older events.</li>
+        <li>For a rebuild: create the table again under a new name, fill it from the owners' APIs or from archived events, then switch the screen to it.</li>
+      </ol>
+      <div class="res"><b>Result:</b> the device overview answers in milliseconds and can be thrown away and rebuilt whenever its shape changes.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Saga simulator: run a rollout, then break it</h2>
+  <p>Step through a rollout of 7-Zip across three rings. First let it succeed. Then tick <b>PCs in ring 1 fail</b>, start again, and watch <code>software</code> pause the saga and compensate. Every line in the log is one local transaction or one message.</p>
+  <div class="sim" id="sim-saga">
+    <div class="sh">Saga simulator &middot; one rollout, three rings, a 5% failure threshold</div>
+    <div class="ctl">
+      <button type="button" class="btn primary" data-a="next">Start the rollout</button>
+      <label><input type="checkbox" data-k="fail"> PCs in ring 1 fail</label>
+      <button type="button" class="btn" data-a="reset">Start again</button>
+    </div>
+    <div class="rings"></div>
+    <div class="msg" data-k="state"></div>
+    <div class="log"></div>
+  </div>
+  <style>
+    #sim-saga .rings{display:flex;flex-direction:column;gap:.4rem}
+    #sim-saga .rg{display:grid;grid-template-columns:9.5rem 1fr 10rem;gap:.7rem;align-items:center;font-size:.85rem}
+    #sim-saga .bar{height:.8rem;background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;overflow:hidden;display:flex}
+    #sim-saga .bar i{display:block;height:100%;transition:width .3s}
+    #sim-saga .bar .p-ok{background:var(--good)} #sim-saga .bar .p-bad{background:var(--bad)} #sim-saga .bar .p-can{background:var(--ink-3)}
+    #sim-saga .rs{font-family:var(--f-mono);font-size:.75rem;color:var(--ink-2)}
+    @media (max-width:640px){#sim-saga .rg{grid-template-columns:1fr}}
+  </style>
+  <script>
+  (function(){
+    var box=document.getElementById('sim-saga');if(!box)return;
+    var rows=box.querySelector('.rings'),log=box.querySelector('.log'),st=box.querySelector('[data-k=state]');
+    var failBox=box.querySelector('[data-k=fail]'),next=box.querySelector('[data-a=next]'),again=box.querySelector('[data-a=reset]');
+    var R=[{n:'Ring 0 \u00b7 IT PCs',size:40},{n:'Ring 1 \u00b7 pilot',size:100},{n:'Ring 2 \u00b7 everyone',size:1860}];
+    var steps=[],k=0;
+    function draw(){
+      rows.innerHTML=R.map(function(r){
+        var w=function(x){return (100*x/r.size).toFixed(1)+'%'};
+        return '<div class="rg"><span>'+r.n+' ('+r.size.toLocaleString('en-US')+')</span><span class="bar"><i class="p-ok" style="width:'+w(r.ok)+'"></i><i class="p-bad" style="width:'+w(r.bad)+'"></i><i class="p-can" style="width:'+w(r.can)+'"></i></span><span class="rs">'+r.s+'</span></div>';
+      }).join('');
+    }
+    function say(t){log.textContent+=t+'\n';log.scrollTop=log.scrollHeight}
+    function state(t,c){st.className='msg'+(c?' '+c:'');st.textContent=t}
+    function ring(i,ok,bad,s){R[i].ok=ok;R[i].bad=bad;R[i].s=s}
+    var start=[
+      function(){ring(0,0,0,'planned');say('software: rollout #12 saved, ring 0 planned (40 PCs). Outbox: software.rollout-started.v1');state('Running: ring 0 planned.')},
+      function(){R[0].s='installing';say('jobs: 40 install jobs created. Outbox: jobs.job-requested.v1 \u00d7 40');say('agent-gateway: jobs delivered to online PCs; offline PCs get theirs on connect');state('Running: ring 0 installing.')},
+      function(){ring(0,39,1,'39 ok, 1 failed');say('agents: 39 ok, 1 failed. jobs: outbox jobs.job-completed.v1 \u00d7 40');state('Running: counting ring 0 results.')},
+      function(){R[0].s='done (2.5%)';R[1].s='planned';say('software: 1 of 40 failed = 2.5%, under 5%. Ring 0 done. Outbox: software.rollout-ring-completed.v1');state('Running: ring 1 planned.','ok')},
+      function(){R[1].s='installing';say('jobs: 100 install jobs created for ring 1');state('Running: ring 1 installing.')}
+    ];
+    var good=[
+      function(){ring(1,98,2,'98 ok, 2 failed');say('agents: 98 ok, 2 failed in ring 1');state('Running: counting ring 1 results.')},
+      function(){R[1].s='done (2%)';R[2].s='planned';say('software: 2 of 100 = 2%, under 5%. Ring 1 done. Outbox: software.rollout-ring-completed.v1');state('Running: ring 2 planned.','ok')},
+      function(){R[2].s='installing';say('jobs: 1,860 install jobs created for ring 2');state('Running: ring 2 installing.')},
+      function(){ring(2,1851,9,'1,851 ok, 9 failed');R[2].s='done (0.5%)';say('agents: 1,851 ok, 9 failed (0.5%). software: rollout #12 completed');state('Completed: 1,988 PCs have 7-Zip; 12 failures are listed for the help desk.','ok')}
+    ];
+    var bad=[
+      function(){ring(1,48,12,'60 reported, 12 failed');say('agents: 60 of 100 reported: 48 ok, 12 failed');state('Running: counting ring 1 results.','warn')},
+      function(){R[1].s='paused';say('software: 12 failed in a ring of 100 = 12%, over 5%. Rollout PAUSED. Outbox: software.rollout-paused.v1');state('Paused: no further ring will start.','warn')},
+      function(){R[1].can=40;R[1].s='paused, 40 cancelled';R[2].s='cancelled';say('software \u2192 jobs: cancel pending jobs of rollout #12 (compensation)');say('jobs: 40 jobs not yet started are cancelled; agents told to drop them');state('Compensating: pending work cancelled.','warn')},
+      function(){say('notifications: email to IT admins. Console: "Paused: 12 failures" with the list of PCs');say('48 PCs keep 7-Zip; rolling them back would be a new rollout, a new saga');state('Paused and safe: every step is saved, and a person decides what happens next.','no')}
+    ];
+    function reset(){
+      R.forEach(function(r){r.ok=0;r.bad=0;r.can=0;r.s='not started'});
+      log.textContent='';k=0;steps=[];failBox.disabled=false;next.disabled=false;next.textContent='Start the rollout';
+      state('Ready: roll out 7-Zip to 2,000 PCs. Tick the box first if ring 1 should fail.','');draw();
+    }
+    next.addEventListener('click',function(){
+      if(!steps.length){steps=start.concat(failBox.checked?bad:good);failBox.disabled=true;next.textContent='Next step'}
+      if(k<steps.length)steps[k++]();
+      if(k>=steps.length)next.disabled=true;
+      draw();
+    });
+    again.addEventListener('click',reset);
+    reset();
+  })();
+  </script>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Where the data lives, and who runs the process</h2>
+  <div class="choice2" id="dec-db-layout">
+    <p class="cq">One database server with a database per service, or a database server per service?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>One server, a database per service</h4><span class="when">Choose it when</span><ul>
+        <li>You run your own VMs and want one thing to patch, back up and watch</li>
+        <li>The services' load fits comfortably on one server (DeskOps's does)</li>
+        <li>Each service still gets its own database and login, so moving one out later is a copy, not a rewrite</li>
+      </ul></div>
+      <div class="opt2"><h4>A server per service</h4><span class="when">Choose it when</span><ul>
+        <li>One service's load (say, <code>telemetry</code>'s stream of reports) would slow the others</li>
+        <li>A service needs a different engine or version, or different backup and uptime rules</li>
+        <li>You run the database through an operator that makes many small clusters cheap ({{link:self-host#rung-2|rung 2}})</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> share the server, never the database. Give a service its own server the day its load or its rules differ.</p>
+  </div><!--/choice2-->
+  <div class="choice2" id="dec-saga">
+    <p class="cq">Should a process across services be choreographed by events, or orchestrated by one service?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Choreographed saga</h4><span class="when">Choose it when</span><ul>
+        <li>The chain is short: two or three steps</li>
+        <li>Each step is a natural reaction ("a PC enrolled, so assign the default policy")</li>
+        <li>No one needs a page that shows the process's progress</li>
+        <li>DeskOps: enrolling a PC</li>
+      </ul></div>
+      <div class="opt2"><h4>Orchestrated saga</h4><span class="when">Choose it when</span><ul>
+        <li>The process has many steps, waits, thresholds or deadlines</li>
+        <li>People need to see and control it: pause, resume, cancel</li>
+        <li>One service clearly owns the process (it becomes the orchestrator)</li>
+        <li>DeskOps: a rollout, owned by <code>software</code></li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> choreograph short chains; once you find yourself drawing the process to understand it, give it an orchestrator that owns its state.</p>
+  </div><!--/choice2-->
+</section>
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="caches" class="deep">
+  <details>
+  <summary><div class="tnum">Speed</div><h2>Caches: fast, and a little bit stale</h2></summary>
+  <p>A cache (DeskOps uses <b>Valkey</b>, the open-source fork of Redis) keeps answers you asked for recently, so the next request skips the database or the network. Every cache is a copy, so every cache has the read-model problem: it can be out of date.</p>
+  <table class="data">
+    <tr><th>Question</th><th>Answer for DeskOps</th></tr>
+    <tr><td>What to cache</td><td>Things read far more than written: the package catalog, a group's member list, a user's permissions for a minute</td></tr>
+    <tr><td>How it gets filled</td><td><b>Cache-aside:</b> read the cache; on a miss, read the owner, then store the answer with an expiry (TTL)</td></tr>
+    <tr><td>How it gets cleared</td><td>An expiry on every key, plus clearing the key when the owner's event says the data changed</td></tr>
+    <tr><td>What never to cache</td><td>Anything a decision depends on (is this rollout paused?) and anything you must not show stale (a revoked permission, after its short TTL)</td></tr>
+  </table>
+  <div class="callout warn"><span class="lbl">Watch out: the stampede</span><p>When a popular key expires, hundreds of requests miss at once and all hit the database. Give expiries a little random spread, and let one request refill the key while the others wait or get the old value.</p></div>
+  </details>
+</section>
+
+<section id="split-shared" class="deep">
+  <details>
+  <summary><div class="tnum">Untangling</div><h2>Moving a table out of a shared database, safely</h2></summary>
+  <p>Coming from a monolith or a service-based system, two services may still share tables. Split them without stopping anything:</p>
+  <ol class="steps-plain">
+    <li><b>Pick the owner</b> of the table: the service whose business rules change it.</li>
+    <li><b>Hide it behind the owner's API.</b> Change the other service to ask the API (or to keep a copy from events) instead of reading the table. Ship that.</li>
+    <li><b>Copy the data</b> into the owner's own database and switch the owner to it, writing to both places for a short time if you must.</li>
+    <li><b>Take away the old access</b>: revoke the other service's rights on the old table, watch for errors for a release, then drop it.</li>
+  </ol>
+  <p>Each step is a normal release that can be rolled back on its own. The same "expand, then contract" idea makes schema changes safe inside one service ({{link:delivery#pipeline|module 08}}).</p>
+  </details>
+</section>
+
+<section id="ids-time" class="deep">
+  <details>
+  <summary><div class="tnum">Ids and clocks</div><h2>Ids and time across services</h2></summary>
+  <ul>
+    <li><b>Make ids where the data is born.</b> Use UUIDs, so any service (or an offline agent) can create an id without asking a database. Time-ordered UUIDs (version 7) also keep indexes compact.</li>
+    <li><b>Never order events by clock time from different machines.</b> Clocks on 2,000 PCs and several VMs drift. Order by a version number the owner increments, or by the position in one service's outbox.</li>
+    <li><b>Store time in UTC</b>, with the time zone shown only on screen. A rollout scheduled "at 18:00" means 18:00 where the PC is: store that rule, not a converted moment.</li>
+    <li><b>Send the version with every event</b> ("device 42, version 17"), so a copy can ignore an older event that arrives late.</li>
+  </ul>
+  </details>
+</section>

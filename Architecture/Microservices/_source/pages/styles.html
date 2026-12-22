@@ -1,0 +1,515 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>Nine styles, five questions</h2>
+  <p>"Microservices" names a family of designs, not one design. Each style is an answer to one of five questions about your system. Press <b>Next</b> to ask them one at a time; the last step shows the answers DeskOps picks.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 340" role="img" aria-label="Five questions, each with the styles that answer it: size of the pieces, how they talk, how data is kept, who handles the network, and whether the screen is split">
+      <text class="zt" x="0" y="14">THE QUESTION</text>
+      <text class="zt" x="250" y="14">THE STYLES THAT ANSWER IT</text>
+      <g data-on="1 6 7">
+        <text class="t" x="0" y="44">How big are the pieces?</text>
+        <text class="s" x="0" y="60">one program, a few, many, tiny</text>
+        <g class="d-calc"><rect x="250" y="24" width="127" height="46"/></g><text class="t" x="313" y="44" text-anchor="middle">Modular monolith</text><text class="s" x="313" y="60" text-anchor="middle">step zero</text>
+        <g class="d-calc"><rect x="387" y="24" width="118" height="46"/></g><text class="t" x="446" y="44" text-anchor="middle">Service-based</text><text class="s" x="446" y="60" text-anchor="middle">a few, shared DB</text>
+        <g class="d-calc"><rect x="515" y="24" width="118" height="46"/></g><text class="t" x="574" y="44" text-anchor="middle">Microservices</text><text class="s" x="574" y="60" text-anchor="middle">many, a DB each</text>
+        <g class="d-calc"><rect x="643" y="24" width="127" height="46"/></g><text class="t" x="706" y="44" text-anchor="middle">Functions</text><text class="s" x="706" y="60" text-anchor="middle">on your cluster</text>
+      </g>
+      <g data-on="2 6 7">
+        <text class="t" x="0" y="104">How do the pieces talk?</text>
+        <text class="s" x="0" y="120">calls, events, or a coordinator</text>
+        <g class="d-calc"><rect x="250" y="84" width="166" height="46"/></g><text class="t" x="333" y="104" text-anchor="middle">Request-driven</text><text class="s" x="333" y="120" text-anchor="middle">calls: HTTP or gRPC</text>
+        <g class="d-calc"><rect x="426" y="84" width="167" height="46"/></g><text class="t" x="509" y="104" text-anchor="middle">Event-driven</text><text class="s" x="509" y="120" text-anchor="middle">events through a broker</text>
+        <g class="d-calc"><rect x="603" y="84" width="167" height="46"/></g><text class="t" x="686" y="104" text-anchor="middle">Orchestrated</text><text class="s" x="686" y="120" text-anchor="middle">a coordinator runs steps</text>
+      </g>
+      <g data-on="3 6 7">
+        <text class="t" x="0" y="164">How is data kept?</text>
+        <text class="s" x="0" y="180">one model, or two sides</text>
+        <g class="d-calc"><rect x="250" y="144" width="255" height="46"/></g><text class="t" x="377" y="164" text-anchor="middle">One model (CRUD)</text><text class="s" x="377" y="180" text-anchor="middle">the usual: most services</text>
+        <g class="d-calc"><rect x="515" y="144" width="255" height="46"/></g><text class="t" x="642" y="164" text-anchor="middle">CQRS + event sourcing</text><text class="s" x="642" y="180" text-anchor="middle">separate write and read; store events</text>
+      </g>
+      <g data-on="4 6 7">
+        <text class="t" x="0" y="224">Who handles the network?</text>
+        <text class="s" x="0" y="240">retries, TLS, finding services</text>
+        <g class="d-calc"><rect x="250" y="204" width="166" height="46"/></g><text class="t" x="333" y="224" text-anchor="middle">In each service</text><text class="s" x="333" y="240" text-anchor="middle">libraries in the code</text>
+        <g class="d-set"><rect x="426" y="204" width="167" height="46"/></g><text class="t" x="509" y="224" text-anchor="middle">Sidecar runtime</text><text class="s" x="509" y="240" text-anchor="middle">Dapr beside each service</text>
+        <g class="d-set"><rect x="603" y="204" width="167" height="46"/></g><text class="t" x="686" y="224" text-anchor="middle">Service mesh</text><text class="s" x="686" y="240" text-anchor="middle">Linkerd or Istio</text>
+      </g>
+      <g data-on="5 6 7">
+        <text class="t" x="0" y="284">Is the screen split too?</text>
+        <text class="s" x="0" y="300">one UI, or a part per team</text>
+        <g class="d-in"><rect x="250" y="264" width="255" height="46"/></g><text class="t" x="377" y="284" text-anchor="middle">One UI app</text><text class="s" x="377" y="300" text-anchor="middle">one team builds the screens</text>
+        <g class="d-in"><rect x="515" y="264" width="255" height="46"/></g><text class="t" x="642" y="284" text-anchor="middle">Micro-frontends</text><text class="s" x="642" y="300" text-anchor="middle">each team ships its part of the UI</text>
+      </g>
+      <g data-on="7">
+        <rect class="zone acc" x="512" y="21" width="124" height="52"/>
+        <rect class="zone acc" x="247" y="81" width="172" height="52"/>
+        <rect class="zone acc" x="423" y="81" width="173" height="52"/>
+        <rect class="zone acc" x="600" y="81" width="173" height="52"/>
+        <rect class="zone acc" x="247" y="141" width="261" height="52"/>
+        <rect class="zone acc" x="247" y="201" width="172" height="52"/>
+        <rect class="zone acc" x="247" y="261" width="261" height="52"/>
+      </g>
+      <text data-on="6" class="s alt" x="390" y="332" text-anchor="middle">A real system picks an answer on each row, and usually more than one on the second.</text>
+      <text data-on="7" class="s" x="390" y="332" text-anchor="middle">Dashed outline: the mix DeskOps uses (see "DeskOps's mix" below).</text>
+    </svg>
+    <ol class="steps">
+      <li><b>How big are the pieces?</b> From one program with walls inside (a <b>modular monolith</b>), through a few coarse services (<b>service-based</b>), to many small ones (<b>microservices</b>), down to single <b>functions</b> that run only when something calls them. {{link:big-picture#spectrum|Module 01}} showed the first three.</li>
+      <li><b>How do the pieces talk?</b> By <b>calls</b>, where the caller waits for the answer (request-driven); by <b>events</b>, where a service announces what happened and others react on their own (event-driven, also called <i>choreography</i>); or through a <b>coordinator</b> that tells each service what to do next (orchestration).</li>
+      <li><b>How is data kept?</b> Most services keep one model and change it in place (create, read, update, delete: CRUD). A few gain from splitting the side that changes data from the side that reads it (<b>CQRS</b>), and from storing every change as an event instead of the latest state (<b>event sourcing</b>).</li>
+      <li><b>Who handles the network?</b> Timeouts, retries, encryption and finding other services can be <b>libraries in each service</b>, a helper process beside each service (a <b>sidecar runtime</b> such as Dapr), or a <b>service mesh</b> that puts a proxy next to every service and runs them all from one control plane.</li>
+      <li><b>Is the screen split too?</b> Usually one team builds one UI. When several teams each own an area of one big UI and must release on their own, each can ship its part: <b>micro-frontends</b>.</li>
+      <li><b>Styles combine.</b> A real system picks an answer on every row, and on the second row usually several: calls for questions, events for news, a coordinator for long processes. "Which style?" is asked per conversation, not once for the whole system.</li>
+      <li><b>DeskOps's mix</b> (dashed): many services; calls at the edge, events between services, a coordinator for software rollouts; one plain data model per service; network handling in code; one console. Each style is drawn on its own below.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>Clients (the UI)</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule why"><span class="k">Why</span>Each style answers one problem. Name the problem first; then the style picks itself.</div>
+    <div class="rule do"><span class="k">Do</span>Mix styles: a call when someone waits for an answer, an event when others only need to know, a coordinator for a long process.</div>
+    <div class="rule never"><span class="k">Never</span>Never choose event sourcing or a service mesh because it is interesting. Each one is a lot to learn and a lot to run.</div>
+    <div class="rule do"><span class="k">Do</span>Start with the plain styles: a modular monolith or a few services, calls and events, one model per service.</div>
+    <div class="rule watch"><span class="k">Watch out</span>Long chains of calls make the system as slow and as fragile as its slowest service.</div>
+    <div class="rule watch"><span class="k">Watch out</span>Choreography with many steps is impossible to follow. Past three or four steps, use a coordinator.</div>
+    <div class="rule tip"><span class="k">Tip</span>Functions on your own cluster suit short, bursty jobs at the side of the system, not its core.</div>
+    <div class="rule tip"><span class="k">Tip</span>Micro-frontends pay off only when several teams own different parts of one big UI.</div>
+  </div>
+</section>
+
+<section id="styles">
+  <div class="tnum">Each style as a picture</div>
+  <h2>Nine styles: what each looks like, what it is good for, what it costs</h2>
+  <p>Open the tabs in order. Each picture uses DeskOps's own services, so you can compare the styles on the same problem.</p>
+  <div class="tabs">
+
+    <div class="tab" data-t="Modular monolith">
+      <svg class="diagram" viewBox="0 0 640 200" role="img" aria-label="One program with four modules, each with its own schema in one database, calling each other only through public interfaces">
+        <g class="d-calc"><rect x="0" y="4" width="640" height="126"/></g>
+        <text class="t" x="320" y="24" text-anchor="middle">One program, one deploy</text>
+        <g class="d-calc"><rect x="16" y="38" width="140" height="78"/></g><text class="t" x="86" y="60" text-anchor="middle">devices</text><text class="s" x="86" y="78" text-anchor="middle">public interface only</text><text class="m" x="86" y="96" text-anchor="middle">schema: devices</text>
+        <g class="d-calc"><rect x="172" y="38" width="140" height="78"/></g><text class="t" x="242" y="60" text-anchor="middle">jobs</text><text class="s" x="242" y="78" text-anchor="middle">public interface only</text><text class="m" x="242" y="96" text-anchor="middle">schema: jobs</text>
+        <g class="d-calc"><rect x="328" y="38" width="140" height="78"/></g><text class="t" x="398" y="60" text-anchor="middle">software</text><text class="s" x="398" y="78" text-anchor="middle">public interface only</text><text class="m" x="398" y="96" text-anchor="middle">schema: software</text>
+        <g class="d-calc"><rect x="484" y="38" width="140" height="78"/></g><text class="t" x="554" y="60" text-anchor="middle">policies</text><text class="s" x="554" y="78" text-anchor="middle">public interface only</text><text class="m" x="554" y="96" text-anchor="middle">schema: policies</text>
+        <path class="arrow good" d="M156,70 L168,70" marker-end="url(#ahg)"/>
+        <path class="arrow good" d="M312,70 L324,70" marker-end="url(#ahg)"/>
+        <path class="arrow good" d="M468,70 L480,70" marker-end="url(#ahg)"/>
+        <path class="arrow" d="M320,130 L320,146" marker-end="url(#ah)"/>
+        <g class="d-tot"><rect x="170" y="150" width="300" height="44"/></g>
+        <text class="t" x="320" y="169" text-anchor="middle">One database</text>
+        <text class="s" x="320" y="185" text-anchor="middle">a schema per module; never read another's</text>
+      </svg>
+      <div class="twocol">
+        <div class="card"><h3>Good for</h3><p>Almost every new system. One team, one deploy, one transaction when you need it, and walls that make a later split cheap. It is "step zero" of microservices, not their opposite.</p></div>
+        <div class="card"><h3>Costs</h3><p>The walls hold only if you guard them: tests or build rules that refuse a module reading another's schema. Everything scales and deploys together.</p></div>
+      </div>
+    </div>
+
+    <div class="tab" data-t="Service-based">
+      <svg class="diagram" viewBox="0 0 640 204" role="img" aria-label="A gateway in front of three coarse services that deploy separately but share one database">
+        <g class="d-set"><rect x="0" y="4" width="640" height="34"/></g><text class="t" x="320" y="26" text-anchor="middle">Gateway</text>
+        <path class="arrow acc" d="M106,38 L106,62" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M320,38 L320,62" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M534,38 L534,62" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="6" y="66" width="200" height="46"/></g><text class="t" x="106" y="86" text-anchor="middle">devices + policies</text><text class="s" x="106" y="102" text-anchor="middle">deploys on its own</text>
+        <g class="d-calc"><rect x="220" y="66" width="200" height="46"/></g><text class="t" x="320" y="86" text-anchor="middle">jobs</text><text class="s" x="320" y="102" text-anchor="middle">deploys on its own</text>
+        <g class="d-calc"><rect x="434" y="66" width="200" height="46"/></g><text class="t" x="534" y="86" text-anchor="middle">software</text><text class="s" x="534" y="102" text-anchor="middle">deploys on its own</text>
+        <path class="arrow" d="M106,112 L106,173 L166,173" marker-end="url(#ah)"/>
+        <path class="arrow" d="M320,112 L320,146" marker-end="url(#ah)"/>
+        <path class="arrow" d="M534,112 L534,173 L474,173" marker-end="url(#ah)"/>
+        <g class="d-tot"><rect x="170" y="150" width="300" height="46"/></g>
+        <text class="t" x="320" y="170" text-anchor="middle">One shared database</text>
+        <text class="s" x="320" y="186" text-anchor="middle">a schema per service keeps it honest</text>
+      </svg>
+      <div class="twocol">
+        <div class="card"><h3>Good for</h3><p>A pragmatic middle: three to ten coarse services that deploy and scale on their own, without splitting the data yet. A common first step out of a modular monolith.</p></div>
+        <div class="card"><h3>Costs</h3><p>The shared database ties the services together: a column change can break another service. Give each service its own schema and login, and treat reading another's tables as a bug.</p></div>
+      </div>
+    </div>
+
+    <div class="tab" data-t="Request-driven">
+      <svg class="diagram" viewBox="0 0 640 196" role="img" aria-label="The console calls the gateway, which calls jobs, which calls devices; every caller waits for the answer">
+        <text class="s" x="478" y="22" text-anchor="middle">GET /groups/…</text>
+        <g class="d-in"><rect x="0" y="30" width="130" height="46"/></g><text class="t" x="65" y="50" text-anchor="middle">Console</text><text class="s" x="65" y="66" text-anchor="middle">waits for an answer</text>
+        <g class="d-set"><rect x="166" y="30" width="130" height="46"/></g><text class="t" x="231" y="50" text-anchor="middle">Gateway</text><text class="s" x="231" y="66" text-anchor="middle">routes the call</text>
+        <g class="d-calc"><rect x="332" y="30" width="130" height="46"/></g><text class="t" x="397" y="50" text-anchor="middle">jobs</text><text class="s" x="397" y="66" text-anchor="middle">HTTP API</text>
+        <g class="d-calc"><rect x="498" y="30" width="130" height="46"/></g><text class="t" x="563" y="50" text-anchor="middle">devices</text><text class="s" x="563" y="66" text-anchor="middle">HTTP API</text>
+        <path class="arrow acc" d="M130,53 L162,53" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M296,53 L328,53" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M462,53 L494,53" marker-end="url(#aha)"/>
+        <path class="arrow" d="M397,76 L397,100" marker-end="url(#ah)"/>
+        <path class="arrow" d="M563,76 L563,100" marker-end="url(#ah)"/>
+        <g class="d-tot"><rect x="347" y="104" width="100" height="30"/></g><text class="m" x="397" y="123" text-anchor="middle">jobs_db</text>
+        <g class="d-tot"><rect x="513" y="104" width="100" height="30"/></g><text class="m" x="563" y="123" text-anchor="middle">devices_db</text>
+        <g class="d-warn"><rect x="0" y="150" width="640" height="40"/></g>
+        <text class="s" x="320" y="167" text-anchor="middle">Each caller waits: if devices is slow, jobs is slow, and so is the console.</text>
+        <text class="s" x="320" y="182" text-anchor="middle">Keep chains to two or three hops; copy or cache data to cut hops.</text>
+      </svg>
+      <div class="twocol">
+        <div class="card"><h3>Good for</h3><p>Anything a person or a program waits for: reading data for a screen, checking a rule before saying "OK". Simple to understand, easy to debug, works with every tool. The default at the edge of every system.</p></div>
+        <div class="card"><h3>Costs</h3><p>Coupling in time: the caller needs the receiver up and fast, right now. Long chains multiply delays and failures. Needs timeouts and circuit breakers ({{link:reliability#resilience|module 06}}).</p></div>
+      </div>
+    </div>
+
+    <div class="tab" data-t="Event-driven">
+      <svg class="diagram" viewBox="0 0 640 200" role="img" aria-label="devices announces that a PC enrolled; the broker keeps the event; jobs, policies and telemetry each react on their own">
+        <g class="d-calc"><rect x="0" y="80" width="130" height="46"/></g><text class="t" x="65" y="100" text-anchor="middle">devices</text><text class="s" x="65" y="116" text-anchor="middle">announces it</text>
+        <text class="s" x="180" y="77" text-anchor="middle">event:</text>
+        <text class="s" x="180" y="94" text-anchor="middle">PC enrolled</text>
+        <path class="arrow acc" d="M130,103 L226,103" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="230" y="14" width="130" height="180"/></g>
+        <text class="t" x="295" y="100" text-anchor="middle">Broker</text>
+        <text class="s" x="295" y="116" text-anchor="middle">keeps the event</text>
+        <text class="s" x="295" y="132" text-anchor="middle">for each listener</text>
+        <text class="s" x="413" y="94" text-anchor="middle">each reacts alone</text>
+        <path class="arrow acc" style="stroke-dasharray:5 4" d="M360,37 L466,37" marker-end="url(#aha)"/>
+        <path class="arrow acc" style="stroke-dasharray:5 4" d="M360,103 L466,103" marker-end="url(#aha)"/>
+        <path class="arrow acc" style="stroke-dasharray:5 4" d="M360,171 L466,171" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="470" y="14" width="170" height="46"/></g><text class="t" x="555" y="34" text-anchor="middle">jobs</text><text class="s" x="555" y="50" text-anchor="middle">sends pending jobs</text>
+        <g class="d-calc"><rect x="470" y="80" width="170" height="46"/></g><text class="t" x="555" y="100" text-anchor="middle">policies</text><text class="s" x="555" y="116" text-anchor="middle">sends required settings</text>
+        <g class="d-calc"><rect x="470" y="148" width="170" height="46"/></g><text class="t" x="555" y="168" text-anchor="middle">telemetry</text><text class="s" x="555" y="184" text-anchor="middle">starts watching it</text>
+      </svg>
+      <div class="twocol">
+        <div class="card"><h3>Good for</h3><p>News that several services care about. The sender does not wait and does not know who listens, so you add a new listener without touching the sender. Listeners that are down catch up later.</p></div>
+        <div class="card"><h3>Costs</h3><p>The flow is spread across services: nobody can say "where is this process now?" without tracing. Data is only <i>eventually</i> consistent. Receivers must handle duplicates ({{link:communication#idempotency|module 04}}).</p></div>
+      </div>
+    </div>
+
+    <div class="tab" data-t="Orchestrated">
+      <svg class="diagram" viewBox="0 0 640 204" role="img" aria-label="A rollout coordinator in the software service sends commands in order to devices, jobs and notifications, and keeps its state in a workflow table">
+        <g class="d-calc"><rect x="0" y="72" width="200" height="66"/></g>
+        <text class="t" x="100" y="96" text-anchor="middle">Rollout coordinator</text>
+        <text class="s" x="100" y="114" text-anchor="middle">in software: holds the plan</text>
+        <text class="s" x="100" y="130" text-anchor="middle">and the current step</text>
+        <path class="arrow" d="M100,138 L100,156" marker-end="url(#ah)"/>
+        <g class="d-tot"><rect x="40" y="160" width="120" height="34"/></g><text class="s" x="100" y="181" text-anchor="middle">workflow state</text>
+        <path class="arrow acc" d="M200,80 L260,80 L260,33 L416,33" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M200,105 L416,105" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M200,130 L260,130 L260,177 L416,177" marker-end="url(#aha)"/>
+        <text class="s" x="330" y="96" text-anchor="middle">commands, in order</text>
+        <g class="d-calc"><rect x="420" y="10" width="220" height="46"/></g><text class="t" x="530" y="30" text-anchor="middle">devices</text><text class="s" x="530" y="46" text-anchor="middle">1 · which PCs are in ring 1?</text>
+        <g class="d-calc"><rect x="420" y="82" width="220" height="46"/></g><text class="t" x="530" y="102" text-anchor="middle">jobs</text><text class="s" x="530" y="118" text-anchor="middle">2 · install on those PCs</text>
+        <g class="d-calc"><rect x="420" y="154" width="220" height="46"/></g><text class="t" x="530" y="174" text-anchor="middle">notifications</text><text class="s" x="530" y="190" text-anchor="middle">3 · tell IT: ring 1 is done</text>
+      </svg>
+      <div class="twocol">
+        <div class="card"><h3>Good for</h3><p>Long processes with an order, deadlines and undo steps: a rollout over two days, ring by ring. One place knows the plan and the current step, so "where is it now?" has an answer. Also called a <i>saga orchestrator</i> ({{link:data#saga|module 05}}).</p></div>
+        <div class="card"><h3>Costs</h3><p>The coordinator must survive restarts mid-process, so its state lives in a database, or in a workflow engine (Temporal is open source and self-hostable). Do not let it grow into a central "brain" that owns other services' rules.</p></div>
+      </div>
+    </div>
+
+    <div class="tab" data-t="CQRS + event sourcing">
+      <svg class="diagram" viewBox="0 0 640 180" role="img" aria-label="Changes go to a write side that appends events to an event store; a projector builds a read model; queries are answered by a read side from that read model">
+        <g class="d-in"><rect x="0" y="72" width="110" height="46"/></g><text class="t" x="55" y="92" text-anchor="middle">Console</text><text class="s" x="55" y="108" text-anchor="middle">change or ask</text>
+        <g class="d-calc"><rect x="160" y="20" width="150" height="46"/></g><text class="t" x="235" y="40" text-anchor="middle">Write side</text><text class="s" x="235" y="56" text-anchor="middle">checks the rules</text>
+        <g class="d-tot"><rect x="360" y="20" width="150" height="46"/></g><text class="t" x="435" y="40" text-anchor="middle">Event store</text><text class="s" x="435" y="56" text-anchor="middle">append-only events</text>
+        <g class="d-calc"><rect x="540" y="72" width="100" height="46"/></g><text class="t" x="590" y="92" text-anchor="middle">Projector</text><text class="s" x="590" y="108" text-anchor="middle">builds views</text>
+        <g class="d-tot"><rect x="360" y="124" width="150" height="46"/></g><text class="t" x="435" y="144" text-anchor="middle">Read model</text><text class="s" x="435" y="160" text-anchor="middle">shaped for screens</text>
+        <g class="d-calc"><rect x="160" y="124" width="150" height="46"/></g><text class="t" x="235" y="144" text-anchor="middle">Read side</text><text class="s" x="235" y="160" text-anchor="middle">answers fast</text>
+        <path class="arrow acc" d="M110,85 L130,85 L130,43 L156,43" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M310,43 L356,43" marker-end="url(#aha)"/>
+        <path class="arrow" d="M510,43 L590,43 L590,68" marker-end="url(#ah)"/>
+        <text class="s" x="550" y="36" text-anchor="middle">events</text>
+        <path class="arrow" d="M590,118 L590,147 L514,147" marker-end="url(#ah)"/>
+        <path class="arrow" d="M360,147 L314,147" marker-end="url(#ah)"/>
+        <path class="arrow good" d="M160,147 L130,147 L130,108 L114,108" marker-end="url(#ahg)"/>
+      </svg>
+      <div class="twocol">
+        <div class="card"><h3>Good for</h3><p><b>CQRS</b>: reads that look very different from writes, or far more reads than writes (a dashboard of 2,000 PCs). <b>Event sourcing</b>: when the history itself matters (audit, "how did this PC get into this state?") and you may want to rebuild views from it.</p></div>
+        <div class="card"><h3>Costs</h3><p>Two models to keep in step; screens that are a moment behind the truth. Event sourcing adds event versioning, snapshots and replays: a lot to learn. Use CQRS alone (a read model) long before full event sourcing.</p></div>
+      </div>
+    </div>
+
+    <div class="tab" data-t="Sidecars and mesh">
+      <svg class="diagram" viewBox="0 0 640 192" role="img" aria-label="Each service has a sidecar beside it; sidecars talk to each other with mutual TLS and retries; a control plane sets their rules">
+        <g class="d-set"><rect x="170" y="4" width="300" height="40"/></g>
+        <text class="t" x="320" y="21" text-anchor="middle">Control plane</text>
+        <text class="s" x="320" y="36" text-anchor="middle">sets the rules: retries, mTLS, routes</text>
+        <path class="arrow" style="stroke-dasharray:5 4" d="M250,44 L214,96" marker-end="url(#ah)"/>
+        <path class="arrow" style="stroke-dasharray:5 4" d="M390,44 L426,96" marker-end="url(#ah)"/>
+        <rect class="zone" x="0" y="70" width="280" height="92"/><text class="zt" x="10" y="86">ONE HOST OR POD</text>
+        <g class="d-calc"><rect x="12" y="100" width="120" height="46"/></g><text class="t" x="72" y="120" text-anchor="middle">jobs</text><text class="s" x="72" y="136" text-anchor="middle">your code</text>
+        <g class="d-set"><rect x="148" y="100" width="120" height="46"/></g><text class="t" x="208" y="120" text-anchor="middle">Sidecar</text><text class="s" x="208" y="136" text-anchor="middle">proxy or Dapr</text>
+        <rect class="zone" x="360" y="70" width="280" height="92"/><text class="zt" x="370" y="86">ANOTHER HOST OR POD</text>
+        <g class="d-set"><rect x="372" y="100" width="120" height="46"/></g><text class="t" x="432" y="120" text-anchor="middle">Sidecar</text><text class="s" x="432" y="136" text-anchor="middle">proxy or Dapr</text>
+        <g class="d-calc"><rect x="508" y="100" width="120" height="46"/></g><text class="t" x="568" y="120" text-anchor="middle">devices</text><text class="s" x="568" y="136" text-anchor="middle">your code</text>
+        <path class="arrow" d="M132,123 L144,123" marker-end="url(#ah)"/>
+        <path class="arrow acc" d="M268,123 L368,123" marker-end="url(#aha)"/>
+        <path class="arrow" d="M492,123 L504,123" marker-end="url(#ah)"/>
+        <text class="s" x="320" y="184" text-anchor="middle">sidecar to sidecar: mTLS, retries, metrics</text>
+      </svg>
+      <div class="twocol">
+        <div class="card"><h3>Good for</h3><p>Many services in several languages that all need the same network behavior: encryption between every pair (mTLS), retries, traffic splitting for canaries, metrics, with no code changes. A <b>sidecar runtime</b> such as <b>Dapr</b> also gives building blocks (publish-subscribe, state, service calls) behind one API, so the broker can change without code changes.</p></div>
+        <div class="card"><h3>Costs</h3><p>A second system to run, upgrade and debug, usually on Kubernetes. Extra memory and a little delay on every call. A mesh (<b>Linkerd</b>, <b>Istio</b>; Istio's ambient mode needs no sidecar per service) is worth it at tens of services, not at five. Check each project's release and license terms.</p></div>
+      </div>
+    </div>
+
+    <div class="tab" data-t="Functions">
+      <svg class="diagram" viewBox="0 0 640 172" role="img" aria-label="A call or an event triggers a function platform on your own cluster, which starts copies of a function on demand and scales them to zero when idle">
+        <g class="d-in"><rect x="0" y="74" width="130" height="46"/></g><text class="t" x="65" y="94" text-anchor="middle">Trigger</text><text class="s" x="65" y="110" text-anchor="middle">a call or an event</text>
+        <path class="arrow acc" d="M130,97 L196,97" marker-end="url(#aha)"/>
+        <rect class="zone acc" x="170" y="4" width="300" height="164"/><text class="zt" x="180" y="20">FUNCTION PLATFORM ON YOUR CLUSTER</text>
+        <g class="d-calc"><rect x="200" y="30" width="240" height="34"/></g><text class="t" x="320" y="52" text-anchor="middle">make-report · copy 1</text>
+        <g class="d-calc"><rect x="200" y="80" width="240" height="34"/></g><text class="t" x="320" y="102" text-anchor="middle">make-report · copy 2</text>
+        <g class="d-off"><rect x="200" y="124" width="240" height="34"/></g><text class="s" x="320" y="145" text-anchor="middle">copy 3: started only on demand</text>
+        <path class="arrow" d="M440,97 L506,97" marker-end="url(#ah)"/>
+        <g class="d-tot"><rect x="510" y="74" width="130" height="46"/></g><text class="t" x="575" y="94" text-anchor="middle">Result</text><text class="s" x="575" y="110" text-anchor="middle">a file or a message</text>
+      </svg>
+      <div class="twocol">
+        <div class="card"><h3>Good for</h3><p>Short jobs that come in bursts and then nothing: a nightly report from 2,000 inventories, resizing an uploaded file, a webhook from a partner. On your own Kubernetes cluster, <b>Knative</b> or <b>OpenFaaS</b> start copies on demand and scale them to zero.</p></div>
+        <div class="card"><h3>Costs</h3><p>A cold start delay when no copy is running; no state between calls; another platform to run. On your own servers you pay for the machines anyway, so "scale to zero" saves less than in a cloud. Keep functions at the side of the system.</p></div>
+      </div>
+    </div>
+
+    <div class="tab" data-t="Micro-frontends">
+      <svg class="diagram" viewBox="0 0 640 192" role="img" aria-label="A console shell owned by one team loads screen parts owned by three teams, each part backed by its team's own service">
+        <g class="d-in"><rect x="0" y="4" width="640" height="96"/></g>
+        <text class="t" x="320" y="24" text-anchor="middle">Console shell</text>
+        <text class="s" x="320" y="40" text-anchor="middle">menu, sign-in, layout · owned by the console team</text>
+        <g class="d-in"><rect x="16" y="52" width="190" height="38"/></g><text class="t" x="111" y="76" text-anchor="middle">Devices screens</text>
+        <g class="d-in"><rect x="225" y="52" width="190" height="38"/></g><text class="t" x="320" y="76" text-anchor="middle">Software screens</text>
+        <g class="d-in"><rect x="434" y="52" width="190" height="38"/></g><text class="t" x="529" y="76" text-anchor="middle">Jobs screens</text>
+        <path class="arrow acc" d="M111,100 L111,136" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M320,100 L320,136" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M529,100 L529,136" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="16" y="140" width="190" height="46"/></g><text class="t" x="111" y="160" text-anchor="middle">devices</text><text class="s" x="111" y="176" text-anchor="middle">one team: its screens + API</text>
+        <g class="d-calc"><rect x="225" y="140" width="190" height="46"/></g><text class="t" x="320" y="160" text-anchor="middle">software</text><text class="s" x="320" y="176" text-anchor="middle">one team: its screens + API</text>
+        <g class="d-calc"><rect x="434" y="140" width="190" height="46"/></g><text class="t" x="529" y="160" text-anchor="middle">jobs</text><text class="s" x="529" y="176" text-anchor="middle">one team: its screens + API</text>
+      </svg>
+      <div class="twocol">
+        <div class="card"><h3>Good for</h3><p>One big UI that several teams change every week: each team ships its screens with its service, end to end, without waiting for a UI release. The shell gives the shared menu, sign-in and look.</p></div>
+        <div class="card"><h3>Costs</h3><p>Several builds in one page: shared look, shared libraries and versions to keep in step, a bigger download. For one console team (DeskOps), one ordinary single-page app is simpler and better.</p></div>
+      </div>
+    </div>
+
+  </div>
+  <div class="legend"><span><i class="l-in"></i>Clients (the UI)</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span><span><i class="l-off"></i>Optional or later</span></div>
+</section>
+
+<section id="compare">
+  <div class="tnum">Side by side</div>
+  <h2>All nine on one table</h2>
+  <div class="tw"><table class="data">
+    <tr><th>Style</th><th>Answers</th><th>Good for</th><th>Main cost</th><th>In DeskOps</th></tr>
+    <tr><td>Modular monolith</td><td>How big?</td><td>Most new systems; one team</td><td>Guarding the walls</td><td>No (it would be, with one team)</td></tr>
+    <tr><td>Service-based</td><td>How big?</td><td>A first split; a few coarse services</td><td>The shared database</td><td>No</td></tr>
+    <tr><td>Request-driven</td><td>How to talk?</td><td>Questions someone waits for</td><td>Chains of waiting calls</td><td>Yes: the console and the APIs</td></tr>
+    <tr><td>Event-driven</td><td>How to talk?</td><td>News many services care about</td><td>Flow is hard to follow</td><td>Yes: between services</td></tr>
+    <tr><td>Orchestrated</td><td>How to talk?</td><td>Long processes with order and undo</td><td>A coordinator to keep alive</td><td>Yes: rollouts in <code>software</code></td></tr>
+    <tr><td>CQRS + event sourcing</td><td>How is data kept?</td><td>Heavy reads; history that matters</td><td>Two models; much to learn</td><td>Read models only, later (dashboards)</td></tr>
+    <tr><td>Sidecars / mesh</td><td>Who handles the network?</td><td>Many services, many languages</td><td>A second system to run</td><td>No, not at first</td></tr>
+    <tr><td>Functions</td><td>How big?</td><td>Bursty jobs at the side</td><td>Cold starts; another platform</td><td>No</td></tr>
+    <tr><td>Micro-frontends</td><td>Is the UI split?</td><td>Several teams, one big UI</td><td>Several builds in one page</td><td>No: one console team</td></tr>
+  </table></div>
+</section>
+
+<section id="mix">
+  <div class="tnum">DeskOps's mix</div>
+  <h2>Calls at the edge, events in the middle, a coordinator for rollouts</h2>
+  <p>Real systems mix styles, one per kind of conversation. This is DeskOps's mix; every arrow kind on this picture is explained in its own module.</p>
+  <svg class="diagram" viewBox="0 0 780 326" role="img" aria-label="DeskOps uses calls from the console through console-bff to jobs and devices, events from jobs through the broker to notifications and agent-gateway, a rollout coordinator in software that commands devices, jobs and notifications in order, and no service mesh">
+    <text class="zt" x="0" y="14">AT THE EDGE · CALLS (REQUEST-DRIVEN)</text>
+    <g class="d-in"><rect x="0" y="24" width="140" height="46"/></g><text class="t" x="70" y="44" text-anchor="middle">Console</text><text class="s" x="70" y="60" text-anchor="middle">admin clicks</text>
+    <g class="d-calc"><rect x="200" y="24" width="140" height="46"/></g><text class="t" x="270" y="44" text-anchor="middle">console-bff</text><text class="s" x="270" y="60" text-anchor="middle">calls with the token</text>
+    <g class="d-calc"><rect x="400" y="24" width="140" height="46"/></g><text class="t" x="470" y="44" text-anchor="middle">jobs</text><text class="s" x="470" y="60" text-anchor="middle">stores the job</text>
+    <g class="d-calc"><rect x="600" y="24" width="140" height="46"/></g><text class="t" x="670" y="44" text-anchor="middle">devices</text><text class="s" x="670" y="60" text-anchor="middle">answers questions</text>
+    <path class="arrow acc" d="M140,47 L196,47" marker-end="url(#aha)"/>
+    <path class="arrow acc" d="M340,47 L396,47" marker-end="url(#aha)"/>
+    <path class="arrow acc" d="M540,47 L596,47" marker-end="url(#aha)"/>
+    <text class="zt" x="0" y="104">BETWEEN SERVICES · EVENTS</text>
+    <path class="arrow acc" style="stroke-dasharray:5 4" d="M470,70 L470,110" marker-end="url(#aha)"/>
+    <g class="d-calc"><rect x="200" y="114" width="140" height="46"/></g><text class="t" x="270" y="134" text-anchor="middle">notifications</text><text class="s" x="270" y="150" text-anchor="middle">emails IT</text>
+    <g class="d-set"><rect x="400" y="114" width="140" height="46"/></g><text class="t" x="470" y="134" text-anchor="middle">Broker</text><text class="s" x="470" y="150" text-anchor="middle">job-requested</text>
+    <g class="d-calc"><rect x="600" y="114" width="140" height="46"/></g><text class="t" x="670" y="134" text-anchor="middle">agent-gateway</text><text class="s" x="670" y="150" text-anchor="middle">pushes to PCs</text>
+    <path class="arrow acc" style="stroke-dasharray:5 4" d="M400,137 L344,137" marker-end="url(#aha)"/>
+    <path class="arrow acc" style="stroke-dasharray:5 4" d="M540,137 L596,137" marker-end="url(#aha)"/>
+    <text class="zt" x="0" y="194">A LONG PROCESS · ORCHESTRATED</text>
+    <g class="d-calc"><rect x="0" y="204" width="170" height="46"/></g><text class="t" x="85" y="224" text-anchor="middle">software</text><text class="s" x="85" y="240" text-anchor="middle">rollout coordinator</text>
+    <g class="d-calc"><rect x="250" y="204" width="160" height="46"/></g><text class="t" x="330" y="224" text-anchor="middle">devices</text><text class="s" x="330" y="240" text-anchor="middle">1 · who is in ring 1?</text>
+    <g class="d-calc"><rect x="430" y="204" width="160" height="46"/></g><text class="t" x="510" y="224" text-anchor="middle">jobs</text><text class="s" x="510" y="240" text-anchor="middle">2 · install on them</text>
+    <g class="d-calc"><rect x="610" y="204" width="170" height="46"/></g><text class="t" x="695" y="224" text-anchor="middle">notifications</text><text class="s" x="695" y="240" text-anchor="middle">3 · tell IT, next ring</text>
+    <text class="s" x="210" y="266" text-anchor="middle">commands, in order</text>
+    <path class="arrow good" d="M85,250 L85,272 L695,272"/>
+    <path class="arrow good" d="M330,272 L330,254" marker-end="url(#ahg)"/>
+    <path class="arrow good" d="M510,272 L510,254" marker-end="url(#ahg)"/>
+    <path class="arrow good" d="M695,272 L695,254" marker-end="url(#ahg)"/>
+    <g class="d-off"><rect x="0" y="288" width="780" height="32"/></g>
+    <text class="s" x="390" y="308" text-anchor="middle">No sidecar or mesh at first: timeouts, retries and TLS are libraries in each service.</text>
+  </svg>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-off"></i>Not used at first</span></div>
+  <ul>
+    <li><b>Solid purple arrows</b> are calls: the sender waits. {{link:communication}} shows the whole trip of one click.</li>
+    <li><b>Dashed arrows</b> are events through the broker: nobody waits. {{link:communication#commands-events|Module 04}} explains commands and events.</li>
+    <li><b>Green arrows</b> are commands from a coordinator, in order. The rollout is a saga with undo steps ({{link:data#saga|module 05}}).</li>
+    <li><b>No mesh</b>: nine services in one language do not need one. Resilience lives in code ({{link:reliability#resilience|module 06}}).</li>
+  </ul>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How it works</div>
+  <h2>Using the styles in practice</h2>
+  <div class="tasks">
+
+    <details class="task" id="task-per-conversation"><summary><span class="tk">How to</span><h3>Pick a style per conversation, not per system</h3></summary>
+      <ol>
+        <li>List the conversations between your services from the service canvases ({{link:big-picture#how-to|module 01}}): "console-bff asks devices for a PC", "devices tells others a PC enrolled", "software rolls out a version".</li>
+        <li>For each one ask: <b>does the sender need the answer to carry on?</b> Yes: a call. No: an event.</li>
+        <li>Then ask: <b>is it a process with an order, a deadline or an undo?</b> Yes: a coordinator.</li>
+        <li>Write the answer on both services' canvases ("calls", "publishes", "listens to").</li>
+      </ol>
+      <div class="res"><b>Result:</b> every arrow on your map has a kind, chosen for a reason. Most systems end up with mostly calls at the edge and mostly events between services.</div>
+    </details>
+
+    <details class="task" id="task-call-to-event"><summary><span class="tk">How it works</span><h3>Turn a call into an event</h3></summary>
+      <ol>
+        <li>Before: when a PC enrolls, <code>devices</code> calls <code>jobs</code>, <code>policies</code> and <code>telemetry</code> in turn. If one is down, enrollment fails.</li>
+        <li>After: <code>devices</code> saves the PC and publishes <code>devices.device-enrolled.v1</code>. It no longer knows who listens.</li>
+        <li>Each listener reacts on its own; a listener that is down catches up when it comes back.</li>
+      </ol>
+      <div class="res"><b>Result:</b> enrollment works even when <code>telemetry</code> is being redeployed, and a fourth listener can be added without changing <code>devices</code>.</div>
+      <div class="note">Publish the event safely, in the same transaction as the change: the outbox pattern ({{link:data#outbox|module 05}}).</div>
+    </details>
+
+    <details class="task" id="task-coordinator"><summary><span class="tk">How it works</span><h3>Add a coordinator for a long process</h3></summary>
+      <ol>
+        <li>Write the process as steps, each with its undo: "pick ring 1 / nothing to undo", "install on ring 1 / uninstall", "wait for 95% success or 24 hours / pause".</li>
+        <li>Keep the process state in the coordinator's own table: which step, which ring, started when, waiting for what.</li>
+        <li>The coordinator sends a command per step and moves on when the reply event arrives; a timer handles "no reply in time".</li>
+        <li>For many long processes, use a workflow engine instead of a hand-made table: Temporal is open source and runs on your own servers.</li>
+      </ol>
+      <div class="res"><b>Result:</b> "where is the 7-Zip rollout?" has one answer, and a restart of the coordinator resumes it where it was.</div>
+    </details>
+
+    <details class="task" id="task-read-model"><summary><span class="tk">How it works</span><h3>Add a read model without event sourcing</h3></summary>
+      <ol>
+        <li>Keep the service's normal tables for changes (the write side).</li>
+        <li>Add one table shaped exactly like the screen that is slow: "PC name, group, last seen, installed versions, health", one row per PC.</li>
+        <li>Fill it from events (or after each change), never by joining across services at read time.</li>
+      </ol>
+      <div class="res"><b>Result:</b> the inventory screen reads one table in milliseconds. This is CQRS in its simplest form, and usually all you need. {{link:data#read-models|Module 05}} builds one.</div>
+    </details>
+
+    <details class="task" id="task-function"><summary><span class="tk">How it works</span><h3>Decide whether a job is a function</h3></summary>
+      <ol>
+        <li>It runs for seconds or minutes, then stops.</li>
+        <li>It keeps no state between runs (it reads input, writes a result).</li>
+        <li>It runs rarely or in bursts, not all day.</li>
+        <li>It is not on the path of a person waiting for a screen (cold starts).</li>
+      </ol>
+      <div class="res"><b>Result:</b> four yeses make a good function on Knative or OpenFaaS. Fewer than four: a small service, or a background worker inside an existing service, is simpler.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Match the style to the problem</h2>
+  <p>For each problem, pick the style that fits it best.</p>
+  <div class="sorter" id="sort-style-problem"><div class="sh"><span>Which style fits?</span></div>
+    <div class="bins"><button type="button" data-bin="a">Request-driven</button><button type="button" data-bin="b">Event-driven</button><button type="button" data-bin="c">Orchestrated</button><button type="button" data-bin="d">CQRS / event sourcing</button><button type="button" data-bin="e">Functions</button><button type="button" data-bin="f">Micro-frontends</button></div>
+    <ol class="items">
+      <li data-bin="a">The console must show a PC's details the moment an admin opens it.<div class="why">Someone is waiting for an answer right now: a call.</div></li>
+      <li data-bin="b">When a PC enrolls, three services each need to do their own thing.<div class="why">News that several services care about, and none of them must answer: an event.</div></li>
+      <li data-bin="c">A rollout goes ring by ring over two days, pausing when too many installs fail.<div class="why">A long process with an order, deadlines and undo steps: a coordinator holds the plan and the current step.</div></li>
+      <li data-bin="d">Auditors must be able to replay exactly how a device's state changed, step by step.<div class="why">The history itself matters: store every change as an event (event sourcing).</div></li>
+      <li data-bin="e">Once a night, turn 2,000 inventory reports into one PDF, then nothing until tomorrow.<div class="why">A short, stateless burst at the side of the system: a function that scales to zero.</div></li>
+      <li data-bin="f">Three teams each own a different area of one big control panel and want to release their screens on their own.<div class="why">Several teams, one big UI, independent releases: micro-frontends.</div></li>
+      <li data-bin="d">The inventory screen reads a summary of 2,000 PCs a thousand times a day, while updates keep arriving.<div class="why">Reads that look nothing like writes and happen far more often: a separate read model (CQRS).</div></li>
+      <li data-bin="b">A new service must react to PCs going offline, without any change to <code>devices</code>.<div class="why">Adding a listener without touching the sender is exactly what events give you.</div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Two choices every system makes</h2>
+  <div class="choice2" id="dec-flow">
+    <p class="cq">A process spans several services: let each react to events (choreography), or have one coordinator run it (orchestration)?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Choreography (events)</h4><span class="when">Choose it when</span><ul>
+        <li>Two or three services each react on their own</li>
+        <li>The reactions do not depend on each other's order</li>
+        <li>Nothing needs undoing if one reaction fails later</li>
+        <li>You want to add listeners without touching the sender</li>
+      </ul></div>
+      <div class="opt2"><h4>Orchestration (a coordinator)</h4><span class="when">Choose it when</span><ul>
+        <li>Four or more steps, in a fixed order</li>
+        <li>Steps have deadlines, retries or undo steps</li>
+        <li>Someone must answer "where is it now?" (a rollout's progress)</li>
+        <li>The process runs for minutes, hours or days</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> a few independent reactions: events. A process with an order, deadlines and an undo: a coordinator. DeskOps uses both.</p>
+  </div><!--/choice2-->
+  <div class="decide" data-a="Choreography (events)" data-b="Orchestration (a coordinator)" data-default="a">
+    <div class="dh">Answer for your process</div>
+    <div class="dq" data-yes="b" data-no="a"><span>Does it have more than three steps?</span><span data-why-yes>Many steps spread across listeners become impossible to follow.</span><span data-why-no>A few steps are easy to follow as events.</span></div>
+    <div class="dq" data-yes="b" data-no="a"><span>Must the steps happen in a fixed order?</span><span data-why-yes>A coordinator keeps the order in one place.</span><span data-why-no>Independent reactions suit events.</span></div>
+    <div class="dq" data-yes="b" data-no="a"><span>Must earlier steps be undone when a later one fails?</span><span data-why-yes>Undo steps need one place that knows what was done.</span><span data-why-no>No undo: each listener can act alone.</span></div>
+    <div class="dq" data-yes="b" data-no="a"><span>Must someone see the progress ("ring 2 of 3")?</span><span data-why-yes>The coordinator's state is the progress.</span><span data-why-no>Nobody needs a progress view.</span></div>
+    <div class="dres"></div>
+  </div>
+
+  <div class="choice2" id="dec-mesh">
+    <p class="cq">Timeouts, retries, encryption and finding services: libraries in each service, or a sidecar runtime or service mesh?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Plain services + libraries</h4><span class="when">Choose it when</span><ul>
+        <li>Up to about twenty services</li>
+        <li>One or two languages (one set of libraries each)</li>
+        <li>A small team runs the platform</li>
+        <li>You run on Docker Compose, or Kubernetes is still new to you</li>
+      </ul></div>
+      <div class="opt2"><h4>A sidecar runtime or a service mesh</h4><span class="when">Choose it when</span><ul>
+        <li>Tens of services in several languages</li>
+        <li>mTLS between every pair is required, without code changes</li>
+        <li>You need traffic splitting and uniform metrics everywhere</li>
+        <li>You run Kubernetes and have people to run the mesh</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> libraries until the same network code is copied into many services in several languages. Then measure a mesh, starting with the smallest one that does the job.</p>
+  </div><!--/choice2-->
+</section>
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="workflow-engines" class="deep">
+  <details>
+  <summary><div class="tnum">Orchestration</div><h2>Hand-made coordinator or workflow engine?</h2></summary>
+  <p>A coordinator is a small state machine: a table with the process id, the current step, and when it started waiting. For one or two kinds of process (DeskOps's rollouts), a hand-made one inside the owning service is fine and easy to understand.</p>
+  <p>When you have many kinds of long process, a <b>workflow engine</b> does the hard parts for you: it remembers every step, retries failed steps, wakes up timers after days, and survives restarts in the middle. <b>Temporal</b> is open source (MIT) and runs on your own servers; you write the workflow as ordinary code. <b>Dapr Workflow</b> is an option if you already run Dapr. Check the license of any other engine before you build on it.</p>
+  <div class="callout warn"><span class="lbl">Watch out</span><p>A workflow engine is one more stateful system to run, back up and upgrade. Adopt it for a real need (many long processes), not for one rollout.</p></div>
+  </details>
+</section>
+
+<section id="event-sourcing" class="deep">
+  <details>
+  <summary><div class="tnum">Data</div><h2>Event sourcing in practice</h2></summary>
+  <p>An event-sourced service does not store "PC-0042: health = warning". It stores every event that happened to PC-0042 ("enrolled", "disk low", "app crashed"), and computes the current state by replaying them. That gives perfect history and lets you build new views from old events.</p>
+  <ul>
+    <li><b>Events are forever.</b> You cannot fix an old event; you add a correcting one. Plan how event shapes change over the years (versioning, upcasting).</li>
+    <li><b>Replays get slow.</b> Save snapshots ("state after event 10,000") so a service starts fast.</li>
+    <li><b>Storage.</b> A dedicated event store, or PostgreSQL with a library such as Marten (.NET). Check the license of the store you pick.</li>
+    <li><b>Reads.</b> Event sourcing almost always comes with CQRS: the event log is the write side; read models are built from it.</li>
+  </ul>
+  <p>For DeskOps, <code>audit</code> is append-only by nature, which is half of the idea, but it does not need to rebuild state from its records. Plain append-only tables are enough.</p>
+  </details>
+</section>
+
+<section id="service-based-path" class="deep">
+  <details>
+  <summary><div class="tnum">A path</div><h2>The usual path through the styles</h2></summary>
+  <ol class="steps-plain">
+    <li><b>Modular monolith.</b> Find the boundaries; guard the walls with tests.</li>
+    <li><b>Service-based.</b> Cut out the one or two modules with a real reason (load, uptime, team). Share the database server, never the tables.</li>
+    <li><b>Microservices, request-driven.</b> Give each service its own database; services call each other's APIs.</li>
+    <li><b>Add events</b> where calls made services wait on each other or fail together.</li>
+    <li><b>Add a coordinator</b> for the first long process with undo steps.</li>
+    <li><b>Add read models</b> where screens read across many services.</li>
+    <li><b>Consider a mesh</b> only when the network code is copied across many services and languages.</li>
+  </ol>
+  <p>Most systems stop at step 4 or 5, and are better for it.</p>
+  </details>
+</section>

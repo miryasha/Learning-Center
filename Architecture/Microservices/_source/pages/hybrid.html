@@ -1,0 +1,673 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>Two thousand PCs, your servers, one control panel</h2>
+  <p>A hybrid system has software on people's PCs <i>and</i> services on your servers, run from one place. Press <b>Next</b> to build DeskOps's hybrid architecture one part at a time: the PC side first, then the connection, then the servers, then the people who run it.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 366" role="img" aria-label="The hybrid architecture: on each PC an agent, a tray app, business apps and a local store; an outbound connection through the firewall to Traefik; agent-gateway, console-bff, Keycloak, Valkey and the services on the servers; the DeskOps Console in a browser">
+      <g data-on="1 2 3 4 5 6 7 8">
+        <rect class="zone" x="0" y="8" width="220" height="290"/><text class="zt" x="10" y="24">ONE OF 2,000 PCS</text>
+        <g class="d-in"><rect x="12" y="36" width="196" height="46"/></g><text class="t" x="110" y="56" text-anchor="middle">Business apps</text><text class="s" x="110" y="72" text-anchor="middle">people's own work</text>
+        <g class="d-in"><rect x="12" y="96" width="196" height="46"/></g><text class="t" x="110" y="116" text-anchor="middle">DeskOps Tray</text><text class="s" x="110" y="132" text-anchor="middle">status, self-service</text>
+        <path class="arrow" d="M110,142 L110,162" marker-end="url(#ah)"/><text class="s" x="118" y="157">named pipe</text>
+        <g class="d-in"><rect x="12" y="166" width="196" height="46"/></g><text class="t" x="110" y="186" text-anchor="middle">DeskOps Agent</text><text class="s" x="110" y="202" text-anchor="middle">Windows service</text>
+        <path class="arrow" d="M110,212 L110,222" marker-end="url(#ah)"/>
+        <g class="d-tot"><rect x="12" y="226" width="196" height="46"/></g><text class="t" x="110" y="246" text-anchor="middle">Local store</text><text class="s" x="110" y="262" text-anchor="middle">SQLite: queue, state</text>
+      </g>
+      <g data-on="2 3 4 5 6 7 8">
+        <text class="s" x="268" y="142" text-anchor="middle">outbound only</text>
+        <g class="d-warn"><rect x="232" y="150" width="72" height="80"/></g><text class="t" x="268" y="184" text-anchor="middle">Firewall</text><text class="s" x="268" y="200" text-anchor="middle">NAT, proxy</text>
+        <path class="arrow acc" d="M208,189 L228,189" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M304,189 L330,189" marker-end="url(#aha)"/>
+      </g>
+      <g data-on="3 4 5 6 7 8">
+        <rect class="zone acc" x="322" y="8" width="458" height="290"/><text class="zt" x="332" y="24">YOUR SERVERS (VMS)</text>
+        <g class="d-set"><rect x="334" y="36" width="84" height="248"/></g><text class="t" x="376" y="150" text-anchor="middle">Traefik</text><text class="s" x="376" y="166" text-anchor="middle">the one door</text>
+        <path class="arrow acc" d="M418,189 L436,189" marker-end="url(#aha)"/>
+      </g>
+      <g data-on="4 5 6 7 8">
+        <g class="d-calc"><rect x="440" y="166" width="150" height="46"/></g><text class="t" x="515" y="186" text-anchor="middle">agent-gateway</text><text class="s" x="515" y="202" text-anchor="middle">2,000 open connections</text>
+        <path class="arrow" d="M515,212 L515,228" marker-end="url(#ah)"/>
+        <g class="d-tot"><rect x="440" y="232" width="150" height="46"/></g><text class="t" x="515" y="252" text-anchor="middle">Valkey</text><text class="s" x="515" y="268" text-anchor="middle">who is connected where</text>
+      </g>
+      <g data-on="5 6 7 8">
+        <path class="arrow" d="M590,189 L608,189" marker-end="url(#ah)"/>
+        <g class="d-calc"><rect x="612" y="36" width="156" height="30"/></g><text class="t" x="690" y="56" text-anchor="middle">devices</text>
+        <g class="d-calc"><rect x="612" y="72" width="156" height="30"/></g><text class="t" x="690" y="92" text-anchor="middle">jobs</text>
+        <g class="d-calc"><rect x="612" y="108" width="156" height="30"/></g><text class="t" x="690" y="128" text-anchor="middle">software</text>
+        <g class="d-calc"><rect x="612" y="144" width="156" height="30"/></g><text class="t" x="690" y="164" text-anchor="middle">policies</text>
+        <g class="d-calc"><rect x="612" y="180" width="156" height="30"/></g><text class="t" x="690" y="200" text-anchor="middle">telemetry</text>
+        <g class="d-calc"><rect x="612" y="216" width="156" height="30"/></g><text class="t" x="690" y="236" text-anchor="middle">notifications</text>
+        <g class="d-set"><rect x="612" y="252" width="156" height="30"/></g><text class="t" x="690" y="272" text-anchor="middle">RabbitMQ</text>
+      </g>
+      <g data-on="6 7 8">
+        <g class="d-in"><rect x="0" y="312" width="220" height="46"/></g><text class="t" x="110" y="332" text-anchor="middle">DeskOps Console</text><text class="s" x="110" y="348" text-anchor="middle">IT staff, in a browser</text>
+        <path class="arrow acc" d="M220,335 L376,335 L376,288" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M418,119 L436,119" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="440" y="96" width="150" height="46"/></g><text class="t" x="515" y="116" text-anchor="middle">console-bff</text><text class="s" x="515" y="132" text-anchor="middle">the console's back end</text>
+        <path class="arrow" d="M590,119 L608,119" marker-end="url(#ah)"/>
+      </g>
+      <g data-on="7 8">
+        <path class="arrow acc" d="M208,59 L330,59" marker-end="url(#aha)"/><text class="s" x="269" y="51" text-anchor="middle">user token</text>
+        <path class="arrow acc" d="M208,119 L330,119" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M418,59 L436,59" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="440" y="36" width="150" height="46"/></g><text class="t" x="515" y="56" text-anchor="middle">Keycloak</text><text class="s" x="515" y="72" text-anchor="middle">people sign in here</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>The PC side.</b> Each of the 2,000 PCs gets three kinds of software. The <b>DeskOps Agent</b> is a Windows service: it runs whether anyone is signed in or not, with the rights to install software. The <b>DeskOps Tray</b> runs in the signed-in user's session and talks to the agent through a <b>named pipe</b>. Contoso's <b>business apps</b> do people's work. A <b>local store</b> lets the agent work offline. {{link:desktop-agent}} opens each one up.</li>
+      <li><b>Outbound only.</b> The agent opens <b>one connection out</b>, over HTTPS on port 443, through whatever sits in the way: a home router doing NAT, an office firewall, a web proxy. Nothing on the PC listens on the network, so there is no port to attack and no firewall to open on 2,000 machines.</li>
+      <li><b>One front door.</b> The connection arrives at Traefik on <code>agents.deskops.test</code>, which passes it to <code>agent-gateway</code>. It is the same front door as everything else ({{link:self-host#network|module 07}}).</li>
+      <li><b>The connection holder.</b> <code>agent-gateway</code> keeps all 2,000 connections open (SignalR over WebSocket). It has no business data of its own: it only knows, in <b>Valkey</b>, which PC is connected to which gateway instance, so it can reach any PC in a fraction of a second.</li>
+      <li><b>The services do the work.</b> Behind the gateway, the services from {{link:big-picture#deskops|module 01}} own the business: <code>devices</code> (enrollment, inventory), <code>jobs</code> (commands), <code>software</code> (packages, rings), <code>policies</code> (desired state), <code>telemetry</code>, <code>notifications</code>. Reports from agents reach them as events through RabbitMQ.</li>
+      <li><b>One control panel.</b> IT staff use the <b>DeskOps Console</b> in a browser. It talks only to <code>console-bff</code>, which holds their session, calls the services for them, and pushes live updates back ("37 of 40 PCs done").</li>
+      <li><b>People on the PC.</b> The tray app and the business apps act for the <b>person</b>, not the machine: they sign in at Keycloak and call APIs with a <b>user token</b>. On a domain PC that sign-in can be silent: single sign-on ({{link:sso-flows}}).</li>
+      <li><b>Two identities on every PC.</b> The agent is the <b>machine</b>: always on, a device identity, one connection. The tray and apps are the <b>person</b>: there only while someone works, a user identity. Keep the two apart and everything else follows: which flow signs in, what each may do, what happens offline.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>Clients (on the PC, in the browser)</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule why"><span class="k">Why</span>Every PC has two kinds of client: the agent (the machine, always on) and the apps (the person). They sign in and connect differently.</div>
+    <div class="rule do"><span class="k">Do</span>Connections go out from the PC, never in. Nothing on a PC listens on the network.</div>
+    <div class="rule do"><span class="k">Do</span>Store every command on the server first, then deliver it. An offline PC gets it later, or it expires.</div>
+    <div class="rule do"><span class="k">Do</span>Use desired state for what should stay true, and one-off jobs only for actions that happen once.</div>
+    <div class="rule never"><span class="k">Never</span>Never let the server send arbitrary scripts to run. Only job types on an allow-list, with checked parameters.</div>
+    <div class="rule watch"><span class="k">Watch out</span>After a server restart, 2,000 PCs reconnect at once. Every agent must wait a random extra time (jitter).</div>
+    <div class="rule do"><span class="k">Do</span>Roll every change out in rings, and pause by yourself when failures rise.</div>
+    <div class="rule tip"><span class="k">Tip</span>The PC must keep working when the servers are down: cached policies, a local queue, no waiting on the network.</div>
+  </div>
+</section>
+
+<section id="connection">
+  <div class="tnum">The connection</div>
+  <h2>How a command finds the right PC</h2>
+  <p>With one gateway, finding a PC is easy. With two or more copies of <code>agent-gateway</code> (for capacity, or so one can restart while the other works), the command may arrive at the copy that does <i>not</i> hold the PC's connection. Step through how it gets there anyway.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 232" role="img" aria-label="Three PCs connected to two agent-gateway instances; a job for PC 1 goes from jobs through RabbitMQ to instance 2, through the Valkey backplane to instance 1, and down PC 1's connection; the result goes back to jobs">
+      <g data-on="1 2 3 4 5 6">
+        <g class="d-in"><rect x="0" y="20" width="120" height="40"/></g><text class="t" x="60" y="45" text-anchor="middle">PC 1</text>
+        <g class="d-in"><rect x="0" y="100" width="120" height="40"/></g><text class="t" x="60" y="125" text-anchor="middle">PC 2</text>
+        <g class="d-in"><rect x="0" y="180" width="120" height="40"/></g><text class="t" x="60" y="205" text-anchor="middle">PC 3</text>
+        <path class="arrow acc" d="M120,42 L296,42" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M120,120 L296,58" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M120,200 L296,200" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="300" y="20" width="150" height="46"/></g><text class="t" x="375" y="40" text-anchor="middle">agent-gateway 1</text><text class="s" x="375" y="56" text-anchor="middle">holds PC 1, PC 2</text>
+        <g class="d-calc"><rect x="300" y="180" width="150" height="46"/></g><text class="t" x="375" y="200" text-anchor="middle">agent-gateway 2</text><text class="s" x="375" y="216" text-anchor="middle">holds PC 3</text>
+      </g>
+      <g data-on="2 3 4 5 6">
+        <path class="arrow" style="stroke-dasharray:5 4" d="M367,66 L367,100"/>
+        <path class="arrow" style="stroke-dasharray:5 4" d="M367,146 L367,180"/>
+        <g class="d-tot"><rect x="300" y="100" width="150" height="46"/></g><text class="t" x="375" y="120" text-anchor="middle">Valkey</text><text class="s" x="375" y="136" text-anchor="middle">presence, backplane</text>
+      </g>
+      <g data-on="3 4 5 6">
+        <g class="d-calc"><rect x="600" y="20" width="170" height="46"/></g><text class="t" x="685" y="40" text-anchor="middle">jobs</text><text class="s" x="685" y="56" text-anchor="middle">job for PC 1, stored</text>
+        <path class="arrow acc" d="M685,66 L685,176" marker-end="url(#aha)"/>
+        <text class="m" x="677" y="125" text-anchor="end">jobs.job-requested.v1</text>
+        <g class="d-set"><rect x="600" y="180" width="170" height="46"/></g><text class="t" x="685" y="200" text-anchor="middle">RabbitMQ</text><text class="s" x="685" y="216" text-anchor="middle">a queue for the gateways</text>
+      </g>
+      <g data-on="4 5 6">
+        <path class="arrow acc" d="M600,203 L454,203" marker-end="url(#aha)"/>
+        <text class="s" x="527" y="195" text-anchor="middle">one instance takes it</text>
+      </g>
+      <g data-on="5 6">
+        <path class="arrow acc" d="M383,180 L383,150" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M383,100 L383,70" marker-end="url(#aha)"/>
+        <text class="s" x="391" y="170">send to PC 1</text>
+        <path class="arrow good" d="M296,30 L124,30" marker-end="url(#ahg)"/>
+        <text class="s" x="210" y="24" text-anchor="middle">delivered</text>
+      </g>
+      <g data-on="6">
+        <path class="arrow good" d="M450,43 L596,43" marker-end="url(#ahg)"/>
+        <text class="s" x="523" y="35" text-anchor="middle">result, as an event</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>Connect out.</b> Each PC opens one WebSocket to <code>agents.deskops.test</code>. Traefik spreads new connections over the gateway instances; a connection then stays on its instance until it drops. PC 1 and PC 2 landed on instance 1, PC 3 on instance 2.</li>
+      <li><b>Valkey knows.</b> Each instance writes which PCs it holds and when it last heard from them (their <b>presence</b>), so the console can show "online" at once. Valkey also carries messages between the instances: the <b>backplane</b>.</li>
+      <li><b>Store first, then announce.</b> <code>jobs</code> writes the job for PC 1 to its own database <i>before</i> anything else, so it cannot be lost. Then it publishes <code>jobs.job-requested.v1</code> (through the outbox, {{link:data#outbox|module 05}}).</li>
+      <li><b>Any instance takes it.</b> The gateway instances share one queue, so exactly one of them takes each message. Here it is instance 2, which does not hold PC 1.</li>
+      <li><b>The backplane delivers.</b> Instance 2 sends "to PC 1" through the Valkey backplane; instance 1, which holds PC 1's connection, sends it down. The agent acknowledges: the job is <b>delivered</b>.</li>
+      <li><b>The result comes back.</b> PC 1 runs the job and reports over the same connection; <code>agent-gateway</code> publishes it as <code>agent-gateway.job-result-received.v1</code>; <code>jobs</code> records it, and announces <code>jobs.job-completed.v1</code> once every target is finished. Neither instance had to know where PC 1 was in advance.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span></div>
+  <p>Keeping 2,000 connections healthy is its own craft. These are the rules DeskOps follows:</p>
+  <div class="tw"><table class="data">
+    <tr><th>Concern</th><th>What DeskOps does</th></tr>
+    <tr><td>Firewalls, NAT, proxies</td><td>Outbound HTTPS on 443 only. If a proxy blocks WebSockets, SignalR falls back to long polling by itself: slower, but it works.</td></tr>
+    <tr><td>Knowing a PC is alive</td><td>A heartbeat every 60 seconds. Three missed heartbeats mark the PC offline (<code>devices.device-went-offline.v1</code>).</td></tr>
+    <tr><td>Idle connections being cut</td><td>Proxies and load balancers close quiet connections. The heartbeat keeps it busy; every idle timeout on the way must be longer than 60 seconds.</td></tr>
+    <tr><td>Reconnecting</td><td>Wait, then try again with growing waits (backoff) plus a random extra (jitter). See the picture below.</td></tr>
+    <tr><td>More than one instance</td><td>A Valkey backplane, and sticky sessions in Traefik: SignalR needs every request of one connection to reach the same instance, unless clients use WebSockets only.</td></tr>
+    <tr><td>Token expiry</td><td>The device token lasts 10 minutes; the agent gets a new one before it expires and the gateway checks it again ({{link:sso-flows#agent-identity|module 12}}).</td></tr>
+  </table></div>
+  <p>Why the jitter matters: when the servers restart, every agent notices within a minute. Without jitter they all retry at the same moments, and each wave knocks the server over again.</p>
+  <svg class="diagram" viewBox="0 0 780 192" role="img" aria-label="Without jitter, all agents reconnect in three tall spikes; with jitter, the same reconnects spread into a low, even band">
+    <text class="zt" x="0" y="60">NO JITTER</text>
+    <path class="arrow" d="M110,80 L772,80" marker-end="url(#ah)"/>
+    <g class="d-warn"><rect x="150" y="16" width="16" height="64" style="rx:2"/><rect x="270" y="28" width="16" height="52" style="rx:2"/><rect x="390" y="36" width="16" height="44" style="rx:2"/></g>
+    <text class="s" x="430" y="50">every PC retries at the same moment:</text>
+    <text class="s" x="430" y="64">the server falls over again, and again</text>
+    <text class="s" x="770" y="96" text-anchor="end">time</text>
+    <text class="zt" x="0" y="150">WITH JITTER</text>
+    <path class="arrow" d="M110,160 L772,160" marker-end="url(#ah)"/>
+    <g class="d-in">
+      <rect x="120" y="147" width="10" height="13" style="rx:2"/><rect x="136" y="150" width="10" height="10" style="rx:2"/><rect x="152" y="146" width="10" height="14" style="rx:2"/><rect x="168" y="142" width="10" height="18" style="rx:2"/><rect x="184" y="152" width="10" height="8" style="rx:2"/><rect x="200" y="151" width="10" height="9" style="rx:2"/><rect x="216" y="144" width="10" height="16" style="rx:2"/><rect x="232" y="151" width="10" height="9" style="rx:2"/>
+      <rect x="248" y="147" width="10" height="13" style="rx:2"/><rect x="264" y="143" width="10" height="17" style="rx:2"/><rect x="280" y="152" width="10" height="8" style="rx:2"/><rect x="296" y="144" width="10" height="16" style="rx:2"/><rect x="312" y="149" width="10" height="11" style="rx:2"/><rect x="328" y="152" width="10" height="8" style="rx:2"/><rect x="344" y="151" width="10" height="9" style="rx:2"/><rect x="360" y="146" width="10" height="14" style="rx:2"/>
+      <rect x="376" y="146" width="10" height="14" style="rx:2"/><rect x="392" y="151" width="10" height="9" style="rx:2"/><rect x="408" y="149" width="10" height="11" style="rx:2"/><rect x="424" y="151" width="10" height="9" style="rx:2"/><rect x="440" y="144" width="10" height="16" style="rx:2"/><rect x="456" y="146" width="10" height="14" style="rx:2"/><rect x="472" y="152" width="10" height="8" style="rx:2"/><rect x="488" y="143" width="10" height="17" style="rx:2"/>
+      <rect x="504" y="151" width="10" height="9" style="rx:2"/><rect x="520" y="149" width="10" height="11" style="rx:2"/><rect x="536" y="142" width="10" height="18" style="rx:2"/><rect x="552" y="142" width="10" height="18" style="rx:2"/><rect x="568" y="143" width="10" height="17" style="rx:2"/><rect x="584" y="152" width="10" height="8" style="rx:2"/><rect x="600" y="143" width="10" height="17" style="rx:2"/><rect x="616" y="143" width="10" height="17" style="rx:2"/>
+      <rect x="632" y="146" width="10" height="14" style="rx:2"/><rect x="648" y="152" width="10" height="8" style="rx:2"/><rect x="664" y="149" width="10" height="11" style="rx:2"/><rect x="680" y="152" width="10" height="8" style="rx:2"/><rect x="696" y="144" width="10" height="16" style="rx:2"/><rect x="712" y="150" width="10" height="10" style="rx:2"/><rect x="728" y="148" width="10" height="12" style="rx:2"/><rect x="744" y="146" width="10" height="14" style="rx:2"/>
+    </g>
+    <text class="s" x="440" y="180" text-anchor="middle">the same 2,000 PCs, each waiting a random extra time: a gentle, even load</text>
+    <text class="s" x="770" y="180" text-anchor="end">time</text>
+  </svg>
+</section>
+
+<section id="enroll">
+  <div class="tnum">Enrollment</div>
+  <h2>A new PC joins: from silent install to its first report</h2>
+  <p>A freshly installed agent knows nothing and nobody knows it. <b>Enrollment</b> gives it its own identity, without a person typing a password on 2,000 machines. Step through it; time runs down the page.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 392" role="img" aria-label="Enrollment as a sequence: IT creates a token, the agent is installed with it, makes a key pair, registers with devices, gets a device id, gets a device token by signing an assertion, and connects to agent-gateway">
+      <g data-on="1 2 3 4 5 6 7">
+        <path class="arrow" style="stroke-dasharray:4 4" d="M75,54 L75,384"/>
+        <path class="arrow" style="stroke-dasharray:4 4" d="M285,54 L285,384"/>
+        <path class="arrow" style="stroke-dasharray:4 4" d="M495,54 L495,384"/>
+        <path class="arrow" style="stroke-dasharray:4 4" d="M695,54 L695,384"/>
+        <g class="d-in"><rect x="0" y="8" width="150" height="46"/></g><text class="t" x="75" y="28" text-anchor="middle">IT team</text><text class="s" x="75" y="44" text-anchor="middle">console + rollout tool</text>
+        <g class="d-in"><rect x="210" y="8" width="150" height="46"/></g><text class="t" x="285" y="28" text-anchor="middle">Agent on the PC</text><text class="s" x="285" y="44" text-anchor="middle">just installed</text>
+        <g class="d-calc"><rect x="420" y="8" width="150" height="46"/></g><text class="t" x="495" y="28" text-anchor="middle">devices</text><text class="s" x="495" y="44" text-anchor="middle">service + devices_db</text>
+        <g class="d-calc"><rect x="620" y="8" width="150" height="46"/></g><text class="t" x="695" y="28" text-anchor="middle">agent-gateway</text><text class="s" x="695" y="44" text-anchor="middle">live connections</text>
+        <path class="arrow acc" d="M75,84 L491,84" marker-end="url(#aha)"/>
+        <text class="s" x="180" y="76" text-anchor="middle">create an enrollment token</text>
+      </g>
+      <g data-on="2 3 4 5 6 7">
+        <path class="arrow acc" d="M75,120 L281,120" marker-end="url(#aha)"/>
+        <text class="s" x="180" y="112" text-anchor="middle">silent install + the token</text>
+      </g>
+      <g data-on="3 4 5 6 7">
+        <g class="d-in"><rect x="210" y="136" width="150" height="44"/></g>
+        <text class="s" x="285" y="154" text-anchor="middle">makes a key pair</text>
+        <text class="s" x="285" y="170" text-anchor="middle">private key stays here</text>
+      </g>
+      <g data-on="4 5 6 7">
+        <path class="arrow acc" d="M285,204 L491,204" marker-end="url(#aha)"/>
+        <text class="s" x="390" y="196" text-anchor="middle">register: token + public key</text>
+      </g>
+      <g data-on="5 6 7">
+        <path class="arrow good" d="M495,240 L289,240" marker-end="url(#ahg)"/>
+        <text class="s" x="390" y="232" text-anchor="middle">device id · token used up</text>
+        <path class="arrow" d="M499,256 L522,256" marker-end="url(#ah)"/>
+        <text class="s" x="528" y="260">event: device-enrolled</text>
+      </g>
+      <g data-on="6 7">
+        <path class="arrow acc" d="M285,276 L491,276" marker-end="url(#aha)"/>
+        <text class="s" x="390" y="268" text-anchor="middle">a short assertion, signed</text>
+        <path class="arrow good" d="M495,312 L289,312" marker-end="url(#ahg)"/>
+        <text class="s" x="390" y="304" text-anchor="middle">device token, valid 10 min</text>
+      </g>
+      <g data-on="7">
+        <path class="arrow acc" d="M285,348 L691,348" marker-end="url(#aha)"/>
+        <text class="s" x="590" y="340" text-anchor="middle">connect + first inventory</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>An enrollment token.</b> In the console, IT creates an enrollment token (for one office, or one rollout). <code>devices</code> stores it with an expiry date and a use limit, and it can be revoked. It is not a password for any one PC: it only allows a new PC to <i>register</i>.</li>
+      <li><b>Silent install.</b> IT's rollout tool (Group Policy, Intune, Configuration Manager or a script) installs the agent's MSI on each PC with the token as a parameter. No one clicks anything ({{link:desktop-agent#install|module 10}}).</li>
+      <li><b>A key pair, made on the PC.</b> On first start the agent creates a key pair. The private key is created <b>non-exportable</b> in the Windows certificate store, backed by the TPM chip where there is one. It never leaves the PC, not even to the server.</li>
+      <li><b>Register.</b> The agent sends the token, its <b>public</b> key and a few facts (machine name, serial number, Windows version) to <code>devices</code>, over HTTPS.</li>
+      <li><b>A device is born.</b> <code>devices</code> checks the token, creates the device with a new id, stores its public key, and answers with the id. Then it announces <code>devices.device-enrolled.v1</code>, so <code>policies</code> and <code>jobs</code> can prepare what this PC should get.</li>
+      <li><b>A device token.</b> From now on the agent proves who it is by <b>signing</b> a short assertion (its id, the time, a random value) with its private key. <code>devices</code> checks the signature with the stored public key and returns a <b>device token</b> valid for 10 minutes. No secret ever travels.</li>
+      <li><b>Connect and report.</b> The agent opens its connection to <code>agent-gateway</code> with the device token and sends its first full inventory. From here on: heartbeats every minute, a fresh device token every few minutes, and whatever jobs and policies it should get. How the token is checked is in {{link:sso-flows#agent-identity|module 12}}.</li>
+    </ol>
+  </div>
+  <div class="callout warn"><span class="lbl">Watch out: the enrollment token is the weak spot</span><p>Anyone holding a valid enrollment token can register a fake "PC". Give each token a short life (days, not years), a use limit close to the number of PCs it is for, and one office or group. New devices from a token can wait for approval in the console. Never bake a token into the MSI file itself.</p></div>
+</section>
+
+<section id="command">
+  <div class="tnum">A command</div>
+  <h2>One click: install 7-Zip on the Finance PCs</h2>
+  <p>An operator selects the 40 Finance PCs and clicks <span class="ui">Install</span>. 37 of the PCs are online; 3 are laptops in bags. Follow the click to every PC and back to the screen.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 256" role="img" aria-label="A click in the console goes to console-bff, jobs (which asks devices for the group and stores the job), RabbitMQ, agent-gateway and the online PCs; results come back the same way; offline PCs ask the gateway for pending jobs when they reconnect">
+      <g data-on="1 2 3 4 5 6 7 8">
+        <g class="d-in"><rect x="0" y="20" width="120" height="46"/></g><text class="t" x="60" y="40" text-anchor="middle">Console</text><text class="s" x="60" y="56" text-anchor="middle">Install 7-Zip</text>
+        <path class="arrow acc" d="M120,35 L146,35" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="150" y="20" width="130" height="46"/></g><text class="t" x="215" y="40" text-anchor="middle">console-bff</text><text class="s" x="215" y="56" text-anchor="middle">checks the session</text>
+      </g>
+      <g data-on="2 3 4 5 6 7 8">
+        <path class="arrow acc" d="M280,35 L306,35" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="310" y="20" width="130" height="46"/></g><text class="t" x="375" y="40" text-anchor="middle">jobs</text><text class="s" x="375" y="56" text-anchor="middle">stores the job</text>
+      </g>
+      <g data-on="3 4 5 6 7 8">
+        <path class="arrow acc" d="M330,66 L330,88 L215,88 L215,106" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="150" y="110" width="130" height="46"/></g><text class="t" x="215" y="130" text-anchor="middle">devices</text><text class="s" x="215" y="146" text-anchor="middle">who is in Finance?</text>
+      </g>
+      <g data-on="4 5 6 7 8">
+        <path class="arrow acc" d="M385,66 L385,106" marker-end="url(#aha)"/>
+        <g class="d-tot"><rect x="310" y="110" width="130" height="46"/></g><text class="t" x="375" y="130" text-anchor="middle">jobs_db</text><text class="s" x="375" y="146" text-anchor="middle">1 job, 40 targets</text>
+      </g>
+      <g data-on="5 6 7 8">
+        <path class="arrow acc" d="M440,35 L466,35" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="470" y="20" width="130" height="46"/></g><text class="t" x="535" y="40" text-anchor="middle">RabbitMQ</text><text class="s" x="535" y="56" text-anchor="middle">job-requested.v1</text>
+      </g>
+      <g data-on="6 7 8">
+        <path class="arrow acc" d="M600,35 L626,35" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="630" y="20" width="150" height="46"/></g><text class="t" x="705" y="40" text-anchor="middle">agent-gateway</text><text class="s" x="705" y="56" text-anchor="middle">finds open connections</text>
+        <path class="arrow acc" d="M690,66 L690,106" marker-end="url(#aha)"/>
+        <g class="d-in"><rect x="660" y="110" width="120" height="46"/></g><text class="t" x="720" y="130" text-anchor="middle">37 PCs online</text><text class="s" x="720" y="146" text-anchor="middle">install now</text>
+        <g class="d-off"><rect x="660" y="200" width="120" height="46"/></g><text class="t" x="720" y="220" text-anchor="middle">3 PCs offline</text><text class="s" x="720" y="236" text-anchor="middle">get it on reconnect</text>
+      </g>
+      <g data-on="7 8">
+        <path class="arrow good" d="M750,110 L750,70" marker-end="url(#ahg)"/>
+        <path class="arrow good" d="M630,52 L604,52" marker-end="url(#ahg)"/>
+        <path class="arrow good" d="M470,52 L444,52" marker-end="url(#ahg)"/>
+        <path class="arrow good" d="M310,52 L284,52" marker-end="url(#ahg)"/>
+        <path class="arrow good" d="M150,52 L124,52" marker-end="url(#ahg)"/>
+        <text class="s" x="460" y="186" text-anchor="middle">results flow back the same way (green)</text>
+      </g>
+      <g data-on="8">
+        <path class="arrow acc" style="stroke-dasharray:5 4" d="M660,223 L645,223 L645,70" marker-end="url(#aha)"/>
+        <text class="s" x="637" y="214" text-anchor="end">on reconnect: anything pending?</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>The click.</b> The operator picks the group "Finance PCs" and the package "7-Zip" and clicks <span class="ui">Install</span>. The browser sends it to <code>console-bff</code> with its session cookie; the browser itself never holds a token ({{link:sso-flows#console|module 12}}).</li>
+      <li><b>To the owner of commands.</b> <code>console-bff</code> checks the session and calls <code>jobs</code> with the operator's token and an <b>idempotency key</b>, so a double click creates one job, not two ({{link:communication#idempotency|module 04}}).</li>
+      <li><b>Who, and may they?</b> <code>jobs</code> asks <code>devices</code> which PCs are in Finance (40), and checks that this operator may act on that device group. The rule lives in the service, not in the console.</li>
+      <li><b>Store before anything else.</b> <code>jobs</code> stores one job with 40 targets, every one "pending", plus a <b>deadline</b> (install within 3 days, or not at all). It answers at once: "accepted, job 812". The console opens the job's page.</li>
+      <li><b>Announce.</b> <code>jobs</code> publishes <code>jobs.job-requested.v1</code> to RabbitMQ (through its outbox, so the event cannot be lost even if the broker is down for a moment).</li>
+      <li><b>Deliver to who is there.</b> <code>agent-gateway</code> sends the job down the open connections of the 37 online PCs; each agent acknowledges ("delivered") and starts. The 3 offline PCs get nothing yet, and nothing is lost: their targets stay "pending" in <code>jobs_db</code>.</li>
+      <li><b>Results, live.</b> Each agent reports done or failed; <code>jobs</code> records each result and announces it. <code>console-bff</code> listens and pushes the progress to the operator's browser: "35 done, 2 failed, 3 waiting".</li>
+      <li><b>The laptops come back.</b> When an offline PC reconnects, its agent first asks, through the gateway: "anything pending for me?" <code>jobs</code> looks in <code>jobs_db</code> and hands over job 812, if the deadline has not passed. A target past its deadline is marked "expired", never run by surprise weeks later.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span><span><i class="l-off"></i>Offline</span></div>
+</section>
+
+<section id="desired-state">
+  <div class="tnum">Two kinds of instruction</div>
+  <h2>Desired state for what stays true, jobs for what happens once</h2>
+  <p>There are two ways to tell 2,000 PCs what to do. A <b>policy</b> describes how a PC <i>should be</i>, and the agent keeps checking and correcting. A <b>job</b> says <i>do this once</i>. Most mistakes in hybrid systems come from using a job where a policy belongs.</p>
+  <svg class="diagram" viewBox="0 0 780 220" role="img" aria-label="Left: a loop where the agent compares desired state with actual state and fixes the difference, every 30 minutes; right: a one-off command delivered once with a result">
+    <rect class="zone" x="0" y="8" width="380" height="204"/><text class="zt" x="10" y="24">DESIRED STATE: POLICIES</text>
+    <g class="d-calc"><rect x="20" y="40" width="150" height="46"/></g><text class="t" x="95" y="60" text-anchor="middle">Desired state</text><text class="s" x="95" y="76" text-anchor="middle">from policies</text>
+    <g class="d-in"><rect x="210" y="40" width="150" height="46"/></g><text class="t" x="285" y="60" text-anchor="middle">Actual state</text><text class="s" x="285" y="76" text-anchor="middle">what the PC has</text>
+    <g class="d-in"><rect x="115" y="130" width="150" height="46"/></g><text class="t" x="190" y="150" text-anchor="middle">Fix the difference</text><text class="s" x="190" y="166" text-anchor="middle">install, set, remove</text>
+    <path class="arrow acc" d="M170,63 L206,63" marker-end="url(#aha)"/>
+    <text class="s" x="190" y="104" text-anchor="middle">compare, fix, repeat</text>
+    <path class="arrow acc" d="M285,86 L237,126" marker-end="url(#aha)"/>
+    <path class="arrow acc" d="M140,130 L108,90" marker-end="url(#aha)"/>
+    <text class="s" x="190" y="200" text-anchor="middle">every 30 minutes, and on policy-changed</text>
+    <rect class="zone" x="400" y="8" width="380" height="204"/><text class="zt" x="410" y="24">ONE-OFF COMMANDS: JOBS</text>
+    <g class="d-calc"><rect x="412" y="60" width="104" height="46"/></g><text class="t" x="464" y="80" text-anchor="middle">Command</text><text class="s" x="464" y="96" text-anchor="middle">do this once</text>
+    <path class="arrow acc" d="M516,83 L536,83" marker-end="url(#aha)"/>
+    <g class="d-calc"><rect x="540" y="60" width="104" height="46"/></g><text class="t" x="592" y="80" text-anchor="middle">Deliver</text><text class="s" x="592" y="96" text-anchor="middle">to each PC</text>
+    <path class="arrow acc" d="M644,83 L664,83" marker-end="url(#aha)"/>
+    <g class="d-in"><rect x="668" y="60" width="104" height="46"/></g><text class="t" x="720" y="80" text-anchor="middle">Result</text><text class="s" x="720" y="96" text-anchor="middle">done or failed</text>
+    <text class="s" x="590" y="150" text-anchor="middle">runs once; has a deadline and an idempotency key</text>
+    <text class="s" x="590" y="166" text-anchor="middle">never repeated, even if it arrives twice</text>
+  </svg>
+  <div class="legend"><span><i class="l-in"></i>On the PC</span><span><i class="l-calc"></i>Your services</span></div>
+  <div class="tw"><table class="data">
+    <tr><th></th><th>Policy (desired state)</th><th>Job (one-off command)</th></tr>
+    <tr><td>Says</td><td>"Finance PCs have 7-Zip and BitLocker on"</td><td>"Collect logs from PC 0412 now"</td></tr>
+    <tr><td>A new PC joins the group</td><td>Gets it automatically</td><td>Gets nothing: the job was for the PCs at that moment</td></tr>
+    <tr><td>Someone uninstalls the app</td><td>It comes back at the next check</td><td>Nobody notices</td></tr>
+    <tr><td>PC offline for a month</td><td>Catches up on reconnect, to today's policy</td><td>Runs on reconnect only if still before the deadline</td></tr>
+    <tr><td>Good for</td><td>Required software, settings, security baselines, the agent's own version</td><td>Diagnostics, a restart tonight, a one-time install for one person, wiping a stolen laptop</td></tr>
+    <tr><td>Owned by</td><td><code>policies</code></td><td><code>jobs</code></td></tr>
+  </table></div>
+  <div class="callout key"><span class="lbl">So what did the 7-Zip click really do?</span><p>For a one-time push, a job is right. If Finance must <i>always</i> have 7-Zip, the operator should add it to the Finance policy instead: then new laptops get it, and an uninstall is undone. The console offers both, and says which is which.</p></div>
+</section>
+
+<section id="rings">
+  <div class="tnum">Updates</div>
+  <h2>Roll out in rings, and stop by yourself</h2>
+  <p>Any new version, of an app or of the agent itself, goes to a few PCs first. The rollout moves on only while those PCs stay healthy, and stops by itself when they do not.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 196" role="img" aria-label="A new signed version goes to ring 0 (IT's own PCs), then after a healthy day to ring 1 (a pilot of about 5%), then after three healthy days to ring 2 (everyone); if failures pass the threshold the rollout pauses">
+      <g data-on="1 2 3 4 5 6">
+        <g class="d-tot"><rect x="0" y="40" width="120" height="46"/></g><text class="t" x="60" y="60" text-anchor="middle">New version</text><text class="s" x="60" y="76" text-anchor="middle">signed MSI</text>
+      </g>
+      <g data-on="2 3 4 5 6">
+        <path class="arrow acc" d="M120,63 L156,63" marker-end="url(#aha)"/>
+        <g class="d-in"><rect x="160" y="40" width="150" height="46"/></g><text class="t" x="235" y="60" text-anchor="middle">Ring 0</text><text class="s" x="235" y="76" text-anchor="middle">IT's own PCs, 20</text>
+      </g>
+      <g data-on="3 4 5 6">
+        <path class="arrow" d="M310,63 L326,63" marker-end="url(#ah)"/>
+        <text class="s" x="365" y="36" text-anchor="middle">after 1 day</text>
+        <g class="d-warn"><rect x="330" y="46" width="70" height="34"/></g><text class="s" x="365" y="67" text-anchor="middle">healthy?</text>
+      </g>
+      <g data-on="4 5 6">
+        <path class="arrow acc" d="M400,63 L416,63" marker-end="url(#aha)"/>
+        <g class="d-in"><rect x="420" y="40" width="150" height="46"/></g><text class="t" x="495" y="60" text-anchor="middle">Ring 1</text><text class="s" x="495" y="76" text-anchor="middle">pilot, about 5%</text>
+      </g>
+      <g data-on="5 6">
+        <path class="arrow" d="M570,63 L586,63" marker-end="url(#ah)"/>
+        <text class="s" x="625" y="36" text-anchor="middle">after 3 days</text>
+        <g class="d-warn"><rect x="590" y="46" width="70" height="34"/></g><text class="s" x="625" y="67" text-anchor="middle">healthy?</text>
+      </g>
+      <g data-on="5">
+        <path class="arrow bad" d="M625,80 L625,136" marker-end="url(#ahb)"/>
+        <text class="s" x="633" y="112">no</text>
+        <g class="d-warn"><rect x="500" y="140" width="250" height="46"/></g><text class="t" x="625" y="160" text-anchor="middle">Rollout paused</text><text class="s" x="625" y="176" text-anchor="middle">failures over the threshold: alert, fix</text>
+      </g>
+      <g data-on="6">
+        <path class="arrow acc" d="M660,63 L676,63" marker-end="url(#aha)"/>
+        <g class="d-in"><rect x="680" y="40" width="100" height="46"/></g><text class="t" x="730" y="60" text-anchor="middle">Ring 2</text><text class="s" x="730" y="76" text-anchor="middle">everyone</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>A new version.</b> Someone uploads a new package to <code>software</code>. It must be signed with Contoso's code-signing certificate, and someone with the right role approves it for rollout.</li>
+      <li><b>Ring 0: IT first.</b> The IT team's own 20 PCs get it. If it breaks something, the people who can fix it feel it first.</li>
+      <li><b>The gate.</b> <code>software</code> watches the results that come back from <code>jobs</code> and <code>telemetry</code>: install failures, app crashes, agents that stop reporting. After a healthy day, the rollout may move on.</li>
+      <li><b>Ring 1: the pilot.</b> About 5% of the PCs, chosen on purpose to include every office, every PC model, and a few home workers on slow lines.</li>
+      <li><b>The brake.</b> If failures pass the threshold (for example 2% of a ring), the rollout <b>pauses by itself</b>, announces <code>software.rollout-paused.v1</code>, raises an alert, and installs nothing more until a person fixes the cause and resumes, or rolls back.</li>
+      <li><b>Ring 2: everyone.</b> After three healthy days, the rest get it, spread over hours so 2,000 PCs do not download the same file in the same minute. The agent itself updates the same way ({{link:desktop-agent#updates|module 10}}).</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>PCs</span><span><i class="l-tot"></i>The package</span></div>
+</section>
+
+<section id="offline">
+  <div class="tnum">Offline</div>
+  <h2>A laptop offline for a week</h2>
+  <p>Laptops travel, sleep in bags, and sit on hotel Wi-Fi that blocks everything. A hybrid system must treat "offline" as normal, not as an error. Here is one laptop's week, on the PC and on the servers.</p>
+  <svg class="diagram" viewBox="0 0 780 218" role="img" aria-label="A timeline from Monday to the next Monday: the laptop goes offline, keeps working on cached policies and queues its reports, then reconnects and catches up; meanwhile the servers mark it offline, keep its jobs and policy changes, and skip jobs past their deadline">
+    <text class="zt" x="0" y="14">ON THE LAPTOP</text>
+    <g class="d-in"><rect x="0" y="22" width="170" height="46"/></g><text class="t" x="85" y="42" text-anchor="middle">Goes offline</text><text class="s" x="85" y="58" text-anchor="middle">lid closed, on a trip</text>
+    <g class="d-tot"><rect x="190" y="22" width="450" height="46"/></g><text class="t" x="415" y="42" text-anchor="middle">Keeps working alone</text><text class="s" x="415" y="58" text-anchor="middle">cached policies still apply; reports queue in SQLite</text>
+    <g class="d-in"><rect x="660" y="22" width="120" height="46"/></g><text class="t" x="720" y="42" text-anchor="middle">Back online</text><text class="s" x="720" y="58" text-anchor="middle">next Monday</text>
+    <path class="arrow" d="M0,100 L776,100" marker-end="url(#ah)"/>
+    <text class="s" x="85" y="90" text-anchor="middle">Mon</text><text class="s" x="227" y="90" text-anchor="middle">Tue</text><text class="s" x="302" y="90" text-anchor="middle">Wed</text><text class="s" x="377" y="90" text-anchor="middle">Thu</text>
+    <text class="s" x="452" y="90" text-anchor="middle">Fri</text><text class="s" x="527" y="90" text-anchor="middle">Sat</text><text class="s" x="602" y="90" text-anchor="middle">Sun</text><text class="s" x="720" y="90" text-anchor="middle">Mon</text>
+    <text class="zt" x="0" y="128">ON THE SERVERS</text>
+    <g class="d-calc"><rect x="0" y="136" width="170" height="46"/></g><text class="t" x="85" y="156" text-anchor="middle">Marked offline</text><text class="s" x="85" y="172" text-anchor="middle">after 3 missed heartbeats</text>
+    <g class="d-tot"><rect x="190" y="136" width="450" height="46"/></g><text class="t" x="415" y="156" text-anchor="middle">Jobs and policy changes wait</text><text class="s" x="415" y="172" text-anchor="middle">stored in jobs and policies: nothing is lost, some jobs pass their deadline</text>
+    <g class="d-calc"><rect x="660" y="136" width="120" height="46"/></g><text class="t" x="720" y="156" text-anchor="middle">Catch-up</text><text class="s" x="720" y="172" text-anchor="middle">late jobs expire</text>
+    <text class="s" x="390" y="208" text-anchor="middle">The PC never needs the servers to keep working; the servers never forget what the PC should get.</text>
+  </svg>
+  <div class="legend"><span><i class="l-in"></i>The laptop</span><span><i class="l-calc"></i>Your services</span><span><i class="l-tot"></i>Data kept while it waits</span></div>
+  <div class="tw"><table class="data">
+    <tr><th>Thing</th><th>While offline</th><th>When it comes back</th></tr>
+    <tr><td>Policies</td><td>The agent keeps applying the last policy it received (cached locally)</td><td>Fetches the current policy and corrects any difference</td></tr>
+    <tr><td>Jobs</td><td>Wait as "pending" in <code>jobs</code></td><td>The agent asks for pending jobs; those past their deadline are marked "expired"</td></tr>
+    <tr><td>Reports and inventory</td><td>Queue in the local SQLite store, oldest first, with a size limit ({{link:desktop-agent#local-queue|module 10}})</td><td>Uploaded in order; the server takes each one once</td></tr>
+    <tr><td>Device token</td><td>Expires after 10 minutes; nothing needs it</td><td>The agent signs a new assertion and gets a fresh token: its key never expired</td></tr>
+    <tr><td>The console</td><td>Shows "offline since Monday 17:04" and what is waiting for this PC</td><td>Shows it online within seconds, then the catch-up results</td></tr>
+  </table></div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Send a command to PCs that come and go</h2>
+  <p>Six Finance PCs, four online. Send the install job, let time pass, and click PCs to take them offline or bring them back. Watch what happens to a job for a PC that is away, one that leaves halfway, and one that comes back too late. The job's deadline is four hours after it is sent.</p>
+  <div class="sim" id="sim-offline">
+    <div class="sh">Simulator · one job, six Finance PCs</div>
+    <div class="ctl">
+      <button type="button" class="btn primary" data-a="send">Send: install 7-Zip</button>
+      <button type="button" class="btn" data-a="tick">Let 1 hour pass</button>
+      <button type="button" class="btn" data-a="reset">Start again</button>
+    </div>
+    <div class="pcs"></div>
+    <div class="msg sum"></div>
+    <div class="log"></div>
+  </div>
+  <style>
+    #sim-offline .pcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.5rem}
+    #sim-offline .pc{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;text-align:left;font-family:var(--f-display);font-size:.82rem;border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--ink);border-radius:8px;padding:.45rem .6rem;cursor:pointer;line-height:1.3}
+    #sim-offline .pc.off{border-style:dashed;border-color:var(--ink-3);background:var(--surface-2);color:var(--ink-2)}
+    #sim-offline .pc span{font-size:.68rem;color:var(--ink-3)}
+    #sim-offline .pc i{font-style:normal;font-size:.74rem;font-weight:600}
+    #sim-offline .pc.st-done i{color:var(--good)}
+    #sim-offline .pc.st-expired i{color:var(--bad)}
+    #sim-offline .pc.st-pending i,#sim-offline .pc.st-doneLocal i{color:var(--warn)}
+    #sim-offline .pc.st-delivered i{color:var(--info)}
+  </style>
+  <script>
+  (function () {
+    var box = document.getElementById('sim-offline');
+    if (!box) return;
+    var grid = box.querySelector('.pcs'), log = box.querySelector('.log'), sum = box.querySelector('.sum');
+    var NAMES = ['FIN-01', 'FIN-02', 'FIN-03', 'FIN-04', 'FIN-05', 'FIN-06'];
+    var START = [true, true, true, false, true, false];
+    var LABEL = { idle: 'no job', pending: 'pending: waits in jobs', delivered: 'delivered: installing', doneLocal: 'installed: result queued on the PC', done: 'succeeded: result recorded', expired: 'expired: deadline passed' };
+    var pcs, hour, job;
+    function hh(h) { return (h < 10 ? '0' : '') + h + ':00'; }
+    function say(t) { var d = document.createElement('div'); d.textContent = hh(hour) + '  ' + t; log.appendChild(d); log.scrollTop = log.scrollHeight; }
+    function open() { return pcs.filter(function (p) { return p.state === 'pending' || p.state === 'delivered' || p.state === 'doneLocal'; }).length; }
+    function draw() {
+      grid.innerHTML = '';
+      pcs.forEach(function (p, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pc ' + (p.online ? 'on' : 'off') + ' st-' + p.state;
+        b.setAttribute('data-i', String(i));
+        b.innerHTML = '<b>' + p.name + '</b><span>' + (p.online ? 'online' : 'offline') + ' · click to switch</span><i>' + LABEL[p.state] + '</i>';
+        grid.appendChild(b);
+      });
+      if (!job) { sum.className = 'msg sum'; sum.textContent = 'No job yet. Click PCs to take them offline or bring them online, then send the job.'; return; }
+      var done = 0, skipped = 0;
+      pcs.forEach(function (p) { if (p.state === 'done') done++; if (p.state === 'expired') skipped++; });
+      var waiting = open();
+      sum.className = 'msg sum ' + (waiting ? 'warn' : (skipped ? 'no' : 'ok'));
+      sum.textContent = 'Now ' + hh(hour) + ' · deadline ' + hh(job.deadline) + ' · succeeded ' + done + ' · still open ' + waiting + ' · expired ' + skipped;
+    }
+    function deliver(p) { p.state = 'delivered'; say(p.name + ': agent-gateway sends the job down its open connection; the agent acknowledges.'); }
+    function send() {
+      if (job && open()) { say('Job 812 is still open. Let time pass, or start again.'); return; }
+      job = { deadline: hour + 4 };
+      say('Console → console-bff → jobs: job 812 stored with 6 targets, all pending, deadline ' + hh(job.deadline) + '. Event published.');
+      pcs.forEach(function (p) {
+        p.state = 'pending';
+        if (p.online) deliver(p); else say(p.name + ': offline. Its target stays pending in jobs_db.');
+      });
+      draw();
+    }
+    function tick() {
+      hour++;
+      if (!job) { say('An hour passes. Nothing to do.'); draw(); return; }
+      pcs.forEach(function (p) {
+        if (p.state === 'delivered') {
+          if (p.online) { p.state = 'done'; say(p.name + ': installed. Result reported; jobs records "succeeded".'); }
+          else { p.state = 'doneLocal'; say(p.name + ': installed while offline. The result waits in its local queue.'); }
+        } else if (p.state === 'pending' && hour > job.deadline) {
+          p.state = 'expired'; say(p.name + ': still offline after the deadline. jobs marks it "expired": it will never run late.');
+        }
+      });
+      if (!open()) say('Job 812 is finished: every target has succeeded or expired. jobs announces jobs.job-completed.v1.');
+      draw();
+    }
+    function toggle(i) {
+      var p = pcs[i]; if (!p) return;
+      p.online = !p.online;
+      if (p.online) {
+        say(p.name + ': back online. Reconnects after a short random wait, then asks jobs: anything pending for me?');
+        if (p.state === 'pending' && job && hour <= job.deadline) deliver(p);
+        else if (p.state === 'doneLocal') { p.state = 'done'; say(p.name + ': uploads the queued result. jobs records "succeeded".'); }
+        else say(p.name + ': nothing pending.');
+      } else {
+        say(p.name + ': goes offline (lid closed).' + (p.state === 'delivered' ? ' It already has the job, so it keeps installing.' : ''));
+      }
+      draw();
+    }
+    function reset() {
+      pcs = NAMES.map(function (n, i) { return { name: n, online: START[i], state: 'idle' }; });
+      hour = 9; job = null; log.innerHTML = '';
+      say('Four Finance PCs are online, two are offline.');
+      draw();
+    }
+    box.querySelector('.ctl').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-a]'); if (!b) return;
+      var a = b.getAttribute('data-a');
+      if (a === 'send') send(); else if (a === 'tick') tick(); else if (a === 'reset') reset();
+    });
+    grid.addEventListener('click', function (e) {
+      var b = e.target.closest('.pc'); if (!b) return;
+      toggle(Number(b.getAttribute('data-i')));
+    });
+    reset();
+  })();
+  </script>
+  <div class="callout info"><span class="lbl">Try these</span><p>Send the job, then take FIN-01 offline <i>before</i> letting an hour pass: it still installs, and reports when it returns. Leave FIN-06 offline for five hours: its target expires. Bring FIN-04 back after two hours: it gets the job late, but before the deadline.</p></div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How it works</div>
+  <h2>Designing the hybrid parts</h2>
+  <div class="tasks">
+
+    <details class="task" id="task-groups"><summary><span class="tk">How to</span><h3>Organize the PCs into device groups</h3></summary>
+      <ol>
+        <li>Make groups for the ways IT thinks about PCs: by office, by department, by ring (0, 1, 2), by role ("kiosk", "developer").</li>
+        <li>A PC can be in several groups. Groups can fill themselves from rules ("Windows 11 and in Finance") or be lists.</li>
+        <li>Hang everything on groups: policies, rollout rings, and permissions ("the help desk in Lyon may act on Lyon PCs").</li>
+      </ol>
+      <div class="res"><b>Result:</b> nobody ever targets 400 PCs by hand, and a new PC gets the right software the minute it joins a group.</div>
+    </details>
+
+    <details class="task" id="task-job-type"><summary><span class="tk">How to</span><h3>Design a job type safely</h3></summary>
+      <ol>
+        <li>Give every kind of job a name and a fixed list of parameters: <code>install-package {packageId, version}</code>, <code>collect-logs {sinceHours}</code>, <code>restart-service {name}</code>.</li>
+        <li>The agent knows these types and refuses anything else; it checks every parameter (a service name from an allow-list, not any string).</li>
+        <li>Each job has an idempotency key, a deadline, a target group, and the user who sent it (written to <code>audit</code>).</li>
+        <li>Mark risky types (wipe, reboot now) as needing a second person's approval.</li>
+      </ol>
+      <div class="res"><b>Result:</b> even someone who steals an operator's session cannot make 2,000 PCs run their script. More in {{link:desktop-agent#security|module 10}}.</div>
+    </details>
+
+    <details class="task" id="task-policy"><summary><span class="tk">How it works</span><h3>Write a policy as desired state</h3></summary>
+      <ol>
+        <li>A policy is a versioned document attached to a device group.</li>
+        <li>The agent merges the policies of all its groups, applies them, and reports <b>compliance</b>: which rules hold, which do not, and why.</li>
+      </ol>
+      <pre class="code" data-lang="json" data-file="a policy, as policies stores it">{
+  "id": "finance-baseline",
+  "version": 7,
+  "appliesTo": "group:finance",
+  "requiredSoftware": [ { "package": "7-zip", "version": "latest-approved" } ],
+  "forbiddenSoftware": [ "old-pdf-reader" ],
+  "settings": { "bitlocker": "on", "screenLockMinutes": 10 },
+  "checkEveryMinutes": 30
+}</pre>
+      <div class="res"><b>Result:</b> the console can show, for every PC, "compliant" or exactly what is wrong.</div>
+    </details>
+
+    <details class="task" id="task-rollout"><summary><span class="tk">How to</span><h3>Roll out a new version in rings</h3></summary>
+      <ol>
+        <li>Upload the package to <code>software</code>; the pipeline has already signed it.</li>
+        <li>Set the gates: how long each ring waits, and the failure threshold that pauses the rollout.</li>
+        <li>Start the rollout. Watch ring 0 yourself the first day.</li>
+        <li>If it pauses: read the failures, fix, and either resume or roll back (the previous version is a package too).</li>
+      </ol>
+      <div class="res"><b>Result:</b> a bad version reaches 20 PCs, not 2,000.</div>
+    </details>
+
+    <details class="task" id="task-watch-fleet"><summary><span class="tk">How to</span><h3>Watch the fleet</h3></summary>
+      <ol>
+        <li>Build a few Grafana dashboards from <code>telemetry</code> and the services' metrics ({{link:reliability#observability|module 06}}): PCs online now, last seen, agent versions, job success rate, compliance per group.</li>
+        <li>Alert on change, not on single PCs: "online PCs dropped 20% in 10 minutes" means the gateway, the network or a bad update.</li>
+      </ol>
+      <div class="res"><b>Result:</b> you see a problem in the fleet before the help desk phones start ringing.</div>
+    </details>
+
+    <details class="task" id="task-scale-gateway"><summary><span class="tk">How it works</span><h3>Add a second agent-gateway instance</h3></summary>
+      <ol>
+        <li>Add the Valkey backplane, so an instance can reach PCs held by another.</li>
+        <li>Turn on sticky sessions in Traefik for <code>agents.deskops.test</code> (or make the agents use WebSockets only).</li>
+        <li>When you restart an instance, its PCs reconnect to the other one, with jitter. Restart instances one at a time.</li>
+      </ol>
+      <div class="res"><b>Result:</b> the agent side survives an update or a crash of one gateway instance, and can grow past what one instance holds.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Three hybrid choices</h2>
+
+  <div class="choice2" id="dec-channel">
+    <p class="cq">Should the agent keep a connection open, or ask the server every few minutes (polling)?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>A persistent connection</h4><span class="when">Choose it when</span><ul>
+        <li>Commands must arrive in seconds ("collect logs while the user is on the phone")</li>
+        <li>The console should show who is online right now</li>
+        <li>You can run a connection holder like <code>agent-gateway</code> and a backplane</li>
+      </ul></div>
+      <div class="opt2"><h4>Polling</h4><span class="when">Choose it when</span><ul>
+        <li>Minutes of delay are fine (nightly inventory, slow rollouts)</li>
+        <li>Proxies on the way kill long connections</li>
+        <li>You want the simplest possible server: plain HTTP requests</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> a persistent connection for the live channel, plus a slow poll as a safety net. SignalR already falls back to long polling when it must.</p>
+  </div><!--/choice2-->
+
+  <div class="choice2" id="dec-state">
+    <p class="cq">For a new kind of action, should it be desired state (a policy) or a one-off command (a job)?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Desired state</h4><span class="when">Choose it when</span><ul>
+        <li>It should stay true: required software, settings, security baselines</li>
+        <li>New PCs in the group should get it too</li>
+        <li>Drift (someone undoing it) should be corrected by itself</li>
+      </ul></div>
+      <div class="opt2"><h4>One-off command</h4><span class="when">Choose it when</span><ul>
+        <li>It happens once: collect logs, restart, wipe a stolen laptop</li>
+        <li>It is for specific PCs at a specific time</li>
+        <li>Running it again later would be wrong</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> if it should stay true, make it a policy; if it should happen once, make it a job. DeskOps uses both, each for its own kind of action.</p>
+  </div><!--/choice2-->
+
+  <div class="choice2" id="dec-reach">
+    <p class="cq">Should home PCs reach the agent endpoint over the internet, or only through a VPN?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>A public agent endpoint</h4><span class="when">Choose it when</span><ul>
+        <li>People work from home and should be managed without starting a VPN</li>
+        <li>Only <code>agents.deskops.test</code> is public, on 443, and every connection must show a valid device token</li>
+        <li>You keep the gateway patched and watch it</li>
+      </ul></div>
+      <div class="opt2"><h4>VPN only</h4><span class="when">Choose it when</span><ul>
+        <li>Company rules forbid any public endpoint</li>
+        <li>Every PC is always in an office or on an always-on VPN</li>
+        <li>You accept that PCs off the VPN go unmanaged until they reconnect</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> a public endpoint protected by device identity reaches every PC; a VPN-only endpoint reaches only the PCs whose VPN is up. The agents connect out either way.</p>
+  </div><!--/choice2-->
+</section>
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="scale" class="deep">
+  <details>
+  <summary><div class="tnum">Capacity</div><h2>How many PCs can one gateway hold?</h2></summary>
+  <p>An open WebSocket costs memory, not CPU, while it is quiet. One ASP.NET Core instance commonly holds thousands to tens of thousands of quiet connections, so DeskOps's 2,000 fit easily in one. The limits you meet first are rarely the code:</p>
+  <ul>
+    <li><b>Idle timeouts</b> on proxies and load balancers that cut quiet connections (keep the heartbeat shorter).</li>
+    <li><b>Reconnect storms</b> after a restart: the real peak load (jitter, above).</li>
+    <li><b>Messages per second</b> during a big rollout, not the number of connections.</li>
+  </ul>
+  <p>Run two instances anyway, for availability: one can restart while the other holds the fleet. Measure with a load test of simulated agents before you trust any number, including this one.</p>
+  </details>
+</section>
+
+<section id="alternatives" class="deep">
+  <details>
+  <summary><div class="tnum">Other channels</div><h2>Why not MQTT, gRPC streaming, or plain polling?</h2></summary>
+  <table class="data">
+    <tr><th>Channel</th><th>Good at</th><th>Why DeskOps did not choose it</th></tr>
+    <tr><td>SignalR (WebSocket, falls back to long polling)</td><td>Works through proxies, has a .NET client and server, groups and a backplane built in</td><td>(chosen)</td></tr>
+    <tr><td>MQTT (with a broker such as Mosquitto or EMQX)</td><td>Huge fleets of small devices, tiny messages, offline sessions</td><td>Another broker to run, and corporate proxies often block its port; fine over WebSocket too</td></tr>
+    <tr><td>gRPC streaming</td><td>Fast, typed, two-way streams between services</td><td>Needs HTTP/2 end to end; many corporate proxies break it</td></tr>
+    <tr><td>Plain polling</td><td>The simplest server; nothing to hold open</td><td>Commands wait minutes, and 2,000 PCs polling often costs more than holding connections</td></tr>
+  </table>
+  </details>
+</section>

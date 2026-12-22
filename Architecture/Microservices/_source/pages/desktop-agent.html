@@ -1,0 +1,478 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>What DeskOps puts on one Windows PC</h2>
+  <p>Module 09 looked at the fleet from the servers. This module opens one PC. The software there has two halves that live in two different worlds of Windows, and most of the design follows from that. Press <b>Next</b>.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 378" role="img" aria-label="One Windows PC: in session 0 the DeskOps Agent service with its jobs, policies and inventory parts, a local SQLite store, a device key and an updater; in the user's session the DeskOps Tray and business apps; a named pipe between tray and agent; outbound connections to agent-gateway, software and Keycloak on your servers">
+      <g data-on="1 2 3 4 5 6 7 8">
+        <rect class="zone" x="0" y="8" width="560" height="362"/><text class="zt" x="10" y="24">ONE WINDOWS PC</text>
+        <rect class="zone" x="12" y="148" width="536" height="212"/><text class="zt" x="538" y="164" text-anchor="end">SESSION 0: SERVICES, NO DESKTOP</text>
+        <g class="d-in"><rect x="24" y="172" width="512" height="46"/></g><text class="t" x="280" y="192" text-anchor="middle">DeskOps Agent</text><text class="s" x="280" y="208" text-anchor="middle">a Windows service, LocalSystem: runs from boot, with no one signed in</text>
+      </g>
+      <g data-on="2 3 4 5 6 7 8">
+        <path class="arrow" d="M105,218 L105,232" marker-end="url(#ah)"/>
+        <path class="arrow" d="M280,218 L280,232" marker-end="url(#ah)"/>
+        <path class="arrow" d="M455,218 L455,232" marker-end="url(#ah)"/>
+        <g class="d-in"><rect x="24" y="236" width="162" height="46"/></g><text class="t" x="105" y="256" text-anchor="middle">Jobs</text><text class="s" x="105" y="272" text-anchor="middle">allow-listed types</text>
+        <g class="d-in"><rect x="199" y="236" width="162" height="46"/></g><text class="t" x="280" y="256" text-anchor="middle">Policies</text><text class="s" x="280" y="272" text-anchor="middle">desired state</text>
+        <g class="d-in"><rect x="374" y="236" width="162" height="46"/></g><text class="t" x="455" y="256" text-anchor="middle">Inventory</text><text class="s" x="455" y="272" text-anchor="middle">apps, disk, health</text>
+      </g>
+      <g data-on="3 4 5 6 7 8">
+        <path class="arrow" d="M105,282 L105,298" marker-end="url(#ah)"/>
+        <g class="d-tot"><rect x="24" y="302" width="162" height="46"/></g><text class="t" x="105" y="322" text-anchor="middle">Local store</text><text class="s" x="105" y="338" text-anchor="middle">SQLite, ProgramData</text>
+      </g>
+      <g data-on="4 5 6 7 8">
+        <g class="d-warn"><rect x="199" y="302" width="162" height="46"/></g><text class="t" x="280" y="322" text-anchor="middle">Device key</text><text class="s" x="280" y="338" text-anchor="middle">non-exportable, TPM</text>
+      </g>
+      <g data-on="5 6 7 8">
+        <rect class="zone acc" x="588" y="8" width="192" height="362"/><text class="zt" x="598" y="24">YOUR SERVERS</text>
+        <path class="arrow acc" d="M536,195 L596,195" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="600" y="172" width="168" height="46"/></g><text class="t" x="684" y="192" text-anchor="middle">agent-gateway</text><text class="s" x="684" y="208" text-anchor="middle">one outbound connection</text>
+      </g>
+      <g data-on="6 7 8">
+        <rect class="zone" x="12" y="34" width="536" height="86"/><text class="zt" x="22" y="50">SESSION 1: THE SIGNED-IN USER</text>
+        <g class="d-in"><rect x="24" y="60" width="250" height="46"/></g><text class="t" x="149" y="80" text-anchor="middle">DeskOps Tray</text><text class="s" x="149" y="96" text-anchor="middle">WPF app, starts at sign-in</text>
+        <path class="arrow acc" d="M149,106 L149,168" marker-end="url(#aha)"/>
+        <text class="s" x="157" y="139">named pipe</text>
+      </g>
+      <g data-on="7 8">
+        <g class="d-in"><rect x="286" y="60" width="250" height="46"/></g><text class="t" x="411" y="80" text-anchor="middle">Business apps</text><text class="s" x="411" y="96" text-anchor="middle">the user's own work</text>
+        <path class="arrow acc" d="M536,83 L596,83" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="600" y="60" width="168" height="46"/></g><text class="t" x="684" y="80" text-anchor="middle">Keycloak</text><text class="s" x="684" y="96" text-anchor="middle">user sign-in, SSO</text>
+      </g>
+      <g data-on="8">
+        <g class="d-in"><rect x="374" y="302" width="162" height="46"/></g><text class="t" x="455" y="322" text-anchor="middle">Updater</text><text class="s" x="455" y="338" text-anchor="middle">installs new versions</text>
+        <path class="arrow acc" d="M536,325 L596,325" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="600" y="302" width="168" height="46"/></g><text class="t" x="684" y="322" text-anchor="middle">software</text><text class="s" x="684" y="338" text-anchor="middle">signed packages</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>The agent: a Windows service.</b> The DeskOps Agent is a .NET Worker Service registered as a Windows service. It starts when Windows starts, runs whether or not anyone is signed in, and runs as <b>LocalSystem</b>, because installing software for everyone needs it. It lives in <b>session 0</b>, where Windows keeps services, away from every user's desktop.</li>
+      <li><b>Its parts.</b> Inside, a few independent loops: <b>jobs</b> runs one-off commands, but only of types on its allow-list; <b>policies</b> compares the PC with its desired state every 30 minutes; <b>inventory</b> reports installed software, disk space and health. One process, several jobs, each in its own background loop.</li>
+      <li><b>A local store.</b> A SQLite database under <code>%ProgramData%\Contoso\DeskOps\</code> holds the cached policies, the queue of reports waiting to be sent (the outbox) and the ids of jobs already run (the inbox). Only SYSTEM and Administrators can read the folder. This is what lets the PC work offline.</li>
+      <li><b>A device key.</b> At enrollment the agent made a key pair; the private key is non-exportable in the Windows certificate store, backed by the TPM where there is one. It is how the PC proves who it is, for years, without a password ({{link:hybrid#enroll|module 09}}).</li>
+      <li><b>One connection out.</b> The agent opens one outbound connection to <code>agent-gateway</code> (SignalR over WebSocket, port 443). Nothing on the PC listens on the network.</li>
+      <li><b>The tray app, in the user's world.</b> Each signed-in user gets the DeskOps Tray: a small WPF app that starts at sign-in, in that user's <b>session</b>, with that user's rights. It shows status and notifications, and talks to the agent only through the named pipe <code>\\.\pipe\Contoso.DeskOps</code>.</li>
+      <li><b>The user's identity.</b> When the user wants self-service ("install an approved app"), the tray signs them in at Keycloak, silently on a domain PC, and calls the server APIs with <b>their</b> token. Contoso's business apps do the same. The agent never borrows the user's identity, and the tray never borrows the machine's ({{link:sso-flows#desktop-app|module 12}}).</li>
+      <li><b>Updates.</b> New versions of other apps, and of the agent itself, come from <code>software</code> as signed packages. They are checked three ways before anything runs, then installed silently; the agent's own update can roll itself back.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>On the PC</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule why"><span class="k">Why</span>Services run in session 0 and cannot show anything on a user's screen. Whatever the user sees must come from an app in their own session.</div>
+    <div class="rule do"><span class="k">Do</span>Keep the privileged part (the service) small and boring; put the interface in the unprivileged part (the tray app).</div>
+    <div class="rule do"><span class="k">Do</span>Treat the named pipe as an attack surface: an access list, a caller check, and a short allow-list of requests.</div>
+    <div class="rule never"><span class="k">Never</span>Never let the pipe or the server make the agent run something that is not on its list, or a package whose signatures do not check out.</div>
+    <div class="rule do"><span class="k">Do</span>Write every report to the local store first, send it later, and remember which jobs already ran.</div>
+    <div class="rule watch"><span class="k">Watch out</span>A bad agent update can cut you off from 2,000 PCs. Health-check after every update, and roll back by yourself.</div>
+    <div class="rule do"><span class="k">Do</span>Sign every file you ship, with a timestamp, and verify on the PC before installing.</div>
+    <div class="rule tip"><span class="k">Tip</span>Build and test on a clean Windows virtual machine with checkpoints: install, break, roll back, repeat.</div>
+  </div>
+</section>
+
+<section id="service-and-tray">
+  <div class="tnum">Two halves</div>
+  <h2>Why a service and a tray app, not one program</h2>
+  <p>A natural first idea is one program that does everything: installs software and shows a window. Windows does not allow it, for good reasons.</p>
+  <svg class="diagram" viewBox="0 0 780 200" role="img" aria-label="Left: a service tries to show a message box in session 0 and nobody sees it. Right: the agent sends a message through the named pipe to the tray app, which shows a notification the user sees">
+    <rect class="zone" x="0" y="8" width="380" height="184"/><text class="zt" x="10" y="24">WHAT DOES NOT WORK</text>
+    <g class="d-in"><rect x="16" y="44" width="150" height="46"/></g><text class="t" x="91" y="64" text-anchor="middle">DeskOps Agent</text><text class="s" x="91" y="80" text-anchor="middle">session 0</text>
+    <path class="arrow bad" d="M166,67 L210,67" marker-end="url(#ahb)"/>
+    <path class="x" d="M181,59 L195,75 M195,59 L181,75"/>
+    <g class="d-off"><rect x="214" y="44" width="150" height="46"/></g><text class="t" x="289" y="64" text-anchor="middle">A message box</text><text class="s" x="289" y="80" text-anchor="middle">nobody sees it</text>
+    <text class="s" x="16" y="128">Since Windows Vista, services run in session 0,</text>
+    <text class="s" x="16" y="144">apart from every user's desktop. A window they</text>
+    <text class="s" x="16" y="160">open appears nowhere a person can see it.</text>
+    <rect class="zone" x="400" y="8" width="380" height="184"/><text class="zt" x="410" y="24">WHAT DESKOPS DOES</text>
+    <g class="d-in"><rect x="412" y="44" width="134" height="46"/></g><text class="t" x="479" y="64" text-anchor="middle">DeskOps Agent</text><text class="s" x="479" y="80" text-anchor="middle">session 0</text>
+    <path class="arrow acc" d="M546,67 L612,67" marker-end="url(#aha)"/>
+    <text class="s" x="580" y="59" text-anchor="middle">pipe</text>
+    <g class="d-in"><rect x="616" y="44" width="152" height="46"/></g><text class="t" x="692" y="64" text-anchor="middle">DeskOps Tray</text><text class="s" x="692" y="80" text-anchor="middle">the user's session</text>
+    <path class="arrow good" d="M692,90 L692,126" marker-end="url(#ahg)"/>
+    <g class="d-in"><rect x="616" y="130" width="152" height="46"/></g><text class="t" x="692" y="150" text-anchor="middle">A notification</text><text class="s" x="692" y="166" text-anchor="middle">the user sees it</text>
+    <text class="s" x="412" y="128">The tray connects to the agent's pipe;</text>
+    <text class="s" x="412" y="144">the agent answers and sends news on it.</text>
+  </svg>
+  <div class="legend"><span><i class="l-in"></i>On the PC</span><span><i class="l-off"></i>Never seen</span></div>
+  <p>The split is also safer. The part with full rights has no window to attack and no user input to parse; the part with a window has only the user's rights. Here is who does what:</p>
+  <div class="tw"><table class="data">
+    <tr><th></th><th>DeskOps Agent (service)</th><th>DeskOps Tray (app)</th></tr>
+    <tr><td>Runs as</td><td>LocalSystem, in session 0</td><td>The signed-in user, in their session</td></tr>
+    <tr><td>Runs when</td><td>Always, from boot, signed in or not</td><td>While that user is signed in; one copy per user</td></tr>
+    <tr><td>Identity to the servers</td><td>The device (device token)</td><td>The person (user token from Keycloak)</td></tr>
+    <tr><td>Does</td><td>Installs software, applies policies, runs jobs, reports inventory, updates itself</td><td>Shows status and notifications; lets the user ask for approved software</td></tr>
+    <tr><td>Data</td><td><code>%ProgramData%\Contoso\DeskOps\</code> (SYSTEM and Administrators only)</td><td><code>%LocalAppData%\Contoso\DeskOps\</code> (this user only)</td></tr>
+    <tr><td>Network</td><td>One outbound connection to <code>agents.deskops.test</code></td><td>HTTPS calls to <code>id.deskops.test</code> and <code>api.deskops.test</code></td></tr>
+    <tr><td>If it crashes</td><td>Windows restarts it (service recovery settings)</td><td>The user restarts it, or it starts at next sign-in; the agent does not care</td></tr>
+  </table></div>
+  <div class="callout key"><span class="lbl">Self-service without a hole</span><p>When a user asks for an approved app, the tray does <i>not</i> ask the agent "install this" over the pipe: any program the user runs could send that too. The tray calls the <code>software</code> API with the user's token; the server checks the user may have that app on this PC and creates a job; the agent receives the job like any other. The decision stays on the server, where it can be checked and audited.</p></div>
+</section>
+
+<section id="ipc">
+  <div class="tnum">The named pipe</div>
+  <h2>Talking across the line between user and system</h2>
+  <p>A named pipe is a channel between programs on the same PC. It is the doorway from the user's world into a program with full rights, so it gets three locks.</p>
+  <svg class="diagram" viewBox="0 0 780 206" role="img" aria-label="A request from the tray passes the pipe's access list, a caller check and an allow-list before the agent answers; a connection from another PC is denied by the access list; an unknown request is refused by the allow-list">
+    <g class="d-in"><rect x="0" y="30" width="120" height="46"/></g><text class="t" x="60" y="50" text-anchor="middle">DeskOps Tray</text><text class="s" x="60" y="66" text-anchor="middle">a request</text>
+    <path class="arrow acc" d="M120,53 L146,53" marker-end="url(#aha)"/>
+    <g class="d-warn"><rect x="150" y="30" width="140" height="46"/></g><text class="t" x="220" y="50" text-anchor="middle">1 Access list</text><text class="s" x="220" y="66" text-anchor="middle">local users only</text>
+    <path class="arrow acc" d="M290,53 L316,53" marker-end="url(#aha)"/>
+    <g class="d-warn"><rect x="320" y="30" width="140" height="46"/></g><text class="t" x="390" y="50" text-anchor="middle">2 Caller check</text><text class="s" x="390" y="66" text-anchor="middle">which user, session?</text>
+    <path class="arrow acc" d="M460,53 L486,53" marker-end="url(#aha)"/>
+    <g class="d-warn"><rect x="490" y="30" width="140" height="46"/></g><text class="t" x="560" y="50" text-anchor="middle">3 Allow-list</text><text class="s" x="560" y="66" text-anchor="middle">a few request types</text>
+    <path class="arrow good" d="M630,53 L656,53" marker-end="url(#ahg)"/>
+    <g class="d-in"><rect x="660" y="30" width="120" height="46"/></g><text class="t" x="720" y="50" text-anchor="middle">Answer</text><text class="s" x="720" y="66" text-anchor="middle">for that session</text>
+    <g class="d-off"><rect x="150" y="140" width="140" height="46"/></g><text class="t" x="220" y="160" text-anchor="middle">Another PC</text><text class="s" x="220" y="176" text-anchor="middle">over the network</text>
+    <path class="arrow bad" d="M220,140 L220,80" marker-end="url(#ahb)"/>
+    <path class="x" d="M212,102 L228,118 M228,102 L212,118"/>
+    <text class="s" x="236" y="114">denied</text>
+    <g class="d-off"><rect x="490" y="140" width="140" height="46"/></g><text class="t" x="560" y="160" text-anchor="middle">Unknown request</text><text class="s" x="560" y="176" text-anchor="middle">"run this file"</text>
+    <path class="arrow bad" d="M560,140 L560,80" marker-end="url(#ahb)"/>
+    <path class="x" d="M552,102 L568,118 M568,102 L552,118"/>
+    <text class="s" x="576" y="114">refused, logged</text>
+  </svg>
+  <div class="legend"><span><i class="l-in"></i>On the PC</span><span><i class="l-off"></i>Not allowed in</span></div>
+  <ol>
+    <li><b>The access list.</b> The agent creates the pipe with its own security settings (in .NET, <code>NamedPipeServerStreamAcl.Create</code> with a <code>PipeSecurity</code>): SYSTEM has full control, signed-in local users may read and write, and the network is denied. Without this, Windows' defaults decide.</li>
+    <li><b>The caller check.</b> For every connection the agent asks Windows who is on the other end: which user, which process, which session. It answers only about that session, so one user cannot read another user's notifications on a shared PC.</li>
+    <li><b>The allow-list.</b> The pipe accepts a handful of request types, each with checked parameters. Nothing else, ever. A request it does not know is refused and written to the log.</li>
+  </ol>
+  <pre class="code" data-lang="cs" data-file="Agent: the only requests the pipe accepts">public enum TrayRequest { GetStatus, GetRecentJobs, GetNotifications, AcknowledgeNotification }
+
+TrayReply Handle(TrayRequest request, Caller caller) => request switch
+{
+    TrayRequest.GetStatus               => Status.Summary(),
+    TrayRequest.GetRecentJobs           => Jobs.RecentFor(caller.SessionId),
+    TrayRequest.GetNotifications        => Notifications.For(caller.SessionId),
+    TrayRequest.AcknowledgeNotification => Notifications.Acknowledge(caller.SessionId, caller.NotificationId),
+    _                                   => TrayReply.Refused   // logged; never "run", "install" or "execute"
+};</pre>
+  <p>Notice what is missing: no "install", no "run", no "change a setting". Those come from the server as jobs, signed in and audited there. The tray also checks the other way: before trusting the pipe, it can ask Windows which process serves it and refuse if that is not the DeskOps service, so a fake pipe made by malware cannot fool it.</p>
+</section>
+
+<section id="local-queue">
+  <div class="tnum">Offline</div>
+  <h2>The local store: an outbox, an inbox and a cache</h2>
+  <p>The agent must never lose a report and never run a job twice, even when the network drops in the middle of a sentence. It borrows two ideas from the services ({{link:data#outbox|module 05}}): an <b>outbox</b> for what goes out and an <b>inbox</b> for what came in.</p>
+  <svg class="diagram" viewBox="0 0 780 232" role="img" aria-label="Outgoing: the agent's parts write reports to the outbox table; a sender sends them when connected and deletes each once the gateway confirms. Incoming: a job from the gateway is checked against the inbox table of job ids; the job runner runs it once and writes the result to the outbox">
+    <rect class="zone" x="0" y="8" width="560" height="190"/><text class="zt" x="10" y="24">THE AGENT, ON THE PC</text>
+    <g class="d-in"><rect x="16" y="40" width="150" height="46"/></g><text class="t" x="91" y="60" text-anchor="middle">Policies, inventory</text><text class="s" x="91" y="76" text-anchor="middle">write reports</text>
+    <path class="arrow acc" d="M166,63 L196,63" marker-end="url(#aha)"/>
+    <g class="d-tot"><rect x="200" y="40" width="150" height="46"/></g><text class="t" x="275" y="60" text-anchor="middle">Outbox table</text><text class="s" x="275" y="76" text-anchor="middle">SQLite, in order</text>
+    <path class="arrow acc" d="M350,63 L380,63" marker-end="url(#aha)"/>
+    <g class="d-in"><rect x="384" y="40" width="160" height="46"/></g><text class="t" x="464" y="60" text-anchor="middle">Sender</text><text class="s" x="464" y="76" text-anchor="middle">sends when connected</text>
+    <path class="arrow acc" d="M544,63 L612,63" marker-end="url(#aha)"/>
+    <g class="d-calc"><rect x="616" y="40" width="164" height="136"/></g><text class="t" x="698" y="102" text-anchor="middle">agent-gateway</text><text class="s" x="698" y="118" text-anchor="middle">on your servers</text>
+    <path class="arrow acc" d="M616,153 L548,153" marker-end="url(#aha)"/>
+    <text class="s" x="580" y="145" text-anchor="middle">a job</text>
+    <g class="d-tot"><rect x="384" y="130" width="160" height="46"/></g><text class="t" x="464" y="150" text-anchor="middle">Inbox table</text><text class="s" x="464" y="166" text-anchor="middle">job ids already seen</text>
+    <path class="arrow acc" d="M384,153 L354,153" marker-end="url(#aha)"/>
+    <g class="d-in"><rect x="200" y="130" width="150" height="46"/></g><text class="t" x="275" y="150" text-anchor="middle">Job runner</text><text class="s" x="275" y="166" text-anchor="middle">runs each job once</text>
+    <path class="arrow good" d="M275,130 L275,90" marker-end="url(#ahg)"/>
+    <text class="s" x="267" y="114" text-anchor="end">result</text>
+    <text class="s" x="580" y="56" text-anchor="middle">reports</text>
+    <text class="s" x="390" y="222" text-anchor="middle">Offline: the sender waits, the outbox grows up to its limit, and nothing is lost. A job seen twice is answered, not run again.</text>
+  </svg>
+  <div class="legend"><span><i class="l-in"></i>Agent parts</span><span><i class="l-tot"></i>Tables in the local SQLite store</span><span><i class="l-calc"></i>Your services</span></div>
+  <p>A report leaves the outbox only when the gateway confirms it; the server ignores a report it has seen before (each has an id). A PC offline for a month must not fill its disk, so every kind of data has a limit:</p>
+  <div class="tw"><table class="data">
+    <tr><th>What</th><th>Kept while offline</th><th>When the limit is reached</th></tr>
+    <tr><td>Job results</td><td>All of them (they are small, and IT needs every one)</td><td>Never dropped</td></tr>
+    <tr><td>Inventory</td><td>Only the latest snapshot</td><td>Each new snapshot replaces the old one</td></tr>
+    <tr><td>Health samples</td><td>Up to 7 days, or 20 MB</td><td>Oldest dropped first, and the drop is counted and reported</td></tr>
+    <tr><td>Agent logs</td><td>Rolling files, 10 × 5 MB</td><td>Oldest file deleted; logs are uploaded only when a job asks for them</td></tr>
+    <tr><td>Cached policies</td><td>The last version received</td><td>Replaced when a new version arrives</td></tr>
+    <tr><td>Inbox (job ids)</td><td>90 days</td><td>Older ids removed: a job that old has long passed its deadline</td></tr>
+  </table></div>
+  <p class="note">The limits above are DeskOps's starting values, not rules: tune them from what the fleet really sends.</p>
+</section>
+
+<section id="updates">
+  <div class="tnum">Updates</div>
+  <h2>Installing a package safely, including the agent itself</h2>
+  <p>The agent installs software as LocalSystem on 2,000 PCs: whoever controls what it installs controls the company. So every package is checked three ways before it runs, and the agent's own update can undo itself. Step through one update.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 270" role="img" aria-label="An update: offer, download, verify three signatures, install silently, health check; a package that fails verification is refused; a healthy result is reported; an unhealthy agent update is rolled back; every outcome is reported to software">
+      <g data-on="1 2 3 4 5 6 7 8">
+        <g class="d-calc"><rect x="0" y="20" width="120" height="46"/></g><text class="t" x="60" y="40" text-anchor="middle">Offer</text><text class="s" x="60" y="56" text-anchor="middle">a job or a policy</text>
+      </g>
+      <g data-on="2 3 4 5 6 7 8">
+        <path class="arrow acc" d="M120,43 L146,43" marker-end="url(#aha)"/>
+        <g class="d-in"><rect x="150" y="20" width="120" height="46"/></g><text class="t" x="210" y="40" text-anchor="middle">Download</text><text class="s" x="210" y="56" text-anchor="middle">MSI + manifest</text>
+      </g>
+      <g data-on="3 4 5 6 7 8">
+        <path class="arrow acc" d="M270,43 L296,43" marker-end="url(#aha)"/>
+        <g class="d-warn"><rect x="300" y="20" width="120" height="46"/></g><text class="t" x="360" y="40" text-anchor="middle">Verify</text><text class="s" x="360" y="56" text-anchor="middle">three checks</text>
+      </g>
+      <g data-on="4 5 6 7 8">
+        <path class="arrow bad" d="M360,66 L360,126" marker-end="url(#ahb)"/>
+        <text class="s" x="368" y="100">any check fails</text>
+        <g class="d-warn"><rect x="280" y="130" width="140" height="46"/></g><text class="t" x="350" y="150" text-anchor="middle">Refused</text><text class="s" x="350" y="166" text-anchor="middle">nothing runs</text>
+        <path class="arrow" d="M350,176 L350,206" marker-end="url(#ah)"/>
+        <g class="d-calc"><rect x="280" y="210" width="330" height="46"/></g><text class="t" x="445" y="230" text-anchor="middle">Reported to software</text><text class="s" x="445" y="246" text-anchor="middle">every result counts toward the ring's gate</text>
+      </g>
+      <g data-on="5 6 7 8">
+        <path class="arrow acc" d="M420,43 L446,43" marker-end="url(#aha)"/>
+        <g class="d-in"><rect x="450" y="20" width="120" height="46"/></g><text class="t" x="510" y="40" text-anchor="middle">Install</text><text class="s" x="510" y="56" text-anchor="middle">msiexec, silent</text>
+      </g>
+      <g data-on="6 7 8">
+        <path class="arrow acc" d="M570,43 L596,43" marker-end="url(#aha)"/>
+        <g class="d-warn"><rect x="600" y="20" width="180" height="46"/></g><text class="t" x="690" y="40" text-anchor="middle">Health check</text><text class="s" x="690" y="56" text-anchor="middle">is everything working?</text>
+      </g>
+      <g data-on="7 8">
+        <path class="arrow good" d="M720,66 L720,126" marker-end="url(#ahg)"/>
+        <text class="s" x="728" y="100">yes</text>
+        <g class="d-in"><rect x="660" y="130" width="120" height="46"/></g><text class="t" x="720" y="150" text-anchor="middle">Healthy</text><text class="s" x="720" y="166" text-anchor="middle">new version runs</text>
+        <path class="arrow" d="M720,176 L720,233 L614,233" marker-end="url(#ah)"/>
+      </g>
+      <g data-on="8">
+        <path class="arrow bad" d="M640,66 L640,98 L520,98 L520,126" marker-end="url(#ahb)"/>
+        <text class="s" x="580" y="90" text-anchor="middle">no</text>
+        <g class="d-warn"><rect x="440" y="130" width="160" height="46"/></g><text class="t" x="520" y="150" text-anchor="middle">Roll back</text><text class="s" x="520" y="166" text-anchor="middle">previous version, cached</text>
+        <path class="arrow" d="M520,176 L520,206" marker-end="url(#ah)"/>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>The offer.</b> A package reaches the agent in one of two ways: a <b>job</b> ("install 7-Zip now", part of a ring rollout) or a <b>policy</b> that says the PC should have it. The agent's own new version is just another package, rolled out in rings like any other ({{link:hybrid#rings|module 09}}).</li>
+      <li><b>Download.</b> The agent downloads the MSI and its <b>manifest</b> from <code>software</code> over HTTPS into a cache folder under <code>%ProgramData%</code>, resuming if the connection drops. Big rollouts are spread over hours so 2,000 PCs do not pull the same file at once.</li>
+      <li><b>Verify, three ways.</b> (1) The manifest's signature, made with the server's signing key, whose public key was installed with the agent. (2) The file's SHA-256 matches the one in the manifest. (3) The MSI's <b>Authenticode</b> signature is valid and from Contoso's (or the vendor's) code-signing certificate. Then the file is locked against changes until it is installed.</li>
+      <li><b>Refuse.</b> If any check fails, nothing runs. The agent deletes the file and reports why. Every refusal and every failure counts toward the ring's threshold, so a tampered or broken package stops the rollout ({{link:hybrid#rings|module 09}}).</li>
+      <li><b>Install silently.</b> The agent runs <code>msiexec /i package.msi /qn /l*v log.txt</code> and records the exit code (0 is success; 3010 means "success, restart needed"). The user is not interrupted; the tray can tell them a restart is due.</li>
+      <li><b>Health check.</b> For an ordinary app: is it installed, at the right version? For the <b>agent itself</b> the question is harder: the agent cannot watch its own replacement, so it hands the update to a small <b>updater</b> process that stops the service, installs, starts the new version, and waits: does the new agent connect and send heartbeats within 10 minutes?</li>
+      <li><b>Healthy.</b> The new version runs and reports it; the ring's progress counts one more success. After a few healthy days the cached old version is deleted.</li>
+      <li><b>Roll back.</b> If the new agent does not come back healthy, the updater reinstalls the previous version from the cache and reports the failure when the old agent reconnects. A broken agent version costs a few minutes on 20 PCs in ring 0, not 2,000 PCs you can no longer reach.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>On the PC</span><span><i class="l-calc"></i>Your services</span></div>
+</section>
+
+<section id="install">
+  <div class="tnum">Installing</div>
+  <h2>Getting the agent onto 2,000 PCs the first time</h2>
+  <p>Updates are the agent's job. The <b>first</b> install is not: nothing of DeskOps is on the PC yet. IT uses the tools it already has to push one silent installer, with an enrollment token, to every PC.</p>
+  <svg class="diagram" viewBox="0 0 780 182" role="img" aria-label="The build pipeline builds the MSI, it is signed, and the rollout tool (Group Policy, Intune, Configuration Manager or a script) installs it silently on the PCs with an enrollment token from the console; each PC then enrolls with devices">
+    <g class="d-set"><rect x="0" y="30" width="140" height="46"/></g><text class="t" x="70" y="50" text-anchor="middle">Build pipeline</text><text class="s" x="70" y="66" text-anchor="middle">builds the MSI</text>
+    <path class="arrow acc" d="M140,53 L166,53" marker-end="url(#aha)"/>
+    <g class="d-warn"><rect x="170" y="30" width="120" height="46"/></g><text class="t" x="230" y="50" text-anchor="middle">Sign</text><text class="s" x="230" y="66" text-anchor="middle">code-signing cert</text>
+    <path class="arrow acc" d="M290,53 L316,53" marker-end="url(#aha)"/>
+    <g class="d-tot"><rect x="320" y="30" width="150" height="46"/></g><text class="t" x="395" y="50" text-anchor="middle">DeskOpsAgent.msi</text><text class="s" x="395" y="66" text-anchor="middle">agent + tray, one file</text>
+    <path class="arrow acc" d="M470,53 L496,53" marker-end="url(#aha)"/>
+    <g class="d-set"><rect x="500" y="30" width="140" height="46"/></g><text class="t" x="570" y="50" text-anchor="middle">Rollout tool</text><text class="s" x="570" y="66" text-anchor="middle">GPO, Intune, ConfigMgr</text>
+    <path class="arrow acc" d="M640,53 L666,53" marker-end="url(#aha)"/>
+    <g class="d-in"><rect x="670" y="30" width="110" height="46"/></g><text class="t" x="725" y="50" text-anchor="middle">2,000 PCs</text><text class="s" x="725" y="66" text-anchor="middle">silent install</text>
+    <g class="d-warn"><rect x="500" y="126" width="140" height="46"/></g><text class="t" x="570" y="146" text-anchor="middle">Enrollment token</text><text class="s" x="570" y="162" text-anchor="middle">from the console</text>
+    <path class="arrow acc" d="M570,126 L570,80" marker-end="url(#aha)"/>
+    <path class="arrow acc" d="M725,76 L725,122" marker-end="url(#aha)"/>
+    <g class="d-calc"><rect x="670" y="126" width="110" height="46"/></g><text class="t" x="725" y="146" text-anchor="middle">devices</text><text class="s" x="725" y="162" text-anchor="middle">enrolls each PC</text>
+    <text class="s" x="230" y="118" text-anchor="middle">Built and signed once per version,</text>
+    <text class="s" x="230" y="134" text-anchor="middle">by the pipeline (module 08),</text>
+    <text class="s" x="230" y="150" text-anchor="middle">never on a developer's PC.</text>
+  </svg>
+  <p class="note">How the pipeline builds and signs it: {{link:delivery#pipeline|module 08}}.</p>
+  <div class="legend"><span><i class="l-set"></i>Tools (installed)</span><span><i class="l-tot"></i>The file</span><span><i class="l-in"></i>PCs</span><span><i class="l-calc"></i>Your services</span></div>
+  <pre class="code term" data-lang="sh">msiexec /i DeskOpsAgent.msi /qn ENROLLMENT_TOKEN=7Q2M-… /l*v "%TEMP%\DeskOpsAgent-install.log"</pre>
+  <p>One MSI holds both halves: it registers the agent as a Windows service with recovery settings (restart on failure), puts the tray in the all-users startup list, creates the <code>%ProgramData%</code> folder with its locked-down permissions, and passes the token to the agent, which enrolls on first start and then forgets it. The MSI is built with the <b>WiX Toolset</b> in the pipeline (check WiX's current license and maintenance-fee terms for commercial use).</p>
+  <div class="tw"><table class="data">
+    <tr><th>Rollout tool</th><th>Good when</th></tr>
+    <tr><td>Group Policy software installation</td><td>Domain PCs in the offices; free with Active Directory; installs at startup</td></tr>
+    <tr><td>Microsoft Intune</td><td>PCs that are mostly at home or not domain-joined (it is a cloud service, but only for the first install; DeskOps itself stays on your servers)</td></tr>
+    <tr><td>Configuration Manager</td><td>Contoso already runs it for everything else</td></tr>
+    <tr><td>A script (PowerShell, run remotely)</td><td>A few dozen PCs, a pilot, or a lab</td></tr>
+  </table></div>
+  <div class="callout warn"><span class="lbl">The token is a secret, briefly</span><p>The enrollment token appears in the rollout tool's settings and, for a moment, on the command line. Give it a short life and a use limit, never put it inside the MSI file itself, and revoke it when the rollout is done. The PC's real identity is its device key, made on the PC; the token only opens the door once.</p></div>
+</section>
+
+<section id="security">
+  <div class="tnum">Security</div>
+  <h2>An agent with full rights on every PC: how it could be abused, and the defense</h2>
+  <p>An agent like this is exactly what an attacker wants: one place that can run anything on every PC. Design as if someone will try each of these.</p>
+  <div class="tw"><table class="data">
+    <tr><th>The attack</th><th>The defense</th></tr>
+    <tr><td>Someone takes over an operator's account and tells all PCs to run their program</td><td>The agent runs only job types on its allow-list, with checked parameters; installs only signed, approved packages; risky jobs need a second person's approval; every action is in <code>audit</code></td></tr>
+    <tr><td>Someone breaks into the servers and serves a fake package</td><td>Three checks on the PC (manifest signature, SHA-256, Authenticode); the code-signing key is not on the servers at all</td></tr>
+    <tr><td>A user, or malware running as the user, talks to the agent's pipe</td><td>Access list, caller check, and an allow-list with no "run" or "install" requests (above)</td></tr>
+    <tr><td>Malware creates a fake pipe with the same name first</td><td>The agent creates its pipe at startup before users sign in; the tray checks which process serves the pipe</td></tr>
+    <tr><td>Someone copies the agent's files to another PC to impersonate it</td><td>The device key is non-exportable and TPM-backed: the copy has no key. A stolen PC is revoked in the console (<code>devices.device-revoked.v1</code>) and its connection is dropped at once</td></tr>
+    <tr><td>Someone reads the local store for secrets</td><td>The store has no passwords or long-lived tokens; the folder is SYSTEM and Administrators only; device tokens expire in 10 minutes</td></tr>
+    <tr><td>Someone swaps the agent's program files</td><td>Installed under <code>%ProgramFiles%</code> (only administrators can write there); the agent and updater are Authenticode-signed</td></tr>
+    <tr><td>Someone points the agent at a fake server</td><td>TLS with certificate checks against the company's CA; the server address is set at install time and cannot be changed over the pipe</td></tr>
+  </table></div>
+  <div class="callout info"><span class="lbl">Where the code-signing key lives</span><p>The private key that signs MSI files must never sit on a build server's disk. Public certificate authorities now issue code-signing certificates only for keys kept in hardware anyway: a USB token or a hardware security module (HSM) that the pipeline asks to sign. If the PCs trust only Contoso's own certificate authority, an internal code-signing certificate works too, with the same rule. Always add a timestamp when signing, so signatures stay valid after the certificate expires.</p></div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Service, tray app, or server?</h2>
+  <p>For each piece of work, decide where it belongs: in the agent (the service, with full rights), in the tray app (the user's session), or on the servers.</p>
+  <div class="sorter" id="sort-where"><div class="sh"><span>Where does it run?</span></div>
+    <div class="bins"><button type="button" data-bin="a">Agent (service)</button><button type="button" data-bin="t">Tray app</button><button type="button" data-bin="s">Servers</button></div>
+    <ol class="items">
+      <li data-bin="a">Install a printer driver at 3 a.m., when no one is signed in.<div class="why">Only the service runs with no one signed in, and only it has the rights to install drivers.</div></li>
+      <li data-bin="t">Show "Your PC will restart tonight at 22:00" to the person at the keyboard.<div class="why">Services cannot show anything on screen (session 0). The agent tells the tray through the pipe; the tray shows it.</div></li>
+      <li data-bin="s">Decide whether this user may install Visual Studio on this PC.<div class="why">A decision about rights belongs on the server, with the user's token and the audit log. Never let a desktop program decide it.</div></li>
+      <li data-bin="a">Notice that someone uninstalled the required VPN client, and put it back.<div class="why">Desired state is applied by the agent, every 30 minutes and whenever the policy changes, signed in or not.</div></li>
+      <li data-bin="t">Let the user sign in with their company account for self-service.<div class="why">The person's sign-in happens in their session, through the system browser and Keycloak. The agent never handles user passwords or tokens.</div></li>
+      <li data-bin="s">Pause the rollout when 3% of ring 1 fails.<div class="why">Only the server sees all the results. Each agent knows only its own.</div></li>
+      <li data-bin="a">Keep the last three days of health samples while the laptop is offline.<div class="why">The agent's local store, under ProgramData, so it works for every user and with no one signed in.</div></li>
+      <li data-bin="s">Turn "install 7-Zip on Finance" into 40 jobs.<div class="why"><code>jobs</code> on the server knows who is in Finance and stores each target, so offline PCs get theirs later.</div></li>
+      <li data-bin="t">Remember that this user prefers notifications to be quiet during meetings.<div class="why">A per-user preference lives with the user: in the tray's settings under LocalAppData.</div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How it works</div>
+  <h2>Building the desktop side</h2>
+  <p>The code below is C# on .NET 10, because DeskOps uses it; any language that can make a Windows service works. For the desktop basics (WPF, packaging) see {{root:../../Apps/Desktop/index.html|the Desktop C# course}}.</p>
+  <div class="tasks">
+
+    <details class="task" id="task-worker-service"><summary><span class="tk">How to</span><h3>Make the agent a Windows service</h3></summary>
+      <ol>
+        <li>Start from the .NET <b>Worker Service</b> template and add the <code>Microsoft.Extensions.Hosting.WindowsServices</code> package.</li>
+        <li>Register each loop (connection, jobs, policies, inventory) as its own hosted service.</li>
+        <li>The installer registers the service and sets recovery: restart after the first and second failure.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="Agent/Program.cs">var builder = Host.CreateApplicationBuilder(args);
+builder.Services.AddWindowsService(o => o.ServiceName = "DeskOps Agent");
+builder.Services.AddHostedService&lt;ConnectionLoop&gt;();   // SignalR to agent-gateway
+builder.Services.AddHostedService&lt;PolicyLoop&gt;();       // every 30 minutes
+builder.Services.AddHostedService&lt;InventoryLoop&gt;();
+builder.Services.AddHostedService&lt;PipeServer&gt;();       // \\.\pipe\Contoso.DeskOps
+builder.Build().Run();</pre>
+      <div class="res"><b>Result:</b> the same program runs in a console while you develop and as a service on the PCs.</div>
+    </details>
+
+    <details class="task" id="task-tray-startup"><summary><span class="tk">How it works</span><h3>Start the tray for every user</h3></summary>
+      <ol>
+        <li>The installer adds the tray to the all-users startup list, so it starts at each sign-in.</li>
+        <li>Allow one copy per user session (a named mutex per session).</li>
+        <li>If the pipe is not there (the agent is restarting), show "reconnecting" and retry quietly; never show an error box.</li>
+      </ol>
+      <div class="res"><b>Result:</b> every signed-in user has a tray, and a restarting agent goes unnoticed.</div>
+    </details>
+
+    <details class="task" id="task-pipe"><summary><span class="tk">How to</span><h3>Open the pipe safely</h3></summary>
+      <ol>
+        <li>Create the pipe with an explicit access list (SYSTEM full control, local users read and write, network denied).</li>
+        <li>For each connection, find the caller's user and session; answer only about that session.</li>
+        <li>Accept only the request types on the list; refuse and log the rest. Keep messages small and versioned.</li>
+      </ol>
+      <div class="res"><b>Result:</b> the only door between the user's world and SYSTEM has three locks.</div>
+    </details>
+
+    <details class="task" id="task-offline-store"><summary><span class="tk">How it works</span><h3>Set up the local store</h3></summary>
+      <ol>
+        <li>One SQLite file under <code>%ProgramData%\Contoso\DeskOps\</code>; the installer sets the folder to SYSTEM and Administrators only.</li>
+        <li>Three tables to start: <code>outbox</code> (reports waiting to be sent), <code>inbox</code> (job ids already seen), <code>policy_cache</code>.</li>
+        <li>Write first, send later; delete from the outbox only after the server confirms. Enforce the size limits on every write.</li>
+      </ol>
+      <div class="res"><b>Result:</b> a crash, a reboot or a week offline loses nothing and repeats nothing.</div>
+    </details>
+
+    <details class="task" id="task-sign"><summary><span class="tk">How it works</span><h3>Sign everything in the pipeline</h3></summary>
+      <ol>
+        <li>Sign the agent's and tray's program files, then the MSI, with Authenticode and a timestamp (for example with <code>signtool</code> on a Windows build runner).</li>
+        <li>The signing key is in a hardware token or an HSM, not in the repository or on the runner's disk.</li>
+        <li>Upload the signed MSI to <code>software</code>, which computes the SHA-256 and signs the manifest.</li>
+      </ol>
+      <div class="res"><b>Result:</b> a PC can tell a real DeskOps package from anything else, even if your servers were broken into.</div>
+    </details>
+
+    <details class="task" id="task-test-agent"><summary><span class="tk">How to</span><h3>Test the agent like it will be used</h3></summary>
+      <ol>
+        <li>Keep a clean Windows virtual machine (Hyper-V or Proxmox) with a checkpoint; install the MSI silently, enroll, check the console, revert.</li>
+        <li>Test the bad days on purpose: unplug the network for an hour, change one byte of a package, roll out an agent version that cannot start.</li>
+        <li>For scale, a small agent simulator opens hundreds of fake agent connections against the staging environment.</li>
+      </ol>
+      <div class="res"><b>Result:</b> you find the update that bricks the agent on a VM, not on the CEO's laptop.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Two choices on the PC</h2>
+
+  <div class="choice2" id="dec-split-pc">
+    <p class="cq">Should the PC software be a service plus a tray app, or one app?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>A service + a tray app</h4><span class="when">Choose it when</span><ul>
+        <li>It must work with no one signed in (nightly installs, servers, kiosks)</li>
+        <li>It needs administrator rights (installing software, changing settings)</li>
+        <li>Users also need to see something or ask for something</li>
+      </ul></div>
+      <div class="opt2"><h4>One app</h4><span class="when">Choose it when</span><ul>
+        <li>It only does things for the signed-in user, with the user's rights</li>
+        <li>It is fine that nothing happens while nobody is signed in</li>
+        <li>For example a business app that syncs the user's own data</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> if it needs system rights or must run with no one signed in, it is a service, and the user interface is a separate app in the user's session.</p>
+  </div><!--/choice2-->
+
+  <div class="choice2" id="dec-installer">
+    <p class="cq">Should the agent be packaged as an MSI or as an MSIX?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>MSI</h4><span class="when">Choose it when</span><ul>
+        <li>It installs a Windows service for the whole machine</li>
+        <li>Every rollout tool (Group Policy, Intune, Configuration Manager, scripts) must handle it</li>
+        <li>It needs full control: folders with special permissions, service recovery, upgrades in place</li>
+      </ul></div>
+      <div class="opt2"><h4>MSIX</h4><span class="when">Choose it when</span><ul>
+        <li>It is a user app (like a business app) with no service</li>
+        <li>You want clean installs and uninstalls, and automatic updates from a web address</li>
+        <li>All PCs run a recent Windows; MSIX supports services only in limited ways</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> MSI for the agent (a machine-wide service); MSIX, or a per-user installer, for business apps that run only as the user.</p>
+  </div><!--/choice2-->
+</section>
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="multi-user" class="deep">
+  <details>
+  <summary><div class="tnum">Shared PCs</div><h2>More than one user on the same PC</h2></summary>
+  <p>On a terminal server or with fast user switching, several people are signed in to one PC at once, each in their own session. There is still one agent, and now several trays.</p>
+  <ul>
+    <li>Each tray connects to the same pipe; the agent tells them apart by session, and sends each its own notifications.</li>
+    <li>Machine-wide news ("restart tonight") goes to every session; personal news (the status of a request you made) only to yours.</li>
+    <li>Each user signs in for self-service separately; their tokens stay in their own session and their own <code>%LocalAppData%</code>.</li>
+    <li>On terminal servers, be careful with "restart now": it ends everyone's work. Make it a separate, approved job type.</li>
+  </ul>
+  </details>
+</section>
+
+<section id="other-os" class="deep">
+  <details>
+  <summary><div class="tnum">Other systems</div><h2>And Macs or Linux PCs?</h2></summary>
+  <p>The ideas carry over unchanged: a privileged background part, an unprivileged user part, a local channel between them, one outbound connection, signed packages. Only the names change.</p>
+  <table class="data">
+    <tr><th>Idea</th><th>Windows</th><th>macOS</th><th>Linux</th></tr>
+    <tr><td>Background part</td><td>Windows service</td><td>launchd daemon</td><td>systemd service</td></tr>
+    <tr><td>User part starts at sign-in</td><td>Startup list</td><td>Launch agent / login item</td><td>Autostart entry</td></tr>
+    <tr><td>Local channel</td><td>Named pipe</td><td>Unix domain socket</td><td>Unix domain socket</td></tr>
+    <tr><td>Package and signature</td><td>MSI, Authenticode</td><td>pkg, Developer ID, notarized</td><td>deb or rpm, GPG-signed</td></tr>
+    <tr><td>Key protection</td><td>TPM via the certificate store</td><td>Secure Enclave</td><td>TPM via tpm2 tools</td></tr>
+  </table>
+  <p>.NET runs on all three, so the agent's core can be shared. DeskOps starts with Windows only; plan for others by keeping the operating-system parts behind small interfaces.</p>
+  </details>
+</section>
+
+<section id="business-apps" class="deep">
+  <details>
+  <summary><div class="tnum">Business apps</div><h2>Installing and updating Contoso's own desktop apps</h2></summary>
+  <p>Contoso's business apps are not the agent: they run as the user, have no service and need no system rights. There are two good ways to ship them:</p>
+  <ul>
+    <li><b>Through DeskOps</b>: package them as MSI files and roll them out in rings like any other software. One way for everything, with IT in control.</li>
+    <li><b>Self-updating per user</b>: a per-user installer with its own updater (for example Velopack, or MSIX with an App Installer file). Faster for the team that builds the app, but IT sees less. Per-user installers cannot install a service, so they are not an option for the agent.</li>
+  </ul>
+  <p>Either way, each app signs the user in with the <code>deskops-desktop</code> client (or its own client) and calls APIs with the user's token ({{link:sso-flows#desktop-app|module 12}}).</p>
+  </details>
+</section>

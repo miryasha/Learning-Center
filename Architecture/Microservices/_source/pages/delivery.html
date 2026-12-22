@@ -1,0 +1,600 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>One commit to production: only the service that changed ships</h2>
+  <p>The promise of microservices is that a team can change one service and ship it <b>alone</b>, today, without waiting for anyone. That only works if the delivery system is built for it. Press <b>Next</b> to follow one change to <code>jobs</code> from a developer's commit to production, and back again if it goes wrong.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 420" role="img" aria-label="A commit to services/jobs starts only the jobs pipeline: build and unit tests, integration and contract tests, one image pushed to the registry, then staging and production, each migrating the database first, with a way back to the previous version">
+      <g data-on="1 2 3 4 5 6 7 8">
+        <g class="d-calc"><rect x="0" y="38" width="140" height="46"/></g><text class="t" x="70" y="58" text-anchor="middle">Commit</text><text class="s" x="70" y="74" text-anchor="middle">in services/jobs/</text>
+        <path class="arrow acc" d="M140,61 L176,61" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="180" y="38" width="140" height="46"/></g><text class="t" x="250" y="58" text-anchor="middle">Git server</text><text class="s" x="250" y="74" text-anchor="middle">Forgejo</text>
+      </g>
+      <g data-on="2 3 4 5 6 7 8">
+        <path class="arrow acc" d="M320,61 L356,61" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="360" y="38" width="140" height="46"/></g><text class="t" x="430" y="58" text-anchor="middle">Path filter</text><text class="s" x="430" y="74" text-anchor="middle">what changed?</text>
+        <path class="arrow" style="stroke-dasharray:5 4" d="M500,54 L555,40" marker-end="url(#ah)"/>
+        <path class="arrow" style="stroke-dasharray:5 4" d="M500,68 L555,82" marker-end="url(#ah)"/>
+        <g class="d-off"><rect x="560" y="22" width="220" height="30"/></g><text class="t" x="670" y="42" text-anchor="middle">devices pipeline: idle</text>
+        <g class="d-off"><rect x="560" y="70" width="220" height="30"/></g><text class="t" x="670" y="90" text-anchor="middle">software pipeline: idle</text>
+        <path class="arrow acc" d="M430,84 L430,116 L90,116 L90,146" marker-end="url(#aha)"/>
+        <text class="s" x="260" y="110" text-anchor="middle">only jobs changed: only its pipeline runs</text>
+      </g>
+      <g data-on="3 4 5 6 7 8">
+        <rect class="zone" x="0" y="130" width="780" height="92"/>
+        <text class="zt" x="12" y="214">THE JOBS PIPELINE, ON YOUR OWN RUNNER</text>
+        <g class="d-set"><rect x="12" y="150" width="132" height="46"/></g><text class="t" x="78" y="170" text-anchor="middle">Build</text><text class="s" x="78" y="186" text-anchor="middle">+ unit tests</text>
+      </g>
+      <g data-on="4 5 6 7 8">
+        <path class="arrow acc" d="M144,173 L164,173" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="168" y="150" width="132" height="46"/></g><text class="t" x="234" y="170" text-anchor="middle">Integration</text><text class="s" x="234" y="186" text-anchor="middle">real DB and broker</text>
+        <path class="arrow acc" d="M300,173 L320,173" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="324" y="150" width="132" height="46"/></g><text class="t" x="390" y="170" text-anchor="middle">Contract tests</text><text class="s" x="390" y="186" text-anchor="middle">events and APIs</text>
+      </g>
+      <g data-on="5 6 7 8">
+        <path class="arrow acc" d="M456,173 L476,173" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="480" y="150" width="132" height="46"/></g><text class="t" x="546" y="170" text-anchor="middle">Image</text><text class="s" x="546" y="186" text-anchor="middle">1.5.0 + sha-3f9c2e1</text>
+        <path class="arrow acc" d="M612,173 L632,173" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="636" y="150" width="132" height="46"/></g><text class="t" x="702" y="170" text-anchor="middle">Registry</text><text class="s" x="702" y="186" text-anchor="middle">keeps every version</text>
+      </g>
+      <g data-on="6 7 8">
+        <path class="arrow acc" d="M702,196 L702,244 L96,244 L96,280" marker-end="url(#aha)"/>
+        <text class="s" x="400" y="238" text-anchor="middle">pull the same image, never rebuild it</text>
+        <rect class="zone" x="0" y="258" width="370" height="104"/>
+        <text class="zt" x="12" y="274">STAGING</text>
+        <g class="d-tot"><rect x="16" y="284" width="98" height="46"/></g><text class="t" x="65" y="304" text-anchor="middle">jobs_db</text><text class="s" x="65" y="320" text-anchor="middle">1 · migrate</text>
+        <path class="arrow acc" d="M114,307 L132,307" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="136" y="284" width="98" height="46"/></g><text class="t" x="185" y="304" text-anchor="middle">jobs 1.5.0</text><text class="s" x="185" y="320" text-anchor="middle">2 · deploy</text>
+        <path class="arrow acc" d="M234,307 L252,307" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="256" y="284" width="98" height="46"/></g><text class="t" x="305" y="304" text-anchor="middle">Smoke tests</text><text class="s" x="305" y="320" text-anchor="middle">3 · agent-sim</text>
+      </g>
+      <g data-on="7 8">
+        <path class="arrow acc" d="M354,307 L422,307" marker-end="url(#aha)"/>
+        <rect class="zone" x="410" y="258" width="370" height="104"/>
+        <text class="zt" x="422" y="274">PRODUCTION</text>
+        <g class="d-tot"><rect x="426" y="284" width="98" height="46"/></g><text class="t" x="475" y="304" text-anchor="middle">jobs_db</text><text class="s" x="475" y="320" text-anchor="middle">1 · migrate</text>
+        <path class="arrow acc" d="M524,307 L542,307" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="546" y="284" width="98" height="46"/></g><text class="t" x="595" y="304" text-anchor="middle">jobs 1.5.0</text><text class="s" x="595" y="320" text-anchor="middle">2 · canary 5%</text>
+        <path class="arrow acc" d="M644,307 L662,307" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="666" y="284" width="98" height="46"/></g><text class="t" x="715" y="304" text-anchor="middle">Watch</text><text class="s" x="715" y="320" text-anchor="middle">3 · then 100%</text>
+      </g>
+      <g data-on="8">
+        <path class="arrow bad" style="stroke-dasharray:5 4" d="M715,330 L715,374" marker-end="url(#ahb)"/>
+        <text class="s" x="707" y="356" text-anchor="end">errors up?</text>
+        <g class="d-warn"><rect x="546" y="378" width="218" height="36"/></g><text class="t" x="655" y="401" text-anchor="middle">Roll back to 1.4.2</text>
+        <text class="s" x="0" y="401">built once, tested once, promoted unchanged, and always a way back</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>Commit.</b> A developer changes <code>jobs</code> and merges the reviewed pull request into <code>main</code> on your own Git server (Forgejo). The same tests already ran on the pull request.</li>
+      <li><b>Path filter.</b> The Git server looks at which folders changed. Only <code>services/jobs/</code> did, so only the <code>jobs</code> pipeline starts; <code>devices</code> and <code>software</code> do nothing. (A change to the shared <code>contracts/</code> folder starts every pipeline, because every service must still keep its promises.)</li>
+      <li><b>Build and unit tests.</b> On your own runner (a VM you control): compile and run the unit tests. Seconds. A red test stops everything here, before anything is published.</li>
+      <li><b>Integration and contract tests.</b> <code>jobs</code> starts against a real PostgreSQL and RabbitMQ in throwaway containers. Its events are checked against their published schemas, and its API against what <code>console-bff</code> expects. This is where most breaks between services are caught.</li>
+      <li><b>One image, two tags.</b> The pipeline builds the container image <b>once</b>, tags it with the version (<code>1.5.0</code>) and the commit (<code>sha-3f9c2e1</code>), and pushes it to your own registry. From here on nothing is rebuilt: the image that passed the tests is the image that runs.</li>
+      <li><b>Staging.</b> Pull that image. Migrate <code>jobs_db</code> first, in a way the old version still works with; then deploy; then run a few smoke tests, for example <code>agent-sim</code> sending a job to 200 simulated PCs.</li>
+      <li><b>Production.</b> The same image, the same steps. Migrate, then send a small share of the traffic to the new version (a canary), watch errors and latency in Grafana, then move to 100%. On rung 1 (Docker Compose on one VM) the container is simply replaced: a few seconds of downtime for <code>jobs</code> alone.</li>
+      <li><b>Always a way back.</b> If errors go up, traffic goes back to <code>1.4.2</code>: it is still in the registry, and the database still works for it because the migration only added things. Remember: <b>built once, promoted unchanged, with a way back.</b></li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span><span><i class="l-off"></i>Optional or later</span></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule do"><span class="k">Do</span>Give each service its own pipeline, its own image and its own version. A change to one service builds, tests and ships only that service.</div>
+    <div class="rule never"><span class="k">Never</span>Never ship services together "to be safe". If two services must always ship together, they are one service, or the contract between them is broken.</div>
+    <div class="rule do"><span class="k">Do</span>Start the whole system on a laptop with one command. If a new developer needs a day to get it running, fix that first.</div>
+    <div class="rule why"><span class="k">Why</span>Contract tests catch what each service's own tests cannot: a renamed field that both sides' tests still pass.</div>
+    <div class="rule do"><span class="k">Do</span>Build an image once and promote that same image from staging to production. Settings come from the environment, never from the image.</div>
+    <div class="rule never"><span class="k">Never</span>Never deploy <code>latest</code>. Tag every image with its version and its commit, and pin what you run.</div>
+    <div class="rule watch"><span class="k">Watch out</span>Migrate the database before the new version starts, and only in ways the old version still works with: expand first, contract later.</div>
+    <div class="rule tip"><span class="k">Tip</span>Every rollout needs a way back that you have tried: the previous image, a reverted commit, or a feature switched off.</div>
+  </div>
+</section>
+
+<section id="repo">
+  <div class="tnum">Repository</div>
+  <h2>One repository, many services, clear walls</h2>
+  <p>Separate services do not need separate repositories. DeskOps keeps everything in <b>one repository</b> (a mono-repo) with one folder per service. Folders and pipelines do the separating: a change to <code>services/jobs/</code> starts only <code>jobs</code>'s pipeline, and the people who own a folder review the changes to it. The layout is the same one the build brief gives the AI assistant ({{link:ai-build}}). Click a name to see what it holds.</p>
+  <div class="tree">
+    <ul class="ft">
+      <li><span class="nm">services/</span><div class="nt"><p>One folder per service. Each folder builds into one container image, has its own tests and its own pipeline, and could move to its own repository later without changes.</p></div>
+        <ul>
+          <li><span class="nm">jobs/</span><div class="nt"><p>Everything <code>jobs</code> is: its code, its tests, its database migrations, its Dockerfile and its one-page description. Nothing from another service's folder is used directly.</p></div>
+            <ul>
+              <li><span class="nm">DeskOps.Jobs.Api/</span><div class="nt"><p>The service: feature folders (<code>Features/CreateJob/</code>), <code>Data/</code> with the database context and <code>Migrations/</code>, <code>Messaging/</code> with the event handlers, and <code>Program.cs</code>.</p></div></li>
+              <li><span class="nm">DeskOps.Jobs.Tests/</span><div class="nt"><p>Unit, integration and contract tests for <code>jobs</code> only. They run in <code>jobs</code>'s pipeline.</p></div></li>
+              <li><span class="nm">Dockerfile</span><div class="nt"><p>How the image is built. It also packs the database migration bundle, so the deploy can migrate with the exact same version of the code.</p></div></li>
+              <li><span class="nm">VERSION</span><div class="nt"><p>The service's own version, for example <code>1.5.0</code>. Each service has its own; they never move together.</p></div></li>
+              <li><span class="nm">SERVICE.md</span><div class="nt"><p>The service canvas: what it owns, its API, the events it publishes and listens to, its owner ({{link:big-picture#how-to|module 01}}).</p></div></li>
+            </ul></li>
+          <li><span class="nm">devices/  software/  …</span><div class="nt"><p>The same shape for every service. A new service starts as a copy of this shape.</p></div></li>
+        </ul></li>
+      <li><span class="nm">contracts/</span><div class="nt"><p>The promises between services, in files tools can read: <code>events/</code> holds one JSON Schema per event (<code>jobs.job-completed.v1.json</code>), <code>openapi/</code> one OpenAPI file per service. A change here is reviewed by the owners of every consumer ({{link:communication#contracts|module 04}}).</p></div></li>
+      <li><span class="nm">building-blocks/</span><div class="nt"><p>Shared plumbing only: token checks, OpenTelemetry, health checks, the outbox, the event envelope. <b>Never business rules</b>: a shared library with business logic ties services together again.</p></div></li>
+      <li><span class="nm">console/</span><div class="nt"><p>The control panel (React + TypeScript). It is built into <code>console-bff</code>'s image, so it ships with <code>console-bff</code>'s pipeline.</p></div></li>
+      <li><span class="nm">desktop/</span><div class="nt"><p>The agent, the tray app and the MSI installer. They ship differently from the services: as a signed MSI, rolled out to PCs in rings, not as a container ({{link:hybrid#rings|module 09}}).</p></div></li>
+      <li><span class="nm">platform/</span><div class="nt"><p>Settings for the installed pieces: Traefik, the Keycloak realm, the PostgreSQL init script (one database and login per service), RabbitMQ, the OpenTelemetry Collector, Grafana dashboards.</p></div></li>
+      <li><span class="nm">deploy/</span><div class="nt"><p><code>compose/</code>: the Compose files and the settings per environment (secret ones encrypted); <code>k3s/</code>: the Kubernetes files for rung 2 ({{link:self-host#ladder|module 07}}).</p></div></li>
+      <li><span class="nm">tools/</span><div class="nt"><p><code>agent-sim</code> (runs hundreds of simulated agents for load and end-to-end tests) and the script that makes local certificates for <code>*.deskops.test</code>.</p></div></li>
+      <li><span class="nm">.forgejo/workflows/</span><div class="nt"><p>One pipeline file per service (<code>jobs.yml</code>, <code>devices.yml</code>, …), each with a path filter. With GitHub the folder is <code>.github/workflows/</code>; the files look almost the same.</p></div></li>
+      <li><span class="nm">CODEOWNERS</span><div class="nt"><p>Who must review changes to which folder: <code>services/jobs/</code> to the jobs team, <code>contracts/</code> to every team that publishes or reads those contracts.</p></div></li>
+      <li><span class="nm">Directory.Packages.props</span><div class="nt"><p>One list of library versions for every .NET project, so all services move to a new version of a library together, on purpose.</p></div></li>
+    </ul>
+    <div class="ftnote">Start with <b>services/</b> and <b>contracts/</b>: those two folders are what makes this a system of independent services rather than one big app split into folders.</div>
+  </div>
+  <div class="callout key"><span class="lbl">The wall test</span><p>Could you move <code>services/jobs/</code> to its own repository tomorrow, with only its pipeline file and the contracts it uses? If yes, the walls are right. If <code>jobs</code> uses a class from <code>services/devices/</code>, they are not.</p></div>
+</section>
+
+<section id="local-dev">
+  <div class="tnum">Local dev</div>
+  <h2>The whole system on one laptop, with one command</h2>
+  <p>A developer working on <code>jobs</code> needs everything <code>jobs</code> talks to: the other services, the database, the broker, the sign-in. One command starts all of it in containers; the one service being changed runs in the IDE, with the debugger attached.</p>
+  <svg class="diagram" viewBox="0 0 780 330" role="img" aria-label="On a laptop, jobs runs in the IDE while one docker compose command starts the other services, Traefik, Keycloak, RabbitMQ, Grafana, PostgreSQL and Valkey; a browser and agent-sim reach the system through Traefik">
+    <rect class="zone" x="0" y="0" width="780" height="326"/>
+    <text class="zt" x="12" y="16">YOUR LAPTOP (OR A DEV VM)</text>
+    <rect class="zone acc" x="12" y="28" width="200" height="116"/>
+    <text class="zt" x="24" y="44">IN YOUR IDE</text>
+    <g class="d-calc"><rect x="24" y="54" width="176" height="78"/></g>
+    <text class="t" x="112" y="76" text-anchor="middle">jobs</text>
+    <text class="s" x="112" y="94" text-anchor="middle">the service you change</text>
+    <text class="s" x="112" y="110" text-anchor="middle">debugger, hot reload</text>
+    <g class="d-in"><rect x="12" y="170" width="200" height="46"/></g><text class="t" x="112" y="190" text-anchor="middle">Browser</text><text class="s" x="112" y="206" text-anchor="middle">https://deskops.test</text>
+    <g class="d-in"><rect x="12" y="240" width="200" height="46"/></g><text class="t" x="112" y="260" text-anchor="middle">agent-sim</text><text class="s" x="112" y="276" text-anchor="middle">200 simulated PCs</text>
+    <rect class="zone" x="240" y="28" width="528" height="286"/>
+    <text class="zt" x="252" y="44">STARTED BY ONE COMMAND: DOCKER COMPOSE UP -D</text>
+    <g class="d-calc"><rect x="252" y="58" width="116" height="46"/></g><text class="t" x="310" y="78" text-anchor="middle">devices</text><text class="s" x="310" y="94" text-anchor="middle">pinned image</text>
+    <g class="d-calc"><rect x="380" y="58" width="116" height="46"/></g><text class="t" x="438" y="78" text-anchor="middle">software</text><text class="s" x="438" y="94" text-anchor="middle">pinned image</text>
+    <g class="d-calc"><rect x="508" y="58" width="116" height="46"/></g><text class="t" x="566" y="78" text-anchor="middle">agent-gateway</text><text class="s" x="566" y="94" text-anchor="middle">pinned image</text>
+    <g class="d-calc"><rect x="636" y="58" width="116" height="46"/></g><text class="t" x="694" y="78" text-anchor="middle">console-bff</text><text class="s" x="694" y="94" text-anchor="middle">+ the console</text>
+    <g class="d-set"><rect x="252" y="126" width="116" height="46"/></g><text class="t" x="310" y="146" text-anchor="middle">Traefik</text><text class="s" x="310" y="162" text-anchor="middle">deskops.test</text>
+    <g class="d-set"><rect x="380" y="126" width="116" height="46"/></g><text class="t" x="438" y="146" text-anchor="middle">Keycloak</text><text class="s" x="438" y="162" text-anchor="middle">id.deskops.test</text>
+    <g class="d-set"><rect x="508" y="126" width="116" height="46"/></g><text class="t" x="566" y="146" text-anchor="middle">RabbitMQ</text><text class="s" x="566" y="162" text-anchor="middle">events</text>
+    <g class="d-set"><rect x="636" y="126" width="116" height="46"/></g><text class="t" x="694" y="146" text-anchor="middle">Grafana</text><text class="s" x="694" y="162" text-anchor="middle">+ the Collector</text>
+    <g class="d-tot"><rect x="252" y="194" width="244" height="46"/></g><text class="t" x="374" y="214" text-anchor="middle">PostgreSQL</text><text class="s" x="374" y="230" text-anchor="middle">one database and login per service</text>
+    <g class="d-tot"><rect x="508" y="194" width="244" height="46"/></g><text class="t" x="630" y="214" text-anchor="middle">Valkey</text><text class="s" x="630" y="230" text-anchor="middle">sessions, cache, backplane</text>
+    <g class="d-off"><rect x="252" y="258" width="500" height="40"/></g><text class="s" x="502" y="282" text-anchor="middle">seed data, two test users and local certificates are loaded on the first start</text>
+    <path class="arrow acc" d="M200,81 L248,81" marker-end="url(#aha)"/>
+    <path class="arrow" d="M212,193 L248,154" marker-end="url(#ah)"/>
+    <path class="arrow" d="M212,263 L248,166" marker-end="url(#ah)"/>
+  </svg>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span><span><i class="l-off"></i>Optional or later</span></div>
+  <p>The service in the IDE reaches the containers through ports that Compose opens on the laptop only, and it uses the same names and settings as in production; only the addresses differ. To work on a different service, stop its container and start it in the IDE instead.</p>
+  <div class="tw"><table class="data">
+    <tr><th>Starter</th><th>What it is</th><th>Good for</th><th>Watch out</th></tr>
+    <tr><td><b>Docker Compose</b> (the default)</td><td>One YAML file lists every container: image, settings, health check, network</td><td>Any language; the <b>same file</b> also runs rung 1 in production ({{link:self-host#rung-1|module 07}})</td><td>Running one service in the IDE means pointing it at the containers yourself</td></tr>
+    <tr><td><b>Aspire</b> (formerly .NET Aspire)</td><td>A small C# program (the AppHost) that starts the same containers and your projects, wires their addresses, and opens a dashboard with logs and traces</td><td>A .NET team that wants one F5 to start everything, with telemetry from the first minute</td><td>.NET-centered; you still need deploy files for your servers</td></tr>
+  </table></div>
+</section>
+
+<section id="tests">
+  <div class="tnum">Tests</div>
+  <h2>Four kinds of test, each catching a different break</h2>
+  <p>A system of services breaks in places a single app never does: between the services. So the tests come in four kinds. Many fast ones at the bottom, a handful of slow ones at the top. Each kind exists because it catches something the others cannot.</p>
+  <svg class="diagram" viewBox="0 0 780 270" role="img" aria-label="The test pyramid for a service: many unit tests at the bottom, integration tests with a real database, contract tests between services, and a few end-to-end smoke tests at the top, with the tool and the cost of each">
+    <g class="d-calc"><rect x="140" y="8" width="140" height="50"/></g><text class="t" x="210" y="29" text-anchor="middle">End to end</text><text class="s" x="210" y="45" text-anchor="middle">a few smoke tests</text>
+    <g class="d-calc"><rect x="90" y="70" width="240" height="50"/></g><text class="t" x="210" y="91" text-anchor="middle">Contract</text><text class="s" x="210" y="107" text-anchor="middle">the promises between services</text>
+    <g class="d-calc"><rect x="40" y="132" width="340" height="50"/></g><text class="t" x="210" y="153" text-anchor="middle">Integration</text><text class="s" x="210" y="169" text-anchor="middle">one service, its real database and broker</text>
+    <g class="d-calc"><rect x="0" y="194" width="420" height="50"/></g><text class="t" x="210" y="215" text-anchor="middle">Unit</text><text class="s" x="210" y="231" text-anchor="middle">rules and logic, no network, no disk</text>
+    <text class="t" x="450" y="29">agent-sim, on staging</text><text class="s" x="450" y="45">a handful · minutes · after each deploy</text>
+    <text class="t" x="450" y="91">JSON Schema · Pact</text><text class="s" x="450" y="107">every build · seconds · catch a broken promise</text>
+    <text class="t" x="450" y="153">Testcontainers</text><text class="s" x="450" y="169">tens per service · seconds · real PostgreSQL</text>
+    <text class="t" x="450" y="215">xUnit</text><text class="s" x="450" y="231">hundreds · milliseconds · every build</text>
+    <text class="s" x="210" y="262" text-anchor="middle">higher: slower, costlier, fewer · lower: faster, cheaper, more</text>
+  </svg>
+  <div class="legend"><span><i class="l-calc"></i>Your code (the tests)</span></div>
+  <div class="tw"><table class="data">
+    <tr><th>Kind</th><th>It proves</th><th>It catches</th><th>Runs</th></tr>
+    <tr><td><b>Unit</b></td><td>A rule is right: the job state machine, the rollout's failure threshold</td><td>Wrong logic</td><td>Every build</td></tr>
+    <tr><td><b>Integration</b></td><td>The service works with a <b>real</b> PostgreSQL and RabbitMQ, started in throwaway containers by <b>Testcontainers</b></td><td>A migration that fails, a query only the real database rejects, an outbox that never publishes</td><td>Every build (the runner needs Docker)</td></tr>
+    <tr><td><b>Contract</b></td><td>The service still keeps the promises others rely on: its events match their JSON Schemas, its API matches what its callers use</td><td>A renamed or removed field that both sides' own tests miss</td><td>Every build, in the publisher's and the consumers' pipelines</td></tr>
+    <tr><td><b>End to end</b></td><td>The real pieces are wired together: front door, sign-in, services, broker, agents</td><td>Routing, sign-in settings, a missing permission between two services</td><td>After each deploy to staging; a smaller set after production</td></tr>
+  </table></div>
+  <div class="callout info"><span class="lbl">Two ways to test a contract</span><p><b>Check against the schema</b> (the default, and what the build brief uses): every event a service publishes is validated against its JSON Schema in <code>contracts/events/</code>, and a pipeline step refuses a schema change that is not additive. <b>Consumer-driven contracts</b> (for HTTP APIs, with <b>Pact</b>): the caller's tests write down exactly which endpoints and fields it uses; the provider's pipeline replays those expectations against the real service. Pact's broker, which stores the expectations, can run on your own server. Check the licenses before you adopt either tool.</p></div>
+</section>
+
+<section id="pipeline">
+  <div class="tnum">Pipeline</div>
+  <h2>One pipeline per service, started by its own folder</h2>
+  <p>Each service has one pipeline file. A <b>path filter</b> starts it only when that service's folder, or something it is built from, changes. The pipeline runs on <b>your own runner</b>: a VM with Docker, registered with your Git server. Forgejo Actions is shown; Woodpecker CI, GitLab Community Edition, or GitHub Actions with a self-hosted runner work the same way.</p>
+  <pre class="code" data-lang="yaml" data-file=".forgejo/workflows/jobs.yml (excerpt)">name: jobs
+on:
+  push:
+    branches: [main]
+    paths:                                # start only when these change
+      - "services/jobs/**"
+      - "contracts/**"                    # a contract change re-tests every service
+      - "building-blocks/**"
+      - "Directory.Packages.props"
+  pull_request:
+    paths: ["services/jobs/**", "contracts/**", "building-blocks/**"]
+
+jobs:
+  test-and-ship:
+    runs-on: self-hosted                  # your runner: a VM with Docker and the .NET 10 SDK
+    steps:
+      - uses: actions/checkout@v4         # in real use, pin actions to a commit (see "supply chain")
+      - run: dotnet test services/jobs    # unit, integration (Testcontainers) and contract tests
+      - name: Build and push one image
+        if: github.event_name == 'push'
+        run: |
+          VERSION=$(cat services/jobs/VERSION)     # e.g. 1.5.0
+          SHA=$(git rev-parse --short HEAD)        # e.g. 3f9c2e1
+          IMAGE=registry.deskops.test/deskops/jobs
+          docker build -f services/jobs/Dockerfile -t $IMAGE:$VERSION -t $IMAGE:sha-$SHA .
+          docker push --all-tags $IMAGE
+      # next: deploy to staging, smoke tests, an approval, deploy to production</pre>
+  <div class="tw"><table class="data">
+    <tr><th>Name</th><th>Example</th><th>Tells you</th></tr>
+    <tr><td>Version tag</td><td><code>jobs:1.5.0</code></td><td>What people talk about: "1.5.0 is in production". Major.minor.patch: the major goes up only for a breaking change.</td></tr>
+    <tr><td>Commit tag</td><td><code>jobs:sha-3f9c2e1</code></td><td>Exactly which commit was built, so you can find the code behind a bug</td></tr>
+    <tr><td>Digest</td><td><code>jobs@sha256:…</code></td><td>Exactly which bytes. A tag can be moved; a digest cannot. Deploy by digest when you need to be certain.</td></tr>
+  </table></div>
+  <h3>Database changes ride with the release: expand, then contract</h3>
+  <p>During a rollout the old and the new version run side by side, and a rollback brings the old one back. So a migration must never break the version before it. A change that would break it is cut into three releases. Here <code>jobs</code> renames a column. Press <b>Next</b>.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 306" role="img" aria-label="Renaming a column safely in three releases: first add the new column, then switch the code and copy the data, then drop the old column; renaming in one release breaks the old version during the rollout">
+      <g data-on="1 2 3 4 5 6">
+        <text class="zt" x="90" y="14" text-anchor="middle">BEFORE</text>
+        <g class="d-calc"><rect x="0" y="24" width="180" height="46"/></g><text class="t" x="90" y="44" text-anchor="middle">jobs 1.4.2</text><text class="s" x="90" y="60" text-anchor="middle">uses deadline</text>
+        <path class="arrow" d="M90,70 L90,96" marker-end="url(#ah)"/>
+        <g class="d-tot"><rect x="0" y="100" width="180" height="104"/></g>
+        <text class="t" x="14" y="120">jobs table</text>
+        <text class="m" x="14" y="140">id</text><text class="m" x="14" y="156">status</text><text class="m" x="14" y="172">deadline</text>
+      </g>
+      <g data-on="2" class="alt">
+        <path class="arrow bad" style="stroke-dasharray:5 4" d="M90,204 L90,257 L196,257" marker-end="url(#ahb)"/>
+        <g class="d-warn"><rect x="200" y="214" width="580" height="86"/></g>
+        <path class="x" d="M218,232 L236,250 M236,232 L218,250"/>
+        <text class="t" x="500" y="236" text-anchor="middle">The trap: rename the column in one release</text>
+        <text class="s" x="500" y="256" text-anchor="middle">RENAME COLUMN deadline TO expires_at, then deploy 1.5.0</text>
+        <text class="s" x="500" y="272" text-anchor="middle">during the rollout, copies of 1.4.2 still run, and their queries fail</text>
+        <text class="s" x="500" y="288" text-anchor="middle">a rollback to 1.4.2 fails too: its column is gone</text>
+      </g>
+      <g data-on="3 4 5 6">
+        <path class="arrow" d="M180,152 L196,152" marker-end="url(#ah)"/>
+        <text class="zt" x="290" y="14" text-anchor="middle">1 · EXPAND</text>
+        <g class="d-calc"><rect x="200" y="24" width="180" height="46"/></g><text class="t" x="290" y="44" text-anchor="middle">jobs 1.4.2</text><text class="s" x="290" y="60" text-anchor="middle">still uses deadline</text>
+        <path class="arrow" d="M290,70 L290,96" marker-end="url(#ah)"/>
+        <g class="d-tot"><rect x="200" y="100" width="180" height="104"/></g>
+        <text class="t" x="214" y="120">jobs table</text>
+        <text class="m" x="214" y="140">id</text><text class="m" x="214" y="156">status</text><text class="m" x="214" y="172">deadline</text><text class="m" x="214" y="188">+ expires_at (empty)</text>
+      </g>
+      <g data-on="4 5 6">
+        <path class="arrow" d="M380,152 L396,152" marker-end="url(#ah)"/>
+        <text class="zt" x="490" y="14" text-anchor="middle">2 · SWITCH</text>
+        <g class="d-calc"><rect x="400" y="24" width="180" height="46"/></g><text class="t" x="490" y="44" text-anchor="middle">jobs 1.5.0</text><text class="s" x="490" y="60" text-anchor="middle">writes both, reads new</text>
+        <path class="arrow" d="M490,70 L490,96" marker-end="url(#ah)"/>
+        <g class="d-tot"><rect x="400" y="100" width="180" height="104"/></g>
+        <text class="t" x="414" y="120">jobs table</text>
+        <text class="m" x="414" y="140">id</text><text class="m" x="414" y="156">status</text><text class="m" x="414" y="172">deadline (still written)</text><text class="m" x="414" y="188">expires_at (backfilled)</text>
+      </g>
+      <g data-on="5 6">
+        <path class="arrow" d="M580,152 L596,152" marker-end="url(#ah)"/>
+        <text class="zt" x="690" y="14" text-anchor="middle">3 · CONTRACT</text>
+        <g class="d-calc"><rect x="600" y="24" width="180" height="46"/></g><text class="t" x="690" y="44" text-anchor="middle">jobs 1.6.0</text><text class="s" x="690" y="60" text-anchor="middle">uses expires_at only</text>
+        <path class="arrow" d="M690,70 L690,96" marker-end="url(#ah)"/>
+        <g class="d-tot"><rect x="600" y="100" width="180" height="104"/></g>
+        <text class="t" x="614" y="120">jobs table</text>
+        <text class="m" x="614" y="140">id</text><text class="m" x="614" y="156">status</text><text class="m" x="614" y="172">expires_at</text><text class="m" x="614" y="188">(deadline dropped)</text>
+      </g>
+      <g data-on="6">
+        <text class="s" x="490" y="262" text-anchor="middle">three releases instead of one: the running version and the one before it always both work</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>Before.</b> <code>jobs 1.4.2</code> reads and writes the column <code>deadline</code>. The team wants to call it <code>expires_at</code>.</li>
+      <li><b>The trap.</b> Renaming the column and deploying in one go breaks things twice: during the rollout the copies of 1.4.2 that are still running fail, and if 1.5.0 has a bug, rolling back fails too, because the old version's column is gone.</li>
+      <li><b>Expand.</b> Release one only <b>adds</b>: a new, empty column <code>expires_at</code>. The running 1.4.2 does not notice it. Adding is always safe.</li>
+      <li><b>Switch.</b> Release two, <code>jobs 1.5.0</code>, writes both columns and reads the new one; a one-off backfill copies the old rows. Rolling back to 1.4.2 is still safe: <code>deadline</code> is still written.</li>
+      <li><b>Contract.</b> Once nothing reads <code>deadline</code> any more and no rollback to 1.4.2 is needed, release three, <code>jobs 1.6.0</code>, stops writing it and drops the column.</li>
+      <li><b>The rule.</b> Three small, boring releases instead of one risky one. The same "expand, then contract" idea changes an event or an API between services ({{link:communication#contracts|module 04}}).</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-calc"></i>Your services</span><span><i class="l-tot"></i>Data</span></div>
+</section>
+
+<section id="rollout">
+  <div class="tnum">Rollout</div>
+  <h2>Three ways to replace a running version, each with a way back</h2>
+  <p>Once the image is in the registry and the database is ready, the new version must replace the old one while people keep working. There are three ways. They need a router in front of the copies: <b>Traefik</b> for traffic from outside (<code>console-bff</code>, <code>agent-gateway</code>), and the orchestrator's own load balancing for calls between services.</p>
+  <svg class="diagram" viewBox="0 0 780 300" role="img" aria-label="Three rollout strategies: rolling replaces copies one at a time; blue-green runs two full sets and switches all traffic at once; canary sends a small share of traffic to the new version first">
+    <text class="t" x="0" y="30">Rolling</text><text class="s" x="0" y="46">k3s's default</text><text class="s" x="0" y="60">one copy at a time</text>
+    <g class="d-set"><rect x="180" y="20" width="100" height="46"/></g><text class="t" x="230" y="40" text-anchor="middle">Router</text><text class="s" x="230" y="56" text-anchor="middle">to ready ones</text>
+    <path class="arrow acc" d="M280,43 L306,43" marker-end="url(#aha)"/>
+    <rect class="zone" x="310" y="4" width="470" height="80"/>
+    <text class="zt" x="322" y="18">JOBS, 4 COPIES</text>
+    <g class="d-calc"><rect x="322" y="26" width="100" height="44"/></g><text class="t" x="372" y="45" text-anchor="middle">1.5.0</text><text class="s" x="372" y="61" text-anchor="middle">new, ready</text>
+    <g class="d-calc"><rect x="434" y="26" width="100" height="44"/></g><text class="t" x="484" y="45" text-anchor="middle">1.5.0</text><text class="s" x="484" y="61" text-anchor="middle">new, ready</text>
+    <g class="d-off"><rect x="546" y="26" width="100" height="44"/></g><text class="t" x="596" y="45" text-anchor="middle">1.4.2</text><text class="s" x="596" y="61" text-anchor="middle">stopping</text>
+    <g class="d-off"><rect x="658" y="26" width="100" height="44"/></g><text class="t" x="708" y="45" text-anchor="middle">1.4.2</text><text class="s" x="708" y="61" text-anchor="middle">next</text>
+
+    <text class="t" x="0" y="136">Blue-green</text><text class="s" x="0" y="152">two full sets</text><text class="s" x="0" y="166">switch all at once</text>
+    <g class="d-set"><rect x="180" y="126" width="100" height="46"/></g><text class="t" x="230" y="146" text-anchor="middle">Router</text><text class="s" x="230" y="162" text-anchor="middle">one switch</text>
+    <path class="arrow good" d="M280,140 L386,126" marker-end="url(#ahg)"/>
+    <text class="s" x="333" y="122" text-anchor="middle">100%</text>
+    <path class="arrow" style="stroke-dasharray:5 4" d="M280,158 L386,174" marker-end="url(#ah)"/>
+    <text class="s" x="333" y="188" text-anchor="middle">0%, standby</text>
+    <g class="d-calc"><rect x="390" y="110" width="118" height="32"/></g><text class="t" x="449" y="131" text-anchor="middle">1.5.0 · green</text>
+    <g class="d-calc"><rect x="516" y="110" width="118" height="32"/></g><text class="t" x="575" y="131" text-anchor="middle">1.5.0 · green</text>
+    <g class="d-calc"><rect x="642" y="110" width="118" height="32"/></g><text class="t" x="701" y="131" text-anchor="middle">1.5.0 · green</text>
+    <g class="d-off"><rect x="390" y="158" width="118" height="32"/></g><text class="t" x="449" y="179" text-anchor="middle">1.4.2 · blue</text>
+    <g class="d-off"><rect x="516" y="158" width="118" height="32"/></g><text class="t" x="575" y="179" text-anchor="middle">1.4.2 · blue</text>
+    <g class="d-off"><rect x="642" y="158" width="118" height="32"/></g><text class="t" x="701" y="179" text-anchor="middle">1.4.2 · blue</text>
+
+    <text class="t" x="0" y="242">Canary</text><text class="s" x="0" y="258">a few users first</text><text class="s" x="0" y="272">then more, if healthy</text>
+    <g class="d-set"><rect x="180" y="232" width="100" height="46"/></g><text class="t" x="230" y="252" text-anchor="middle">Router</text><text class="s" x="230" y="268" text-anchor="middle">by weight</text>
+    <path class="arrow" d="M280,246 L386,232" marker-end="url(#ah)"/>
+    <text class="s" x="333" y="228" text-anchor="middle">95%</text>
+    <path class="arrow acc" d="M280,264 L386,280" marker-end="url(#aha)"/>
+    <text class="s" x="333" y="294" text-anchor="middle">5%</text>
+    <g class="d-off"><rect x="390" y="216" width="118" height="32"/></g><text class="t" x="449" y="237" text-anchor="middle">1.4.2</text>
+    <g class="d-off"><rect x="516" y="216" width="118" height="32"/></g><text class="t" x="575" y="237" text-anchor="middle">1.4.2</text>
+    <g class="d-off"><rect x="642" y="216" width="118" height="32"/></g><text class="t" x="701" y="237" text-anchor="middle">1.4.2</text>
+    <g class="d-calc"><rect x="390" y="264" width="118" height="32"/></g><text class="t" x="449" y="285" text-anchor="middle">1.5.0 · canary</text>
+    <text class="s" x="522" y="278">watch errors and latency in Grafana,</text>
+    <text class="s" x="522" y="292">then 25%, 50%, 100%</text>
+  </svg>
+  <div class="legend"><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-calc"></i>Your services (new version)</span><span><i class="l-off"></i>The old version</span></div>
+  <div class="tw"><table class="data">
+    <tr><th>Strategy</th><th>How</th><th>Way back</th><th>Needs</th><th>Use it for</th></tr>
+    <tr><td><b>Rolling</b></td><td>Start a new copy, wait until it is ready (its health check, {{link:reliability#health|module 06}}), stop an old one, repeat</td><td>Roll the old version back the same way (one command)</td><td>Two or more copies; rung 2 does it by default</td><td>Most releases of most services</td></tr>
+    <tr><td><b>Blue-green</b></td><td>Start a complete new set next to the old one, test it, then switch all traffic at once</td><td>Switch back: seconds, because the old set is still running</td><td>Room for two full sets for a while</td><td>A risky release of a front-door service such as <code>console-bff</code></td></tr>
+    <tr><td><b>Canary</b></td><td>Send a small share of traffic to the new version, compare its errors and latency with the old one, then raise the share step by step</td><td>Set the share back to 0%</td><td>Weighted routing (Traefik), or one new copy among many; good dashboards</td><td>Big changes, when real traffic is the only honest test</td></tr>
+  </table></div>
+  <div class="callout warn"><span class="lbl">On rung 1</span><p>With Docker Compose on one VM, a deploy stops the old container and starts the new one: a few seconds of downtime for that one service. The agents reconnect with backoff and the console retries, so for most DeskOps services that is acceptable. When it is not, that is a reason to climb to rung 2 ({{link:self-host#rung-2|module 07}}).</p></div>
+  <div class="callout info"><span class="lbl">The desktop side ships differently</span><p>The agent on 2,000 PCs is not a container. It ships as a signed MSI, in rings (IT's PCs, a pilot group, then everyone), and pauses itself when installs fail ({{link:hybrid#rings|module 09}}). That has a consequence for the services: at any moment, several agent versions are out there, so <code>agent-gateway</code> and <code>jobs</code> must keep working with the <b>oldest agent still in use</b>. It is expand-then-contract again, measured in weeks.</p></div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How it works</div>
+  <h2>The delivery tasks, step by step</h2>
+  <div class="tasks">
+
+    <details class="task" id="task-new-service"><summary><span class="tk">How to</span><h3>Add a new service so it ships alone from day one</h3></summary>
+      <ol>
+        <li>Write its one-page canvas first (<code>SERVICE.md</code>): what it owns, its API, its events, its owner ({{link:big-picture#how-to|module 01}}).</li>
+        <li>Copy the shape of an existing service folder: API project, test project, Dockerfile, <code>VERSION</code> starting at <code>0.1.0</code>.</li>
+        <li>Give it a database and a login in the PostgreSQL init script, and a client of its own in the Keycloak realm file.</li>
+        <li>Add it to the Compose file with its health check, so <code>docker compose up</code> starts it too.</li>
+        <li>Add its pipeline file with a path filter on its folder, and a line in <code>CODEOWNERS</code>.</li>
+        <li>Put its contracts in <code>contracts/</code> before anyone else starts using it.</li>
+      </ol>
+      <div class="res"><b>Result:</b> the new service builds, tests, runs on every laptop and ships on its own, before it has any features.</div>
+    </details>
+
+    <details class="task" id="task-compose-up"><summary><span class="tk">How to</span><h3>Start everything on a laptop and work on one service</h3></summary>
+      <ol>
+        <li>Clone the repository, make the local certificates (<code>tools/dev-certs</code>) and add the <code>*.deskops.test</code> names to the hosts file.</li>
+        <li>Start everything and wait until every container reports healthy.</li>
+        <li>Stop the container of the service you are changing, then run that service from the IDE. Its development settings point at the containers' ports.</li>
+        <li>Sign in at <code>https://deskops.test</code> as a test user and use the console; start <code>agent-sim</code> when you need PCs.</li>
+      </ol>
+      <pre class="code term" data-lang="sh">docker compose -f deploy/compose/compose.yaml up -d       # everything
+docker compose -f deploy/compose/compose.yaml ps          # wait for "healthy"
+docker compose -f deploy/compose/compose.yaml stop jobs   # then run jobs from your IDE</pre>
+      <div class="res"><b>Result:</b> the whole system on your machine in minutes, with a debugger on the one service you are changing.</div>
+      <div class="note">Start the observability pieces only when you need them; the build brief keeps them in their own Compose profile, because they use memory.</div>
+    </details>
+
+    <details class="task" id="task-testcontainers"><summary><span class="tk">How to</span><h3>Test a service against a real database</h3></summary>
+      <ol>
+        <li>In the test project, start a throwaway PostgreSQL container with <b>Testcontainers</b>: the same major version as production.</li>
+        <li>Start the service in memory (<code>WebApplicationFactory</code>) with its connection string pointing at that container, and apply its migrations.</li>
+        <li>Call the API as a client would; check the response, the rows, and the event in the outbox.</li>
+        <li>Start one container per test class, not per test, and clean the data between tests: seconds instead of minutes.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="services/jobs/DeskOps.Jobs.Tests (excerpt)">// A real PostgreSQL in a throwaway container: the same major version as production
+var db = new PostgreSqlBuilder("postgres:17").Build();
+await db.StartAsync();
+
+// jobs, started in memory, pointed at that database
+var app = new WebApplicationFactory&lt;Program&gt;().WithWebHostBuilder(b =&gt;
+    b.UseSetting("ConnectionStrings:Jobs", db.GetConnectionString()));
+var api = app.CreateClient();</pre>
+      <div class="res"><b>Result:</b> a test that fails when the real database would, run on every build, with nothing installed but Docker.</div>
+      <div class="note">RabbitMQ works the same way (its own Testcontainers module). The pipeline's runner needs Docker for these tests.</div>
+    </details>
+
+    <details class="task" id="task-contract-test"><summary><span class="tk">How to</span><h3>Check that a service keeps its promises</h3></summary>
+      <ol>
+        <li>Publisher side: for every event the service publishes, build one with the real code, serialize it, and validate it against its schema in <code>contracts/events/</code>.</li>
+        <li>Consumer side: feed each handler the schema's example messages, including fields it does not know yet; it must still work.</li>
+        <li>In the pipeline, compare a changed schema with the one on <code>main</code>: adding an optional field passes; removing or renaming a field fails. A breaking change becomes a new version (<code>…v2</code>) next to the old one.</li>
+        <li>For HTTP APIs between teams, add consumer-driven tests (Pact): <code>console-bff</code>'s tests record what it calls; <code>jobs</code>'s pipeline replays them.</li>
+      </ol>
+      <pre class="code" data-lang="json" data-file="contracts/events/jobs.job-completed.v1.json (the data part)">{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "jobs.job-completed.v1",
+  "type": "object",
+  "required": ["jobId", "deviceId", "status"],
+  "properties": {
+    "jobId":    { "type": "string" },
+    "deviceId": { "type": "string" },
+    "status":   { "type": "string" }
+  }
+}</pre>
+      <div class="res"><b>Result:</b> a renamed field fails the publisher's build, before any consumer sees it.</div>
+    </details>
+
+    <details class="task" id="task-image-tags"><summary><span class="tk">How it works</span><h3>Build one image, tag it twice, promote it</h3></summary>
+      <ol>
+        <li>Build the image once, in the pipeline, from a clean checkout. Never on a laptop.</li>
+        <li>Tag it with the service's version and the commit, and push both tags to your registry (Forgejo's own, or Harbor when you need scanning and replication).</li>
+        <li>Deploy to staging, then to production, by naming that tag (or its digest). The image is the same; only the settings come from each environment.</li>
+        <li>Keep the last ten or so versions of each service in the registry: they are your way back. Delete older ones on a schedule.</li>
+      </ol>
+      <pre class="code term" data-lang="sh">docker build -t registry.deskops.test/deskops/jobs:1.5.0 \
+             -t registry.deskops.test/deskops/jobs:sha-3f9c2e1 .
+docker push --all-tags registry.deskops.test/deskops/jobs</pre>
+      <div class="res"><b>Result:</b> what ran in staging is, byte for byte, what runs in production, and you can always say which commit it came from.</div>
+    </details>
+
+    <details class="task" id="task-migrations"><summary><span class="tk">How it works</span><h3>Run database migrations before the new version starts</h3></summary>
+      <ol>
+        <li>Each service migrates only its own database, with its own migrations ({{link:data#per-service|module 05}}).</li>
+        <li>Pack the migrations into the image as a bundle (Entity Framework Core can build one executable, <code>efbundle</code>).</li>
+        <li>At deploy, run that bundle once, as a short-lived container, and start the new version only when it succeeded.</li>
+        <li>On k3s, the same bundle runs as a Kubernetes Job before the Deployment changes.</li>
+        <li>Write every migration so the previous version still works (expand, then contract; see <a href="#pipeline">above</a>).</li>
+      </ol>
+      <pre class="code" data-lang="yaml" data-file="deploy/compose/compose.yaml (excerpt)">  jobs-migrate:
+    image: registry.deskops.test/deskops/jobs:1.5.0
+    entrypoint: ["./efbundle"]               # the migration bundle inside the same image
+    env_file: ./env/production/jobs.env      # the same connection string as the service
+                                             # (or pass it explicitly: efbundle --connection "...")
+    networks: [data]
+    restart: "no"                            # runs once, then exits
+
+  jobs:
+    image: registry.deskops.test/deskops/jobs:1.5.0
+    depends_on:
+      jobs-migrate: { condition: service_completed_successfully }</pre>
+      <div class="res"><b>Result:</b> the database is always ready before the code that needs it, and a failed migration stops the deploy instead of breaking the service.</div>
+      <div class="note">Many copies of a service must never each run the migrations at start-up: they would race. One migration step per deploy.</div>
+    </details>
+
+    <details class="task" id="task-rollback"><summary><span class="tk">How to</span><h3>Roll back a bad release</h3></summary>
+      <ol>
+        <li>Decide fast: if error rate or latency rises right after a deploy, roll back first and investigate afterwards.</li>
+        <li>Rung 1: set the service's tag back to the previous version and start it again with Compose.</li>
+        <li>Rung 2: undo the last rollout of that Deployment (one command); Kubernetes rolls back copy by copy.</li>
+        <li>Rung 3 (GitOps): revert the commit that changed the tag; Argo CD puts the old version back.</li>
+        <li>Leave the database alone: thanks to expand-then-contract, the old version works with it. If a migration did destroy something, fix forward with a new release.</li>
+        <li>Practice it on staging, so the first real rollback is not the first one ever.</li>
+      </ol>
+      <pre class="code term" data-lang="sh"># rung 1: in deploy/compose, set jobs back to 1.4.2, then
+docker compose up -d jobs
+# rung 2
+kubectl rollout undo deployment/jobs -n deskops</pre>
+      <div class="res"><b>Result:</b> minutes from "something is wrong" to "it works again", for one service, without touching the others.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Which test catches this bug?</h2>
+  <p>Each bug below shipped somewhere once. Pick the cheapest kind of test that would have caught it before release.</p>
+  <div class="sorter" id="sort-which-test"><div class="sh"><span>Which test catches it?</span></div>
+    <div class="bins"><button type="button" data-bin="a">Unit</button><button type="button" data-bin="b">Integration</button><button type="button" data-bin="c">Contract</button><button type="button" data-bin="d">End to end</button></div>
+    <ol class="items">
+      <li data-bin="a">A job with a deadline of 10:00 is marked expired at 09:59.<div class="why">Pure logic, no database or network: a unit test of the job's state rules finds it in milliseconds.</div></li>
+      <li data-bin="b">The new migration fails on PostgreSQL, although every test with the in-memory fake database passed.<div class="why">Only a real database behaves like the real database: Testcontainers starts one inside the test.</div></li>
+      <li data-bin="c"><code>jobs</code> renames <code>status</code> to <code>result</code> in <code>jobs.job-completed.v1</code>. Its own tests pass; <code>notifications</code> now sends empty emails.<div class="why">Both sides' own tests pass. Only checking the event against its published schema shows the broken promise.</div></li>
+      <li data-bin="d">After a Traefik change, <code>agents.deskops.test</code> sends the agents' connections to <code>console-bff</code>.<div class="why">Routing lives outside every service. Only a smoke test through the real front door sees it.</div></li>
+      <li data-bin="a">A rollout pauses at 12% failures although the limit is 15%: the share is divided by the wrong number.<div class="why">A calculation: a unit test with a few numbers.</div></li>
+      <li data-bin="b"><code>jobs</code> saves a job, but the event never reaches RabbitMQ: the outbox row is written outside the transaction.<div class="why">The service, its real database and its real broker working together: an integration test that waits for the event.</div></li>
+      <li data-bin="c"><code>console-bff</code> shows a job's <code>createdAt</code>; <code>jobs</code> drops that field from <code>GET /jobs/{id}</code> because "nobody uses it".<div class="why">The caller's recorded expectations (Pact) fail in <code>jobs</code>'s pipeline, before the release.</div></li>
+      <li data-bin="d">Every service passes its tests, but every call from <code>console-bff</code> to <code>jobs</code> is refused with 401: the token's audience setting is missing in Keycloak.<div class="why">Each piece is right alone; the wiring is wrong. A smoke test on staging that signs in and creates one job catches it.</div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Two choices for your delivery system</h2>
+  <div class="choice2" id="dec-repo">
+    <p class="cq">Keep all services in one repository, or give each service its own?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>One repository (mono-repo)</h4><span class="when">Choose it when</span><ul>
+        <li>One team, or a few teams that work closely</li>
+        <li>Services share contracts and plumbing, and you want one pull request to change a contract and its consumers (they still deploy one by one)</li>
+        <li>You want one place to search, one way to build, one list of library versions</li>
+        <li>Path filters and CODEOWNERS give each service its own pipeline and reviewers</li>
+      </ul></div>
+      <div class="opt2"><h4>A repository per service</h4><span class="when">Choose it when</span><ul>
+        <li>Separate teams need separate permissions (another department, an outside supplier)</li>
+        <li>Services use different languages and build tools</li>
+        <li>A service is released to other customers on its own schedule</li>
+        <li>You accept the cost: shared code becomes versioned packages (Forgejo has a NuGet feed), and contracts need a repository of their own</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> start with one repository and path filters. Move a service out when a team needs its own permissions or its own release rhythm, not before.</p>
+  </div><!--/choice2-->
+
+  <p>The second choice is who starts the deploy. With <b>push</b>, the pipeline reaches into the servers at the end of its run. With <b>pull</b> (GitOps), the pipeline only writes the new version into Git, and an agent inside the cluster makes the cluster match Git.</p>
+  <svg class="diagram" viewBox="0 0 780 212" role="img" aria-label="Pipeline pushes: the pipeline holds the server keys and updates Compose or k3s directly. GitOps pulls: the pipeline commits the new tag to Git, and Argo CD inside the cluster watches Git and updates the service">
+    <rect class="zone" x="0" y="0" width="370" height="208"/>
+    <text class="zt" x="12" y="16">PIPELINE PUSHES (THE DEFAULT)</text>
+    <g class="d-set"><rect x="16" y="36" width="150" height="46"/></g><text class="t" x="91" y="56" text-anchor="middle">Pipeline</text><text class="s" x="91" y="72" text-anchor="middle">on your runner</text>
+    <path class="arrow acc" d="M166,59 L200,59" marker-end="url(#aha)"/>
+    <g class="d-set"><rect x="204" y="36" width="150" height="46"/></g><text class="t" x="279" y="56" text-anchor="middle">Compose or k3s</text><text class="s" x="279" y="72" text-anchor="middle">on your servers</text>
+    <path class="arrow acc" d="M279,82 L279,116" marker-end="url(#aha)"/>
+    <g class="d-calc"><rect x="204" y="120" width="150" height="46"/></g><text class="t" x="279" y="140" text-anchor="middle">jobs 1.5.0</text><text class="s" x="279" y="156" text-anchor="middle">replaced</text>
+    <g class="d-warn"><rect x="16" y="120" width="150" height="46"/></g><text class="t" x="91" y="140" text-anchor="middle">Server keys</text><text class="s" x="91" y="156" text-anchor="middle">held by the pipeline</text>
+    <text class="s" x="185" y="192" text-anchor="middle">simple: one more step at the end of the pipeline</text>
+    <rect class="zone" x="410" y="0" width="370" height="208"/>
+    <text class="zt" x="422" y="16">GITOPS PULLS (RUNG 3)</text>
+    <g class="d-set"><rect x="426" y="36" width="150" height="46"/></g><text class="t" x="501" y="56" text-anchor="middle">Pipeline</text><text class="s" x="501" y="72" text-anchor="middle">commits the new tag</text>
+    <path class="arrow acc" d="M576,59 L610,59" marker-end="url(#aha)"/>
+    <g class="d-set"><rect x="614" y="36" width="150" height="46"/></g><text class="t" x="689" y="56" text-anchor="middle">Git</text><text class="s" x="689" y="72" text-anchor="middle">deploy/ says 1.5.0</text>
+    <path class="arrow" d="M689,82 L689,116" marker-end="url(#ah)"/>
+    <text class="s" x="697" y="103">watches</text>
+    <g class="d-set"><rect x="614" y="120" width="150" height="46"/></g><text class="t" x="689" y="140" text-anchor="middle">Argo CD</text><text class="s" x="689" y="156" text-anchor="middle">inside the cluster</text>
+    <path class="arrow acc" d="M614,143 L580,143" marker-end="url(#aha)"/>
+    <g class="d-calc"><rect x="426" y="120" width="150" height="46"/></g><text class="t" x="501" y="140" text-anchor="middle">jobs 1.5.0</text><text class="s" x="501" y="156" text-anchor="middle">made to match Git</text>
+    <text class="s" x="595" y="192" text-anchor="middle">no deploy keys outside the cluster; Git shows what runs</text>
+  </svg>
+  <div class="legend"><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-calc"></i>Your services</span></div>
+
+  <div class="choice2" id="dec-deploy">
+    <p class="cq">Should the pipeline push each release to the servers, or should the servers pull it from Git (GitOps)?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>The pipeline pushes</h4><span class="when">Choose it when</span><ul>
+        <li>You are on rung 1 or 2: one VM with Compose, or one k3s cluster</li>
+        <li>One or two people deploy, to one or two environments</li>
+        <li>You want the whole path from commit to production in one file you can read</li>
+        <li>You can protect the runner well, because it holds the keys to your servers</li>
+      </ul></div>
+      <div class="opt2"><h4>GitOps: the cluster pulls</h4><span class="when">Choose it when</span><ul>
+        <li>You are on rung 3: a cluster per environment</li>
+        <li>Every change to production must be a reviewed commit, and auditors ask "who changed what, when?"</li>
+        <li>Hand-made changes on a server should be undone automatically</li>
+        <li>You want no credentials for production anywhere outside production (Argo CD or Flux runs inside the cluster)</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> let the pipeline push while you run one or two places; move to GitOps with Argo CD when you climb to a cluster per environment ({{link:self-host#ladder|module 07}}).</p>
+  </div><!--/choice2-->
+</section>
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="environments" class="deep"><details><summary><div class="tnum">Environments</div><h2>Development, staging, production: what differs and what must not</h2></summary>
+  <p>An environment is a complete copy of the system. DeskOps needs three. The <b>image</b> is the same in all of them; the <b>settings</b>, the <b>data</b> and the <b>size</b> differ.</p>
+  <div class="tw"><table class="data">
+    <tr><th></th><th>Development</th><th>Staging</th><th>Production</th></tr>
+    <tr><td>Where</td><td>Each developer's laptop or dev VM</td><td>A smaller copy of production (one VM, or a small cluster)</td><td>Your production VMs (rung 1, 2 or 3)</td></tr>
+    <tr><td>PCs</td><td><code>agent-sim</code></td><td><code>agent-sim</code> plus a few test Windows VMs with the real agent</td><td>The real 2,000 PCs</td></tr>
+    <tr><td>Data</td><td>Seed data</td><td>Made-up data, or a copy with personal data removed</td><td>Real</td></tr>
+    <tr><td>Sign-in</td><td>Two test users in Keycloak</td><td>Test users, or a test group in Active Directory</td><td>Active Directory through Keycloak</td></tr>
+    <tr><td>Who deploys</td><td>The developer</td><td>The pipeline, after every merge</td><td>The pipeline, after an approval</td></tr>
+  </table></div>
+  <p>Settings for each environment live in <code>deploy/compose/env/&lt;environment&gt;/</code>, with secrets encrypted ({{link:self-host#rung-1|module 07}}). The names (<code>deskops.test</code> and its siblings) stay the same in development; staging and production use your company's DNS names.</p>
+  <div class="callout warn"><span class="lbl">Watch out</span><p>The most common reason "it worked on staging" is that staging is not like production: a different PostgreSQL version, a missing setting, a different Keycloak realm export. Keep the platform versions pinned in one place and deploy staging and production from the same files.</p></div>
+</details></section>
+
+<section id="feature-flags" class="deep"><details><summary><div class="tnum">Feature flags</div><h2>Ship code that is switched off</h2></summary>
+  <p>Deploying and releasing are two different things. A <b>feature flag</b> lets you deploy new code switched off, then switch it on for IT's own users first, then for everyone, with no new deploy. Switching it off is the fastest way back there is.</p>
+  <ul>
+    <li><b>Where the flags live:</b> a small flag service you run yourself, such as the open-source edition of <b>Unleash</b>, or <b>flagd</b> behind the <b>OpenFeature</b> SDK (a standard API, so you can change the flag service later). Check each license.</li>
+    <li><b>Who sees what:</b> flags can target users, roles (<code>deskops-admin</code>) or device groups, a natural fit for DeskOps's rings.</li>
+    <li><b>Keep them short-lived:</b> each release flag gets an owner and a removal date. A flag left in for a year is a second code path nobody tests.</li>
+    <li><b>Kill switches</b> are the exception: a permanent flag that turns off an expensive or risky feature (for example "send jobs to whole groups") during an incident.</li>
+  </ul>
+</details></section>
+
+<section id="supply-chain" class="deep"><details><summary><div class="tnum">Supply chain</div><h2>Trust what you ship: pinned tools, scans, SBOMs and signatures</h2></summary>
+  <p>Your pipeline runs other people's code with access to your registry and, with push deploys, your servers. That makes it a target.</p>
+  <ul>
+    <li><b>Pin everything.</b> Pipeline actions by commit SHA (not by a tag such as <code>@v4</code>, which can be moved), tools by exact version and checksum, base images by digest. A real example: in March 2026 attackers rewrote almost all version tags of the Trivy scanner's GitHub Actions and published a poisoned Trivy release; pipelines that pinned to commit SHAs were not affected.</li>
+    <li><b>Mirror what you use.</b> Keep copies of the actions and base images you depend on on your own Forgejo and registry. The pipeline then still works when an outside site is down or offline.</li>
+    <li><b>Scan the images</b> for known vulnerabilities with an open-source scanner such as Grype or Trivy (pinned, as above). Harbor can scan every image as it is pushed.</li>
+    <li><b>List what is inside</b> each image with a software bill of materials (an SBOM, made with a tool such as Syft), and keep it next to the image.</li>
+    <li><b>Sign the images</b> with your own key (cosign, from the Sigstore project) and check the signature before deploying, so only images your pipeline built can run.</li>
+    <li><b>Keep dependencies moving</b> with a bot such as Renovate, which opens a pull request for each new version; the pipeline tests it like any other change.</li>
+  </ul>
+  <div class="note">The same idea protects the PCs: the agent installs only signed packages whose hash matches a signed manifest ({{link:hybrid#rings|module 09}}).</div>
+</details></section>

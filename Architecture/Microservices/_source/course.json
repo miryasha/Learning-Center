@@ -1,0 +1,290 @@
+{
+  "title": "Microservices on Your Own Servers: Design, Hybrid Desktop and SSO",
+  "short": "Microservices, self-hosted",
+  "org": "Learning Center · Architecture",
+  "author": "Miryasha Asgharpour",
+  "year": "2026",
+  "license": "CC BY-NC 4.0",
+  "standfirst": "A picture-first path from <b>\"what is a microservice?\"</b> to <b>a system you can run on your own virtual machines</b>, with no cloud provider required: the big picture, the different ways to build it, the rules that make it work, hosting it yourself, a <b>hybrid system with software on every desktop and one control panel</b>, <b>single sign-on</b> across all of it, and finally a <b>build brief you hand to an AI assistant</b> to start the base. Every page starts with a diagram you can step through. Each decision gives you two options and a sensible default.",
+  "tags": [
+    "Microservices",
+    "Architecture",
+    "Self-hosted",
+    "Docker",
+    "Kubernetes (k3s)",
+    "Messaging",
+    "OpenTelemetry",
+    "Hybrid desktop",
+    "SSO",
+    "Keycloak",
+    "AI build brief"
+  ],
+  "hubSpec": [
+    ["Hosting", "Your own VMs: no cloud provider needed"],
+    ["Examples in", "C# on .NET; the ideas fit any language"]
+  ],
+  "parts": [
+    {
+      "n": 1,
+      "title": "The big picture",
+      "folder": "The big picture",
+      "desc": "The whole system on one page, and the different ways to build it. Read this before any technology.",
+      "modules": ["big-picture", "styles"]
+    },
+    {
+      "n": 2,
+      "title": "How it must work",
+      "folder": "How it must work",
+      "desc": "The rules that make microservices work, whatever the technology: boundaries, communication, data, and staying up when parts fail.",
+      "modules": ["boundaries", "communication", "data", "reliability"]
+    },
+    {
+      "n": 3,
+      "title": "Run it on your own servers",
+      "folder": "Run it on your own servers",
+      "desc": "No AWS, Azure or Google Cloud: the hosting ladder from one VM to a cluster, the open-source piece for every job, and shipping each service on its own.",
+      "modules": ["self-host", "delivery"]
+    },
+    {
+      "n": 4,
+      "title": "Hybrid: desktops and one control panel",
+      "folder": "Hybrid - desktops and one control panel",
+      "desc": "Software installed on users' PCs, services on your servers, one web control panel: the architecture, the flows, and the desktop side.",
+      "modules": ["hybrid", "desktop-agent"]
+    },
+    {
+      "n": 5,
+      "title": "Single sign-on",
+      "folder": "Single sign-on",
+      "desc": "One sign-in for the control panel, the desktop apps, the agents and the services: what SSO is, where it is possible, and the right flow for each client.",
+      "modules": ["identity", "sso-flows"]
+    },
+    {
+      "n": 6,
+      "title": "Build the base with AI",
+      "folder": "Build the base with AI",
+      "desc": "Turn the course into a build brief an AI assistant can follow, phase by phase, with proof at each step.",
+      "modules": ["ai-build"]
+    }
+  ],
+  "modules": {
+    "big-picture": {
+      "folder": "The whole system on one page",
+      "title": "The whole system on one page",
+      "card": "Every part of a microservice system, from the user's click to the database, built up one layer at a time. When microservices are worth it, and when they are not.",
+      "standfirst": "Before any technology, see the whole thing. This module builds the map of a microservice system one layer at a time, shows where it sits between a single app and many services, and helps you decide honestly whether you need it. Every later module zooms into one part of this map.",
+      "minutes": 30,
+      "level": "Beginner",
+      "tags": ["Monolith", "Modular monolith", "Microservices", "Gateway", "Broker", "The platform"],
+      "spec": [["You get", "The map every module zooms into"], ["Try it", "Sort: do microservices help here?"]],
+      "learn": [
+        "Name the parts of a microservice system and say what each one is for",
+        "Place a system on the scale from monolith to microservices",
+        "List what microservices give you, and what they cost",
+        "Decide whether to start with a modular monolith or with services",
+        "Describe DeskOps, the example system used in every module"
+      ]
+    },
+    "styles": {
+      "folder": "Ways to build microservices",
+      "title": "The different ways to build it",
+      "card": "Modular monolith, service-based, request-driven, event-driven, orchestrated, CQRS and event sourcing, sidecars and mesh, functions, micro-frontends: a picture of each, what it is good for, and what it costs.",
+      "standfirst": "\"Microservices\" is not one design. There are several ways to split a system and connect the pieces, and real systems mix them. This module shows each style as a picture, says what it is good at and what it costs, and shows which mix DeskOps uses.",
+      "minutes": 40,
+      "level": "Intermediate",
+      "tags": ["Service-based", "Event-driven", "Orchestration", "CQRS", "Event sourcing", "Service mesh", "Micro-frontends"],
+      "spec": [["You get", "A picture of each style"], ["Try it", "Match the style to the problem"]],
+      "learn": [
+        "Draw each style from memory as boxes and arrows",
+        "Say what each style is good for and what it costs",
+        "Match a problem to the style that fits it",
+        "Explain why real systems mix styles, and which mix DeskOps uses"
+      ]
+    },
+    "boundaries": {
+      "folder": "Draw the boundaries",
+      "title": "Draw the boundaries: what one service owns",
+      "card": "Split by business capability, not by technical layer. Bounded contexts, data ownership, the right size, and the distributed-monolith trap.",
+      "standfirst": "The hardest and most important decision in microservices is where one service ends and the next begins. Get it right and teams work alone; get it wrong and every change needs five services and three teams. This module shows how to find the lines.",
+      "minutes": 35,
+      "level": "Intermediate",
+      "tags": ["Bounded context", "Business capability", "Data ownership", "Service size", "Distributed monolith"],
+      "spec": [["You make", "DeskOps's service map"], ["Try it", "Spot the bad split"]],
+      "learn": [
+        "Find business capabilities and bounded contexts in a domain",
+        "Give every piece of data exactly one owning service",
+        "Size a service: small enough for one team, big enough to be useful",
+        "Recognize a distributed monolith and the splits that cause it"
+      ]
+    },
+    "communication": {
+      "folder": "How services talk",
+      "title": "How services talk: calls, messages and contracts",
+      "card": "Synchronous calls and asynchronous messages, the gateway and the BFF, commands and events, queues and streams, contracts that never break a consumer.",
+      "standfirst": "Services are only useful together, and every conversation between them crosses a network that can be slow, fail, or deliver twice. This module shows the two ways services talk, when to use each, and how to change an API without breaking anyone.",
+      "minutes": 40,
+      "level": "Intermediate",
+      "tags": ["REST", "gRPC", "Messages", "Events", "API gateway", "BFF", "Contracts", "Idempotency"],
+      "spec": [["You follow", "One click across five services"], ["Try it", "Call or message?"]],
+      "learn": [
+        "Choose between a call (synchronous) and a message (asynchronous) for each conversation",
+        "Explain the gateway and the backend for frontend (BFF), and what each must not do",
+        "Tell a command from an event, and a queue from a stream",
+        "Version a contract so old and new consumers both keep working",
+        "Make a receiver safe when the same message arrives twice"
+      ]
+    },
+    "data": {
+      "folder": "Data - each service owns its own",
+      "title": "Data: each service owns its own",
+      "card": "Database per service, sagas instead of distributed transactions, the outbox, read models, reports, and what \"eventually consistent\" means for users.",
+      "standfirst": "In one app, one transaction keeps all the data right. Across services there is no such transaction. This module shows how each service keeps its own data, how a business process spans several services anyway, and how to give users and reports a view of everything.",
+      "minutes": 40,
+      "level": "Intermediate",
+      "tags": ["Database per service", "Saga", "Outbox", "CQRS read model", "Eventual consistency", "Reporting"],
+      "spec": [["You follow", "A rollout saga, with an undo"], ["Try it", "Saga simulator"]],
+      "learn": [
+        "Keep each service's data private, even on one shared database server",
+        "Run a business process across services with a saga, including its undo steps",
+        "Publish events reliably with the outbox pattern",
+        "Build read models and reports from events instead of joining across services",
+        "Design screens that are honest about eventual consistency"
+      ]
+    },
+    "reliability": {
+      "folder": "Keep it running - failures and observability",
+      "title": "Keep it running: failures, health and observability",
+      "card": "Timeouts, retries, circuit breakers and health checks; logs, metrics and traces with OpenTelemetry; one request followed across five services.",
+      "standfirst": "With many services, something is always failing somewhere. The system must keep working anyway, and when it does not, you must find out why in minutes. This module covers both: resilience patterns that stop one failure from spreading, and observability that lets you see inside.",
+      "minutes": 40,
+      "level": "Intermediate",
+      "tags": ["Timeouts", "Retries", "Circuit breaker", "Health checks", "OpenTelemetry", "Logs, metrics, traces"],
+      "spec": [["You see", "A failure spreading, then stopped"], ["Try it", "Circuit breaker simulator"]],
+      "learn": [
+        "Stop a slow service from taking the whole system down",
+        "Use timeouts, retries with backoff, circuit breakers and bulkheads correctly",
+        "Give every service liveness and readiness health checks",
+        "Follow one request across services with a trace and a correlation id",
+        "Set up logs, metrics and traces with OpenTelemetry on your own servers"
+      ]
+    },
+    "self-host": {
+      "folder": "Host it yourself - one VM to a cluster",
+      "title": "Host it yourself: from one VM to a cluster",
+      "card": "No cloud provider: the hosting ladder from Docker Compose on one VM to Kubernetes on your own machines, and the open-source piece for every job.",
+      "standfirst": "You do not need AWS, Azure or Google Cloud to run microservices. Everything a cloud provider sells has an open-source version you can run on your own virtual machines. This module is the hosting ladder: what to run at each size, what each piece is for, and how the network fits together.",
+      "minutes": 45,
+      "level": "Intermediate",
+      "tags": ["Virtual machines", "Docker Compose", "k3s", "Kubernetes", "Traefik", "PostgreSQL", "RabbitMQ", "Backups"],
+      "spec": [["You get", "The hosting ladder, rung by rung"], ["Runs on", "Hyper-V, Proxmox, VMware or bare metal"]],
+      "learn": [
+        "Pick the right rung of the hosting ladder for your size",
+        "Name the open-source piece for each job a cloud provider would do",
+        "Lay out the network: what is public, what is internal, where TLS ends",
+        "Plan VMs, storage and backups for a self-hosted system",
+        "Move from Docker Compose to Kubernetes when the time comes"
+      ]
+    },
+    "delivery": {
+      "folder": "Ship each service on its own",
+      "title": "Ship each service on its own: repos, tests and pipelines",
+      "card": "Repository layout, the local dev loop, contract and integration tests, container images, a registry, pipelines per service, and safe rollouts.",
+      "standfirst": "The point of microservices is that each one ships alone. That only works with a delivery system to match: a repository layout, tests that catch a broken contract before it ships, a pipeline per service, and rollouts you can stop. All of it self-hosted.",
+      "minutes": 35,
+      "level": "Intermediate",
+      "tags": ["Mono-repo", "Local dev loop", "Contract tests", "Testcontainers", "CI/CD", "Registry", "GitOps", "Canary"],
+      "spec": [["You follow", "One commit to production"], ["Runs on", "Your own Git server and runners"]],
+      "learn": [
+        "Lay out a repository for many services and shared contracts",
+        "Run the whole system on a laptop with one command",
+        "Test each service alone, and its contracts with the others",
+        "Build, version and deploy one service without touching the rest",
+        "Roll out safely: rolling, blue-green or canary, with a way back"
+      ]
+    },
+    "hybrid": {
+      "folder": "Desktops and one control panel",
+      "title": "Hybrid: software on every desktop, one control panel",
+      "card": "Agents and apps installed on users' PCs, services on your servers, one web control panel: the architecture, the connection, and the flows for enrolling, commanding and updating.",
+      "standfirst": "Some systems cannot live only on servers: they must install software on people's PCs and still be run from one place. This module is the architecture of such a hybrid system: what runs on each PC, what runs on your servers, how the two stay connected through firewalls, and how one click in the control panel reaches a thousand desktops.",
+      "minutes": 45,
+      "level": "Advanced",
+      "tags": ["Hybrid", "Desktop agent", "Control panel", "SignalR / WebSocket", "Enrollment", "Desired state", "Update rings"],
+      "spec": [["You follow", "Enroll, command, update"], ["Try it", "Send a command to offline PCs"]],
+      "learn": [
+        "Draw the hybrid architecture: PC side, server side, control panel",
+        "Connect thousands of PCs through firewalls with outbound-only connections",
+        "Enroll a new PC and give it its own identity",
+        "Send a command from the control panel to PCs, including offline ones",
+        "Choose between desired state and one-off commands, and roll updates out in rings"
+      ]
+    },
+    "desktop-agent": {
+      "folder": "The desktop side - agent, tray app and updates",
+      "title": "The desktop side: agent, tray app and updates",
+      "card": "What gets installed on each PC: a Windows service, a tray app, the local queue for offline days, safe self-updates, and how IT rolls it out to every machine.",
+      "standfirst": "The desktop side of a hybrid system is software you cannot log in to and fix: it runs on machines you do not control, offline for days, under strict security. This module shows what to install on each PC, how its parts talk to each other, and how it updates itself without ever breaking a machine.",
+      "minutes": 35,
+      "level": "Advanced",
+      "tags": ["Windows service", "Tray app", "Named pipes", "Offline queue", "Self-update", "MSI", "Least privilege"],
+      "spec": [["You get", "The PC side, part by part"], ["Builds on", "the Desktop C# course"]],
+      "learn": [
+        "Split the PC side into a background service and a user-facing app, and say why",
+        "Connect them safely on the same PC with a named pipe",
+        "Keep working offline and catch up when the connection returns",
+        "Update the agent safely: signed packages, health checks, automatic rollback",
+        "Roll the agent out to every PC with one silent install"
+      ]
+    },
+    "identity": {
+      "folder": "Identity - one sign-in for everything",
+      "title": "Identity: one sign-in for everything",
+      "card": "Single sign-on explained: the identity provider in the middle, OpenID Connect, OAuth 2.0, SAML and Kerberos, connecting Active Directory, and roles that every service trusts.",
+      "standfirst": "Single sign-on means a person signs in once and every part of the system knows who they are: the control panel, the desktop apps, the services behind them. It is possible here, and it rests on one idea: an identity provider in the middle that everyone trusts. This module explains that idea and the protocols behind it.",
+      "minutes": 35,
+      "level": "Intermediate",
+      "tags": ["SSO", "Identity provider", "OpenID Connect", "OAuth 2.0", "SAML", "Kerberos", "Active Directory", "Keycloak"],
+      "spec": [["You get", "Who trusts whom, on one picture"], ["Runs on", "Keycloak on your own server"]],
+      "learn": [
+        "Explain SSO with one picture: the identity provider, the clients, the tokens",
+        "Tell OpenID Connect, OAuth 2.0, SAML and Kerberos apart, and pick the right one",
+        "Connect the identity provider to Active Directory or a company cloud directory",
+        "Read an access token and know what each part is for",
+        "Design roles and permissions that every service can check"
+      ]
+    },
+    "sso-flows": {
+      "folder": "SSO for every client",
+      "title": "SSO for every client: panel, desktop, agent and service",
+      "card": "The right sign-in flow for each client: the control panel through a BFF, the desktop app through the system browser, the agent with its own device identity, and services passing tokens on.",
+      "standfirst": "Every kind of client signs in differently: a browser, a desktop app, a background agent with no user, a service calling another service. This module walks through the right flow for each, step by step, and shows how one sign-in carries through the whole hybrid system.",
+      "minutes": 40,
+      "level": "Advanced",
+      "tags": ["Authorization code + PKCE", "BFF", "Loopback redirect", "Device identity", "Client credentials", "Token exchange", "Logout"],
+      "spec": [["You follow", "Four sign-in flows"], ["Try it", "Which flow for which client?"]],
+      "learn": [
+        "Sign users in to the control panel through a BFF, with no tokens in the browser",
+        "Sign users in to a desktop app through the system browser, silently on domain PCs",
+        "Give each agent its own identity without any user signed in",
+        "Pass the user's identity from service to service, or act as the service itself",
+        "Sign out everywhere, and limit the damage of a stolen token"
+      ]
+    },
+    "ai-build": {
+      "folder": "Hand it to an AI - build the base",
+      "title": "Hand it to an AI: build the base",
+      "card": "A build brief an AI assistant can follow: the stack, the repository, the services, phase by phase, with the proof each phase must show.",
+      "standfirst": "You have the design. Now an AI assistant can build the base with you, if you give it a brief it cannot misread: what to build, in which order, with which tools, and what proof to show before moving on. This module explains the brief, phase by phase, and gives you the file to hand over.",
+      "minutes": 30,
+      "level": "All levels",
+      "tags": ["Build brief", "Phases", "Acceptance checks", "AGENTS.md", "Claude Code", "Copilot"],
+      "spec": [["You get", "AI-BUILD-BRIEF.md, ready to hand over"], ["Then", "Phase 1 in a day or two"]],
+      "learn": [
+        "Hand an AI assistant a brief it can follow without guessing",
+        "Build the base in phases, each one running and proved before the next",
+        "Check the AI's work against acceptance checks, not against its summary",
+        "Adapt the brief: change the stack, the services or the order"
+      ]
+    }
+  }
+}

@@ -1,0 +1,565 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>How one slow service takes down everything, and how to stop it</h2>
+  <p>The most common way a microservice system fails is not a crash. It is one part getting <b>slow</b>, and the waiting spreading back to every caller until nothing answers. Step through it, then through the three fixes. The small squares are each service's connections for outgoing calls.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 272" role="img" aria-label="A cascade: devices gets slow, jobs and console-bff fill their connections waiting, the console hangs; a timeout, a circuit breaker and a bulkhead contain the failure">
+      <g data-on="1 2 3 4 5 6 7 8 9">
+        <g class="d-in"><rect x="0" y="60" width="120" height="60"/></g><text class="t" x="60" y="84" text-anchor="middle">Console</text><text class="s" x="60" y="100" text-anchor="middle">in a browser</text>
+        <g class="d-calc"><rect x="160" y="60" width="140" height="60"/></g><text class="t" x="230" y="80" text-anchor="middle">console-bff</text>
+        <g class="d-off"><rect x="172" y="92" width="20" height="16"/><rect x="196" y="92" width="20" height="16"/><rect x="220" y="92" width="20" height="16"/><rect x="244" y="92" width="20" height="16"/><rect x="268" y="92" width="20" height="16"/></g>
+        <g class="d-calc"><rect x="340" y="60" width="140" height="60"/></g><text class="t" x="410" y="80" text-anchor="middle">jobs</text>
+        <g class="d-off"><rect x="352" y="92" width="20" height="16"/><rect x="376" y="92" width="20" height="16"/><rect x="400" y="92" width="20" height="16"/><rect x="424" y="92" width="20" height="16"/><rect x="448" y="92" width="20" height="16"/></g>
+        <path class="arrow acc" d="M120,90 L156,90" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M300,90 L336,90" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M480,90 L516,90" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M660,90 L686,90" marker-end="url(#aha)"/>
+      </g>
+      <g data-on="1">
+        <g class="d-calc"><rect x="520" y="60" width="140" height="60"/></g><text class="t" x="590" y="84" text-anchor="middle">devices</text><text class="s" x="590" y="100" text-anchor="middle">the PC registry</text>
+        <g class="d-tot"><rect x="690" y="60" width="90" height="60"/></g><text class="t" x="735" y="84" text-anchor="middle">devices_db</text><text class="s" x="735" y="100" text-anchor="middle">PostgreSQL</text>
+      </g>
+      <text data-on="1" class="s alt" x="500" y="52" text-anchor="middle">30 ms</text>
+      <text data-on="2 3 4 5" class="s alt" x="500" y="52" text-anchor="middle">30 s</text>
+      <text data-on="6 7 8 9" class="s alt" x="500" y="52" text-anchor="middle">2 s max</text>
+      <g data-on="2 3 4 5 6 7 8 9" class="alt">
+        <g class="d-warn"><rect x="520" y="60" width="140" height="60"/></g><text class="t" x="590" y="84" text-anchor="middle">devices</text><text class="s" x="590" y="100" text-anchor="middle">slow: 30 s answers</text>
+        <g class="d-warn"><rect x="690" y="60" width="90" height="60"/></g><text class="t" x="735" y="84" text-anchor="middle">devices_db</text><text class="s" x="735" y="100" text-anchor="middle">busy</text>
+      </g>
+      <g data-on="3 4 5" class="alt">
+        <g class="d-warn"><rect x="352" y="92" width="20" height="16"/><rect x="376" y="92" width="20" height="16"/><rect x="400" y="92" width="20" height="16"/><rect x="424" y="92" width="20" height="16"/><rect x="448" y="92" width="20" height="16"/></g>
+        <text class="s" x="410" y="140" text-anchor="middle">5 of 5 connections waiting</text>
+      </g>
+      <g data-on="4 5" class="alt">
+        <g class="d-warn"><rect x="172" y="92" width="20" height="16"/><rect x="196" y="92" width="20" height="16"/><rect x="220" y="92" width="20" height="16"/><rect x="244" y="92" width="20" height="16"/><rect x="268" y="92" width="20" height="16"/></g>
+        <text class="s" x="230" y="140" text-anchor="middle">full: every page hangs</text>
+      </g>
+      <g data-on="5" class="alt">
+        <text class="s" x="60" y="140" text-anchor="middle">users press refresh</text>
+        <text class="s" x="590" y="140" text-anchor="middle">retries pile up</text>
+      </g>
+      <g data-on="6 7 8 9">
+        <path class="arrow good" style="stroke-dasharray:5 4" d="M500,180 L500,126" marker-end="url(#ahg)"/>
+        <g class="d-calc"><rect x="350" y="180" width="200" height="56"/></g>
+        <text class="t" x="450" y="198" text-anchor="middle">1 · Timeout: 2 s</text>
+        <text class="s" x="450" y="214" text-anchor="middle">jobs stops waiting for devices</text>
+        <text class="s" x="450" y="228" text-anchor="middle">and answers with an error</text>
+      </g>
+      <g data-on="7 8 9">
+        <path class="arrow good" style="stroke-dasharray:5 4" d="M620,180 L620,124" marker-end="url(#ahg)"/>
+        <g class="d-calc"><rect x="560" y="180" width="220" height="56"/></g>
+        <text class="t" x="670" y="198" text-anchor="middle">2 · Circuit breaker</text>
+        <text class="s" x="670" y="214" text-anchor="middle">after repeated failures, stop</text>
+        <text class="s" x="670" y="228" text-anchor="middle">calling for 30 s; then test once</text>
+      </g>
+      <g data-on="8 9">
+        <path class="arrow good" d="M242,90 L242,112"/>
+        <path class="arrow good" style="stroke-dasharray:5 4" d="M230,180 L230,124" marker-end="url(#ahg)"/>
+        <g class="d-calc"><rect x="140" y="180" width="200" height="56"/></g>
+        <text class="t" x="240" y="198" text-anchor="middle">3 · Bulkhead</text>
+        <text class="s" x="240" y="214" text-anchor="middle">a separate pool per callee,</text>
+        <text class="s" x="240" y="228" text-anchor="middle">so other pages keep working</text>
+      </g>
+      <text data-on="9" class="s" x="390" y="262" text-anchor="middle">devices is still slow, but only the features that need it degrade; everything else keeps working</text>
+    </svg>
+    <ol class="steps">
+      <li><b>A normal day.</b> An admin opens the console. <code>console-bff</code> calls <code>jobs</code>, <code>jobs</code> calls <code>devices</code>, <code>devices</code> reads its database. Each hop takes about 30 ms. Each service has a small pool of connections for its outgoing calls (the five squares).</li>
+      <li><b>One part gets slow.</b> <code>devices_db</code> is busy with a big import, and <code>devices</code> now answers in 30 seconds instead of 30 ms. It is not down, just slow, which is worse: nobody gets an error, everybody waits.</li>
+      <li><b>The waiting spreads.</b> With no timeout, <code>jobs</code> waits for <code>devices</code>. Every request that needs <code>devices</code> holds one of <code>jobs</code>'s connections, and within seconds all five are waiting.</li>
+      <li><b>And spreads again.</b> <code>console-bff</code> now waits for <code>jobs</code>, and its connections fill too. Every console page hangs, even pages that never needed <code>devices</code>, because <code>console-bff</code> has no free connection left.</li>
+      <li><b>People make it worse.</b> Users press refresh; services retry. Each retry adds load to <code>devices</code>, which was already struggling, until it falls over completely. One busy database has taken down the whole control panel. This is a <b>cascading failure</b>.</li>
+      <li><b>Fix 1: a timeout.</b> <code>jobs</code> gives up on <code>devices</code> after 2 seconds and answers with a clear error ("device list unavailable, try again"). Waiting is now bounded: a connection is free again after 2 s, not 30.</li>
+      <li><b>Fix 2: a circuit breaker.</b> After repeated failures, <code>jobs</code> stops calling <code>devices</code> at all for 30 seconds (the breaker is <b>open</b>) and answers at once with the fallback. <code>devices</code> gets room to recover. Then one test call (<b>half-open</b>) decides whether to close the breaker again. Try it in the simulator below.</li>
+      <li><b>Fix 3: a bulkhead.</b> <code>console-bff</code> keeps a separate connection pool for each service it calls, like the watertight walls in a ship's hull. A slow <code>jobs</code> can fill only its own pool; pages that call <code>software</code> or <code>policies</code> keep working.</li>
+      <li><b>The result.</b> <code>devices</code> is still slow, but only the features that need it degrade, and they say so. Everything else keeps working, and <code>devices</code> is not hammered while it recovers. All three fixes live in the <i>caller</i>.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-calc"></i>Your services</span><span><i class="l-tot"></i>Data</span><span><i class="l-off"></i>Free connections</span></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule do"><span class="k">Do</span>Give every call across the network a timeout. "Wait forever" is the default, and it is the bug.</div>
+    <div class="rule do"><span class="k">Do</span>Retry only operations that are safe to repeat, a few times, with growing waits and some randomness (backoff and jitter).</div>
+    <div class="rule watch"><span class="k">Watch out</span>Retries multiply: three retries at each of three layers make 27 calls. Retry at one layer only.</div>
+    <div class="rule do"><span class="k">Do</span>Put a circuit breaker on every dependency, with a fallback the user can understand.</div>
+    <div class="rule never"><span class="k">Never</span>Never let the liveness check test the database: one database hiccup would restart every service at once.</div>
+    <div class="rule why"><span class="k">Why</span>Metrics say something is wrong, traces say where, logs say why. You need all three, linked by one trace id.</div>
+    <div class="rule do"><span class="k">Do</span>Alert on what users feel (errors, slowness), not on causes such as "CPU at 80%".</div>
+    <div class="rule tip"><span class="k">Tip</span>On shutdown, stop taking new work, finish what is running, then exit. Deploys then lose nothing.</div>
+  </div>
+</section>
+
+<section id="resilience">
+  <div class="tnum">Resilience</div>
+  <h2>Retries that help instead of hurt: backoff and jitter</h2>
+  <p>A retry is the right answer to a brief glitch and the wrong answer to an overloaded service. Two habits make retries safe: <b>backoff</b> (wait longer before each new try: 1 s, then 2 s, then 4 s) and <b>jitter</b> (add a random spread, so a thousand clients do not all retry in the same instant). Only retry what is safe to repeat: a read, or a write with an idempotency key ({{link:communication#idempotency|module 04}}).</p>
+  <svg class="diagram" viewBox="0 0 780 210" role="img" aria-label="Two timelines of retries: without jitter every client retries at the same moments in tall spikes; with jitter the same retries are spread out in small bars">
+    <text class="t" x="0" y="40">Backoff, no jitter</text>
+    <text class="s" x="0" y="56">every client retries together</text>
+    <path class="arrow" d="M170,90 L770,90"/>
+    <g class="d-warn"><rect x="165" y="30" width="10" height="60"/><rect x="245" y="30" width="10" height="60"/><rect x="405" y="30" width="10" height="60"/><rect x="725" y="30" width="10" height="60"/></g>
+    <text class="t" x="0" y="126">Backoff + jitter</text>
+    <text class="s" x="0" y="142">the same retries, spread out</text>
+    <path class="arrow" d="M170,180 L770,180"/>
+    <g class="d-warn"><rect x="165" y="120" width="10" height="60"/></g>
+    <g class="d-tot">
+      <rect x="214" y="166" width="8" height="14"/><rect x="226" y="160" width="8" height="20"/><rect x="238" y="168" width="8" height="12"/><rect x="252" y="162" width="8" height="18"/><rect x="266" y="170" width="8" height="10"/><rect x="280" y="164" width="8" height="16"/>
+      <rect x="350" y="168" width="8" height="12"/><rect x="364" y="164" width="8" height="16"/><rect x="378" y="170" width="8" height="10"/><rect x="392" y="160" width="8" height="20"/><rect x="406" y="166" width="8" height="14"/><rect x="420" y="162" width="8" height="18"/><rect x="434" y="168" width="8" height="12"/><rect x="448" y="170" width="8" height="10"/><rect x="462" y="164" width="8" height="16"/>
+      <rect x="660" y="170" width="8" height="10"/><rect x="672" y="166" width="8" height="14"/><rect x="684" y="172" width="8" height="8"/><rect x="696" y="168" width="8" height="12"/><rect x="708" y="164" width="8" height="16"/><rect x="720" y="170" width="8" height="10"/><rect x="732" y="168" width="8" height="12"/><rect x="744" y="172" width="8" height="8"/><rect x="756" y="170" width="8" height="10"/>
+    </g>
+    <text class="s" x="170" y="200" text-anchor="middle">0 s</text>
+    <text class="s" x="250" y="200" text-anchor="middle">1 s</text>
+    <text class="s" x="410" y="200" text-anchor="middle">3 s</text>
+    <text class="s" x="730" y="200" text-anchor="middle">7 s</text>
+  </svg>
+  <p>The same pile-up happens on a bigger scale when a server restarts and 2,000 DeskOps agents reconnect at once. The agents use backoff with jitter for exactly that reason ({{link:hybrid#connection|module 09}}).</p>
+  <p>Retries are one of six patterns. Each protects against a different failure; together they keep one problem in one place.</p>
+  <div class="tw"><table class="data">
+    <tr><th>Pattern</th><th>Protects against</th><th>Where it lives</th><th>In DeskOps</th></tr>
+    <tr><td>Timeout</td><td>Waiting forever</td><td>Every outgoing call</td><td><code>jobs</code> waits at most 2 s for <code>devices</code></td></tr>
+    <tr><td>Retry with backoff and jitter</td><td>Brief glitches</td><td>The caller, for safe operations only</td><td>Reads between services; agent reconnects</td></tr>
+    <tr><td>Circuit breaker</td><td>Hammering a service that is failing</td><td>The caller, one per dependency</td><td><code>jobs</code>'s client for <code>devices</code></td></tr>
+    <tr><td>Bulkhead</td><td>One slow dependency using all capacity</td><td>Separate pools, queues or even processes</td><td><code>agent-gateway</code> is its own service, so 2,000 agents never starve the console</td></tr>
+    <tr><td>Rate limit</td><td>Floods: a bug, a script, a reconnect storm</td><td>The gateway, and each service</td><td>Traefik limits requests per client; <code>agent-gateway</code> limits reconnects</td></tr>
+    <tr><td>Fallback</td><td>An empty or broken screen</td><td>The caller</td><td>The overview shows "health unavailable" in one column</td></tr>
+  </table></div>
+  <div class="callout info"><span class="lbl">Asynchronous messages are already resilient</span><p>A message waiting in RabbitMQ does not hold anyone's connection: if <code>jobs</code> is down, its queue just grows and drains later. That is one reason to prefer messages where nobody needs an immediate answer ({{link:communication#sync-async|module 04}}). Consumers still need retries with backoff, and a <b>dead-letter queue</b> for messages that keep failing.</p></div>
+</section>
+
+<section id="health">
+  <div class="tnum">Health checks</div>
+  <h2>Two questions the platform asks every service</h2>
+  <p>The platform (Docker or Kubernetes) and the gateway cannot see inside a service. They ask it two different questions over HTTP, and mixing them up causes outages of its own.</p>
+  <svg class="diagram" viewBox="0 0 780 210" role="img" aria-label="The platform calls /health/live and restarts the service if it fails; the gateway uses /health/ready to decide whether to send traffic; only the ready check tests the database and the broker">
+    <g class="d-set"><rect x="0" y="20" width="170" height="54"/></g><text class="t" x="85" y="43" text-anchor="middle">Platform</text><text class="s" x="85" y="59" text-anchor="middle">Docker or Kubernetes</text>
+    <g class="d-set"><rect x="0" y="130" width="170" height="54"/></g><text class="t" x="85" y="153" text-anchor="middle">Gateway</text><text class="s" x="85" y="169" text-anchor="middle">sends traffic</text>
+    <path class="arrow acc" d="M170,47 L218,47 L218,67 L266,67" marker-end="url(#aha)"/>
+    <text class="s" x="194" y="38" text-anchor="middle">restart</text>
+    <path class="arrow acc" d="M170,157 L266,157" marker-end="url(#aha)"/>
+    <text class="s" x="212" y="149" text-anchor="middle">no traffic</text>
+    <g class="d-calc"><rect x="250" y="6" width="280" height="198"/></g><text class="t" x="390" y="26" text-anchor="middle">jobs</text>
+    <g class="d-calc"><rect x="270" y="38" width="240" height="58"/></g>
+    <text class="m" x="390" y="60" text-anchor="middle">GET /health/live</text>
+    <text class="s" x="390" y="80" text-anchor="middle">am I stuck? checks only itself</text>
+    <g class="d-calc"><rect x="270" y="112" width="240" height="82"/></g>
+    <text class="m" x="390" y="134" text-anchor="middle">GET /health/ready</text>
+    <text class="s" x="390" y="152" text-anchor="middle">can I serve right now?</text>
+    <text class="s" x="390" y="168" text-anchor="middle">database, broker, migrations done</text>
+    <text class="s" x="390" y="184" text-anchor="middle">caches warmed up</text>
+    <path class="arrow bad" style="stroke-dasharray:5 4" d="M510,67 L695,67 L695,96" marker-end="url(#ahb)"/>
+    <path class="x" d="M592,59 L608,75 M608,59 L592,75"/>
+    <text class="s" x="626" y="58">never</text>
+    <path class="arrow" d="M510,140 L570,140 L570,121 L606,121" marker-end="url(#ah)"/>
+    <path class="arrow" d="M570,140 L570,179 L606,179" marker-end="url(#ah)"/>
+    <g class="d-tot"><rect x="610" y="100" width="170" height="42"/></g><text class="t" x="695" y="126" text-anchor="middle">jobs_db</text>
+    <g class="d-set"><rect x="610" y="158" width="170" height="42"/></g><text class="t" x="695" y="184" text-anchor="middle">RabbitMQ</text>
+  </svg>
+  <div class="legend"><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span></div>
+  <table class="data">
+    <tr><th></th><th>Liveness: <code>/health/live</code></th><th>Readiness: <code>/health/ready</code></th></tr>
+    <tr><td>The question</td><td>Is this process stuck beyond repair?</td><td>Can this copy serve requests right now?</td></tr>
+    <tr><td>Checks</td><td>Only the process itself: it answers at all</td><td>Its database, the broker, its migrations, anything it cannot work without</td></tr>
+    <tr><td>When it fails</td><td>The platform <b>restarts</b> the container</td><td>The gateway or platform <b>stops sending traffic</b> to it, and keeps it running</td></tr>
+    <tr><td>If you get it wrong</td><td>Checking the database here restarts every service during a database blip: a restart storm</td><td>Not checking dependencies here sends users to a copy that can only return errors</td></tr>
+  </table>
+  <p>Two more moments matter. At <b>startup</b>, a service is not ready until its migrations ran and its connections work. At <b>shutdown</b> (a deploy), it fails readiness first, stops taking new requests and messages, finishes what it was doing, and only then exits.</p>
+</section>
+
+<section id="observability">
+  <div class="tnum">Observability</div>
+  <h2>Logs, metrics and traces, all to one place, all on your own servers</h2>
+  <p>With one program you read one log file. With ten services you need every service to report in the same way to the same place. <b>OpenTelemetry</b> is the open standard for that: one SDK in each service, one format (OTLP), and any backend you like. Step through the pipeline DeskOps runs.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 206" role="img" aria-label="Every service sends traces, metrics and logs over OTLP to the OpenTelemetry Collector, which routes them to Prometheus, Loki and Tempo; Grafana reads all three and sends alerts">
+      <text class="zt" x="0" y="12">EVERY SERVICE</text>
+      <g data-on="1 2 3 4 5 6">
+        <g class="d-calc"><rect x="0" y="20" width="150" height="36"/></g><text class="t" x="75" y="43" text-anchor="middle">devices</text>
+        <g class="d-calc"><rect x="0" y="66" width="150" height="36"/></g><text class="t" x="75" y="89" text-anchor="middle">jobs</text>
+        <g class="d-calc"><rect x="0" y="112" width="150" height="36"/></g><text class="t" x="75" y="135" text-anchor="middle">software</text>
+        <g class="d-calc"><rect x="0" y="158" width="150" height="36"/></g><text class="t" x="75" y="181" text-anchor="middle">console-bff</text>
+      </g>
+      <g data-on="2 3 4 5 6">
+        <text class="s" x="190" y="12" text-anchor="middle">OTLP</text>
+        <path class="arrow acc" d="M150,38 L226,38" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M150,84 L226,84" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M150,130 L226,130" marker-end="url(#aha)"/>
+        <path class="arrow acc" d="M150,176 L226,176" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="230" y="20" width="130" height="174"/></g>
+        <text class="t" x="295" y="96" text-anchor="middle">Collector</text>
+        <text class="s" x="295" y="112" text-anchor="middle">OpenTelemetry</text>
+        <text class="s" x="295" y="128" text-anchor="middle">batch, filter, route</text>
+      </g>
+      <g data-on="3 4 5 6">
+        <path class="arrow" d="M360,45 L416,45" marker-end="url(#ah)"/>
+        <path class="arrow" d="M360,107 L416,107" marker-end="url(#ah)"/>
+        <path class="arrow" d="M360,169 L416,169" marker-end="url(#ah)"/>
+        <g class="d-set"><rect x="420" y="20" width="140" height="50"/></g><text class="t" x="490" y="41" text-anchor="middle">Prometheus</text><text class="s" x="490" y="57" text-anchor="middle">metrics</text>
+        <g class="d-set"><rect x="420" y="82" width="140" height="50"/></g><text class="t" x="490" y="103" text-anchor="middle">Loki</text><text class="s" x="490" y="119" text-anchor="middle">logs</text>
+        <g class="d-set"><rect x="420" y="144" width="140" height="50"/></g><text class="t" x="490" y="165" text-anchor="middle">Tempo</text><text class="s" x="490" y="181" text-anchor="middle">traces</text>
+      </g>
+      <g data-on="4 5 6">
+        <path class="arrow" d="M560,45 L616,45" marker-end="url(#ah)"/>
+        <path class="arrow" d="M560,107 L616,107" marker-end="url(#ah)"/>
+        <path class="arrow" d="M560,169 L590,169 L590,118 L616,118" marker-end="url(#ah)"/>
+        <g class="d-set"><rect x="620" y="20" width="160" height="110"/></g>
+        <text class="t" x="700" y="60" text-anchor="middle">Grafana</text>
+        <text class="s" x="700" y="78" text-anchor="middle">dashboards, explore,</text>
+        <text class="s" x="700" y="94" text-anchor="middle">metric → trace → log</text>
+      </g>
+      <g data-on="5 6">
+        <path class="arrow bad" d="M700,130 L700,146" marker-end="url(#ahb)"/>
+        <g class="d-warn"><rect x="620" y="150" width="160" height="44"/></g><text class="t" x="700" y="169" text-anchor="middle">Alerts</text><text class="s" x="700" y="185" text-anchor="middle">email, chat, on-call</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>Each service records.</b> Every service includes the OpenTelemetry SDK. With a few lines at startup it records a <b>trace</b> of every request it handles and every call it makes, <b>metrics</b> such as request counts and durations, and its <b>logs</b>, all labelled with the service's name.</li>
+      <li><b>One address.</b> Every service sends everything over OTLP to one <b>OpenTelemetry Collector</b>. That address is the only thing a service knows about observability.</li>
+      <li><b>The collector routes.</b> It batches, drops noise (health-check traces, debug logs in production), and sends each signal to a store made for it: <b>Prometheus</b> for metrics, <b>Loki</b> for logs, <b>Tempo</b> for traces. All three run on your own VM.</li>
+      <li><b>Grafana ties them together.</b> One place to look, with links between the signals: from a spike in errors to example traces, from a slow trace to the log lines written during it (they share its trace id).</li>
+      <li><b>Alerts go to people.</b> Grafana checks rules such as "more than 1% of console requests failed in the last 5 minutes" and sends an email or a chat message to whoever is on call.</li>
+      <li><b>Why this shape.</b> Services only know "send OTLP to the collector". Swap Loki for something else, add a second destination, or sample fewer traces: you change the collector, never the services.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span></div>
+  <p>What to measure first: for every service, the three <b>RED</b> metrics. OpenTelemetry's standard HTTP instrumentation records all three for you.</p>
+  <table class="data">
+    <tr><th>RED</th><th>Means</th><th>Tells you</th></tr>
+    <tr><td><b>R</b>ate</td><td>Requests per second</td><td>Is it busy? Did traffic suddenly stop (a broken client)?</td></tr>
+    <tr><td><b>E</b>rrors</td><td>Failed requests per second, or as a share</td><td>Is it broken for users?</td></tr>
+    <tr><td><b>D</b>uration</td><td>How long requests take (the slow ones: 95th and 99th percentile)</td><td>Is it slow for users?</td></tr>
+  </table>
+  <div class="callout key"><span class="lbl">Structured logs</span><p>Write logs as fields, not sentences glued together: <code>{"level":"warning","msg":"job deadline passed","job_id":"7781","device_id":"42","trace_id":"4bf92f35…"}</code>. Then Loki can find "every log line for job 7781" or "everything in this trace" in a second. In .NET, <code>ILogger</code> with message templates does this for you.</p></div>
+</section>
+
+<section id="trace">
+  <div class="tnum">Follow one request</div>
+  <h2>One click, five services, one trace</h2>
+  <p>An admin clicks <span class="ui">Install</span> to put 7-Zip on the Finance PCs. In Grafana, the trace of that click looks like this: one bar (a <b>span</b>) per piece of work, placed on a time line. Step through it.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 244" role="img" aria-label="A trace waterfall: console-bff 185 ms, jobs 170 ms, devices 44 ms, software 42 ms, the database 20 ms, then later the broker publish and agent-gateway delivering to 38 PCs">
+      <text class="s" x="4" y="12">trace 4bf92f35… · one click: install 7-Zip on the Finance PCs</text>
+      <g data-on="1 2 3 4 5 6">
+        <text class="s" x="4" y="37">console-bff · POST /api/jobs</text>
+        <g class="d-calc"><rect x="260" y="24" width="185" height="18"/></g>
+        <text class="s" x="451" y="37">185 ms</text>
+      </g>
+      <g data-on="2 3 4 5 6">
+        <text class="s" x="4" y="65">jobs · POST /jobs</text>
+        <g class="d-calc"><rect x="268" y="52" width="170" height="18"/></g>
+        <text class="s" x="444" y="65">170 ms</text>
+      </g>
+      <g data-on="3 4 5 6">
+        <text class="s" x="4" y="93">devices · GET /groups/{id}/devices</text>
+        <g class="d-calc"><rect x="280" y="80" width="44" height="18"/></g>
+        <text class="s" x="330" y="93">44 ms</text>
+        <text class="s" x="4" y="121">software · GET /packages/7-zip</text>
+        <g class="d-calc"><rect x="330" y="108" width="42" height="18"/></g>
+        <text class="s" x="378" y="121">42 ms</text>
+      </g>
+      <g data-on="4 5 6">
+        <text class="s" x="4" y="149">jobs_db · INSERT job + outbox</text>
+        <g class="d-tot"><rect x="380" y="136" width="20" height="18"/></g>
+        <text class="s" x="406" y="149">20 ms</text>
+      </g>
+      <g data-on="5 6">
+        <path class="arrow" style="stroke-dasharray:4 4" d="M404,173 L614,173"/>
+        <text class="s" x="510" y="188" text-anchor="middle">the relay picks it up a moment later</text>
+        <text class="s" x="4" y="177">broker · publish job-requested</text>
+        <g class="d-set"><rect x="620" y="164" width="8" height="18"/></g>
+        <text class="s" x="634" y="177">8 ms</text>
+        <text class="s" x="4" y="205">agent-gateway · deliver to 38 PCs</text>
+        <g class="d-calc"><rect x="632" y="192" width="98" height="18"/></g>
+        <text class="s" x="736" y="205">98 ms</text>
+      </g>
+      <path class="arrow" d="M260,220 L760,220"/>
+      <text class="s" x="260" y="236" text-anchor="middle">0 ms</text>
+      <text class="s" x="360" y="236" text-anchor="middle">100</text>
+      <text class="s" x="460" y="236" text-anchor="middle">200</text>
+      <text class="s" x="560" y="236" text-anchor="middle">300</text>
+      <text class="s" x="660" y="236" text-anchor="middle">400</text>
+      <text class="s" x="760" y="236" text-anchor="end">500 ms</text>
+    </svg>
+    <ol class="steps">
+      <li><b>The click.</b> <code>console-bff</code> receives <code>POST /api/jobs</code>. It starts a <b>trace</b> with a new trace id, and its span runs until it answers the browser: 185 ms in all. This top bar is what the user felt.</li>
+      <li><b>Into jobs.</b> <code>console-bff</code> calls <code>jobs</code>, and the HTTP request carries the trace id in a standard header, <code>traceparent</code>. <code>jobs</code>'s span is a child of the first one.</li>
+      <li><b>Two calls, one after the other.</b> <code>jobs</code> asks <code>devices</code> for the Finance PCs (44 ms), then <code>software</code> for the package (42 ms). They do not depend on each other: run in parallel, they would save about 40 ms. A trace shows this at a glance; logs never would.</li>
+      <li><b>The database.</b> The job and its outbox row are written in one transaction ({{link:data#outbox|module 05}}): 20 ms. <code>jobs</code> answers, and the admin sees "Job created".</li>
+      <li><b>Later, still the same trace.</b> The outbox relay publishes <code>jobs.job-requested.v1</code> with the trace id in the message's headers. <code>agent-gateway</code> picks it up and delivers the job to 38 online PCs. Its spans join the same trace, even though they happened after the user got an answer.</li>
+      <li><b>How to read any trace.</b> The top bar is the total. Look at the longest child first. A gap between bars is waiting: a queue, a relay, a lock. And every log line written during these spans carries the same trace id, so one click in Grafana shows them all.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span></div>
+  <p>The header that carries a trace from service to service is a W3C standard, so it works across languages, proxies and brokers:</p>
+  <pre class="code" data-lang="sh">traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+#            version  trace id (whole journey)        parent span id  sampled</pre>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How it works</div>
+  <h2>Resilience and observability, in practice</h2>
+  <p>The examples use C# on .NET; every mainstream language has the same building blocks (OpenTelemetry SDKs exist for all of them).</p>
+  <div class="tasks">
+
+    <details class="task" id="task-resilient-client"><summary><span class="tk">How to</span><h3>Give an HTTP client timeouts, retries and a circuit breaker</h3></summary>
+      <ol>
+        <li>Add the package <code>Microsoft.Extensions.Http.Resilience</code> (Microsoft's wrapper around Polly v8).</li>
+        <li>Register a typed client per dependency and add the standard resilience handler: a total timeout, retries with backoff and jitter, a circuit breaker, and a timeout per attempt.</li>
+        <li>Tune the numbers for that dependency, and turn retries off for calls that are not safe to repeat.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="services/jobs/src/Program.cs (part)">builder.Services.AddHttpClient&lt;DevicesClient&gt;(c =&gt; c.BaseAddress = new Uri("http://devices:8080"))
+    .AddStandardResilienceHandler(o =&gt;
+    {
+        o.AttemptTimeout.Timeout = TimeSpan.FromSeconds(2);       // each try
+        o.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(6);  // all tries together
+        o.Retry.MaxRetryAttempts = 2;                             // backoff + jitter by default
+        o.Retry.DisableForUnsafeHttpMethods();                    // no retries for POST, PUT, DELETE
+        o.CircuitBreaker.FailureRatio = 0.5;                      // open at 50% failures...
+        o.CircuitBreaker.MinimumThroughput = 10;                  // ...over at least 10 calls
+        o.CircuitBreaker.BreakDuration = TimeSpan.FromSeconds(30);
+    });</pre>
+      <div class="res"><b>Result:</b> every call from <code>jobs</code> to <code>devices</code> is bounded to 6 seconds at most, retried only when safe, and stopped altogether while <code>devices</code> is failing. Catch the breaker's exception and return the fallback.</div>
+    </details>
+
+    <details class="task" id="task-health-endpoints"><summary><span class="tk">How to</span><h3>Give a service a live and a ready endpoint</h3></summary>
+      <ol>
+        <li>Register checks with tags: one trivial "self" check for liveness, real dependency checks for readiness.</li>
+        <li>Map two endpoints, each running only its own tag.</li>
+        <li>Point the platform's restart check at <code>/health/live</code>, and the traffic check at <code>/health/ready</code> ({{link:self-host}}).</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="services/jobs/src/Program.cs (part)">builder.Services.AddHealthChecks()
+    .AddCheck("self", () =&gt; HealthCheckResult.Healthy(), tags: ["live"])
+    .AddNpgSql(jobsConnectionString, tags: ["ready"])            // AspNetCore.HealthChecks.NpgSql
+    .AddCheck&lt;BrokerConnectionCheck&gt;("broker", tags: ["ready"]); // is the RabbitMQ connection open?
+
+app.MapHealthChecks("/health/live",  new HealthCheckOptions { Predicate = c =&gt; c.Tags.Contains("live") });
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = c =&gt; c.Tags.Contains("ready") });</pre>
+      <div class="res"><b>Result:</b> a database outage takes <code>jobs</code> out of traffic without restarting it; a stuck process gets restarted.</div>
+    </details>
+
+    <details class="task" id="task-otel-sdk"><summary><span class="tk">How to</span><h3>Send traces, metrics and logs with OpenTelemetry</h3></summary>
+      <ol>
+        <li>Add the OpenTelemetry packages: hosting, the OTLP exporter, and instrumentation for ASP.NET Core, <code>HttpClient</code> and Npgsql.</li>
+        <li>Name the service, turn on the instrumentation, export everything over OTLP.</li>
+        <li>Set the collector's address once, in the environment: <code>OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317</code>.</li>
+      </ol>
+      <pre class="code" data-lang="cs" data-file="platform/ServiceDefaults/Telemetry.cs (part)">builder.Services.AddOpenTelemetry()
+    .ConfigureResource(r =&gt; r.AddService("jobs"))
+    .WithTracing(t =&gt; t.AddAspNetCoreInstrumentation()
+                       .AddHttpClientInstrumentation()
+                       .AddNpgsql()
+                       .AddOtlpExporter())
+    .WithMetrics(m =&gt; m.AddAspNetCoreInstrumentation()
+                       .AddHttpClientInstrumentation()
+                       .AddRuntimeInstrumentation()
+                       .AddOtlpExporter())
+    .WithLogging(l =&gt; l.AddOtlpExporter());</pre>
+      <div class="res"><b>Result:</b> the service appears in Grafana with its RED metrics, its traces and its logs, all linked by trace id. Put this in the shared service template once, and every new service has it from day one.</div>
+    </details>
+
+    <details class="task" id="task-collector"><summary><span class="tk">How it works</span><h3>Run the collector and the stores on your own server</h3></summary>
+      <ol>
+        <li>Run five containers next to the services: the OpenTelemetry Collector (the "contrib" image), Prometheus, Loki, Tempo and Grafana.</li>
+        <li>Give the collector one pipeline per signal.</li>
+        <li>In Grafana, add the three stores as data sources and link them (traces to logs by trace id).</li>
+      </ol>
+      <pre class="code" data-lang="yaml" data-file="deploy/observability/otel-collector.yaml">receivers:
+  otlp:
+    protocols: { grpc: {}, http: {} }
+processors:
+  batch: {}
+exporters:
+  otlphttp/prometheus: { endpoint: http://prometheus:9090/api/v1/otlp }
+  otlphttp/loki:       { endpoint: http://loki:3100/otlp }
+  otlp/tempo:          { endpoint: tempo:4317, tls: { insecure: true } }
+service:
+  pipelines:
+    metrics: { receivers: [otlp], processors: [batch], exporters: [otlphttp/prometheus] }
+    logs:    { receivers: [otlp], processors: [batch], exporters: [otlphttp/loki] }
+    traces:  { receivers: [otlp], processors: [batch], exporters: [otlp/tempo] }</pre>
+      <div class="res"><b>Result:</b> one OTLP address for every service; three stores, each the right shape for its signal.</div>
+      <div class="note">Prometheus accepts OTLP when started with <code>--web.enable-otlp-receiver</code>. Plan disk: traces and logs grow fast, so keep them for days (7 to 14), and metrics for months.</div>
+    </details>
+
+    <details class="task" id="task-correlate"><summary><span class="tk">How it works</span><h3>Carry the trace id through calls and messages</h3></summary>
+      <ol>
+        <li>HTTP: the instrumentation adds and reads <code>traceparent</code> for you on every call between services.</li>
+        <li>Messages: put <code>traceparent</code> into each message's headers when publishing (from the outbox, store it in the outbox row), and start the consumer's span from it. Many messaging libraries do this through their OpenTelemetry support; otherwise it is a few lines.</li>
+        <li>The gateway: let Traefik join the trace too, so the edge shows up as the first span.</li>
+        <li>Logs: with the OpenTelemetry log exporter, every log line written inside a span carries its trace id automatically.</li>
+      </ol>
+      <div class="res"><b>Result:</b> one trace from the admin's click to the PCs, as in the waterfall above, even across the broker.</div>
+    </details>
+
+    <details class="task" id="task-slo-alert"><summary><span class="tk">How to</span><h3>Alert on symptoms, with a service level objective</h3></summary>
+      <ol>
+        <li>Write down what users expect, as a number: "99.5% of console requests succeed, over 30 days". That is a <b>service level objective</b> (SLO). The 0.5% left over is the <b>error budget</b>.</li>
+        <li>Alert when the budget burns too fast (for example, more than 1% errors for 5 minutes), not on every single error.</li>
+        <li>Send each alert to a person with a runbook link: what it means, what to check first.</li>
+      </ol>
+      <pre class="code" data-lang="sh" data-file="Grafana alert rule (PromQL)">sum(rate(http_server_request_duration_seconds_count{job="console-bff", http_response_status_code=~"5.."}[5m]))
+  / sum(rate(http_server_request_duration_seconds_count{job="console-bff"}[5m])) &gt; 0.01</pre>
+      <div class="res"><b>Result:</b> alerts that mean "users are hurting now", few enough that people still read them.</div>
+    </details>
+
+    <details class="task" id="task-graceful-stop"><summary><span class="tk">How it works</span><h3>Stop gracefully during a deploy</h3></summary>
+      <ol>
+        <li>The platform sends the container a stop signal (SIGTERM).</li>
+        <li>The service fails readiness, so the gateway stops sending it new requests.</li>
+        <li>It stops taking new messages from its queues, and finishes the requests and messages already in progress.</li>
+        <li>It closes connections and exits, within the platform's grace period (Kubernetes waits 30 seconds by default; set Compose's <code>stop_grace_period</code>, which defaults to 10). In .NET, set <code>HostOptions.ShutdownTimeout</code> to match.</li>
+      </ol>
+      <div class="res"><b>Result:</b> deploys in the middle of the day lose no request and no message. An unacknowledged message simply goes back to the queue for the next copy.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="play">
+  <div class="tnum">Try it</div>
+  <h2>Circuit breaker simulator</h2>
+  <p><code>jobs</code> calls <code>devices</code> through a circuit breaker that opens after five failures in a row and stays open for 30 seconds. Send a few requests while <code>devices</code> is healthy. Then set it to <b>failing</b>, keep sending, and watch the seconds users spend waiting stop growing once the breaker opens. Then wait, and let the test call decide.</p>
+  <div class="sim" id="sim-breaker">
+    <div class="sh">Circuit breaker &middot; jobs calling devices &middot; opens after 5 failures in a row, for 30 s</div>
+    <div class="ctl">
+      <label>devices is&nbsp;<select data-k="health"><option value="ok">healthy</option><option value="down">failing (each call times out after 2 s)</option></select></label>
+      <button type="button" class="btn primary" data-a="one">Send 1 request</button>
+      <button type="button" class="btn" data-a="ten">Send 10 requests</button>
+      <button type="button" class="btn" data-a="wait">Wait 30 s</button>
+      <button type="button" class="btn" data-a="reset">Reset</button>
+    </div>
+    <div class="cb"><span data-s="closed">Closed: requests go through</span><span data-s="open">Open: fallback at once</span><span data-s="half">Half-open: one test call</span></div>
+    <div class="msg" data-k="out"></div>
+    <div class="cbn" data-k="stats"></div>
+    <div class="log"></div>
+  </div>
+  <style>
+    #sim-breaker .cb{display:flex;gap:.4rem;flex-wrap:wrap}
+    #sim-breaker .cb span{border:1px solid var(--rule);border-radius:999px;padding:.15rem .7rem;font-size:.8rem;color:var(--ink-3);background:var(--surface-2)}
+    #sim-breaker .cb span.on[data-s=closed]{background:var(--good-soft);border-color:var(--good);color:var(--good);font-weight:600}
+    #sim-breaker .cb span.on[data-s=open]{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);font-weight:600}
+    #sim-breaker .cb span.on[data-s=half]{background:var(--warn-soft);border-color:var(--warn);color:var(--warn);font-weight:600}
+    #sim-breaker .cbn{font-family:var(--f-mono);font-size:.75rem;color:var(--ink-2)}
+  </style>
+  <script>
+  (function(){
+    var box=document.getElementById('sim-breaker');if(!box)return;
+    var health=box.querySelector('[data-k=health]'),out=box.querySelector('[data-k=out]'),stats=box.querySelector('[data-k=stats]'),log=box.querySelector('.log');
+    var S;
+    function msg(t,c){out.className='msg'+(c?' '+c:'');out.textContent=t}
+    function say(t){log.textContent+='t='+S.clock+' s  '+t+'\n';log.scrollTop=log.scrollHeight}
+    function draw(){
+      box.querySelectorAll('.cb span').forEach(function(s){s.classList.toggle('on',s.getAttribute('data-s')===S.state)});
+      stats.textContent='requests: '+S.calls+' \u00b7 failed after waiting: '+S.failed+' \u00b7 fallback at once: '+S.fallback+' \u00b7 seconds users spent waiting: '+S.waited;
+    }
+    function call(){
+      S.calls++;
+      var down=health.value==='down';
+      if(S.state==='open'){S.fallback++;say('breaker OPEN: devices not called; fallback "device list unavailable" in 0 s');msg('Open: every request gets the fallback at once, and devices gets room to recover. Press "Wait 30 s".','warn');return}
+      if(S.state==='half'){
+        if(down){S.failed++;S.waited+=2;S.clock+=2;S.state='open';S.openedAt=S.clock;say('test call timed out after 2 s: breaker OPEN for another 30 s');msg('The test call failed: the breaker stays open for another 30 s.','no')}
+        else{S.state='closed';S.fails=0;say('test call answered in 30 ms: breaker CLOSED');msg('devices answered the test call: the breaker closed and requests flow again.','ok')}
+        return;
+      }
+      if(down){
+        S.failed++;S.waited+=2;S.clock+=2;S.fails++;say('request waited 2 s, then timed out ('+S.fails+' in a row)');
+        if(S.fails>=5){S.state='open';S.openedAt=S.clock;S.fails=0;say('5 failures in a row: breaker OPEN for 30 s');msg('The breaker opened: requests are no longer sent to devices.','no')}
+        else msg('Closed: each request waits 2 s, then fails. '+(5-S.fails)+' more and the breaker opens.','warn');
+      }else{S.fails=0;say('request answered in 30 ms');msg('Closed: requests go through to devices.','ok')}
+    }
+    function wait(){
+      S.clock+=30;say('30 seconds pass');
+      if(S.state==='open'&&S.clock-S.openedAt>=30){S.state='half';say('breaker HALF-OPEN: the next request is a test call');msg('Half-open: the next request tests devices.','warn')}
+    }
+    function reset(){S={state:'closed',fails:0,clock:0,openedAt:0,calls:0,failed:0,fallback:0,waited:0};log.textContent='';health.value='ok';msg('Send a few requests while devices is healthy. Then set it to failing and send more.','');draw()}
+    box.querySelector('.ctl').addEventListener('click',function(e){
+      var b=e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a');
+      if(a==='one')call();else if(a==='ten'){for(var i=0;i<10;i++)call()}else if(a==='wait')wait();else if(a==='reset')reset();
+      draw();
+    });
+    reset();
+  })();
+  </script>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Where resilience lives, and where the signals go</h2>
+  <div class="choice2" id="dec-resilience">
+    <p class="cq">Should timeouts, retries and circuit breakers live in each service's code, or in the platform (a service mesh)?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>In code, with a library</h4><span class="when">Choose it when</span><ul>
+        <li>Your services share one or two languages (DeskOps: C# throughout)</li>
+        <li>You want per-call decisions: which fallback to show, which calls are safe to retry</li>
+        <li>You run Docker Compose, or a small cluster with no one to run a mesh</li>
+        <li>.NET: <code>Microsoft.Extensions.Http.Resilience</code> (Polly v8)</li>
+      </ul></div>
+      <div class="opt2"><h4>In the platform, with a service mesh</h4><span class="when">Choose it when</span><ul>
+        <li>You are on Kubernetes ({{link:self-host#rung-2|rung 2}} or higher)</li>
+        <li>Services are written in many languages and you want the same behavior everywhere</li>
+        <li>You also want encrypted, authenticated traffic between services (mTLS) without code</li>
+        <li>Someone on the team will own the mesh (Linkerd or Istio)</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> start with the library in the shared service template; add a mesh only when the number of services and languages makes per-service code the bigger cost. {{link:styles#decide|Module 02}} weighs the mesh as a whole.</p>
+  </div><!--/choice2-->
+  <div class="choice2" id="dec-obs">
+    <p class="cq">Should observability run on the Grafana stack (Prometheus, Loki, Tempo), or on one all-in-one OpenTelemetry backend?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Grafana stack</h4><span class="when">Choose it when</span><ul>
+        <li>You want each signal in a store made for it, and the most widely known tools</li>
+        <li>You will grow: each store scales on its own</li>
+        <li>You are happy to run five containers (collector, three stores, Grafana)</li>
+      </ul></div>
+      <div class="opt2"><h4>All-in-one backend</h4><span class="when">Choose it when</span><ul>
+        <li>A small team wants one thing to install, back up and upgrade</li>
+        <li>You want metrics, logs and traces in one interface out of the box</li>
+        <li>You accept fewer integrations; for example SigNoz (check the license and the database it needs)</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> both receive OTLP from the same collector, so the choice is cheap to change later. Pick the Grafana stack unless running five pieces is the problem.</p>
+  </div><!--/choice2-->
+  <div class="callout info"><span class="lbl">On your laptop</span><p>For local development you do not need either: the <b>Aspire dashboard</b> is a single container that receives OTLP and shows traces, metrics and logs while you work ({{link:delivery#local-dev|module 08}}).</p></div>
+</section>
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="rate-limits" class="deep">
+  <details>
+  <summary><div class="tnum">Too much traffic</div><h2>Rate limits and load shedding</h2></summary>
+  <p>Sometimes the problem is not a slow dependency but too many requests: a script gone wrong, a client bug in a loop, or 2,000 agents reconnecting after a restart. Two defenses:</p>
+  <ul>
+    <li><b>Rate limits</b> cap how many requests one client may make: at the gateway (Traefik has a rate-limit middleware) for the outside world, and in each service (ASP.NET Core has a built-in rate limiter) for calls from inside. Answer <code>429 Too Many Requests</code> with a <code>Retry-After</code> header, so well-behaved clients back off.</li>
+    <li><b>Load shedding</b> protects the service as a whole: when its queue of waiting work is full, it refuses new work at once (<code>503</code>) instead of accepting everything and answering nothing in time. Keep the most important traffic (the agents' heartbeats, an admin pausing a rollout) in a separate pool, so it is shed last.</li>
+  </ul>
+  </details>
+</section>
+
+<section id="desktop-signals" class="deep">
+  <details>
+  <summary><div class="tnum">Hybrid systems</div><h2>Signals from 2,000 desktops</h2></summary>
+  <p>Server-side services send everything to the collector. Agents on PCs are different: they run on networks you do not control, often offline, and 2,000 of them sending every log line would drown the system.</p>
+  <ul>
+    <li><b>Health, not logs:</b> each agent sends a small health summary with its heartbeat; <code>telemetry</code> stores it and raises alerts (<code>telemetry.alert-raised.v1</code>).</li>
+    <li><b>Logs on demand:</b> agent logs stay on the PC (rotated, size-limited). When the help desk needs them, a "collect logs" job uploads them ({{link:hybrid#command|module 09}}).</li>
+    <li><b>Server side of the agent:</b> <code>agent-gateway</code> is a normal service and is fully traced; the number of connected agents is its most important metric.</li>
+    <li><b>Buffered and late:</b> an agent that was offline sends its reports when it reconnects. Store the time the event happened, not the time it arrived ({{link:data#ids-time|module 05}}).</li>
+  </ul>
+  </details>
+</section>
+
+<section id="game-days" class="deep">
+  <details>
+  <summary><div class="tnum">Practice</div><h2>Break it on purpose: game days</h2></summary>
+  <p>Resilience you have not tested is a hope. Once a month, in the staging environment, break something on purpose and watch what happens:</p>
+  <ol class="steps-plain">
+    <li><b>Stop a container</b> (<code>docker stop devices</code>): do the others degrade gracefully, and does an alert fire?</li>
+    <li><b>Make a dependency slow</b> with a proxy that adds delay between two services (Toxiproxy does this): do the timeouts and the breaker behave as designed?</li>
+    <li><b>Stop the broker</b> for five minutes: do outboxes fill and then drain, with nothing lost?</li>
+    <li><b>Restart everything at once</b>: do 2,000 simulated agents reconnect smoothly, thanks to jitter?</li>
+  </ol>
+  <p>Write down what surprised you, fix it, and turn each surprise into a runbook or an automated test.</p>
+  </details>
+</section>

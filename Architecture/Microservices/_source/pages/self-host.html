@@ -1,0 +1,549 @@
+<section id="picture">
+  <div class="tnum">The picture</div>
+  <h2>The hosting ladder: three rungs, the same system</h2>
+  <p>You do not need a cloud provider. DeskOps runs on Contoso's own virtual machines, and it can grow in three steps without changing a line of its code. Press <b>Next</b> to climb the ladder one rung at a time.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 360" role="img" aria-label="The hosting ladder: rung 1 is one VM with Docker Compose and backups elsewhere, rung 2 is three VMs running k3s with replicated data, rung 3 is a cluster per environment deployed from Git">
+      <g data-on="1 2 3 4 5 6 7 8">
+        <text class="zt" x="0" y="14">RUNG 1: ONE VM</text>
+        <rect class="zone" x="0" y="24" width="245" height="246"/>
+        <text class="zt" x="10" y="40">DOCKER COMPOSE</text>
+        <g class="d-set"><rect x="12" y="50" width="221" height="30"/></g><text class="t" x="122" y="70" text-anchor="middle">Traefik: the front door</text>
+        <g class="d-calc"><rect x="12" y="88" width="221" height="30"/></g><text class="t" x="122" y="108" text-anchor="middle">DeskOps services</text>
+        <g class="d-set"><rect x="12" y="126" width="221" height="30"/></g><text class="t" x="122" y="146" text-anchor="middle">Keycloak · RabbitMQ</text>
+        <g class="d-tot"><rect x="12" y="164" width="221" height="30"/></g><text class="t" x="122" y="184" text-anchor="middle">PostgreSQL · Valkey</text>
+        <g class="d-set"><rect x="12" y="202" width="221" height="30"/></g><text class="t" x="122" y="222" text-anchor="middle">Grafana stack</text>
+      </g>
+      <g data-on="2 3 4 5 6 7 8">
+        <path class="arrow" d="M122,270 L122,282" marker-end="url(#ah)"/>
+        <g class="d-tot"><rect x="12" y="286" width="221" height="46"/></g>
+        <text class="t" x="122" y="306" text-anchor="middle">Backups</text>
+        <text class="s" x="122" y="322" text-anchor="middle">on a different machine</text>
+      </g>
+      <g data-on="3 4 5 6 7 8">
+        <path class="arrow acc" d="M245,150 L263,150" marker-end="url(#aha)"/>
+        <text class="zt" x="267" y="14">RUNG 2: THREE VMS, K3S</text>
+        <rect class="zone" x="267" y="24" width="245" height="246"/>
+        <text class="zt" x="277" y="40">ONE K3S CLUSTER</text>
+        <g class="d-set"><rect x="279" y="50" width="70" height="46"/></g><text class="t" x="314" y="70" text-anchor="middle">VM 1</text><text class="s" x="314" y="86" text-anchor="middle">server</text>
+        <g class="d-set"><rect x="357" y="50" width="70" height="46"/></g><text class="t" x="392" y="70" text-anchor="middle">VM 2</text><text class="s" x="392" y="86" text-anchor="middle">server</text>
+        <g class="d-set"><rect x="435" y="50" width="70" height="46"/></g><text class="t" x="470" y="70" text-anchor="middle">VM 3</text><text class="s" x="470" y="86" text-anchor="middle">server</text>
+        <g class="d-set"><rect x="279" y="106" width="226" height="30"/></g><text class="t" x="392" y="126" text-anchor="middle">Traefik (built in)</text>
+        <g class="d-calc"><rect x="279" y="144" width="226" height="30"/></g><text class="t" x="392" y="164" text-anchor="middle">services, 2+ copies each</text>
+      </g>
+      <g data-on="4 5 6 7 8">
+        <g class="d-tot"><rect x="279" y="182" width="226" height="30"/></g><text class="t" x="392" y="202" text-anchor="middle">data in replicated sets</text>
+        <g class="d-set"><rect x="279" y="220" width="226" height="30"/></g><text class="t" x="392" y="240" text-anchor="middle">storage: Longhorn</text>
+      </g>
+      <g data-on="5 6 7 8">
+        <path class="arrow acc" d="M512,150 L530,150" marker-end="url(#aha)"/>
+        <text class="zt" x="534" y="14">RUNG 3: CLUSTERS, GITOPS</text>
+        <rect class="zone" x="534" y="24" width="245" height="246"/>
+        <text class="zt" x="544" y="40">ONE CLUSTER PER ENVIRONMENT</text>
+        <g class="d-set"><rect x="546" y="50" width="221" height="30"/></g><text class="t" x="656" y="70" text-anchor="middle">Git: the desired state</text>
+        <path class="arrow" d="M598,80 L598,102" marker-end="url(#ah)"/>
+        <path class="arrow" d="M715,80 L715,102" marker-end="url(#ah)"/>
+        <g class="d-set"><rect x="546" y="106" width="104" height="60"/></g><text class="t" x="598" y="130" text-anchor="middle">staging</text><text class="s" x="598" y="148" text-anchor="middle">Argo CD pulls</text>
+        <g class="d-set"><rect x="663" y="106" width="104" height="60"/></g><text class="t" x="715" y="130" text-anchor="middle">production</text><text class="s" x="715" y="148" text-anchor="middle">Argo CD pulls</text>
+      </g>
+      <g data-on="6 7 8">
+        <g class="d-tot"><rect x="546" y="180" width="221" height="30"/></g><text class="t" x="656" y="200" text-anchor="middle">databases run by an operator</text>
+        <g class="d-set"><rect x="546" y="218" width="221" height="30"/></g><text class="t" x="656" y="238" text-anchor="middle">HA Keycloak and RabbitMQ</text>
+      </g>
+      <g data-on="7 8">
+        <g class="d-off"><rect x="267" y="286" width="512" height="46"/></g>
+        <text class="t" x="523" y="306" text-anchor="middle">The same at every rung</text>
+        <text class="s" x="523" y="322" text-anchor="middle">same container images · settings from the environment · same hostnames</text>
+      </g>
+      <text data-on="8" class="s" x="390" y="352" text-anchor="middle">Climb one rung only when a real signal pushes you: see the table below.</text>
+    </svg>
+    <ol class="steps">
+      <li><b>Rung 1: one VM.</b> One Linux virtual machine runs everything as containers, started by <b>Docker Compose</b> from one file: Traefik at the front, the DeskOps services, Keycloak, RabbitMQ, PostgreSQL, Valkey and the Grafana stack. It is how you develop and test, and it is a perfectly good small production.</li>
+      <li><b>Backups somewhere else.</b> Every night the databases and files are copied to a <b>different machine</b>. On rung 1 the VM is a single point of failure: if it dies, you rebuild it and restore. That takes hours, so decide whether hours are acceptable.</li>
+      <li><b>Rung 2: three VMs, one k3s cluster.</b> <b>k3s</b> is a small, certified Kubernetes. Three VMs each run a k3s <i>server</i> node, so the cluster survives losing any one of them. Traefik comes built in. Every service runs at least two copies, on different VMs.</li>
+      <li><b>Data that survives a VM.</b> PostgreSQL runs as a primary with a replica, RabbitMQ as three nodes with quorum queues, and disks are copied between VMs by <b>Longhorn</b>. When a VM dies, k3s moves its work to the other two and the replicas take over.</li>
+      <li><b>Rung 3: a cluster per environment, deployed from Git.</b> Test and production each get their own cluster. Nobody runs deploy commands by hand: <b>Argo CD</b> in each cluster pulls the desired state from Git and makes the cluster match it (GitOps, {{link:delivery}}).</li>
+      <li><b>Data run by operators.</b> An <b>operator</b> is a program that runs a database for you inside Kubernetes: CloudNativePG creates PostgreSQL clusters, fails over, and takes backups. Keycloak runs on two or more nodes, RabbitMQ on three.</li>
+      <li><b>What never changes.</b> The same container images run on every rung. Settings come from the environment, never from the image. The hostnames (<code>deskops.test</code>, <code>agents.deskops.test</code>) stay the same. That is why you can climb without rewriting anything.</li>
+      <li><b>Climb only when pushed.</b> Each rung adds machines and things to learn. Move up when a real signal says so: a VM failure would cost more than hours of downtime, one VM is no longer enough, or several teams need every change reviewed in Git.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span><span><i class="l-off"></i>Stays the same</span></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule why"><span class="k">Why</span>Everything a cloud provider sells has an open-source version. You run it, so you also patch it, back it up and watch it.</div>
+    <div class="rule do"><span class="k">Do</span>Start on rung 1: one VM with Docker Compose. Climb only when a real need pushes you.</div>
+    <div class="rule do"><span class="k">Do</span>Open only port 443 to the outside (80 only to redirect). Everything else lives on internal networks.</div>
+    <div class="rule never"><span class="k">Never</span>Never publish a database, the broker, Valkey or an admin page to the internet. Admins come in through the VPN.</div>
+    <div class="rule do"><span class="k">Do</span>Back up to a different machine, keep a copy off-site, and prove every backup by restoring it.</div>
+    <div class="rule watch"><span class="k">Watch out</span>Use each project's official image. The free Bitnami images and charts were frozen in 2025: do not build on them.</div>
+    <div class="rule do"><span class="k">Do</span>Run the same images with settings from the environment on every rung. Only the orchestrator changes.</div>
+    <div class="rule tip"><span class="k">Tip</span>Keep every file that builds the servers in Git (Compose files, manifests, configs). A lost VM is then rebuilt, not repaired.</div>
+  </div>
+</section>
+
+<section id="ladder">
+  <div class="tnum">Which rung</div>
+  <h2>What each rung gives you when something breaks</h2>
+  <p>The rungs differ most in one question: <b>what happens when something goes wrong?</b> Read across each row.</p>
+  <svg class="diagram" viewBox="0 0 780 186" role="img" aria-label="What a failure costs on each rung: on rung 1 the system stops until a new VM is restored, on rung 2 the other VMs carry on, on rung 3 a bad change is stopped in test">
+    <text class="zt" x="0" y="35">RUNG 1</text>
+    <g class="d-warn"><rect x="70" y="8" width="140" height="46"/></g><text class="t" x="140" y="28" text-anchor="middle">The VM dies</text><text class="s" x="140" y="44" text-anchor="middle">disk, host or update</text>
+    <path class="arrow" d="M210,31 L236,31" marker-end="url(#ah)"/>
+    <g class="d-calc"><rect x="240" y="8" width="190" height="46"/></g><text class="t" x="335" y="28" text-anchor="middle">Everything stops</text><text class="s" x="335" y="44" text-anchor="middle">until someone acts</text>
+    <path class="arrow" d="M430,31 L456,31" marker-end="url(#ah)"/>
+    <g class="d-calc"><rect x="460" y="8" width="200" height="46"/></g><text class="t" x="560" y="28" text-anchor="middle">New VM, restore</text><text class="s" x="560" y="44" text-anchor="middle">from the backup machine</text>
+    <text class="s" x="672" y="35">back in hours</text>
+    <text class="zt" x="0" y="97">RUNG 2</text>
+    <g class="d-warn"><rect x="70" y="70" width="140" height="46"/></g><text class="t" x="140" y="90" text-anchor="middle">One VM dies</text><text class="s" x="140" y="106" text-anchor="middle">one of three</text>
+    <path class="arrow" d="M210,93 L236,93" marker-end="url(#ah)"/>
+    <g class="d-calc"><rect x="240" y="70" width="190" height="46"/></g><text class="t" x="335" y="90" text-anchor="middle">k3s moves its work</text><text class="s" x="335" y="106" text-anchor="middle">to the other two VMs</text>
+    <path class="arrow" d="M430,93 L456,93" marker-end="url(#ah)"/>
+    <g class="d-calc"><rect x="460" y="70" width="200" height="46"/></g><text class="t" x="560" y="90" text-anchor="middle">Replicas take over</text><text class="s" x="560" y="106" text-anchor="middle">the data was already copied</text>
+    <text class="s" x="672" y="97">back in minutes</text>
+    <text class="zt" x="0" y="159">RUNG 3</text>
+    <g class="d-warn"><rect x="70" y="132" width="140" height="46"/></g><text class="t" x="140" y="152" text-anchor="middle">A bad change</text><text class="s" x="140" y="168" text-anchor="middle">config or new version</text>
+    <path class="arrow" d="M210,155 L236,155" marker-end="url(#ah)"/>
+    <g class="d-calc"><rect x="240" y="132" width="190" height="46"/></g><text class="t" x="335" y="152" text-anchor="middle">It reaches test first</text><text class="s" x="335" y="168" text-anchor="middle">its own cluster</text>
+    <path class="arrow" d="M430,155 L456,155" marker-end="url(#ah)"/>
+    <g class="d-calc"><rect x="460" y="132" width="200" height="46"/></g><text class="t" x="560" y="152" text-anchor="middle">Revert in Git</text><text class="s" x="560" y="168" text-anchor="middle">Argo CD undoes it</text>
+    <text class="s" x="672" y="159">prod never sees it</text>
+  </svg>
+  <div class="tw"><table class="data">
+    <tr><th></th><th>Rung 1</th><th>Rung 2</th><th>Rung 3</th></tr>
+    <tr><td>Machines</td><td>1 VM, plus a backup machine</td><td>3 or more VMs</td><td>3 or more VMs per cluster, a cluster per environment</td></tr>
+    <tr><td>Runs containers with</td><td>Docker Compose</td><td>k3s (Kubernetes)</td><td>k3s, deployed by Argo CD from Git</td></tr>
+    <tr><td>If a VM dies</td><td>Everything stops until you restore</td><td>The other VMs carry on</td><td>The same, in each cluster</td></tr>
+    <tr><td>Updating a service</td><td>A few seconds of downtime for that service</td><td>Rolling: no downtime</td><td>Rolling, and only through a reviewed change in Git</td></tr>
+    <tr><td>Databases</td><td>Containers with disk volumes</td><td>Replicated sets</td><td>Run by an operator (CloudNativePG)</td></tr>
+    <tr><td>Good for</td><td>Development, staging, a small production</td><td>Production that must stay up</td><td>Several teams, strict control of changes</td></tr>
+    <tr><td>Climb when</td><td>Hours of downtime would hurt, or one VM is not enough</td><td>Several teams and environments, every change reviewed</td><td>(the top)</td></tr>
+  </table></div>
+  <div class="callout key"><span class="lbl">DeskOps's path</span><p>Contoso starts production on rung 1, with a tested restore procedure. The agents keep working offline while the server is down ({{link:hybrid}}), so a few hours of downtime is annoying, not a disaster. They plan rung 2 for the year the help desk depends on the console all day.</p></div>
+</section>
+
+<section id="pieces">
+  <div class="tnum">The pieces</div>
+  <h2>Every job a cloud provider would do, and the piece you run instead</h2>
+  <p>Here is what runs on your own machines, from the hardware up. The bottom layers are the same for any system; the top layer is your code.</p>
+  <svg class="diagram" viewBox="0 0 780 330" role="img" aria-label="The self-hosted stack from bottom to top: hypervisor, a Linux VM, Docker or k3s, the data stores, the platform pieces, and your services">
+    <g class="d-calc"><rect x="0" y="8" width="780" height="46"/></g>
+    <text class="t" x="390" y="28" text-anchor="middle">Your services</text>
+    <text class="s" x="390" y="44" text-anchor="middle">devices · jobs · software · policies · telemetry · … each in its own container</text>
+    <g class="d-set"><rect x="0" y="62" width="148" height="46"/></g><text class="t" x="74" y="82" text-anchor="middle">Traefik</text><text class="s" x="74" y="98" text-anchor="middle">front door, TLS</text>
+    <g class="d-set"><rect x="158" y="62" width="148" height="46"/></g><text class="t" x="232" y="82" text-anchor="middle">Keycloak</text><text class="s" x="232" y="98" text-anchor="middle">sign-in, SSO</text>
+    <g class="d-set"><rect x="316" y="62" width="148" height="46"/></g><text class="t" x="390" y="82" text-anchor="middle">RabbitMQ</text><text class="s" x="390" y="98" text-anchor="middle">events</text>
+    <g class="d-set"><rect x="474" y="62" width="148" height="46"/></g><text class="t" x="548" y="82" text-anchor="middle">Grafana stack</text><text class="s" x="548" y="98" text-anchor="middle">see inside</text>
+    <g class="d-set"><rect x="632" y="62" width="148" height="46"/></g><text class="t" x="706" y="82" text-anchor="middle">Forgejo</text><text class="s" x="706" y="98" text-anchor="middle">Git, CI, registry</text>
+    <g class="d-tot"><rect x="0" y="116" width="253" height="46"/></g><text class="t" x="126" y="136" text-anchor="middle">PostgreSQL</text><text class="s" x="126" y="152" text-anchor="middle">a database per service</text>
+    <g class="d-tot"><rect x="263" y="116" width="253" height="46"/></g><text class="t" x="390" y="136" text-anchor="middle">Valkey</text><text class="s" x="390" y="152" text-anchor="middle">cache, sessions</text>
+    <g class="d-tot"><rect x="526" y="116" width="253" height="46"/></g><text class="t" x="652" y="136" text-anchor="middle">Object storage</text><text class="s" x="652" y="152" text-anchor="middle">package files, S3-compatible</text>
+    <g class="d-set"><rect x="0" y="170" width="780" height="46"/></g>
+    <text class="t" x="390" y="190" text-anchor="middle">Docker Engine + Compose, then k3s</text>
+    <text class="s" x="390" y="206" text-anchor="middle">starts, restarts and connects the containers</text>
+    <g class="d-set"><rect x="0" y="224" width="780" height="46"/></g>
+    <text class="t" x="390" y="244" text-anchor="middle">A Linux VM: Ubuntu Server LTS or Debian</text>
+    <text class="s" x="390" y="260" text-anchor="middle">automatic security updates · SSH with keys only · a host firewall</text>
+    <g class="d-set"><rect x="0" y="278" width="780" height="46"/></g>
+    <text class="t" x="390" y="298" text-anchor="middle">A hypervisor, or bare metal</text>
+    <text class="s" x="390" y="314" text-anchor="middle">Hyper-V · Proxmox VE · VMware · or physical servers</text>
+  </svg>
+  <div class="legend"><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span></div>
+  <div class="tw"><table class="data">
+    <tr><th>The job</th><th>What you run (open source)</th><th>What it is for</th></tr>
+    <tr><td>Front door: TLS, routing by name</td><td>Traefik (alternatives: NGINX, Caddy)</td><td>Ends HTTPS and sends each hostname to the right service; asks for certificates by itself</td></tr>
+    <tr><td>Certificates</td><td>Let's Encrypt through ACME, or an internal certificate authority such as step-ca (or your company's)</td><td>Public names get Let's Encrypt; internal-only names get your own CA, which every PC must trust</td></tr>
+    <tr><td>Sign-in, SSO</td><td>Keycloak (alternative: Authentik)</td><td>One place to sign in; issues the tokens every service checks ({{link:identity}})</td></tr>
+    <tr><td>Message broker</td><td>RabbitMQ (alternatives: NATS, Kafka)</td><td>Events between services ({{link:communication}})</td></tr>
+    <tr><td>Databases</td><td>PostgreSQL</td><td>One server, one database and one login per service ({{link:data}})</td></tr>
+    <tr><td>Cache, sessions, live-connection backplane</td><td>Valkey (the open-source fork of Redis)</td><td>Fast shared memory between copies of a service</td></tr>
+    <tr><td>Object storage</td><td>Garage or SeaweedFS (S3-compatible); a disk volume to start</td><td>Package files for <code>software</code></td></tr>
+    <tr><td>Secrets</td><td>SOPS-encrypted files in Git (rung 1), Kubernetes Secrets (rung 2), OpenBao (rung 3)</td><td>Passwords, keys and connection strings: never in plain text in Git or in an image</td></tr>
+    <tr><td>Container registry</td><td>Forgejo's built-in registry; Harbor when bigger</td><td>Stores the images your pipelines build</td></tr>
+    <tr><td>Git and pipeline runners</td><td>Forgejo with Forgejo Actions runners (or GitLab Community Edition)</td><td>Code, reviews, pipelines ({{link:delivery}})</td></tr>
+    <tr><td>Observability</td><td>OpenTelemetry Collector, Prometheus, Loki, Tempo, Grafana</td><td>Metrics, logs, traces, dashboards and alerts ({{link:reliability}})</td></tr>
+    <tr><td>Names</td><td>Your company DNS (for example Windows Server DNS), plus one public record for the edge</td><td>Names instead of IP addresses; office PCs resolve the same names to the inside address</td></tr>
+    <tr><td>Backups</td><td>pgBackRest for PostgreSQL; restic or Borg for files</td><td>Copies on another machine and off-site (<a href="#backups">below</a>)</td></tr>
+    <tr><td>Admin access from outside</td><td>WireGuard (a VPN)</td><td>Admins reach SSH and admin pages; nothing admin is public</td></tr>
+    <tr><td>One address for a cluster</td><td>kube-vip or keepalived (a virtual IP); k3s's built-in service load balancer</td><td>The address moves to a healthy VM when one dies (rung 2)</td></tr>
+    <tr><td>Cluster disks</td><td>Longhorn, or local-path (built into k3s)</td><td>Disks that survive a VM failure (rung 2)</td></tr>
+  </table></div>
+  <div class="callout warn"><span class="lbl">Watch out: things that changed recently</span>
+    <ul>
+      <li><b>Bitnami:</b> the free catalog of container images and Helm charts was frozen in 2025. Many old tutorials use it. Use each project's official image (<code>postgres</code>, <code>rabbitmq</code>, <code>quay.io/keycloak/keycloak</code>, <code>traefik</code>, <code>valkey/valkey</code>) or an operator.</li>
+      <li><b>ingress-nginx:</b> the Kubernetes community's NGINX ingress controller was retired in March 2026. On k3s use the built-in Traefik, or another Gateway API implementation.</li>
+      <li><b>Licenses:</b> Redis changed its license (use Valkey); HashiCorp Vault, Consul and Nomad moved to the Business Source License (OpenBao is the open-source fork of Vault); MinIO's community edition is no longer maintained as it was (use Garage or SeaweedFS). Check the license of anything you add.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="network">
+  <div class="tnum">The network</div>
+  <h2>One door open, everything else inside</h2>
+  <p>Draw the network before you install anything. The rule is simple: <b>the internet reaches exactly one thing</b>, Traefik on port 443. Admins come in through a VPN. Databases sit on a network that cannot reach the internet and that the internet cannot reach.</p>
+  <svg class="diagram" viewBox="0 0 780 300" role="img" aria-label="The network: home PCs reach Traefik through the firewall on port 443, admins come in by VPN to the admin pages, scanners are blocked; Traefik routes to services on the internal network, which reach the data network">
+    <rect class="zone" x="0" y="8" width="170" height="282"/><text class="zt" x="10" y="24">INTERNET</text>
+    <g class="d-in"><rect x="12" y="40" width="146" height="46"/></g><text class="t" x="85" y="60" text-anchor="middle">Home PCs</text><text class="s" x="85" y="76" text-anchor="middle">agent and apps</text>
+    <g class="d-in"><rect x="12" y="118" width="146" height="46"/></g><text class="t" x="85" y="138" text-anchor="middle">IT admin</text><text class="s" x="85" y="154" text-anchor="middle">on the VPN only</text>
+    <g class="d-warn"><rect x="12" y="198" width="146" height="46"/></g><text class="t" x="85" y="218" text-anchor="middle">Bots, scanners</text><text class="s" x="85" y="234" text-anchor="middle">always knocking</text>
+    <g class="d-warn"><rect x="192" y="8" width="86" height="282"/></g>
+    <text class="t" x="235" y="110" text-anchor="middle">Firewall</text>
+    <text class="s" x="235" y="128" text-anchor="middle">443: open</text>
+    <text class="s" x="235" y="144" text-anchor="middle">VPN: open</text>
+    <text class="s" x="235" y="160" text-anchor="middle">rest: closed</text>
+    <path class="arrow acc" d="M158,63 L188,63" marker-end="url(#aha)"/>
+    <path class="arrow acc" style="stroke-dasharray:5 4" d="M158,141 L188,141" marker-end="url(#aha)"/>
+    <path class="arrow bad" d="M158,221 L188,221" marker-end="url(#ahb)"/>
+    <path class="x" d="M167,214 L179,228 M179,214 L167,228"/>
+    <rect class="zone" x="296" y="8" width="144" height="282"/><text class="zt" x="306" y="24">EDGE</text>
+    <path class="arrow acc" d="M278,63 L308,63" marker-end="url(#aha)"/>
+    <g class="d-set"><rect x="312" y="36" width="112" height="124"/></g>
+    <text class="t" x="368" y="88" text-anchor="middle">Traefik</text>
+    <text class="s" x="368" y="106" text-anchor="middle">TLS ends here</text>
+    <text class="s" x="368" y="122" text-anchor="middle">routes by name</text>
+    <path class="arrow acc" style="stroke-dasharray:5 4" d="M278,251 L464,251" marker-end="url(#aha)"/>
+    <text class="s" x="370" y="243" text-anchor="middle">VPN: admins only</text>
+    <rect class="zone acc" x="456" y="8" width="170" height="282"/><text class="zt" x="466" y="24">INTERNAL NETWORK</text>
+    <path class="arrow" d="M424,56 L464,56" marker-end="url(#ah)"/>
+    <path class="arrow" d="M424,104 L464,104" marker-end="url(#ah)"/>
+    <path class="arrow" d="M424,150 L464,150" marker-end="url(#ah)"/>
+    <g class="d-calc"><rect x="468" y="36" width="146" height="40"/></g><text class="t" x="541" y="61" text-anchor="middle">console-bff</text>
+    <g class="d-calc"><rect x="468" y="84" width="146" height="40"/></g><text class="t" x="541" y="109" text-anchor="middle">agent-gateway</text>
+    <g class="d-set"><rect x="468" y="132" width="146" height="40"/></g><text class="t" x="541" y="157" text-anchor="middle">Keycloak</text>
+    <g class="d-calc"><rect x="468" y="180" width="146" height="40"/></g><text class="t" x="541" y="205" text-anchor="middle">devices · jobs · …</text>
+    <g class="d-set"><rect x="468" y="228" width="146" height="46"/></g><text class="t" x="541" y="248" text-anchor="middle">Admin pages</text><text class="s" x="541" y="264" text-anchor="middle">Grafana, RabbitMQ UI</text>
+    <rect class="zone" x="642" y="8" width="138" height="282"/><text class="zt" x="652" y="24">DATA NETWORK</text>
+    <path class="arrow" d="M614,104 L650,104" marker-end="url(#ah)"/>
+    <path class="arrow" d="M614,200 L650,200" marker-end="url(#ah)"/>
+    <g class="d-set"><rect x="654" y="84" width="114" height="40"/></g><text class="t" x="711" y="109" text-anchor="middle">RabbitMQ</text>
+    <g class="d-tot"><rect x="654" y="132" width="114" height="40"/></g><text class="t" x="711" y="157" text-anchor="middle">Valkey</text>
+    <g class="d-tot"><rect x="654" y="180" width="114" height="40"/></g><text class="t" x="711" y="205" text-anchor="middle">PostgreSQL</text>
+    <text class="s" x="711" y="250" text-anchor="middle">no internet route</text>
+    <text class="s" x="711" y="266" text-anchor="middle">no published ports</text>
+  </svg>
+  <div class="legend"><span><i class="l-in"></i>Clients</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span></div>
+  <div class="tw"><table class="data">
+    <tr><th>Port</th><th>Open to</th><th>Why</th></tr>
+    <tr><td>443/tcp</td><td>Internet and office</td><td>HTTPS for the console, the agents and sign-in: the only real door</td></tr>
+    <tr><td>80/tcp</td><td>Internet, optional</td><td>Only to redirect to 443, and for Let's Encrypt's HTTP check. Close it if you use the DNS check or an internal CA.</td></tr>
+    <tr><td>The VPN's UDP port</td><td>Internet</td><td>WireGuard for admins; it answers nobody without a key</td></tr>
+    <tr><td>22/tcp (SSH)</td><td>VPN and the office admin network only</td><td>Never from the internet</td></tr>
+    <tr><td>Everything else</td><td>Nobody outside</td><td>PostgreSQL, RabbitMQ, Valkey, Grafana and the services are reached only from inside</td></tr>
+  </table></div>
+  <div class="callout info"><span class="lbl">The office PCs</span><p>Office PCs use the same names as home PCs. The company DNS answers them with Traefik's <i>internal</i> address (split DNS), so their traffic never leaves the building, and one certificate works for both. Why the agents only ever connect <i>out</i>, never in, is in {{link:hybrid}}.</p></div>
+</section>
+
+<section id="rung-1">
+  <div class="tnum">Rung 1</div>
+  <h2>One VM, one Compose file</h2>
+  <p>On rung 1 everything runs on one VM, started by Docker Compose. Each container is on a private Compose network; only Traefik publishes ports. Data lives on named disk volumes, and leaves the VM every night.</p>
+  <svg class="diagram" viewBox="0 0 780 318" role="img" aria-label="One VM running Traefik, the DeskOps services, Keycloak, RabbitMQ, the Grafana stack, PostgreSQL and Valkey on private networks, with data on disk volumes copied nightly to a backup machine">
+    <rect class="zone acc" x="0" y="8" width="780" height="232"/><text class="zt" x="10" y="24">ONE VM · 4 vCPU · 16 GB RAM · 150 GB SSD</text>
+    <g class="d-set"><rect x="16" y="40" width="110" height="176"/></g>
+    <text class="t" x="71" y="120" text-anchor="middle">Traefik</text>
+    <text class="s" x="71" y="136" text-anchor="middle">443 and 80</text>
+    <text class="s" x="71" y="152" text-anchor="middle">nothing else</text>
+    <path class="arrow acc" d="M126,82 L154,82" marker-end="url(#aha)"/>
+    <rect class="zone" x="146" y="36" width="470" height="188"/><text class="zt" x="156" y="52">COMPOSE NETWORKS: NOT PUBLISHED</text>
+    <g class="d-calc"><rect x="158" y="62" width="106" height="40"/></g><text class="m" x="211" y="87" text-anchor="middle">console-bff</text>
+    <g class="d-calc"><rect x="272" y="62" width="106" height="40"/></g><text class="m" x="325" y="87" text-anchor="middle">agent-gateway</text>
+    <g class="d-calc"><rect x="386" y="62" width="106" height="40"/></g><text class="m" x="439" y="87" text-anchor="middle">devices · jobs</text>
+    <g class="d-calc"><rect x="500" y="62" width="106" height="40"/></g><text class="m" x="553" y="87" text-anchor="middle">+ 5 more</text>
+    <g class="d-set"><rect x="158" y="112" width="144" height="40"/></g><text class="t" x="230" y="137" text-anchor="middle">Keycloak</text>
+    <g class="d-set"><rect x="311" y="112" width="144" height="40"/></g><text class="t" x="383" y="137" text-anchor="middle">RabbitMQ</text>
+    <g class="d-set"><rect x="464" y="112" width="144" height="40"/></g><text class="t" x="536" y="137" text-anchor="middle">Grafana stack</text>
+    <g class="d-tot"><rect x="158" y="162" width="221" height="46"/></g><text class="t" x="268" y="182" text-anchor="middle">PostgreSQL</text><text class="s" x="268" y="198" text-anchor="middle">8 databases, 8 logins</text>
+    <g class="d-tot"><rect x="387" y="162" width="221" height="46"/></g><text class="t" x="497" y="182" text-anchor="middle">Valkey</text><text class="s" x="497" y="198" text-anchor="middle">cache, sessions, backplane</text>
+    <path class="arrow" d="M608,185 L638,185" marker-end="url(#ah)"/>
+    <rect class="zone" x="630" y="36" width="138" height="188"/><text class="zt" x="640" y="52">DISK VOLUMES</text>
+    <g class="d-tot"><rect x="642" y="62" width="114" height="30"/></g><text class="t" x="699" y="82" text-anchor="middle">pg-data</text>
+    <g class="d-tot"><rect x="642" y="100" width="114" height="30"/></g><text class="t" x="699" y="120" text-anchor="middle">rabbit-data</text>
+    <g class="d-tot"><rect x="642" y="138" width="114" height="30"/></g><text class="t" x="699" y="158" text-anchor="middle">packages</text>
+    <g class="d-tot"><rect x="642" y="176" width="114" height="30"/></g><text class="t" x="699" y="196" text-anchor="middle">grafana-data</text>
+    <path class="arrow good" d="M700,224 L700,268" marker-end="url(#ahg)"/>
+    <text class="s" x="690" y="260" text-anchor="end">nightly, encrypted</text>
+    <g class="d-tot"><rect x="600" y="272" width="170" height="40"/></g><text class="t" x="685" y="297" text-anchor="middle">Backup machine</text>
+  </svg>
+  <div class="legend"><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span></div>
+  <p>The Compose file says, for each container, which image, which networks, which settings and which disks. An excerpt (the whole file comes from the build brief, {{link:ai-build}}):</p>
+  <pre class="code" data-lang="yaml" data-file="deploy/compose/compose.yaml (excerpt)">services:
+  postgres:
+    image: postgres:17                          # the official image, a pinned major version
+    volumes: [pg-data:/var/lib/postgresql/data]
+    networks: [data]                            # no "ports:" = nothing outside the VM can reach it
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 10s
+
+  jobs:
+    image: registry.deskops.test/deskops/jobs:1.4.2    # pinned, never "latest"
+    env_file: ./env/production/jobs.env               # settings per environment (secrets decrypted at deploy)
+    networks: [internal, data]
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  console-bff:
+    image: registry.deskops.test/deskops/console-bff:1.4.2
+    networks: [edge, internal]
+    labels:                                           # Traefik reads these and routes the name to this container
+      - traefik.http.routers.console.rule=Host(`deskops.test`)
+      - traefik.http.routers.console.tls=true</pre>
+  <p>How much memory each piece takes at DeskOps's size, roughly (measure your own in Grafana once it runs):</p>
+  <table class="data">
+    <tr><th>Piece</th><th>Memory, roughly</th></tr>
+    <tr><td>PostgreSQL (all databases)</td><td>2 to 4 GB, most of it cache</td></tr>
+    <tr><td>Keycloak</td><td>1 to 1.5 GB</td></tr>
+    <tr><td>RabbitMQ</td><td>0.5 to 1 GB</td></tr>
+    <tr><td>Grafana, Prometheus, Loki, Tempo, the Collector</td><td>2 to 3 GB</td></tr>
+    <tr><td>Valkey, Traefik</td><td>under 0.5 GB together</td></tr>
+    <tr><td>The nine DeskOps services (.NET)</td><td>0.1 to 0.3 GB each</td></tr>
+    <tr><td><b>All together</b></td><td><b>about 8 to 12 GB</b>: 16 GB leaves room to grow</td></tr>
+  </table>
+</section>
+
+<section id="rung-2">
+  <div class="tnum">Rung 2</div>
+  <h2>Three VMs, one k3s cluster</h2>
+  <p>On rung 2 three VMs form one <b>k3s</b> cluster. Each VM is a <i>server node</i>: it runs part of the control plane (with k3s's embedded etcd) and also runs your containers. Lose any one VM and the other two keep the cluster, and the system, running.</p>
+  <svg class="diagram" viewBox="0 0 780 340" role="img" aria-label="Rung 2: a virtual IP in front of three VMs, each a k3s server node running Traefik, copies of the services and part of the replicated data, with Longhorn keeping disk copies across VMs">
+    <g class="d-set"><rect x="0" y="8" width="780" height="46"/></g>
+    <text class="t" x="390" y="28" text-anchor="middle">One address for the cluster: a virtual IP</text>
+    <text class="s" x="390" y="44" text-anchor="middle">kube-vip or keepalived moves it to a healthy VM</text>
+    <path class="arrow acc" d="M125,54 L125,70" marker-end="url(#aha)"/>
+    <path class="arrow acc" d="M390,54 L390,70" marker-end="url(#aha)"/>
+    <path class="arrow acc" d="M655,54 L655,70" marker-end="url(#aha)"/>
+    <rect class="zone" x="0" y="74" width="250" height="212"/><text class="zt" x="10" y="90">VM 1 · SERVER NODE</text>
+    <g class="d-set"><rect x="12" y="100" width="226" height="46"/></g><text class="t" x="125" y="120" text-anchor="middle">k3s server</text><text class="s" x="125" y="136" text-anchor="middle">control plane + embedded etcd</text>
+    <g class="d-set"><rect x="12" y="154" width="226" height="30"/></g><text class="t" x="125" y="174" text-anchor="middle">Traefik (built in)</text>
+    <g class="d-calc"><rect x="12" y="192" width="226" height="30"/></g><text class="t" x="125" y="212" text-anchor="middle">copies of the services</text>
+    <g class="d-tot"><rect x="12" y="230" width="226" height="46"/></g><text class="t" x="125" y="250" text-anchor="middle">PostgreSQL primary</text><text class="s" x="125" y="266" text-anchor="middle">RabbitMQ node 1</text>
+    <rect class="zone" x="265" y="74" width="250" height="212"/><text class="zt" x="275" y="90">VM 2 · SERVER NODE</text>
+    <g class="d-set"><rect x="277" y="100" width="226" height="46"/></g><text class="t" x="390" y="120" text-anchor="middle">k3s server</text><text class="s" x="390" y="136" text-anchor="middle">control plane + embedded etcd</text>
+    <g class="d-set"><rect x="277" y="154" width="226" height="30"/></g><text class="t" x="390" y="174" text-anchor="middle">Traefik (built in)</text>
+    <g class="d-calc"><rect x="277" y="192" width="226" height="30"/></g><text class="t" x="390" y="212" text-anchor="middle">copies of the services</text>
+    <g class="d-tot"><rect x="277" y="230" width="226" height="46"/></g><text class="t" x="390" y="250" text-anchor="middle">PostgreSQL replica</text><text class="s" x="390" y="266" text-anchor="middle">RabbitMQ node 2</text>
+    <rect class="zone" x="530" y="74" width="250" height="212"/><text class="zt" x="540" y="90">VM 3 · SERVER NODE</text>
+    <g class="d-set"><rect x="542" y="100" width="226" height="46"/></g><text class="t" x="655" y="120" text-anchor="middle">k3s server</text><text class="s" x="655" y="136" text-anchor="middle">control plane + embedded etcd</text>
+    <g class="d-set"><rect x="542" y="154" width="226" height="30"/></g><text class="t" x="655" y="174" text-anchor="middle">Traefik (built in)</text>
+    <g class="d-calc"><rect x="542" y="192" width="226" height="30"/></g><text class="t" x="655" y="212" text-anchor="middle">copies of the services</text>
+    <g class="d-tot"><rect x="542" y="230" width="226" height="46"/></g><text class="t" x="655" y="250" text-anchor="middle">Valkey</text><text class="s" x="655" y="266" text-anchor="middle">RabbitMQ node 3</text>
+    <g class="d-set"><rect x="0" y="294" width="780" height="40"/></g>
+    <text class="t" x="390" y="311" text-anchor="middle">Longhorn: each disk volume kept on 2 or 3 VMs</text>
+    <text class="s" x="390" y="326" text-anchor="middle">or local-path (built into k3s) for data the database already copies itself</text>
+  </svg>
+  <div class="legend"><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform (installed)</span><span><i class="l-tot"></i>Data</span></div>
+  <p>What changes when you move from rung 1 to rung 2, and what stays:</p>
+  <div class="tw"><table class="data">
+    <tr><th>On rung 1 (Compose)</th><th>On rung 2 (k3s)</th></tr>
+    <tr><td><code>compose.yaml</code></td><td>Kubernetes manifests (a Deployment and a Service per service), or a Helm chart per service</td></tr>
+    <tr><td><code>restart: unless-stopped</code></td><td>A Deployment with 2 or more replicas and health probes ({{link:reliability#health|module 06}})</td></tr>
+    <tr><td>Compose networks</td><td>Namespaces and NetworkPolicies (who may talk to whom)</td></tr>
+    <tr><td>Named volumes</td><td>PersistentVolumeClaims on Longhorn or local-path</td></tr>
+    <tr><td><code>env_file</code> + SOPS</td><td>ConfigMaps and Secrets (still encrypted in Git)</td></tr>
+    <tr><td>Traefik labels</td><td>Gateway API routes (<code>HTTPRoute</code>) or Ingress, served by k3s's Traefik</td></tr>
+    <tr><td><code>docker compose up -d</code></td><td><code>kubectl apply</code>, then Argo CD on rung 3</td></tr>
+    <tr><td colspan="2"><b>Stays the same:</b> the images, the names of the settings, the hostnames, the health endpoints, the backups' destination.</td></tr>
+  </table></div>
+  <div class="callout warn"><span class="lbl">Watch out</span><p>Three server nodes is the minimum for a control plane that survives one failure: two would lose their majority when one dies. And put the three VMs on <b>different physical hosts</b>, or one hardware failure still takes all three.</p></div>
+</section>
+
+<section id="backups">
+  <div class="tnum">Backups</div>
+  <h2>3-2-1, and a restore every month</h2>
+  <p>Without a cloud provider, nobody backs up for you. Keep <b>3 copies</b> of the data, on <b>2 different kinds of storage</b>, with <b>1 copy off-site</b>. Then prove it: a backup you have never restored is only a hope.</p>
+  <svg class="diagram" viewBox="0 0 780 168" role="img" aria-label="Three copies: live data, a backup machine and an off-site copy, with a monthly restore test from the backup machine">
+    <g class="d-tot"><rect x="0" y="20" width="190" height="46"/></g><text class="t" x="95" y="40" text-anchor="middle">1 · Live data</text><text class="s" x="95" y="56" text-anchor="middle">databases, files, configs</text>
+    <path class="arrow good" d="M190,43 L286,43" marker-end="url(#ahg)"/><text class="s" x="238" y="35" text-anchor="middle">every night</text>
+    <g class="d-tot"><rect x="290" y="20" width="190" height="46"/></g><text class="t" x="385" y="40" text-anchor="middle">2 · Backup machine</text><text class="s" x="385" y="56" text-anchor="middle">another VM or a NAS</text>
+    <path class="arrow good" d="M480,43 L576,43" marker-end="url(#ahg)"/><text class="s" x="528" y="35" text-anchor="middle">off-site copy</text>
+    <g class="d-tot"><rect x="580" y="20" width="190" height="46"/></g><text class="t" x="675" y="40" text-anchor="middle">3 · Off-site copy</text><text class="s" x="675" y="56" text-anchor="middle">another building, encrypted</text>
+    <path class="arrow acc" d="M385,66 L385,106" marker-end="url(#aha)"/>
+    <g class="d-calc"><rect x="290" y="110" width="190" height="46"/></g><text class="t" x="385" y="130" text-anchor="middle">Restore test</text><text class="s" x="385" y="146" text-anchor="middle">every month, on a spare VM</text>
+    <text class="s" x="492" y="138">a backup you never restored is only a hope</text>
+    <text class="zt" x="0" y="96">WHAT GOES IN</text>
+    <text class="s" x="0" y="114">PostgreSQL: pgBackRest</text>
+    <text class="s" x="0" y="130">files: restic or Borg</text>
+    <text class="s" x="0" y="146">Git, realm and queue setup</text>
+  </svg>
+  <div class="tw"><table class="data">
+    <tr><th>What</th><th>How</th><th>How often</th></tr>
+    <tr><td>PostgreSQL: every service's database, and Keycloak's</td><td>pgBackRest: full backups plus the write-ahead log, so you can restore to any minute. (On rung 1, <code>pg_dump</code> per database is a fine start.)</td><td>Full weekly, log continuously</td></tr>
+    <tr><td>Package files and other volumes</td><td>restic or Borg: encrypted, deduplicated</td><td>Nightly</td></tr>
+    <tr><td>The Git server (code, Compose files, manifests)</td><td>Its own dump, then restic</td><td>Nightly</td></tr>
+    <tr><td>RabbitMQ</td><td>Export its definitions (exchanges, queues, users). Messages in flight are not backed up: the outbox resends them ({{link:data}}).</td><td>After every change</td></tr>
+    <tr><td>Keys: the SOPS key, the internal CA, the code-signing key</td><td>Offline, encrypted, in two places, known to two people</td><td>When they change</td></tr>
+    <tr><td>Metrics, logs, traces</td><td>Usually not backed up; dashboards and alert rules live in Git</td><td>(never)</td></tr>
+  </table></div>
+  <div class="callout warn"><span class="lbl">Watch out: snapshots are not backups</span><p>A hypervisor snapshot lives on the same storage as the VM, and a database snapshotted mid-write may not start. Snapshots are for "undo the last hour" before an upgrade. Backups are copies, elsewhere, that you have restored at least once. Keep one copy that ransomware cannot reach: off-site, and not writable from the servers.</p></div>
+</section>
+
+<section id="how-to">
+  <div class="tnum">How it works</div>
+  <h2>From empty VMs to a running system</h2>
+  <p>These cards say what to do and why. The exact commands come with the build brief, where an AI assistant types them with you ({{link:ai-build}}).</p>
+  <div class="tasks">
+
+    <details class="task" id="task-prepare-vm"><summary><span class="tk">How to</span><h3>Prepare a VM for production</h3></summary>
+      <ol>
+        <li>Install Ubuntu Server LTS (or Debian) with a <b>separate disk for data</b>, so the OS disk can be rebuilt without touching it.</li>
+        <li>Turn on automatic security updates. Allow SSH with keys only, from the VPN and the admin network.</li>
+        <li>Turn on the host firewall: allow 443 (and 80 if you need it); deny everything else.</li>
+        <li>Install Docker Engine from Docker's own package repository, and set the clock to sync (tokens and TLS break when clocks drift).</li>
+      </ol>
+      <div class="res"><b>Result:</b> a clean, patched machine that exposes one port. Write these steps down as a script in Git, so the next VM is identical.</div>
+    </details>
+
+    <details class="task" id="task-dns-tls"><summary><span class="tk">How to</span><h3>Give the system names and certificates</h3></summary>
+      <ol>
+        <li>Create the names in DNS: <code>deskops</code>, <code>agents.deskops</code>, <code>id.deskops</code>, <code>grafana.deskops</code> under your domain (in development, <code>*.deskops.test</code>).</li>
+        <li>Public names: let Traefik get Let's Encrypt certificates through ACME and renew them by itself.</li>
+        <li>Internal-only names: issue certificates from your company CA or step-ca, and make sure every PC trusts that CA (the agents check it).</li>
+        <li>In development, mkcert makes a local CA your own PC trusts.</li>
+      </ol>
+      <div class="res"><b>Result:</b> every connection, from browsers and agents alike, is HTTPS with a certificate they trust. No "ignore certificate errors" anywhere, ever.</div>
+    </details>
+
+    <details class="task" id="task-secrets"><summary><span class="tk">How to</span><h3>Keep secrets out of Git, except encrypted</h3></summary>
+      <ol>
+        <li>Rung 1: keep each environment's settings in files; encrypt the secret ones with <b>SOPS</b> (using an age key), and commit only the encrypted file.</li>
+        <li>The deploy step decrypts them on the VM; the age key lives only there and in the offline key backup.</li>
+        <li>Rung 2: the same values become Kubernetes Secrets. Rung 3: move to <b>OpenBao</b> when you need short-lived database passwords and an audit of who read what.</li>
+      </ol>
+      <div class="res"><b>Result:</b> Git holds everything needed to rebuild the system, and nothing readable that an attacker could use.</div>
+    </details>
+
+    <details class="task" id="task-start-rung1"><summary><span class="tk">How it works</span><h3>Start the whole stack on rung 1</h3></summary>
+      <ol>
+        <li>Clone the deploy repository onto the VM; decrypt this environment's settings.</li>
+        <li>Pull the pinned images from your registry, then start everything with one Compose command.</li>
+        <li>Wait for every health check to turn healthy; open Grafana and check that each service reports.</li>
+        <li>Sign in to the console through Keycloak: if that works, the front door, sign-in and two services already work together.</li>
+      </ol>
+      <pre class="code term" data-lang="sh">docker compose pull
+docker compose up -d
+docker compose ps        # every container "healthy"</pre>
+      <div class="res"><b>Result:</b> the whole system running on one VM, started the same way every time.</div>
+    </details>
+
+    <details class="task" id="task-move-rung2"><summary><span class="tk">How it works</span><h3>Move from rung 1 to rung 2</h3></summary>
+      <ol>
+        <li>Build the k3s cluster on three new VMs (the first server node starts the cluster; the other two join it). Put the virtual IP in front.</li>
+        <li>Translate each Compose service into manifests (a tool such as Kompose gives a first draft; review every line).</li>
+        <li>Install the data services as replicated sets; test a VM failure <b>before</b> any real data arrives.</li>
+        <li>In a maintenance window: stop writes on rung 1, back up, restore into rung 2, switch DNS to the virtual IP. Keep rung 1 untouched for a week as the way back.</li>
+      </ol>
+      <div class="res"><b>Result:</b> the same images, now on a cluster that survives losing a VM. The agents reconnect by themselves when DNS changes ({{link:hybrid}}).</div>
+    </details>
+
+    <details class="task" id="task-patch"><summary><span class="tk">How it works</span><h3>Patch everything without surprises</h3></summary>
+      <ol>
+        <li>The OS patches itself (automatic security updates); reboot one VM at a time in a weekly window.</li>
+        <li>Platform images (PostgreSQL, Keycloak, RabbitMQ, Traefik): a bot such as Renovate opens a pull request for each new version; you try it on staging first.</li>
+        <li>Your services ship through their own pipelines ({{link:delivery}}).</li>
+      </ol>
+      <div class="res"><b>Result:</b> nothing is updated by surprise, and nothing is left unpatched for long.</div>
+      <div class="note">Read the release notes of the platform pieces before a major version: Keycloak, RabbitMQ and PostgreSQL major versions can need a migration step.</div>
+    </details>
+
+  </div>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Three hosting choices</h2>
+
+  <div class="choice2" id="dec-orchestrator">
+    <p class="cq">Should we run the containers with Docker Compose or with k3s?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Docker Compose</h4><span class="when">Choose it when</span><ul>
+        <li>Everything fits on one VM</li>
+        <li>A few hours of downtime after a VM failure is acceptable, with a tested restore</li>
+        <li>The team is new to containers</li>
+        <li>You want the simplest thing to run and debug</li>
+      </ul></div>
+      <div class="opt2"><h4>k3s (Kubernetes)</h4><span class="when">Choose it when</span><ul>
+        <li>The system must survive a VM failure with nobody awake</li>
+        <li>Updates must roll out with no downtime</li>
+        <li>One VM is no longer enough</li>
+        <li>Someone on the team will learn and own Kubernetes</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> Compose until a 3 a.m. VM failure would cost more than learning Kubernetes. The images do not change when you switch.</p>
+  </div><!--/choice2-->
+
+  <div class="decide" data-a="Docker Compose" data-b="k3s" data-default="a">
+    <div class="dh">Answer for your system</div>
+    <div class="dq" data-yes="b" data-no="a"><span>Would a few hours of downtime cost more than a second and third VM?</span><span data-why-yes>Then you need a cluster that survives a VM failure.</span><span data-why-no>One VM with a tested restore is enough.</span></div>
+    <div class="dq" data-yes="b" data-no="a"><span>Does the system need more than one VM's CPU or memory?</span><span data-why-yes>Spread the load across machines.</span><span data-why-no>One VM holds it.</span></div>
+    <div class="dq" data-yes="b" data-no="a" data-must="no"><span>Will someone on the team own Kubernetes: learn it, patch it, debug it?</span><span data-why-yes>Kubernetes has an owner.</span><span data-why-no>A cluster nobody understands is riskier than one VM: stay on Compose.</span></div>
+    <div class="dres"></div>
+  </div>
+
+  <div class="choice2" id="dec-edge">
+    <p class="cq">Which reverse proxy should be the front door: Traefik or NGINX?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Traefik</h4><span class="when">Choose it when</span><ul>
+        <li>You run containers: it finds them by their labels, with no config file to edit</li>
+        <li>You want certificates from Let's Encrypt without extra tools</li>
+        <li>You will move to k3s, where it is already built in, with Gateway API support</li>
+      </ul></div>
+      <div class="opt2"><h4>NGINX</h4><span class="when">Choose it when</span><ul>
+        <li>Your team already runs and knows NGINX well</li>
+        <li>You need one of its specific modules or its static-file speed</li>
+        <li>You are happy to manage its config and certificates yourself</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> Traefik for containers. If you choose NGINX on Kubernetes, do not use the retired community ingress-nginx controller: use a Gateway API implementation such as NGINX Gateway Fabric.</p>
+  </div><!--/choice2-->
+
+  <div class="choice2" id="dec-vm-split">
+    <p class="cq">Should the databases live on the same VM as everything else, or on their own VM?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Everything on one VM</h4><span class="when">Choose it when</span><ul>
+        <li>You are on rung 1 and the VM has room</li>
+        <li>You want one machine to patch, back up and watch</li>
+        <li>The data disk is fast enough for all the services</li>
+      </ul></div>
+      <div class="opt2"><h4>Data on its own VM</h4><span class="when">Choose it when</span><ul>
+        <li>You want to rebuild or resize the application VM without touching data</li>
+        <li>The database needs its own fast disk, memory, or backup schedule</li>
+        <li>More than one application VM will share the same databases</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> one VM to start. Move the data to its own VM the first time you want to rebuild the application VM and feel nervous about it.</p>
+  </div><!--/choice2-->
+</section>
+
+<div class="deephead">More detail: open what you need</div>
+
+<section id="hypervisor" class="deep">
+  <details>
+  <summary><div class="tnum">Under the VMs</div><h2>Which hypervisor, and what about bare metal?</h2></summary>
+  <p>Any hypervisor works; nothing in this course depends on one. Pick the one your team already runs.</p>
+  <table class="data">
+    <tr><th>Option</th><th>Good to know</th></tr>
+    <tr><td>Hyper-V</td><td>Built into Windows Server, and into Windows 11 Pro for development VMs. Natural for a Windows shop like Contoso.</td></tr>
+    <tr><td>Proxmox VE</td><td>Free and open source (KVM-based), with clustering and its own backup server. Popular for self-hosting.</td></tr>
+    <tr><td>VMware</td><td>Fine if you already have it; check its current licensing, which changed after Broadcom bought VMware in 2023.</td></tr>
+    <tr><td>Bare metal</td><td>k3s runs directly on physical servers too. Less flexible (no snapshots, harder to resize), slightly faster.</td></tr>
+  </table>
+  <p>Two rules hold for all of them: spread a cluster's VMs over different physical hosts, and never treat a hypervisor snapshot as a backup.</p>
+  </details>
+</section>
+
+<section id="in-between" class="deep">
+  <details>
+  <summary><div class="tnum">Other orchestrators</div><h2>Docker Swarm and Nomad: the in-between options</h2></summary>
+  <p>Between Compose on one VM and Kubernetes there are two older options you will read about:</p>
+  <ul>
+    <li><b>Docker Swarm</b> is built into Docker Engine and runs Compose-like files across several machines. It is much simpler than Kubernetes and still maintained, but its ecosystem is small and few new tools support it.</li>
+    <li><b>Nomad</b> is HashiCorp's scheduler. It is simple and capable, but has been under the Business Source License since 2023: check whether that license suits you.</li>
+  </ul>
+  <p>This course goes from Compose straight to <b>k3s</b>, because k3s is real Kubernetes in a small package: everything you learn there (manifests, Helm, Gateway API, operators, Argo CD) carries over to any Kubernetes, and almost every open-source project ships instructions for it.</p>
+  </details>
+</section>
