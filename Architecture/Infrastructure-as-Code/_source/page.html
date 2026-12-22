@@ -1,0 +1,447 @@
+<section id="idea">
+  <div class="tnum">The idea</div>
+  <h2>By hand, or from code</h2>
+  <p><b>Infrastructure as code</b> means you never build a server by clicking and typing on it. You write down what you want in files, keep the files in Git, and let a tool make the servers match. The files become the truth: you can read them, review a change before it happens, and build the same thing again, for a second environment or after a disaster.</p>
+  <svg class="diagram" viewBox="0 0 780 200" role="img" aria-label="On the left, an admin changes three servers by hand and each ends up a little different; on the right, a file in Git goes through a tool that makes three servers exactly as written">
+    <rect class="zone" x="0" y="20" width="370" height="170"/>
+    <text class="zt" x="10" y="36">BY HAND</text>
+    <g class="d-in"><rect x="12" y="48" width="120" height="46"/></g><text class="t" x="72" y="68" text-anchor="middle">An admin</text><text class="s" x="72" y="84" text-anchor="middle">clicks and types</text>
+    <path class="arrow" style="stroke-dasharray:5 4" d="M132,71 L206,54" marker-end="url(#ah)"/>
+    <path class="arrow" style="stroke-dasharray:5 4" d="M132,71 L206,104" marker-end="url(#ah)"/>
+    <path class="arrow" style="stroke-dasharray:5 4" d="M132,71 L206,154" marker-end="url(#ah)"/>
+    <g class="d-set"><rect x="210" y="34" width="148" height="40"/></g><text class="t" x="284" y="51" text-anchor="middle">Server 1</text><text class="s" x="284" y="66" text-anchor="middle">patched in May</text>
+    <g class="d-set"><rect x="210" y="84" width="148" height="40"/></g><text class="t" x="284" y="101" text-anchor="middle">Server 2</text><text class="s" x="284" y="116" text-anchor="middle">a port opened by hand</text>
+    <g class="d-set"><rect x="210" y="134" width="148" height="40"/></g><text class="t" x="284" y="151" text-anchor="middle">Server 3</text><text class="s" x="284" y="166" text-anchor="middle">nobody knows</text>
+    <text class="s" x="96" y="140" text-anchor="middle">each one drifts</text>
+    <text class="s" x="96" y="155" text-anchor="middle">a little;</text>
+    <text class="s" x="96" y="170" text-anchor="middle">rebuilding is guesswork</text>
+    <rect class="zone acc" x="410" y="20" width="370" height="170"/>
+    <text class="zt" x="420" y="36">FROM CODE</text>
+    <g class="d-calc"><rect x="422" y="48" width="116" height="46"/></g><text class="t" x="480" y="68" text-anchor="middle">A file in Git</text><text class="s" x="480" y="84" text-anchor="middle">what you want</text>
+    <path class="arrow acc" d="M538,71 L556,71" marker-end="url(#aha)"/>
+    <g class="d-set"><rect x="560" y="48" width="84" height="46"/></g><text class="t" x="602" y="68" text-anchor="middle">A tool</text><text class="s" x="602" y="84" text-anchor="middle">makes it so</text>
+    <path class="arrow acc" d="M644,71 L662,54" marker-end="url(#aha)"/>
+    <path class="arrow acc" d="M644,71 L662,104" marker-end="url(#aha)"/>
+    <path class="arrow acc" d="M644,71 L662,154" marker-end="url(#aha)"/>
+    <g class="d-set"><rect x="666" y="34" width="102" height="40"/></g><text class="t" x="717" y="51" text-anchor="middle">Server 1</text><text class="s" x="717" y="66" text-anchor="middle">as written</text>
+    <g class="d-set"><rect x="666" y="84" width="102" height="40"/></g><text class="t" x="717" y="101" text-anchor="middle">Server 2</text><text class="s" x="717" y="116" text-anchor="middle">as written</text>
+    <g class="d-set"><rect x="666" y="134" width="102" height="40"/></g><text class="t" x="717" y="151" text-anchor="middle">Server 3</text><text class="s" x="717" y="166" text-anchor="middle">as written</text>
+    <text class="s" x="540" y="140" text-anchor="middle">every server matches</text>
+    <text class="s" x="540" y="155" text-anchor="middle">the file; rebuilding</text>
+    <text class="s" x="540" y="170" text-anchor="middle">is one command</text>
+  </svg>
+  <div class="legend"><span><i class="l-in"></i>People and clients</span><span><i class="l-calc"></i>Your files and code</span><span><i class="l-set"></i>Servers and installed pieces</span></div>
+</section>
+
+<section id="picture">
+  <div class="tnum">The roadmap</div>
+  <h2>From empty servers to a running system, one layer at a time</h2>
+  <p>This is the whole road. Each stage adds one layer on top of the last, and each layer is built by one tool from one folder in Git. Press <b>Next</b> to build it from the ground up. The same road serves both kinds of work compared <a href="#two-kinds">further down</a>: desktop apps controlled from your servers, and a web app.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 472" role="img" aria-label="The roadmap as layers: hardware by hand, then virtual machines by OpenTofu, the operating system and cluster by Ansible, the platform and your services by Argo CD, the clients by a release pipeline, and backups and restore tests across everything">
+      <text class="zt" x="0" y="14">IN GIT: WHAT YOU WANT</text>
+      <text class="zt" x="226" y="14">APPLIED BY</text>
+      <text class="zt" x="420" y="14">WHAT YOU GET, LAYER BY LAYER</text>
+      <g data-on="1 2 3 4 5 6 7 8">
+        <g class="d-calc"><rect x="0" y="326" width="190" height="46"/></g><text class="t" x="95" y="346" text-anchor="middle">hardware.md</text><text class="s" x="95" y="362" text-anchor="middle">written down, not code</text>
+        <path class="arrow" style="stroke-dasharray:5 4" d="M190,349 L222,349" marker-end="url(#ah)"/>
+        <g class="d-off"><rect x="226" y="326" width="160" height="46"/></g><text class="t" x="306" y="346" text-anchor="middle">By hand, once</text><text class="s" x="306" y="362" text-anchor="middle">the only manual layer</text>
+        <path class="arrow" style="stroke-dasharray:5 4" d="M386,349 L416,349" marker-end="url(#ah)"/>
+        <g class="d-set"><rect x="420" y="326" width="360" height="46"/></g><text class="t" x="600" y="346" text-anchor="middle">Servers + hypervisor</text><text class="s" x="600" y="362" text-anchor="middle">Proxmox VE on one to three machines</text>
+      </g>
+      <g data-on="2 3 4 5 6 7 8">
+        <g class="d-calc"><rect x="0" y="266" width="190" height="46"/></g><text class="t" x="95" y="286" text-anchor="middle">infra/</text><text class="s" x="95" y="302" text-anchor="middle">VMs, disks, networks</text>
+        <path class="arrow acc" d="M190,289 L222,289" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="226" y="266" width="160" height="46"/></g><text class="t" x="306" y="286" text-anchor="middle">OpenTofu</text><text class="s" x="306" y="302" text-anchor="middle">plan, then apply</text>
+        <path class="arrow acc" d="M386,289 L416,289" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="420" y="266" width="360" height="46"/></g><text class="t" x="600" y="286" text-anchor="middle">Virtual machines</text><text class="s" x="600" y="302" text-anchor="middle">from an official image, first boot set by cloud-init</text>
+      </g>
+      <g data-on="3 4 5 6 7 8">
+        <g class="d-calc"><rect x="0" y="206" width="190" height="46"/></g><text class="t" x="95" y="226" text-anchor="middle">config/</text><text class="s" x="95" y="242" text-anchor="middle">OS, users, firewall</text>
+        <path class="arrow acc" d="M190,229 L222,229" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="226" y="206" width="160" height="46"/></g><text class="t" x="306" y="226" text-anchor="middle">Ansible</text><text class="s" x="306" y="242" text-anchor="middle">same result every run</text>
+        <path class="arrow acc" d="M386,229 L416,229" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="420" y="206" width="360" height="46"/></g><text class="t" x="600" y="226" text-anchor="middle">Hardened OS + cluster</text><text class="s" x="600" y="242" text-anchor="middle">k3s on three VMs, or Docker Compose on one</text>
+      </g>
+      <g data-on="4 5 6 7 8">
+        <g class="d-calc"><rect x="0" y="146" width="190" height="46"/></g><text class="t" x="95" y="166" text-anchor="middle">platform/</text><text class="s" x="95" y="182" text-anchor="middle">what the cluster runs</text>
+        <path class="arrow acc" d="M190,169 L222,169" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="226" y="146" width="160" height="46"/></g><text class="t" x="306" y="166" text-anchor="middle">Argo CD</text><text class="s" x="306" y="182" text-anchor="middle">pulls from Git, syncs</text>
+        <path class="arrow acc" d="M386,169 L416,169" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="420" y="146" width="360" height="46"/></g><text class="t" x="600" y="166" text-anchor="middle">Platform pieces</text><text class="s" x="600" y="182" text-anchor="middle">gateway, certs, storage, databases, broker, monitoring</text>
+      </g>
+      <g data-on="5 6 7 8">
+        <g class="d-calc"><rect x="0" y="86" width="190" height="46"/></g><text class="t" x="95" y="106" text-anchor="middle">apps/</text><text class="s" x="95" y="122" text-anchor="middle">services, per environment</text>
+        <path class="arrow acc" d="M190,109 L222,109" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="226" y="86" width="160" height="46"/></g><text class="t" x="306" y="106" text-anchor="middle">CI + Argo CD</text><text class="s" x="306" y="122" text-anchor="middle">build images, deploy</text>
+        <path class="arrow acc" d="M386,109 L416,109" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="420" y="86" width="360" height="46"/></g><text class="t" x="600" y="106" text-anchor="middle">Your services + the portal</text><text class="s" x="600" y="122" text-anchor="middle">the control panel for everything</text>
+      </g>
+      <g data-on="6 7 8">
+        <g class="d-calc"><rect x="0" y="26" width="190" height="46"/></g><text class="t" x="95" y="46" text-anchor="middle">clients/</text><text class="s" x="95" y="62" text-anchor="middle">installers, or web files</text>
+        <path class="arrow acc" d="M190,49 L222,49" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="226" y="26" width="160" height="46"/></g><text class="t" x="306" y="46" text-anchor="middle">Release pipeline</text><text class="s" x="306" y="62" text-anchor="middle">rings to PCs, or deploy</text>
+        <path class="arrow acc" d="M386,49 L416,49" marker-end="url(#aha)"/>
+        <g class="d-in"><rect x="420" y="26" width="360" height="46"/></g><text class="t" x="600" y="46" text-anchor="middle">Clients</text><text class="s" x="600" y="62" text-anchor="middle">agents on PCs, or browsers</text>
+      </g>
+      <g data-on="7 8">
+        <g class="d-tot"><rect x="0" y="390" width="780" height="46"/></g>
+        <text class="t" x="390" y="410" text-anchor="middle">Operate: backups off-site, restore tests, upgrades by pull request</text>
+        <text class="s" x="390" y="426" text-anchor="middle">databases, files and the OpenTofu state, copied to another machine every night</text>
+      </g>
+      <text data-on="8" class="s" x="390" y="462" text-anchor="middle">Everything above the hardware is a file in Git. Change it with a pull request, never by hand.</text>
+    </svg>
+    <ol class="steps">
+      <li><b>The ground, by hand, once.</b> Install a hypervisor (<b>Proxmox VE</b>) on one to three physical servers. This is the only layer you build by hand, so write down what you did in <code>hardware.md</code>. Then create the Git repository: a small Git server (<b>Forgejo</b>) in its own VM, made by hand this one time, or your laptop until the VMs exist. First, though, decide what kind of work this base will carry (<a href="#decide">the decisions</a>).</li>
+      <li><b>Machines from code.</b> <code>infra/</code> describes every virtual machine: CPU, memory, disk, network, address. <b>OpenTofu</b> compares the files with what exists, shows a <b>plan</b> ("3 to add, 0 to change, 0 to destroy"), and applies it after you agree. Each VM starts from the distribution's official cloud image; <b>cloud-init</b> sets its name, the admin user and an SSH key at first boot.</li>
+      <li><b>Inside the machines, from code.</b> <code>config/</code> says how every VM must look inside. <b>Ansible</b> logs in over SSH and makes it so: updates, users, firewall, time, the container runtime, then the <b>k3s</b> cluster (or Docker Compose, for a single VM). Run it twice: the second run changes nothing. That is how you know the files describe the truth.</li>
+      <li><b>The platform, pulled from Git.</b> Install <b>Argo CD</b> into the cluster once. From then on it watches <code>platform/</code> and installs what is listed there: the gateway (Traefik), certificates (cert-manager), storage (Longhorn), databases (a PostgreSQL operator), the message broker (RabbitMQ), monitoring (Prometheus, Loki, Grafana), and the sign-in server. Nobody installs anything into the cluster by hand.</li>
+      <li><b>Your code: the services and the portal.</b> The pipeline (CI) builds each service into a container image, pushes it to the registry, and writes the new version into <code>apps/</code>. Argo CD sees the change and rolls it out. The same files serve development, staging and production; only the values differ. The <b>portal</b>, the one control panel for everything, is one of these apps.</li>
+      <li><b>The clients: here the two kinds of work differ.</b> Desktop apps controlled from your servers: the pipeline builds a signed installer, and PCs receive it in rings, a pilot group first. A web app: the browser files ship with a service like any other, and every user has the new version in minutes. Both are compared <a href="#two-kinds">below</a>.</li>
+      <li><b>Operate.</b> Copy the databases, the files and the OpenTofu state to another machine every night, and test a restore every month. Upgrades (a new k3s, a new PostgreSQL) are pull requests too: tried on staging first, then merged for production.</li>
+      <li><b>The whole road.</b> Each stage stands on the one below it and is done only when its proof passes (<a href="#milestones">the milestones</a>). The real test of infrastructure as code: with Git and the backups, you can rebuild every layer above the hardware.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-calc"></i>Your files and code</span><span><i class="l-set"></i>Servers and installed pieces</span><span><i class="l-in"></i>Clients</span><span><i class="l-tot"></i>Data and backups</span><span><i class="l-off"></i>By hand, outside the code</span></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule do"><span class="k">Do</span>Describe everything you can in files in Git. Only the physical servers and the hypervisor are made by hand.</div>
+    <div class="rule never"><span class="k">Never</span>Never change a server by hand. In an emergency you may, but write the change into Git the same day.</div>
+    <div class="rule do"><span class="k">Do</span>Every change goes through a pull request with a preview of what it will do, and a second person reads it.</div>
+    <div class="rule do"><span class="k">Do</span>One set of files for every environment. Development, staging and production differ only in their values.</div>
+    <div class="rule never"><span class="k">Never</span>Never put a password or key in Git in plain text. Encrypt it, or keep it in a secrets server.</div>
+    <div class="rule watch"><span class="k">Watch out</span>OpenTofu's state file is its memory of what exists. Keep it locked, encrypted and backed up, one per environment.</div>
+    <div class="rule why"><span class="k">Why</span>The proof of infrastructure as code: from Git and the backups, you can rebuild everything above the hardware. Practice it.</div>
+    <div class="rule tip"><span class="k">Tip</span>Start small: one VM, built entirely from code. Climb to three VMs and a cluster when a real need appears.</div>
+  </div>
+</section>
+
+<section id="change">
+  <div class="tnum">How a change travels</div>
+  <h2>One change, from your editor to the servers</h2>
+  <p>Once the road is built, every change takes the same path, whether it adds a VM, opens a port or upgrades PostgreSQL. Step through it, including what happens when someone changes a server by hand anyway.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 236" role="img" aria-label="A change goes from an edit, to a pull request, to a preview, to a review, to apply, to a nightly drift check; a change made by hand is found by the drift check and written back into Git">
+      <g data-on="1 2 3 4 5 6 7">
+        <g class="d-calc"><rect x="0" y="30" width="114" height="56"/></g><text class="t" x="57" y="54" text-anchor="middle">Edit</text><text class="s" x="57" y="72" text-anchor="middle">on a branch</text>
+      </g>
+      <g data-on="2 3 4 5 6 7">
+        <path class="arrow acc" d="M114,58 L129,58" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="133" y="30" width="114" height="56"/></g><text class="t" x="190" y="54" text-anchor="middle">Pull request</text><text class="s" x="190" y="72" text-anchor="middle">one change</text>
+      </g>
+      <g data-on="3 4 5 6 7">
+        <path class="arrow acc" d="M247,58 L262,58" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="266" y="30" width="114" height="56"/></g><text class="t" x="323" y="54" text-anchor="middle">Preview</text><text class="s" x="323" y="72" text-anchor="middle">plan, diff</text>
+      </g>
+      <g data-on="4 5 6 7">
+        <path class="arrow acc" d="M380,58 L395,58" marker-end="url(#aha)"/>
+        <g class="d-in"><rect x="399" y="30" width="114" height="56"/></g><text class="t" x="456" y="54" text-anchor="middle">Review</text><text class="s" x="456" y="72" text-anchor="middle">a person agrees</text>
+      </g>
+      <g data-on="5 6 7">
+        <path class="arrow acc" d="M513,58 L528,58" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="532" y="30" width="114" height="56"/></g><text class="t" x="589" y="54" text-anchor="middle">Apply</text><text class="s" x="589" y="72" text-anchor="middle">pipeline or Argo</text>
+      </g>
+      <g data-on="6 7">
+        <path class="arrow acc" d="M646,58 L661,58" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="665" y="30" width="114" height="56"/></g><text class="t" x="722" y="54" text-anchor="middle">Drift check</text><text class="s" x="722" y="72" text-anchor="middle">every night</text>
+      </g>
+      <g data-on="7">
+        <g class="d-warn"><rect x="330" y="150" width="250" height="46"/></g><text class="t" x="455" y="170" text-anchor="middle">A change by hand</text><text class="s" x="455" y="186" text-anchor="middle">someone fixed a server directly</text>
+        <path class="arrow bad" d="M580,173 L722,173 L722,90" marker-end="url(#ahb)"/>
+        <text class="s" x="651" y="164" text-anchor="middle">found the next night</text>
+        <path class="arrow" d="M330,173 L254,173" marker-end="url(#ah)"/>
+        <g class="d-calc"><rect x="0" y="150" width="250" height="46"/></g><text class="t" x="125" y="170" text-anchor="middle">Write it into Git</text><text class="s" x="125" y="186" text-anchor="middle">or the next apply puts it back</text>
+        <path class="arrow acc" d="M57,150 L57,90" marker-end="url(#aha)"/>
+        <text class="s" x="390" y="226" text-anchor="middle">Code and servers must agree. The nightly check finds every difference; you settle it in Git.</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>Edit.</b> Change a file on a branch: "add a VM", "open port 443 on the gateway", "PostgreSQL 17.6". Never on the server itself.</li>
+      <li><b>Pull request.</b> One change per pull request, described in one sentence, so it is easy to read and easy to undo.</li>
+      <li><b>Preview.</b> The pipeline runs each tool in preview mode and posts the result into the pull request: OpenTofu's <b>plan</b>, Ansible's check mode with a diff, Argo CD's diff. You see "1 to add, 0 to change, 0 to destroy" before anything happens.</li>
+      <li><b>Review.</b> A second person reads the change and its preview. A plan that destroys something always gets a second look.</li>
+      <li><b>Apply.</b> Merge. For machines and their insides, the pipeline runs OpenTofu or Ansible for real. For the cluster, Argo CD notices the merge and syncs by itself. Staging first; production after it passes.</li>
+      <li><b>Drift check.</b> Every night the pipeline runs the previews again. "No changes" means the servers still match Git.</li>
+      <li><b>A change by hand.</b> During an outage, someone fixed a server directly. The nightly check finds the difference. Write the fix into Git the same day, or the next apply quietly undoes it. Then code and servers agree again.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-calc"></i>Your files</span><span><i class="l-set"></i>Tools and servers</span><span><i class="l-in"></i>People</span></div>
+</section>
+
+<section id="repo">
+  <div class="tnum">The repository</div>
+  <h2>One repository describes every environment</h2>
+  <p>The recipes are written once; each environment only says how big it is and where it lives. So development, staging and production stay alike, and a test on staging means something for production.</p>
+  <svg class="diagram" viewBox="0 0 780 254" role="img" aria-label="The shared recipes in modules feed three environment folders, development, staging and production, each with its own values, and each is applied to its own set of machines">
+    <g class="d-calc"><rect x="0" y="97" width="180" height="56"/></g><text class="t" x="90" y="120" text-anchor="middle">modules/</text><text class="s" x="90" y="137" text-anchor="middle">the recipes, written once</text>
+    <path class="arrow" d="M180,112 L222,52" marker-end="url(#ah)"/>
+    <path class="arrow" d="M180,125 L222,125" marker-end="url(#ah)"/>
+    <path class="arrow" d="M180,138 L222,198" marker-end="url(#ah)"/>
+    <g class="d-calc"><rect x="226" y="20" width="200" height="56"/></g><text class="t" x="326" y="43" text-anchor="middle">envs/development</text><text class="s" x="326" y="60" text-anchor="middle">one VM, small sizes</text>
+    <g class="d-calc"><rect x="226" y="97" width="200" height="56"/></g><text class="t" x="326" y="120" text-anchor="middle">envs/staging</text><text class="s" x="326" y="137" text-anchor="middle">like production, smaller</text>
+    <g class="d-calc"><rect x="226" y="174" width="200" height="56"/></g><text class="t" x="326" y="197" text-anchor="middle">envs/production</text><text class="s" x="326" y="214" text-anchor="middle">three or more VMs</text>
+    <path class="arrow acc" d="M426,48 L476,48" marker-end="url(#aha)"/><text class="s" x="451" y="42" text-anchor="middle">apply</text>
+    <path class="arrow acc" d="M426,125 L476,125" marker-end="url(#aha)"/><text class="s" x="451" y="119" text-anchor="middle">apply</text>
+    <path class="arrow acc" d="M426,202 L476,202" marker-end="url(#aha)"/><text class="s" x="451" y="196" text-anchor="middle">apply</text>
+    <g class="d-set"><rect x="480" y="20" width="300" height="56"/></g><text class="t" x="630" y="43" text-anchor="middle">Development</text><text class="s" x="630" y="60" text-anchor="middle">one VM, Docker Compose</text>
+    <g class="d-set"><rect x="480" y="97" width="300" height="56"/></g><text class="t" x="630" y="120" text-anchor="middle">Staging</text><text class="s" x="630" y="137" text-anchor="middle">the same shape as production, smaller</text>
+    <g class="d-set"><rect x="480" y="174" width="300" height="56"/></g><text class="t" x="630" y="197" text-anchor="middle">Production</text><text class="s" x="630" y="214" text-anchor="middle">three or more VMs, k3s, off-site backups</text>
+    <text class="s" x="390" y="248" text-anchor="middle">A difference between environments is a value in envs/, never a copy of the code.</text>
+  </svg>
+  <div class="legend"><span><i class="l-calc"></i>Your files</span><span><i class="l-set"></i>Servers and installed pieces</span></div>
+  <p>Click a name to see what it holds. Your application's code can live in its own repositories; this one holds <b>where and how everything runs</b>.</p>
+  <div class="tree">
+    <ul class="ft">
+      <li><span class="nm">hardware.md</span><div class="nt"><p>The physical servers: models, disks, network ports, addresses, and how the hypervisor was installed. The only layer made by hand, so it is written down in words.</p></div></li>
+      <li><span class="nm">infra/</span><div class="nt"><p>What OpenTofu builds: virtual machines, disks, networks.</p></div>
+        <ul>
+          <li><span class="nm">modules/</span><div class="nt"><p>The recipes: "a VM", "a three-VM cluster", "a network". Written once, used by every environment.</p></div></li>
+          <li><span class="nm">envs/development/  staging/  production/</span><div class="nt"><p>Each environment's values: how many VMs, how big, which addresses. Each has its <b>own state</b>, so a mistake in development can never touch production.</p></div></li>
+        </ul>
+      </li>
+      <li><span class="nm">config/</span><div class="nt"><p>What Ansible does inside the VMs: <code>inventory/</code> lists the machines of each environment (made from OpenTofu's output), <code>roles/</code> holds the steps (base OS, hardening, container runtime, k3s, backup agent), and one playbook applies them all.</p></div></li>
+      <li><span class="nm">platform/</span><div class="nt"><p>What Argo CD installs into each cluster, one folder per piece: gateway, certificates, storage, PostgreSQL operator, message broker, monitoring, the sign-in server. Values per environment sit next to each.</p></div></li>
+      <li><span class="nm">apps/</span><div class="nt"><p>Your services and the portal: one folder each, with the image version per environment. The pipeline changes the versions; people change everything else.</p></div></li>
+      <li><span class="nm">clients/</span><div class="nt"><p>How the clients are released. For desktop work: the installer's settings and the ring plan (which PCs get a new version, and when). For a web app it is often empty: the browser files ship inside a service.</p></div></li>
+      <li><span class="nm">secrets/</span><div class="nt"><p>Passwords and keys, <b>encrypted</b> (for example with SOPS and age). Git only ever sees scrambled text; the pipeline and the cluster hold the key that opens them.</p></div></li>
+      <li><span class="nm">.forgejo/workflows/</span><div class="nt"><p>The pipelines: a preview on every pull request, apply on merge (staging first), and the nightly drift check.</p></div></li>
+      <li><span class="nm">docs/runbooks/</span><div class="nt"><p>Short "what to do when" pages: restore a database, rebuild a VM, replace a failed server, rotate a key. Each one tried at least once.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<section id="two-kinds">
+  <div class="tnum">Two kinds of work</div>
+  <h2>One base, two ways to reach people</h2>
+  <p>The same base can carry two very different kinds of work. <b>A: desktop apps controlled from your servers.</b> Software runs on every PC, and your servers install, configure and watch it. <b>B: a web app with the same portal idea.</b> The same kind of control panel, but everything runs on your servers and people use a browser. Step through what they share and where they part.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 430" role="img" aria-label="A shared base of machines built from code and installed platform pieces, your services and one portal in the middle, and two fronts on top: desktop PCs with an agent connected to an agent gateway and updated by packages in rings, and browsers using a web front updated by one new version on the servers">
+      <g data-on="3 4 5 6 7">
+        <rect class="zone" x="0" y="20" width="380" height="170"/>
+        <text class="zt" x="10" y="36">A · DESKTOP APPS, CONTROLLED FROM YOUR SERVERS</text>
+        <g class="d-in"><rect x="12" y="48" width="170" height="56"/></g><text class="t" x="97" y="70" text-anchor="middle">Office PCs</text><text class="s" x="97" y="88" text-anchor="middle">agent + tray + your apps</text>
+        <path class="arrow acc" d="M182,76 L196,76" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="200" y="48" width="168" height="56"/></g><text class="t" x="284" y="70" text-anchor="middle">Agent gateway</text><text class="s" x="284" y="88" text-anchor="middle">each PC's open line</text>
+        <path class="arrow acc" d="M236,104 L236,218" marker-end="url(#aha)"/>
+      </g>
+      <g data-on="4 5 6 7">
+        <g class="d-tot"><rect x="12" y="124" width="170" height="52"/></g><text class="t" x="97" y="145" text-anchor="middle">Packages, in rings</text><text class="s" x="97" y="162" text-anchor="middle">updates take days</text>
+        <path class="arrow" d="M97,124 L97,108" marker-end="url(#ah)"/>
+      </g>
+      <g data-on="5 6 7">
+        <rect class="zone" x="400" y="20" width="380" height="170"/>
+        <text class="zt" x="410" y="36">B · WEB APP, THE SAME PORTAL IDEA</text>
+        <g class="d-in"><rect x="412" y="48" width="170" height="56"/></g><text class="t" x="497" y="70" text-anchor="middle">Browsers</text><text class="s" x="497" y="88" text-anchor="middle">any device, no install</text>
+        <path class="arrow acc" d="M582,76 L596,76" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="600" y="48" width="168" height="56"/></g><text class="t" x="684" y="70" text-anchor="middle">Web front</text><text class="s" x="684" y="88" text-anchor="middle">browser files + a BFF</text>
+        <path class="arrow acc" d="M700,104 L700,218" marker-end="url(#aha)"/>
+      </g>
+      <g data-on="6 7">
+        <g class="d-tot"><rect x="412" y="124" width="170" height="52"/></g><text class="t" x="497" y="145" text-anchor="middle">One new version</text><text class="s" x="497" y="162" text-anchor="middle">updates take minutes</text>
+        <path class="arrow" d="M582,150 L660,150 L660,108" marker-end="url(#ah)"/>
+      </g>
+      <g data-on="2 3 4 5 6 7">
+        <g class="d-calc"><rect x="0" y="222" width="250" height="52"/></g><text class="t" x="125" y="244" text-anchor="middle">Services for A</text><text class="s" x="125" y="262" text-anchor="middle">devices, jobs, software, policies</text>
+        <path class="arrow acc" d="M272,248 L254,248" marker-end="url(#aha)"/>
+        <g class="d-in"><rect x="272" y="222" width="236" height="52"/></g><text class="t" x="390" y="244" text-anchor="middle">The portal</text><text class="s" x="390" y="262" text-anchor="middle">one control panel, in A and in B</text>
+        <path class="arrow acc" d="M508,248 L526,248" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="530" y="222" width="250" height="52"/></g><text class="t" x="655" y="244" text-anchor="middle">Services for B</text><text class="s" x="655" y="262" text-anchor="middle">your business features</text>
+        <path class="arrow" d="M125,274 L125,292" marker-end="url(#ah)"/>
+        <path class="arrow" d="M390,274 L390,292" marker-end="url(#ah)"/>
+        <path class="arrow" d="M655,274 L655,292" marker-end="url(#ah)"/>
+      </g>
+      <g data-on="1 2 3 4 5 6 7">
+        <g class="d-set"><rect x="0" y="296" width="780" height="46"/></g>
+        <text class="t" x="390" y="316" text-anchor="middle">Platform: gateway, databases, broker, monitoring, sign-in</text>
+        <text class="s" x="390" y="332" text-anchor="middle">installed once, the same for A and for B</text>
+        <g class="d-set"><rect x="0" y="356" width="780" height="46"/></g>
+        <text class="t" x="390" y="376" text-anchor="middle">Built from code: machines, OS, cluster</text>
+        <text class="s" x="390" y="392" text-anchor="middle">OpenTofu, Ansible and Argo CD: the road above</text>
+      </g>
+      <text data-on="7" class="s" x="390" y="422" text-anchor="middle">The base is shared. The fronts differ in where the code runs and how a new version reaches people.</text>
+    </svg>
+    <ol class="steps">
+      <li><b>The shared base.</b> Machines, operating system and cluster built from code, and the platform installed on top: the gateway, databases, the message broker, monitoring and the sign-in server. It is the same for both kinds of work.</li>
+      <li><b>Your services and the portal.</b> Both kinds have one control panel, the <b>portal</b>, for the people who run the system. In A it controls PCs and the software on them; in B it controls the web app: users, settings, switches per customer or group. The services behind it differ in what they do, not in how they are built or run.</li>
+      <li><b>A: the PCs.</b> Each PC runs an <b>agent</b> (a background service), a small tray app, and the business apps. The agent opens one connection <b>out</b> to the <b>agent gateway</b>, and the portal's commands reach the PC through it. Nothing on the PC listens on the network, so it works through firewalls and home routers.</li>
+      <li><b>A: new versions travel as packages.</b> A new version is a signed installer, sent to a pilot ring first and to everyone over days. Meanwhile old versions are still in use, so your servers must accept several at once.</li>
+      <li><b>B: the browsers.</b> People open a web address on any device; nothing is installed. The <b>web front</b> (the browser files plus a small back end for them, a BFF) calls your services. All of your code runs on your servers.</li>
+      <li><b>B: one new version.</b> You deploy once, on your servers, and every user has it on their next page load, in minutes. Rolling back is just as fast.</li>
+      <li><b>Both on one base.</b> Most of the system is shared, and you can run A and B side by side on the same base. What differs is where the code runs and how a new version reaches people, and that is where the pros and cons below come from.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>Clients and the portal</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform and machines</span><span><i class="l-tot"></i>New versions on their way</span></div>
+</section>
+
+<section id="pros-cons">
+  <div class="tnum">Pros and cons</div>
+  <h2>What each kind of work gives you, and what it costs</h2>
+  <div class="tw"><table class="data">
+    <thead><tr><th></th><th>A · Desktop apps, controlled from your servers</th><th>B · Web app, the same portal idea</th></tr></thead>
+    <tbody>
+      <tr><td><b>Where your code runs</b></td><td>On every PC, and on your servers</td><td>On your servers (and in the browser tab)</td></tr>
+      <tr><td><b>How people get it</b></td><td>An installer, pushed by IT through the portal</td><td>A web address; nothing to install</td></tr>
+      <tr><td><b>A new version reaches people</b></td><td>In rings, over days; old versions linger</td><td>On the next page load, in minutes</td></tr>
+      <tr><td><b>Can it change the PC itself?</b></td><td>Yes: install software, apply settings, read inventory and health</td><td>No: the browser keeps it in a sandbox</td></tr>
+      <tr><td><b>Without a network</b></td><td>Keeps working, queues its reports, catches up later</td><td>Mostly stops; a cached page helps only a little</td></tr>
+      <tr><td><b>Extra pieces you run</b></td><td>Agent gateway, package store, code signing, installer builds</td><td>Nothing beyond the base</td></tr>
+      <tr><td><b>What makes the load grow</b></td><td>The number of PCs connected (mostly quiet connections)</td><td>The number of users and their clicks</td></tr>
+      <tr><td><b>Security to watch</b></td><td>An agent with full rights on every PC; how a PC proves who it is</td><td>The public web front: sign-in, sessions, every input</td></tr>
+      <tr><td><b>What infrastructure as code reaches</b></td><td>Your servers; the PCs are reached by rollouts, not by OpenTofu or Ansible</td><td>Everything</td></tr>
+      <tr><td><b>Support</b></td><td>Every PC differs: Windows versions, antivirus, proxies</td><td>One place to look: your servers</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tabs">
+    <div class="tab" data-t="A · Desktop apps, controlled">
+      <div class="callout good"><span class="lbl">Pros</span><ul>
+        <li>Full control of the PC: install and remove software, apply settings, see inventory and health. A browser can never do this.</li>
+        <li>Keeps working without a network, and catches up when it is back.</li>
+        <li>Fast, native screens for heavy local work: big files, printers, scanners, other devices.</li>
+        <li>The portal sees every PC live, and can act on one PC or on thousands.</li>
+      </ul></div>
+      <div class="callout bad"><span class="lbl">Cons</span><ul>
+        <li>You ship to thousands of machines: installers, code signing, rings and rollback. A fix takes days to reach everyone.</li>
+        <li>Old versions live on, so your servers must accept several client versions at once.</li>
+        <li>More to secure: an agent with full rights on every PC is a powerful target, and each PC needs its own identity.</li>
+        <li>Higher support cost: every PC is a little different, and you cannot rebuild it from your Git repository.</li>
+      </ul></div>
+    </div>
+    <div class="tab" data-t="B · Web app, same portal idea">
+      <div class="callout good"><span class="lbl">Pros</span><ul>
+        <li>Nothing to install: a web address on any device, inside or outside the company.</li>
+        <li>One version for everyone; a fix or a rollback reaches everyone in minutes.</li>
+        <li>All of your code runs on your servers, so infrastructure as code covers all of it, and you can watch and secure it in one place.</li>
+        <li>No fleet of PCs to manage; you grow servers, not installations.</li>
+      </ul></div>
+      <div class="callout bad"><span class="lbl">Cons</span><ul>
+        <li>It cannot touch the PC: no installs, no settings, no deep device access.</li>
+        <li>It needs the network; without it, little works.</li>
+        <li>Every click reaches your servers, so all the load and all the uptime are yours to carry.</li>
+        <li>The web front faces the world, so sign-in, sessions and input checks must be right from day one.</li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="callout key"><span class="lbl">You do not have to choose forever</span><p>Many systems run both on one base: a web app for most of the work, and desktop agents only where the PC itself must be controlled. The portal, the services' shape, the platform and the road to build it stay the same.</p></div>
+</section>
+
+<section id="toolbox">
+  <div class="tnum">The toolbox</div>
+  <h2>What each tool is for</h2>
+  <p>Each layer of <a href="#picture">the road</a> has one job and one default tool, with a second good option. All of them run on your own machines, and all are open source. Check each license again before you commit to it: several well-known tools changed theirs in recent years.</p>
+  <div class="tw"><table class="data">
+    <thead><tr><th>Job</th><th>Default</th><th>Other good option</th><th>Why the default</th></tr></thead>
+    <tbody>
+      <tr><td>Run the virtual machines</td><td><b>Proxmox VE</b></td><td>XCP-ng</td><td>Free and open source, with a web console, clustering and VM backups built in; a paid support subscription is optional. VMware moved to subscription bundles after Broadcom bought it in 2023.</td></tr>
+      <tr><td>Create VMs, disks and networks from files</td><td><b>OpenTofu</b></td><td>Terraform</td><td>Open source, hosted by the Linux Foundation; it began as the community fork when Terraform moved to a source-available license in 2023. It talks to Proxmox through a community provider.</td></tr>
+      <tr><td>First boot of each VM</td><td><b>cloud-init</b> with an official cloud image</td><td>A VM template you build yourself</td><td>Nothing to build or store: the distribution publishes the image, and cloud-init sets the name, user and SSH key.</td></tr>
+      <tr><td>Configure the inside of the VMs</td><td><b>Ansible</b></td><td>cloud-init alone, for very small setups</td><td>Needs only SSH, nothing installed on the VMs; running a playbook again is safe; a large library of ready roles.</td></tr>
+      <tr><td>Run the containers</td><td><b>k3s</b> on three VMs</td><td>Docker Compose on one VM</td><td>Kubernetes in one small program, with a gateway (Traefik) built in. Compose is the right start for one VM.</td></tr>
+      <tr><td>Keep the cluster equal to Git</td><td><b>Argo CD</b></td><td>Flux</td><td>Both are mature and open source. Argo CD has a web view that shows what differs from Git, which helps while you learn.</td></tr>
+      <tr><td>Keep secrets in Git safely</td><td><b>SOPS</b> with <b>age</b> keys</td><td>OpenBao (a secrets server)</td><td>Encrypted files next to the code, reviewed like any change; nothing extra to run. See <a href="#dec-secrets">the decision</a>.</td></tr>
+      <tr><td>Git, pipelines and the image registry</td><td><b>Forgejo</b> with Forgejo Actions</td><td>GitLab Community Edition</td><td>One small server for all three; the pipelines run on a separate small runner. GitLab does more but needs far more memory.</td></tr>
+      <tr><td>Certificates for every connection</td><td><b>cert-manager</b> with an internal CA (step-ca)</td><td>cert-manager with Let's Encrypt</td><td>Every connection encrypted, and certificates renewed by themselves. Let's Encrypt suits names that are public.</td></tr>
+      <tr><td>Disks for the cluster</td><td><b>Longhorn</b></td><td>Ceph, built into Proxmox VE</td><td>Copies each volume across the three VMs, with snapshots and backups built in.</td></tr>
+      <tr><td>Databases in the cluster</td><td><b>CloudNativePG</b> (a PostgreSQL operator)</td><td>PostgreSQL on its own VMs, set up by Ansible</td><td>The operator handles failover, backups and upgrades for you.</td></tr>
+      <tr><td>Backups</td><td><b>Proxmox Backup Server</b> plus each database's own backups</td><td>restic to another machine</td><td>Whole-VM backups, deduplicated and verified, restored from the same web console.</td></tr>
+      <tr><td>Watch everything</td><td><b>Prometheus</b>, <b>Loki</b>, <b>Grafana</b></td><td>Zabbix, if you only watch VMs</td><td>Metrics, logs and dashboards for machines and services in one place.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="lbl">Licenses move</span><p>Terraform, Packer, Vault and Consul became source-available in 2023, and other tools have followed. Prefer projects run by a foundation or under a well-known open-source license, and look again before each major upgrade.</p></div>
+</section>
+
+<section id="milestones">
+  <div class="tnum">Milestones</div>
+  <h2>When is a stage really done? The proof to ask for</h2>
+  <p>A stage is done when its proof passes, not when the tool ran once without errors. Tick each one when you have seen it yourself; the ticks are saved in this browser.</p>
+  <ul class="checklist" id="cl-roadmap">
+    <li><b>The ground.</b> The hypervisor's web console shows every server, <code>hardware.md</code> lists them, and the Git server is reachable.</li>
+    <li><b>Machines from code.</b> Delete a development VM and run OpenTofu: it comes back the same, and the next plan says "No changes".</li>
+    <li><b>Inside from code.</b> Run Ansible twice: the second run changes nothing. A brand-new VM reaches the same state with no hand work.</li>
+    <li><b>The platform from Git.</b> Rebuild the development cluster from nothing and point a fresh Argo CD at Git: it brings every platform piece back by itself, and shows them all in sync.</li>
+    <li><b>Your services and the portal.</b> A merged version change reaches staging with no hand steps, and rolling it back is reverting one commit.</li>
+    <li><b>The clients.</b> Desktop work: a pilot ring receives a new signed installer and the portal shows each PC's new version. Web work: a new version is live in minutes and rolled back in minutes.</li>
+    <li><b>Operate.</b> A restore test passed this month (a database restored on another machine, its data checked), and the nightly drift check says "No changes".</li>
+    <li><b>The whole road.</b> Rebuild drill: from Git and the backups alone, rebuild development (later staging) above the hardware, and write down how long it took.</li>
+  </ul>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Three decisions to make before you start</h2>
+  <div class="choice2" id="dec-first-kind">
+    <p class="cq">Which kind of work do you build first on the base?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>B · A web app first</h4><span class="when">Choose it when</span><ul>
+        <li>The work can be done in a browser: forms, lists, reports, approvals</li>
+        <li>People use many devices, or work from outside the company</li>
+        <li>Fixes must reach everyone in minutes</li>
+        <li>You want infrastructure as code to cover everything from day one</li>
+      </ul></div>
+      <div class="opt2"><h4>A · Desktop apps, controlled from your servers</h4><span class="when">Choose it when</span><ul>
+        <li>The job is to change the PCs themselves: install software, apply settings, read inventory</li>
+        <li>The work must go on without a network</li>
+        <li>Heavy local work: big files, printers, scanners, devices</li>
+        <li>You manage a known fleet of company PCs</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> if the job needs the PC itself, you need A from day one. Otherwise start with B, and add agents later only where a browser cannot reach. Both stand on the same base.</p>
+  </div><!--/choice2-->
+  <div class="decide" data-a="B · A web app first" data-b="A · Desktop apps, controlled" data-default="a">
+    <div class="dh">Answer for your system</div>
+    <div class="dq" data-yes="b" data-no="a" data-must="yes"><span>Must it install software, change settings or read inventory on the PCs?</span><span data-why-yes>Only an agent on the PC can do that.</span><span data-why-no>A browser can do the rest.</span></div>
+    <div class="dq" data-yes="b" data-no="a"><span>Must it keep working without a network?</span><span data-why-yes>An installed app keeps working and catches up later.</span><span data-why-no>A web app is fine while the network is there.</span></div>
+    <div class="dq" data-yes="a" data-no="b"><span>Do people need it on any device, with nothing to install?</span><span data-why-yes>A web address works everywhere.</span><span data-why-no>Company PCs only: an installer is acceptable.</span></div>
+    <div class="dq" data-yes="a" data-no="b"><span>Must a fix reach everyone within minutes?</span><span data-why-yes>Only a web app updates everyone at once.</span><span data-why-no>Rollouts over days are acceptable.</span></div>
+    <div class="dres"></div>
+  </div>
+
+  <div class="choice2" id="dec-machines">
+    <p class="cq">One tool or two to build the machines?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>OpenTofu creates, Ansible configures</h4><span class="when">Choose it when</span><ul>
+        <li>You have more than a handful of VMs, or more than one environment</li>
+        <li>Machines come and go, and you want a plan that shows what will be created or destroyed</li>
+        <li>More than one person changes the infrastructure</li>
+      </ul></div>
+      <div class="opt2"><h4>Ansible for everything</h4><span class="when">Choose it when</span><ul>
+        <li>A few VMs that rarely change</li>
+        <li>One person looks after them</li>
+        <li>You want to learn one tool first, and add OpenTofu later</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> OpenTofu is best at creating and deleting machines; Ansible is best at what happens inside them. Let each do its own job once you have more than a few machines.</p>
+  </div><!--/choice2-->
+
+  <div class="choice2" id="dec-secrets">
+    <p class="cq">Where do passwords and keys live?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Encrypted files in Git (SOPS + age)</h4><span class="when">Choose it when</span><ul>
+        <li>One team and a few dozen secrets</li>
+        <li>You want nothing extra to run, and every change reviewed like code</li>
+        <li>Secrets change rarely</li>
+      </ul></div>
+      <div class="opt2"><h4>A secrets server (OpenBao)</h4><span class="when">Choose it when</span><ul>
+        <li>Many apps and teams need secrets</li>
+        <li>You want short-lived database passwords made on demand, and rotation by itself</li>
+        <li>You need an audit log of who read which secret, and when</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> start with encrypted files. If your apps read secrets from the platform (files or environment settings), not from the tool directly, moving to a secrets server later is cheap.</p>
+  </div><!--/choice2-->
+</section>
+
+<section id="next">
+  <div class="tnum">What comes next</div>
+  <h2>Blueprints first; the details come later</h2>
+  <p>This page is the map. Each of these can follow, one at a time, when you are ready:</p>
+  <ul>
+    <li><b>The details of each layer</b>: what goes in each folder, and how to prove it works.</li>
+    <li><b>A build brief for an AI assistant</b> that creates this repository stage by stage, stopping after each stage with its proof.</li>
+    <li><b>The services side</b>: how to design the services that run on this base is in the <a href="../Microservices/index.html">microservices course</a>, next door in this Architecture section.</li>
+    <li><b>Sign-in across everything</b>: a topic of its own, for later.</li>
+  </ul>
+</section>

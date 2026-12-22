@@ -23,5 +23,7 @@ explain in plain words, and prove your work.
 4. **Exactly two options per decision**, one of them the default. No quizzes.
 5. **Concepts first, then technology; no cloud provider required.** Every technology named must run on the reader's own
    machines. Check licenses and current status before naming a product (see the watch-outs in `AUTHORING.md`).
+   **Language-neutral and self-contained:** no code in one programming language (show settings, messages, commands or
+   outlines instead), and no links to other Learning Center courses.
 6. **Ask the person first** before: deleting files; anything outside this folder; `git commit` or `git push`.
 7. **Finish with a plain-words summary**: what was asked, the files you changed and why, and the check results.

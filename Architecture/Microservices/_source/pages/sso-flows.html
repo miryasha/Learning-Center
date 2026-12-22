@@ -119,7 +119,7 @@
     <li><b>The cookie</b> carries only a session id. <code>HttpOnly</code>: scripts cannot read it. <code>Secure</code> and the <code>__Host-</code> prefix: HTTPS only, this host only. <code>SameSite=Strict</code>: other sites cannot make the browser send it.</li>
     <li><b>Against forged requests (CSRF)</b>, every API call from the page also carries a custom header (for example <code>X-CSRF: 1</code>); the BFF refuses calls without it. A browser will not add such a header to a request another site starts.</li>
     <li><b>Refresh</b> happens in the BFF, shortly before the access token expires. The page never notices.</li>
-    <li><b>Live updates</b> (SignalR from <code>console-bff</code>) use the same cookie, so the same rules protect them.</li>
+    <li><b>Live updates</b> (a WebSocket from <code>console-bff</code>) use the same cookie, so the same rules protect them.</li>
   </ul>
 </section>
 
@@ -128,7 +128,7 @@
   <h2>Desktop apps: the system browser and a loopback address</h2>
   <p>A desktop app cannot keep a secret (anyone can open its files), and it should not show its own sign-in window. The standard for native apps (RFC 8252) solves both: sign in through the <b>system browser</b>, then catch the answer on <b>127.0.0.1</b>.</p>
   <svg class="diagram" viewBox="0 0 780 334" role="img" aria-label="Sequence: the Tray app starts a listener on 127.0.0.1 and opens the system browser at Keycloak; Keycloak uses the Kerberos ticket or its session and redirects with a code to the listener; the app swaps the code and its PKCE verifier for tokens and stores the refresh token encrypted with DPAPI">
-    <g class="d-in"><rect x="20" y="8" width="160" height="46"/></g><text class="t" x="100" y="28" text-anchor="middle">Tray app</text><text class="s" x="100" y="44" text-anchor="middle">DeskOps Tray, WPF</text>
+    <g class="d-in"><rect x="20" y="8" width="160" height="46"/></g><text class="t" x="100" y="28" text-anchor="middle">Tray app</text><text class="s" x="100" y="44" text-anchor="middle">the DeskOps Tray</text>
     <g class="d-in"><rect x="310" y="8" width="160" height="46"/></g><text class="t" x="390" y="28" text-anchor="middle">System browser</text><text class="s" x="390" y="44" text-anchor="middle">Ana's default browser</text>
     <g class="d-set"><rect x="600" y="8" width="160" height="46"/></g><text class="t" x="680" y="28" text-anchor="middle">Keycloak</text><text class="s" x="680" y="44" text-anchor="middle">id.deskops.test</text>
     <path class="arrow" style="stroke-dasharray:2 4" d="M100,54 L100,268"/>
@@ -151,7 +151,7 @@
     <li><b>Redirect:</b> <code>http://127.0.0.1:{port}/</code> on a free port the app picks. RFC 8252 asks the identity provider to accept any port on the loopback address; register <code>http://127.0.0.1/*</code> and check that your Keycloak version matches it as expected, or fix the port.</li>
     <li><b>Silent sign-in</b> comes for free: on a domain PC the browser sends the Kerberos ticket; elsewhere, Keycloak's session cookie in the same browser does it.</li>
     <li><b>Why not an embedded web view?</b> It does not share the system browser's session (so no SSO), passkeys and password managers work poorly in it, and the app could read what the user types. Keycloak's page belongs in the browser the user trusts.</li>
-    <li><b>Library:</b> an OpenID Connect client library for desktop apps, such as <b>Duende IdentityModel OidcClient</b> for .NET (check its license), handles PKCE, the code swap and refresh.</li>
+    <li><b>Library:</b> an OpenID Connect client library for native apps (every mainstream language has one; check its license and that it is maintained) handles PKCE, the loopback redirect, the code swap and refresh.</li>
     <li><b>The Tray app signs a person in only for self-service.</b> Everything the agent does on its own uses the PC's device identity, below, not Ana's.</li>
   </ul>
 </section>
@@ -303,35 +303,26 @@
 
     <details class="task" id="task-bff"><summary><span class="tk">How to</span><h3>Wire the console through its BFF</h3></summary>
       <ol>
-        <li>In <code>console-bff</code>, add cookie authentication and OpenID Connect with the client <code>deskops-console</code>.</li>
-        <li>Keep the session on the server (a ticket store in Valkey) so the cookie carries only a session id.</li>
-        <li>Forward <code>/api/*</code> to the services through the BFF (for example with YARP), adding the access token, and refuse calls without the anti-forgery header.</li>
+        <li>In <code>console-bff</code>, add a session cookie and your language's OpenID Connect client, with the client <code>deskops-console</code>.</li>
+        <li>Keep the session on the server (a session store in Valkey) so the cookie carries only a session id.</li>
+        <li>Forward <code>/api/*</code> to the services through the BFF (a reverse-proxy module), adding the access token, and refuse calls without the anti-forgery header.</li>
       </ol>
-      <pre class="code" data-lang="cs" data-file="services/console-bff/Program.cs (part)">builder.Services.AddAuthentication(o =&gt;
-{
-    o.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-    o.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme;
-})
-.AddCookie(o =&gt;
-{
-    o.Cookie.Name = "__Host-deskops";                 // this host only, HTTPS only
-    o.Cookie.HttpOnly = true;                         // scripts cannot read it
-    o.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-    o.Cookie.SameSite = SameSiteMode.Strict;          // other sites cannot send it
-})
-.AddOpenIdConnect(o =&gt;
-{
-    o.Authority = "https://id.deskops.test/realms/deskops";
-    o.ClientId = "deskops-console";
-    o.ClientSecret = builder.Configuration["Oidc:ClientSecret"]; // from a secret store
-    o.ResponseType = "code";                          // authorization code flow
-    o.UsePkce = true;
-    o.SaveTokens = true;                              // tokens stay with the server-side session
-    o.Scope.Add("jobs.write");
-    o.Scope.Add("devices.read");
-});</pre>
+      <pre class="code" data-lang="yaml" data-file="services/console-bff: its sign-in settings (the same in any language)">session-cookie:
+  name: __Host-deskops               # this host only, HTTPS only
+  http-only: true                    # scripts cannot read it
+  secure: true
+  same-site: Strict                  # other sites cannot make the browser send it
+  holds: a session id only           # the session itself lives in Valkey
+openid-connect:
+  issuer: https://id.deskops.test/realms/deskops
+  client-id: deskops-console
+  client-secret: from the secret store, never from Git
+  flow: authorization code + PKCE
+  redirect: https://deskops.test/auth/callback
+  scopes: [openid, jobs.write, devices.read]
+  tokens: kept with the server-side session, never sent to the browser</pre>
       <div class="res"><b>Result:</b> opening <code>https://deskops.test</code> signs Ana in through Keycloak and back; the browser's storage holds no token, only the cookie.</div>
-      <div class="note">A BFF library such as Duende.BFF does the session store, the token refresh and the anti-forgery check for you (check its license). Without one, it is a few dozen lines on top of the code above.</div>
+      <div class="note">A ready-made BFF library does the session store, the token refresh and the anti-forgery check for you; check its license, because some are commercial. Without one, it is a few dozen lines around your OpenID Connect client.</div>
     </details>
 
     <details class="task" id="task-desktop-signin"><summary><span class="tk">How to</span><h3>Sign a desktop app in through the system browser</h3></summary>
@@ -340,22 +331,20 @@
         <li>At start-up, try the stored refresh token first; if it fails, open the browser (silent when Ana already has a session).</li>
         <li>Store the refresh token encrypted for the current Windows user, under <code>%LocalAppData%\Contoso\DeskOps\</code>.</li>
       </ol>
-      <pre class="code" data-lang="cs" data-file="DeskOps.Tray/Auth/TokenStore.cs (part)">// Only this Windows user, on this PC, can turn the file back into the token.
-byte[] sealedToken = ProtectedData.Protect(
-    Encoding.UTF8.GetBytes(refreshToken),
-    optionalEntropy: null,
-    DataProtectionScope.CurrentUser);
-
-File.WriteAllBytes(_tokenPath, sealedToken);   // %LocalAppData%\Contoso\DeskOps\token.bin</pre>
+      <pre class="code" data-lang="yaml" data-file="DeskOps Tray: keeping the refresh token (outline, any language)">refresh-token:
+  sealed-with: Windows DPAPI, current-user scope   # only this user, on this PC, can unseal it
+  stored-at:   '%LocalAppData%\Contoso\DeskOps\token.bin'
+  never-in:    [the registry, plain settings files, logs]
+  on-sign-out: delete the file</pre>
       <div class="res"><b>Result:</b> the app signs in once, survives restarts, and never shows its own password box.</div>
-      <div class="note"><code>ProtectedData</code> is Windows' DPAPI, in the <code>System.Security.Cryptography.ProtectedData</code> package. Never store tokens in the registry or in plain settings files.</div>
+      <div class="note">DPAPI is Windows' own data-protection call (<code>CryptProtectData</code>); most languages that build Windows apps can call it directly or through a small library. Never store tokens in the registry or in plain settings files.</div>
     </details>
 
     <details class="task" id="task-device-token"><summary><span class="tk">How it works</span><h3>Issue and check device tokens</h3></summary>
       <ol>
         <li><code>devices</code> accepts an assertion signed by the PC's private key. It checks the signature with the stored public key, that the assertion expires within a minute, that its random id was never seen before, and that the PC is not disabled.</li>
         <li>It answers with a JWT signed by its own key (ES256 or RS256): <code>sub</code> = device id, the audiences of the services agents call, valid 10 minutes.</li>
-        <li>It publishes its public keys at a JWKS address. <code>agent-gateway</code> and the services add a second token scheme for this issuer.</li>
+        <li>It publishes its public keys at a JWKS address. <code>agent-gateway</code> and the services trust it as a second token issuer.</li>
       </ol>
       <pre class="code" data-lang="json" data-file="the agent's assertion (decoded)">{
   "iss": "dev-3f9a1c",     // the device id, given at enrollment
@@ -419,7 +408,7 @@ curl -s https://id.deskops.test/realms/deskops/protocol/openid-connect/token \
       <li data-bin="c">The DeskOps Agent, running as LocalSystem with nobody signed in.<div class="why">There is no person. The PC proves itself with its own key and gets short device tokens from <code>devices</code>.</div></li>
       <li data-bin="d"><code>software</code> starts ring 2 of a rollout at 02:00.<div class="why">Nobody asked at that moment: the service acts as itself, with its own client.</div></li>
       <li data-bin="e"><code>jobs</code>, while handling Ana's request, needs PCs from <code>devices</code> as Ana.<div class="why">A person asked, so the call should carry her: swap her token for one meant for <code>devices</code>.</div></li>
-      <li data-bin="b">A Contoso business WPF app that calls an API as the signed-in user.<div class="why">The same as the Tray app: system browser, PKCE, and the SSO session makes it silent.</div></li>
+      <li data-bin="b">A Contoso business desktop app that calls an API as the signed-in user.<div class="why">The same as the Tray app: system browser, PKCE, and the SSO session makes it silent.</div></li>
       <li data-bin="d">A nightly job in <code>telemetry</code> that reads from <code>audit</code>.<div class="why">Background work with no person behind it: client credentials.</div></li>
       <li data-bin="a">The help-desk page in the console that lists a user's PCs.<div class="why">It is part of the console, so its calls go through the BFF like every other page.</div></li>
     </ol>

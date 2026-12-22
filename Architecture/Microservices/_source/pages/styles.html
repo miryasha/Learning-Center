@@ -491,7 +491,7 @@
   <ul>
     <li><b>Events are forever.</b> You cannot fix an old event; you add a correcting one. Plan how event shapes change over the years (versioning, upcasting).</li>
     <li><b>Replays get slow.</b> Save snapshots ("state after event 10,000") so a service starts fast.</li>
-    <li><b>Storage.</b> A dedicated event store, or PostgreSQL with a library such as Marten (.NET). Check the license of the store you pick.</li>
+    <li><b>Storage.</b> A dedicated event store, or an append-only events table in PostgreSQL (most languages have a library that manages one for you). Check the license of the store or library you pick.</li>
     <li><b>Reads.</b> Event sourcing almost always comes with CQRS: the event log is the write side; read models are built from it.</li>
   </ul>
   <p>For DeskOps, <code>audit</code> is append-only by nature, which is half of the idea, but it does not need to rebuild state from its records. Plain append-only tables are enough.</p>

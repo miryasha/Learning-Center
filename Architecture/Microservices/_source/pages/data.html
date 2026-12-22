@@ -372,7 +372,7 @@ REVOKE CONNECT ON DATABASE jobs_db FROM PUBLIC;          -- only jobs_svc may co
 );
 CREATE INDEX outbox_unsent ON outbox (created_at) WHERE sent_at IS NULL;</pre>
       <div class="res"><b>Result:</b> no event is ever lost between the database and the broker.</div>
-      <div class="note">Messaging libraries such as Wolverine (and MassTransit v8) ship a ready-made outbox; check the license before you choose one. The table above is all the pattern needs.</div>
+      <div class="note">Some messaging libraries, in several languages, ship a ready-made outbox; check the license before you choose one. The table above is all the pattern needs.</div>
     </details>
 
     <details class="task" id="task-inbox"><summary><span class="tk">How it works</span><h3>Make a receiver safe to run twice</h3></summary>

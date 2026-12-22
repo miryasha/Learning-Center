@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Infrastructure as Code: a Roadmap from Scratch, with Blueprints · Infrastructure as code</title>
+<style>
+  :root{--ground:#F6F6F3;--surface:#FFFFFF;--surface-2:#EEF0EC;--ink:#15191C;--ink-2:#3F4A50;--ink-3:#6C777C;--rule:#D7DCD8;--rule-soft:#E6E9E5;--warn:#8F5A00;--warn-soft:#F8EBD3;--bad:#A33427;--bad-soft:#F8E3E0;--good:#1F6B45;--good-soft:#DEEEE4;--info:#1F5A93;--info-soft:#E1ECF7;--accent:#A2461C;--accent-soft:#F9E8DD;--on-accent:#FFFFFF;--f-display:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--f-body:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;--wide:60rem;}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#101315;--surface:#171C1F;--surface-2:#1F262A;--ink:#E3E8E9;--ink-2:#A9B5B9;--ink-3:#7B898E;--rule:#2E383D;--rule-soft:#222A2E;--warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;--info:#7DB3EA;--info-soft:#14273A;--accent:#F2A26E;--accent-soft:#3A2216;--on-accent:#2A1206;}}
+  :root[data-theme="dark"]{--ground:#101315;--surface:#171C1F;--surface-2:#1F262A;--ink:#E3E8E9;--ink-2:#A9B5B9;--ink-3:#7B898E;--rule:#2E383D;--rule-soft:#222A2E;--warn:#D89B45;--warn-soft:#33260F;--bad:#E08074;--bad-soft:#331915;--good:#64B98C;--good-soft:#12291D;--info:#7DB3EA;--info-soft:#14273A;--accent:#F2A26E;--accent-soft:#3A2216;--on-accent:#2A1206;}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .page{max-width:var(--wide);margin:0 auto;padding:3rem 1.5rem 6rem;display:flex;flex-direction:column;gap:2.4rem}
+  a{color:var(--accent);text-underline-offset:2px}
+  p,ul,ol{max-width:42rem}
+  li+li{margin-top:.25rem}
+  .back{font-family:var(--f-display);font-size:.8rem;color:var(--ink-3);text-decoration:none}
+  .eyebrow{font-family:var(--f-display);font-size:.6875rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  h1{font-family:var(--f-display);font-size:clamp(1.9rem,5vw,2.6rem);font-weight:600;letter-spacing:-.025em;line-height:1.08;margin:.4rem 0 0}
+  .standfirst{font-size:1.15rem;color:var(--ink-2);max-width:40rem;margin:.9rem 0 0}
+  header.hd{display:flex;flex-direction:column;gap:.2rem}
+  .tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.8rem}
+  .tag{font-family:var(--f-display);font-size:.68rem;font-weight:500;letter-spacing:.04em;border:1px solid var(--rule);border-radius:999px;padding:.12rem .55rem;color:var(--ink-2);background:var(--surface)}
+  .tag.lv{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin:0}
+  .spec div{background:var(--surface);padding:.7rem .85rem}
+  .spec dt{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .spec dd{margin:.2rem 0 0;font-family:var(--f-display);font-size:.85rem;color:var(--ink)}
+  h2{font-family:var(--f-display);font-size:1.4rem;font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.2}
+  h3{font-family:var(--f-display);font-size:1.02rem;font-weight:600;margin:.5rem 0 0}
+  section{display:flex;flex-direction:column;gap:.9rem;border-top:1px solid var(--rule);padding-top:1.3rem}
+  .tnum{font-family:var(--f-mono);font-size:.75rem;color:var(--accent);letter-spacing:.04em;text-transform:uppercase}
+  .tw{overflow-x:auto;max-width:100%}
+  table.data,table.cascade,table.calc{border-collapse:collapse;width:100%;font-family:var(--f-display);font-size:.9rem}
+  table.data th,table.data td,table.cascade th,table.cascade td,table.calc th,table.calc td{border-bottom:1px solid var(--rule);padding:.5rem .6rem;text-align:left;vertical-align:top}
+  table.data th,table.cascade th,table.calc th{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);font-weight:600}
+  table.data td:first-child{font-weight:600}
+  table.cascade td:first-child{font-weight:600;width:28%}
+  table.cascade td:nth-child(2) b{color:var(--accent);font-weight:600}
+  table.calc td.n,table.calc th.n{text-align:right;font-family:var(--f-mono);font-size:.85rem;white-space:nowrap}
+  table.calc td.how{color:var(--ink-2);font-size:.84rem}
+  table.calc tr.sub td{font-weight:600;background:var(--surface-2)}
+  table.calc tr.tot td{font-weight:600;border-top:2px solid var(--ink);background:var(--good-soft)}
+  code{font-family:var(--f-mono);font-size:.86em;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .3em}
+  .callout{border:1px solid var(--rule);border-left:3px solid var(--ink-3);background:var(--surface);border-radius:4px;padding:.9rem 1.1rem;max-width:44rem}
+  .callout.good{border-left-color:var(--good);background:var(--good-soft)}
+  .callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .callout.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+  .callout.key{border-left-color:var(--accent);background:var(--accent-soft)}
+  .callout.info{border-left-color:var(--info);background:var(--info-soft)}
+  .callout .lbl{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:.3rem}
+  .callout p{margin:.3rem 0 0}
+  .callout ul{margin:.3rem 0 0;padding-left:1.2rem}
+  details{border:1px solid var(--rule);border-radius:6px;background:var(--surface);padding:.6rem .9rem;max-width:46rem}
+  details summary{font-family:var(--f-display);font-weight:600;font-size:.92rem;cursor:pointer}
+  details[open] summary{margin-bottom:.5rem}
+  details>*:last-child{margin-bottom:.2rem}
+  .path{display:inline-flex;flex-wrap:wrap;align-items:center;row-gap:.3rem;font-family:var(--f-display);font-size:.8rem;line-height:1.3}
+  .path b{font-weight:500;background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;padding:.08rem .45rem;position:relative}
+  .path b+b{margin-left:1.05rem}
+  .path b+b::before{content:"\203A";position:absolute;left:-.8rem;top:.02rem;color:var(--ink-3);font-weight:600}
+  .ui{font-family:var(--f-display);font-size:.88em;font-weight:500;background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;padding:.02rem .35rem;white-space:nowrap}
+  ol.steps-plain{display:flex;flex-direction:column;gap:.55rem;padding-left:1.4rem;max-width:44rem}
+  ol.steps-plain>li::marker{font-family:var(--f-mono);color:var(--accent);font-weight:500}
+  .twocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem}
+  .card{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.4rem}
+  .card h3{margin:0}
+  .card p{margin:0;font-size:.95rem;color:var(--ink-2)}
+  /* where this module sits: fed by -> this -> feeds */
+  .flow{display:grid;grid-template-columns:1fr auto 1.1fr auto 1fr;gap:.6rem;align-items:stretch;max-width:52rem;font-family:var(--f-display);font-size:.84rem}
+  .flow .col{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:.6rem .75rem;display:flex;flex-direction:column;gap:.3rem}
+  .flow .col.me{border-color:var(--accent);background:var(--accent-soft)}
+  .flow .col .h{font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .flow .col a,.flow .col span.it{display:block;text-decoration:none;color:var(--ink);line-height:1.3}
+  .flow .col a:hover{color:var(--accent)}
+  .flow .col.me .t{font-weight:600;font-size:.95rem}
+  .flow .ar{align-self:center;color:var(--ink-3);font-size:1.2rem}
+  @media (max-width:700px){.flow{grid-template-columns:1fr}.flow .ar{transform:rotate(90deg);justify-self:center}}
+  /* diagrams */
+  svg.diagram{width:100%;max-width:50rem;height:auto;display:block;margin:.2rem 0;overflow:visible}
+  .diagram text{fill:var(--ink);font-family:var(--f-display)} .diagram .t{font-size:12.5px;font-weight:600} .diagram .s{font-size:10.5px;fill:var(--ink-2)} .diagram .m{font-family:var(--f-mono);font-size:10.5px;fill:var(--ink-2)}
+  .diagram .zt{font-size:9.5px;font-weight:600;letter-spacing:.1em;fill:var(--ink-3)}
+  .diagram rect{rx:8}
+  .d-in rect,.d-in path.box{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+  .d-set rect{fill:var(--info-soft);stroke:var(--info);stroke-width:1.5}
+  .d-calc rect{fill:var(--surface);stroke:var(--rule);stroke-width:1.5}
+  .d-tot rect{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5}
+  .d-warn rect{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5}
+  .d-off rect{fill:var(--surface-2);stroke:var(--rule);stroke-width:1.5;stroke-dasharray:4 3}
+  .diagram rect.zone{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:5 4}
+  .diagram rect.zone.acc{stroke:var(--accent);stroke-width:2}
+  .diagram .arrow{stroke:var(--ink-3);stroke-width:1.5;fill:none}
+  .diagram .arrow.acc{stroke:var(--accent)} .diagram .arrow.good{stroke:var(--good)} .diagram .arrow.bad{stroke:var(--bad)}
+  .diagram .x{stroke:var(--bad);stroke-width:2.5;fill:none;stroke-linecap:round}
+  .legend{display:flex;flex-wrap:wrap;gap:.4rem .9rem;font-family:var(--f-display);font-size:.75rem;color:var(--ink-2)}
+  .legend span{display:inline-flex;align-items:center;gap:.35rem}
+  .legend i{display:inline-block;width:.85rem;height:.65rem;border-radius:3px;border:1.5px solid}
+  .legend .l-in{background:var(--accent-soft);border-color:var(--accent)} .legend .l-set{background:var(--info-soft);border-color:var(--info)}
+  .legend .l-calc{background:var(--surface);border-color:var(--rule)} .legend .l-tot{background:var(--good-soft);border-color:var(--good)}
+  .legend .l-off{background:var(--surface-2);border-color:var(--rule);border-style:dashed}
+  /* step-by-step diagrams */
+  .stepper{display:flex;flex-direction:column;gap:.7rem;max-width:50rem}
+  .stepper [data-on]{transition:opacity .3s}
+  .stepper.js [data-on].off{opacity:.14}
+  .stepper.js .alt.off{opacity:0}
+  .stepper.js ol.steps{display:none}
+  .stepper ol.steps{padding-left:1.3rem;display:flex;flex-direction:column;gap:.4rem}
+  .stepper .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;font-family:var(--f-display);font-size:.8rem;color:var(--ink-3)}
+  .stepper .cnt{min-width:6.5rem;text-align:center;font-family:var(--f-mono);font-size:.75rem}
+  .stepper .narr{border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--surface);border-radius:4px;padding:.75rem 1rem;min-height:3.6rem;font-size:.98rem}
+  .stepper .narr .sn{display:inline-block;font-family:var(--f-mono);font-size:.72rem;color:var(--on-accent);background:var(--accent);border-radius:999px;min-width:1.4rem;text-align:center;padding:.05rem .4rem;margin-right:.5rem;vertical-align:1px}
+  .btn{font-family:var(--f-display);font-size:.78rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.35rem .7rem;cursor:pointer;line-height:1.3}
+  .btn:hover{border-color:var(--accent)} .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  /* page chrome */
+  .topbar{position:fixed;top:1rem;right:1rem;display:flex;gap:.45rem;z-index:30;align-items:center}
+  .themebtn{font-family:var(--f-display);font-size:.75rem;background:var(--surface);color:var(--ink-2);border:1px solid var(--rule);border-radius:6px;padding:.4rem .7rem;cursor:pointer}
+  nav.toc{display:flex;flex-wrap:wrap;gap:.35rem;font-family:var(--f-display);font-size:.78rem}
+  nav.toc a{text-decoration:none;border:1px solid var(--rule);border-radius:999px;padding:.15rem .6rem;background:var(--surface);color:var(--ink-2)}
+  nav.toc a:hover{border-color:var(--accent);color:var(--accent)}
+  nav.pn{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:1.1rem;font-family:var(--f-display);font-size:.88rem}
+  nav.pn a{text-decoration:none;display:flex;flex-direction:column;gap:.1rem;max-width:48%}
+  nav.pn a span{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  nav.pn a.nx{text-align:right;margin-left:auto}
+  .foot{color:var(--ink-3);font-size:.8rem;font-family:var(--f-display);border-top:1px solid var(--rule);padding-top:1rem;display:flex;flex-direction:column;gap:.35rem}
+  .foot .own{color:var(--ink-2)}
+  /* hub */
+  .part{display:flex;align-items:baseline;gap:1rem;border-top:2px solid var(--ink);padding-top:.7rem;margin-top:.6rem;flex-wrap:wrap}
+  .part-n{font-family:var(--f-mono);font-size:.75rem;color:var(--accent);letter-spacing:.1em}
+  .part-t{font-family:var(--f-display);font-size:1.125rem;font-weight:600}
+  .part-d{font-family:var(--f-display);font-size:.82rem;color:var(--ink-3)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem}
+  a.card{text-decoration:none;color:inherit}
+  a.card:hover{border-color:var(--accent)}
+  .card .no{font-family:var(--f-mono);font-size:.75rem;color:var(--accent)}
+  .card .ct{font-family:var(--f-display);font-weight:600;font-size:1.03rem;line-height:1.25}
+  .card .cd{font-size:.93rem;color:var(--ink-2)}
+  /* change log */
+  .chg{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.6rem;max-width:50rem}
+  .chg .when{font-family:var(--f-mono);font-size:.75rem;color:var(--accent)}
+  .chg h3{margin:0}
+  .chg .ba{display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem;align-items:stretch;font-family:var(--f-display);font-size:.88rem}
+  .chg .ba>div{border:1px solid var(--rule);border-radius:6px;padding:.6rem .75rem}
+  .chg .ba .was{background:var(--surface-2)} .chg .ba .now{background:var(--good-soft);border-color:var(--good)}
+  .chg .ba .h{font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:block}
+  .chg .ba .ar{align-self:center;color:var(--ink-3)}
+  @media (max-width:640px){
+    .topbar{position:static;justify-content:flex-end;padding:.75rem 1rem 0}
+    .page{padding-top:1.2rem;padding-left:1rem;padding-right:1rem}
+    nav.pn a{max-width:100%}
+    .chg .ba{grid-template-columns:1fr}
+  }
+  @media print{
+    .topbar,.stepper .ctl{display:none!important}
+    .stepper.js ol.steps{display:flex} .stepper.js [data-on].off{opacity:1} .stepper.js .alt.off{opacity:0} .stepper .narr{display:none}
+    section,svg,figure,.callout,table,details{break-inside:avoid}
+ }
+  /* ---- layout with the left navigation ---- */
+  .layout{display:grid;grid-template-columns:17.5rem minmax(0,1fr);min-height:100vh}
+  .layout>.page{width:100%}
+  .sidenav{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--rule);background:var(--surface);padding:1rem .75rem 2rem;font-family:var(--f-display);font-size:.82rem;line-height:1.35}
+  .sidenav .home{display:block;font-weight:600;font-size:.9rem;color:var(--ink);text-decoration:none;margin:0 .35rem .6rem}
+  .sidenav .home small{display:block;font-weight:500;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:.15rem}
+  .sidenav .srch{position:relative;margin:0 0 .7rem}
+  .sidenav .srch input{width:100%;font-family:var(--f-display);font-size:.8rem;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:.4rem .55rem .4rem 1.7rem}
+  .sidenav .srch input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+  .sidenav .srch::before{content:"";position:absolute;left:.6rem;top:.62rem;width:.5rem;height:.5rem;border:1.6px solid var(--ink-3);border-radius:50%}
+  .sidenav .srch::after{content:"";position:absolute;left:1.08rem;top:1.12rem;width:.3rem;height:1.6px;background:var(--ink-3);transform:rotate(45deg)}
+  .sidenav .kbd-hint{position:absolute;right:.5rem;top:.42rem;font-family:var(--f-mono);font-size:.65rem;color:var(--ink-3);border:1px solid var(--rule);border-radius:3px;padding:0 .25rem}
+  .sidenav .grp{margin:.55rem 0 .15rem;padding:0 .35rem;font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .sidenav ul{list-style:none;margin:0;padding:0;max-width:none}
+  .sidenav li{margin:0}
+  .sidenav a{display:flex;gap:.4rem;align-items:baseline;color:var(--ink-2);text-decoration:none;border-radius:5px;padding:.22rem .35rem}
+  .sidenav a:hover{background:var(--surface-2);color:var(--ink)}
+  .sidenav a .n{font-family:var(--f-mono);font-size:.68rem;color:var(--ink-3);min-width:1.1rem}
+  .sidenav li.mod>a{font-weight:500}
+  .sidenav li.mod.cur>a{color:var(--accent);background:var(--accent-soft)}
+  .sidenav li.mod>a .car{margin-left:auto;color:var(--ink-3);font-size:.7rem;padding:0 .2rem;cursor:pointer}
+  .sidenav ul.sub{margin:.1rem 0 .3rem 1.45rem;border-left:1px solid var(--rule);padding-left:.35rem}
+  .sidenav ul.sub a{font-size:.78rem;padding:.16rem .35rem}
+  .sidenav ul.sub a.on{color:var(--accent);font-weight:500}
+  .sidenav ul.sub a.tlink::before{content:"\25B8";color:var(--accent);font-size:.7rem;margin-right:.1rem}
+  .sidenav .res a{flex-direction:column;align-items:flex-start;gap:.05rem;padding:.35rem}
+  .sidenav .res a small{font-size:.68rem;color:var(--ink-3)}
+  .sidenav .res mark{background:var(--warn-soft);color:inherit;border-radius:2px}
+  .sidenav .none{color:var(--ink-3);padding:.3rem .35rem}
+  .navbtn{display:none;font-family:var(--f-display);font-size:.75rem;background:var(--surface);color:var(--ink-2);border:1px solid var(--rule);border-radius:6px;padding:.4rem .7rem;cursor:pointer}
+  .scrim{display:none}
+  @media (max-width:1050px){
+    .layout{grid-template-columns:1fr}
+    .sidenav{position:fixed;left:0;top:0;bottom:0;width:18.5rem;z-index:55;transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.25)}
+    .sidenav.open{transform:none}
+    .scrim.open{display:block;position:fixed;inset:0;z-index:54;background:rgba(5,10,14,.35)}
+    .navbtn{display:inline-block}
+  }
+  /* ---- how-to task cards ---- */
+  .task{border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:8px;background:var(--surface);padding:.9rem 1.1rem 1rem;max-width:48rem;display:flex;flex-direction:column;gap:.55rem;scroll-margin-top:1rem}
+  .task .tk{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  .task h3{margin:0;font-size:1.02rem}
+  .task ol{counter-reset:st;list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.45rem;max-width:none}
+  .task ol>li{counter-increment:st;position:relative;padding-left:2rem;font-size:.97rem}
+  .task ol>li::before{content:counter(st);position:absolute;left:0;top:.05rem;width:1.35rem;height:1.35rem;border-radius:50%;background:var(--accent);color:var(--on-accent);font-family:var(--f-mono);font-size:.72rem;display:flex;align-items:center;justify-content:center}
+  .task .res{font-family:var(--f-display);font-size:.86rem;background:var(--good-soft);border:1px solid var(--good);border-radius:6px;padding:.45rem .7rem}
+  .task .res b{color:var(--good)}
+  .task .note{font-family:var(--f-display);font-size:.82rem;color:var(--ink-2)}
+  .tasks{display:flex;flex-direction:column;gap:.9rem}
+  .taskidx{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.4rem 1.2rem;font-family:var(--f-display);font-size:.85rem}
+  .taskidx h4{grid-column:1/-1;margin:.6rem 0 0;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .taskidx a{text-decoration:none;color:var(--ink);border-bottom:1px solid var(--rule-soft);padding:.25rem 0}
+  .taskidx a::before{content:"\25B8  ";color:var(--accent)}
+  .taskidx a:hover{color:var(--accent)}
+  /* ---- the big map ---- */
+  .bigmap{position:relative;max-width:none;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:.6rem}
+  .bigmap svg{width:100%;height:auto;display:block}
+  .bigmap .fs{position:absolute;top:.5rem;right:.5rem;z-index:2}
+  .bigmap:fullscreen{overflow:auto;padding:1.2rem;background:var(--ground)}
+  .bigmap:fullscreen svg{min-width:1400px}
+  .bigmap a{cursor:pointer}
+  .bigmap a:hover rect{stroke-width:2.5}
+  @media print{.sidenav,.navbtn,.scrim,.bigmap .fs{display:none!important}.layout{display:block}}
+  .page.wide{max-width:min(100%,92rem)}
+  .mapsvg .t{font-size:15px} .mapsvg .s{font-size:12px} .mapsvg .m{font-size:12px;fill:var(--ink-2)} .mapsvg .zt{font-size:11px}
+  .bigmap svg.diagram{max-width:none}
+  /* ---- rules cards ---- */
+  .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:.6rem;max-width:none}
+  .rule{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:.65rem .8rem;font-family:var(--f-display);font-size:.9rem;line-height:1.4;display:flex;flex-direction:column;gap:.3rem}
+  .rule .k{align-self:flex-start;font-size:.58rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:.08rem .5rem;border:1px solid}
+  .rule.flow .k{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+  .rule.moves .k{color:var(--good);border-color:var(--good);background:var(--good-soft)}
+  .rule.not .k{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+  .rule.watch .k{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+  .rule.who .k{color:var(--info);border-color:var(--info);background:var(--info-soft)}
+  .rule.flow{border-left:3px solid var(--accent)} .rule.moves{border-left:3px solid var(--good)} .rule.not{border-left:3px solid var(--bad)} .rule.watch{border-left:3px solid var(--warn)} .rule.who{border-left:3px solid var(--info)}
+  /* ---- folded detail sections ---- */
+  section.deep{gap:0;padding-top:.7rem}
+  section.deep>details{border:0;background:none;padding:0;max-width:none}
+  section.deep>details>summary{list-style:none;display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap;cursor:pointer;padding:.2rem 0}
+  section.deep>details>summary::-webkit-details-marker{display:none}
+  section.deep>details>summary::before{content:"\25B8";color:var(--accent);font-size:.9rem;transition:transform .15s}
+  section.deep>details[open]>summary::before{transform:rotate(90deg)}
+  section.deep>details>summary h2{font-size:1.08rem}
+  section.deep>details>summary .tnum{font-size:.66rem}
+  section.deep>details[open]{display:flex;flex-direction:column;gap:.9rem}
+  .deephead{border-top:2px solid var(--ink);padding-top:.8rem;font-family:var(--f-display);font-size:.62rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  /* ---- folded task cards ---- */
+  details.task{padding:0;gap:0}
+  details.task>summary{list-style:none;cursor:pointer;padding:.7rem 1rem;display:flex;align-items:baseline;gap:.6rem}
+  details.task>summary::-webkit-details-marker{display:none}
+  details.task>summary::after{content:"+";margin-left:auto;font-family:var(--f-mono);color:var(--accent)}
+  details.task[open]>summary::after{content:"\2212"}
+  details.task>summary h3{margin:0;font-size:.98rem}
+  details.task[open]{padding-bottom:.9rem}
+  details.task>*:not(summary){margin-left:1rem;margin-right:1rem}
+  details.task>*:not(summary)+*:not(summary){margin-top:.55rem}
+  .tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(21rem,1fr));gap:.6rem;align-items:start;max-width:none}
+  .tasks details.task[open]{grid-column:1/-1}
+  /* map narration rows */
+  .narr .nl{display:block;margin-top:.3rem;font-family:var(--f-display);font-size:.88rem}
+  .narr .nl .k,.steps .nl .k{display:inline-block;min-width:6.6rem;font-size:.58rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+  .narr .nl.no .k{color:var(--bad)} .narr .nl.yes .k{color:var(--good)} .narr .nl.alt .k{color:var(--warn)}
+  .rule{display:block}
+  .rule .k{display:table;margin-bottom:.35rem}
+  details.task>summary .tk{white-space:nowrap}
+  /* "Follow one example" flows (tools/make-flows.cjs) */
+  .stepper.flowx{max-width:none} .flowx svg.diagram{max-width:none}
+  .diagram .fh{font-family:var(--f-display);font-size:10px;font-weight:600;letter-spacing:.08em;fill:var(--ink-3)}
+  .diagram .ft{font-size:13.5px;font-weight:600}
+  .diagram .fk{font-size:11.5px;fill:var(--ink-2)}
+  .diagram .fv{font-family:var(--f-mono);font-size:11.5px}
+  .diagram .fk.b,.diagram .fv.b{font-weight:700;fill:var(--ink);font-size:12.5px}
+  .diagram .fbig{font-family:var(--f-mono);font-size:17px;font-weight:600}
+  .diagram .fsum{stroke:var(--ink-3);stroke-width:1;fill:none}
+  .fstart{font-family:var(--f-display);font-size:.9rem;margin:0;color:var(--ink-2)}
+  .fstart .k{display:inline-block;font-size:.62rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-right:.6rem}
+
+  /* =====================================================================
+     Course additions: accent, rule kinds, code, and the interactive parts
+     ===================================================================== */
+  :root{--accent:#5B34C9;--accent-soft:#EEE9FB;--on-accent:#FFFFFF;--code-bg:#F3F2F7}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#B7A4F6;--accent-soft:#251C45;--on-accent:#170F33;--code-bg:#13171A}}
+  :root[data-theme="dark"]{--accent:#B7A4F6;--accent-soft:#251C45;--on-accent:#170F33;--code-bg:#13171A}
+
+  /* rule kinds used by the course */
+  .rule.do{border-left:3px solid var(--good)} .rule.do .k{color:var(--good);border-color:var(--good);background:var(--good-soft)}
+  .rule.never{border-left:3px solid var(--bad)} .rule.never .k{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+  .rule.why{border-left:3px solid var(--accent)} .rule.why .k{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+  .rule.tip{border-left:3px solid var(--info)} .rule.tip .k{color:var(--info);border-color:var(--info);background:var(--info-soft)}
+
+  /* "you will learn" box and the module meta line */
+  .learn{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:.8rem 1rem;max-width:48rem;font-family:var(--f-display);font-size:.9rem}
+  .learn .h{font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:.35rem}
+  .learn ul{margin:0;padding-left:1.1rem;max-width:none} .learn li+li{margin-top:.15rem}
+  .modes{display:flex;flex-wrap:wrap;gap:.4rem;font-family:var(--f-display);font-size:.75rem}
+  .modes a{display:inline-flex;align-items:center;gap:.35rem;text-decoration:none;border:1px solid var(--rule);border-radius:999px;padding:.15rem .65rem;background:var(--surface);color:var(--ink-2)}
+  .modes a:hover{border-color:var(--accent);color:var(--accent)}
+  .modes a i{font-style:normal;font-family:var(--f-mono);font-size:.68rem;color:var(--accent)}
+
+  /* code */
+  pre.code{font-family:var(--f-mono);font-size:.82rem;line-height:1.55;background:var(--code-bg);border:1px solid var(--rule);border-radius:6px;padding:.75rem .9rem;margin:0;overflow-x:auto;max-width:48rem;tab-size:4;position:relative}
+  pre.code[data-file]{padding-top:1.9rem}
+  pre.code[data-file]::before{content:attr(data-file);position:absolute;top:0;left:0;right:0;font-size:.68rem;color:var(--ink-3);background:var(--surface-2);border-bottom:1px solid var(--rule);padding:.18rem .9rem;border-radius:6px 6px 0 0}
+  pre.code .kw{color:#0B57D0} pre.code .typ{color:#0F7B6C} pre.code .str{color:#A0441B} pre.code .com{color:#6C777C;font-style:italic} pre.code .num{color:#8A3FB8} pre.code .attr{color:#8F5A00} pre.code .tg{color:#0B57D0} pre.code .hl{background:var(--warn-soft);display:inline-block;width:100%}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) pre.code .kw{color:#7CACF8} :root:not([data-theme="light"]) pre.code .typ{color:#5FD0B9} :root:not([data-theme="light"]) pre.code .str{color:#F0A275} :root:not([data-theme="light"]) pre.code .num{color:#D3A6F0} :root:not([data-theme="light"]) pre.code .attr{color:#D89B45} :root:not([data-theme="light"]) pre.code .tg{color:#7CACF8}}
+  :root[data-theme="dark"] pre.code .kw{color:#7CACF8} :root[data-theme="dark"] pre.code .typ{color:#5FD0B9} :root[data-theme="dark"] pre.code .str{color:#F0A275} :root[data-theme="dark"] pre.code .num{color:#D3A6F0} :root[data-theme="dark"] pre.code .attr{color:#D89B45} :root[data-theme="dark"] pre.code .tg{color:#7CACF8}
+  pre.code.term{background:#111418;color:#E3E8E9;border-color:#2E383D}
+  pre.code.term .com{color:#7B898E} pre.code.term .str{color:#F0A275} pre.code.term .kw{color:#7CACF8}
+
+  /* tabs (before / after, option A / option B, file by file) */
+  .tabs{max-width:48rem;display:flex;flex-direction:column;gap:0}
+  .tabs .tabbar{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:-1px;position:relative;z-index:1}
+  .tabs .tabbar button{font-family:var(--f-display);font-size:.78rem;border:1px solid var(--rule);background:var(--surface-2);color:var(--ink-2);border-radius:6px 6px 0 0;padding:.3rem .8rem;cursor:pointer}
+  .tabs .tabbar button[aria-selected="true"]{background:var(--surface);color:var(--ink);border-bottom-color:var(--surface);font-weight:600}
+  .tabs .tabbar button.bad[aria-selected="true"]{color:var(--bad)} .tabs .tabbar button.good[aria-selected="true"]{color:var(--good)}
+  .tabs .tab{border:1px solid var(--rule);border-radius:0 6px 6px 6px;background:var(--surface);padding:.8rem .9rem;display:flex;flex-direction:column;gap:.6rem}
+  .tabs .tab pre.code{max-width:none}
+  .tabs.js .tab:not(.on){display:none}
+  .tabs .tab>.tabnote{font-family:var(--f-display);font-size:.85rem;color:var(--ink-2);margin:0}
+
+  /* two choices, side by side */
+  .choice2{display:flex;flex-direction:column;gap:.7rem;max-width:54rem;scroll-margin-top:1rem}
+  .choice2>.cq{font-family:var(--f-display);font-weight:600;font-size:1.02rem;margin:0}
+  .choice2>.cq::before{content:"Decision";display:inline-block;margin-right:.6rem;font-size:.58rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--on-accent);background:var(--accent);border-radius:999px;padding:.1rem .5rem;vertical-align:2px}
+  .choice2>.opts2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+  @media (max-width:760px){.choice2>.opts2{grid-template-columns:1fr}}
+  .choice2 .opt2{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:.8rem .95rem;display:flex;flex-direction:column;gap:.4rem;font-family:var(--f-display);font-size:.88rem;line-height:1.45}
+  .choice2 .opt2.def{border-color:var(--good);box-shadow:inset 0 3px 0 var(--good)}
+  .choice2 .opt2 h4{margin:0;font-size:1rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .choice2 .opt2.def h4::after{content:"Start here";font-size:.56rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--good);border:1px solid var(--good);background:var(--good-soft);border-radius:999px;padding:.05rem .45rem}
+  .choice2 .opt2 .when{font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-top:.2rem}
+  .choice2 .opt2 ul{margin:0;padding-left:1.05rem;max-width:none} .choice2 .opt2 li+li{margin-top:.12rem}
+  .choice2 .opt2 p{margin:0;max-width:none}
+  .choice2>.rule-of-thumb{font-family:var(--f-display);font-size:.88rem;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:4px;padding:.5rem .8rem;margin:0;max-width:none}
+  .choice2>.rule-of-thumb b{color:var(--accent)}
+
+  /* decision helper: answer yes/no, get one of two options */
+  .decide{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:.9rem 1rem;max-width:48rem;display:flex;flex-direction:column;gap:.55rem;font-family:var(--f-display);font-size:.9rem}
+  .decide>.dh{font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .decide .dq{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;border-bottom:1px solid var(--rule-soft);padding:.35rem 0}
+  .decide .dq>span{flex:1 1 18rem}
+  .decide .dq .yn{display:flex;gap:.3rem}
+  .decide .dq .yn button{font-family:var(--f-display);font-size:.75rem;border:1px solid var(--rule);background:var(--surface-2);color:var(--ink-2);border-radius:5px;padding:.2rem .65rem;cursor:pointer}
+  .decide .dq .yn button.sel{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .decide .dres{border-radius:6px;padding:.7rem .85rem;background:var(--surface-2);border:1px dashed var(--rule);color:var(--ink-2)}
+  .decide .dres.done{background:var(--good-soft);border:1px solid var(--good);color:var(--ink)}
+  .decide .dres .pick{font-size:1.05rem;font-weight:600;color:var(--good)}
+  .decide .dres ul{margin:.35rem 0 0;padding-left:1.1rem;max-width:none}
+  .decide .dq [data-why-yes],.decide .dq [data-why-no]{display:none}
+
+
+  /* file tree explorer */
+  .tree{display:grid;grid-template-columns:minmax(15rem,22rem) minmax(0,1fr);gap:.8rem;max-width:58rem;align-items:start}
+  @media (max-width:760px){.tree{grid-template-columns:1fr}}
+  .tree ul.ft,.tree ul.ft ul{list-style:none;margin:0;padding:0 0 0 1rem;max-width:none}
+  .tree>ul.ft{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:.6rem .6rem .6rem .4rem;font-family:var(--f-mono);font-size:.8rem;line-height:1.5}
+  .tree li{margin:0}
+  .tree li>.nm{cursor:pointer;border-radius:4px;padding:.05rem .35rem;display:inline-block}
+  .tree li>.nm:hover{background:var(--surface-2)}
+  .tree li>.nm.sel{background:var(--accent);color:var(--on-accent)}
+  .tree li.dir>.nm::before{content:"\25BE  ";color:var(--ink-3)}
+  .tree li.dir.shut>.nm::before{content:"\25B8  "}
+  .tree li.dir.shut>ul{display:none}
+  .tree li:not(.dir)>.nm::before{content:"\2219  ";color:var(--ink-3)}
+  .tree li>.nm .lay{font-family:var(--f-display);font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:0 .4rem;margin-left:.35rem;border:1px solid var(--rule);color:var(--ink-3)}
+  .tree li>.nt{display:none}
+  .tree .ftnote{border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:6px;background:var(--surface);padding:.75rem .9rem;font-family:var(--f-display);font-size:.9rem;position:sticky;top:1rem;min-height:6rem}
+  .tree .ftnote .p{font-family:var(--f-mono);font-size:.75rem;color:var(--accent);display:block;margin-bottom:.3rem;word-break:break-all}
+  .tree .ftnote p{margin:.3rem 0 0;max-width:none} .tree .ftnote ul{margin:.3rem 0 0;padding-left:1.1rem;max-width:none}
+  .tree .ftnote pre.code{margin-top:.5rem;font-size:.76rem}
+
+  /* sorting game: where does this go? */
+  .sorter{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:.9rem 1rem;max-width:52rem;display:flex;flex-direction:column;gap:.7rem;font-family:var(--f-display)}
+  .sorter .sh{font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:flex;justify-content:space-between;gap:1rem}
+  .sorter .card-now{border:1px solid var(--rule);border-radius:6px;background:var(--surface-2);padding:.7rem .85rem;min-height:3rem;font-size:.93rem}
+  .sorter .card-now pre.code{max-width:none;margin-top:.4rem}
+  .sorter .bins{display:flex;flex-wrap:wrap;gap:.4rem}
+  .sorter .bins button{font-family:var(--f-display);font-size:.82rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:.4rem .75rem;cursor:pointer}
+  .sorter .bins button:hover:not(:disabled){border-color:var(--accent)}
+  .sorter .bins button.right{background:var(--good-soft);border-color:var(--good)} .sorter .bins button.wrong{background:var(--bad-soft);border-color:var(--bad)}
+  .sorter .verdict{font-size:.88rem;border-radius:6px;padding:.5rem .75rem;display:none}
+  .sorter .verdict.ok{display:block;background:var(--good-soft);border:1px solid var(--good)} .sorter .verdict.no{display:block;background:var(--bad-soft);border:1px solid var(--bad)}
+  .sorter ol.items{display:none}
+
+  /* checklists that remember */
+  ul.checklist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.3rem;max-width:48rem;font-family:var(--f-display);font-size:.9rem}
+  ul.checklist li{display:flex;gap:.55rem;align-items:flex-start;border:1px solid var(--rule-soft);border-radius:6px;background:var(--surface);padding:.4rem .6rem;margin:0}
+  ul.checklist li input{margin-top:.25rem;accent-color:var(--good);width:1rem;height:1rem;flex:none}
+  ul.checklist li.ok{background:var(--good-soft);border-color:var(--good)}
+  ul.checklist li label{cursor:pointer}
+  .cl-count{font-family:var(--f-mono);font-size:.75rem;color:var(--ink-3)}
+
+  /* practice blocks */
+  .exercise{border:1px solid var(--rule);border-left:3px solid var(--info);border-radius:8px;background:var(--surface);padding:.85rem 1rem;max-width:48rem;display:flex;flex-direction:column;gap:.5rem}
+  .exercise>.h{font-family:var(--f-display);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--info)}
+  .exercise h3{margin:0}
+  .exercise ol,.exercise ul{margin:0;padding-left:1.2rem;max-width:none}
+  .exercise details{max-width:none}
+
+  /* simulators and live demos share one frame */
+  .sim{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:.9rem 1rem;max-width:56rem;display:flex;flex-direction:column;gap:.7rem;font-family:var(--f-display);font-size:.88rem}
+  .sim>.sh{font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .sim .ctl{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+  .sim .log{font-family:var(--f-mono);font-size:.76rem;background:var(--code-bg);border:1px solid var(--rule);border-radius:6px;padding:.5rem .7rem;max-height:12rem;overflow:auto;white-space:pre-wrap}
+  .sim .msg{border-radius:6px;padding:.45rem .7rem;background:var(--surface-2);border:1px solid var(--rule)}
+  .sim .msg.ok{background:var(--good-soft);border-color:var(--good)} .sim .msg.no{background:var(--bad-soft);border-color:var(--bad)} .sim .msg.warn{background:var(--warn-soft);border-color:var(--warn)}
+  .sim input[type=text],.sim select{font-family:var(--f-display);font-size:.85rem;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);border-radius:5px;padding:.3rem .5rem}
+
+  /* end of module: done + prev/next */
+  .donebox{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:.8rem 1rem;font-family:var(--f-display);font-size:.9rem;max-width:48rem}
+  .donebox.is-done{background:var(--good-soft);border-color:var(--good)}
+  .donebox .btn{font-size:.85rem;padding:.45rem .9rem}
+
+  /* hub */
+  .hero-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.7rem}
+  .hero-modes .card .no{font-size:.7rem}
+  .prog{height:.45rem;border-radius:999px;background:var(--surface-2);border:1px solid var(--rule);overflow:hidden}
+  .prog>i{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
+  .partbar{display:flex;align-items:center;gap:.8rem;font-family:var(--f-display);font-size:.78rem;color:var(--ink-3);max-width:30rem;width:100%}
+  .partbar .prog{flex:1}
+  a.card.done{border-color:var(--good)}
+  a.card.done .no::after{content:"  \2713 done";color:var(--good);font-family:var(--f-display);font-weight:600}
+  a.card .meta{font-family:var(--f-display);font-size:.72rem;color:var(--ink-3)}
+  a.card.next{box-shadow:0 0 0 2px var(--accent)}
+  .nextup{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;border:1px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:.8rem 1rem;font-family:var(--f-display);max-width:48rem}
+  .nextup .k{font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  .decidx{display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));gap:.3rem 1.2rem;font-family:var(--f-display);font-size:.86rem}
+  .decidx a{text-decoration:none;color:var(--ink);border-bottom:1px solid var(--rule-soft);padding:.3rem 0;display:flex;flex-direction:column}
+  .decidx a small{color:var(--ink-3);font-size:.72rem}
+  .decidx a:hover{color:var(--accent)}
+  .sidenav li.mod.done>a .n{color:var(--good)}
+  .sidenav li.mod.done>a .n::after{content:"\2713";margin-left:.1rem}
+  .resetp{font-family:var(--f-display);font-size:.75rem;color:var(--ink-3);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}
+
+  /* layer chips used in text: View, ViewModel, Service, Repository, Database */
+  .ly{font-family:var(--f-display);font-size:.78em;font-weight:600;border-radius:4px;padding:.02rem .4rem;border:1px solid;white-space:nowrap}
+  .ly.v{color:#1F5A93;border-color:#1F5A93;background:var(--info-soft)} .ly.vm{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+  .ly.s{color:var(--good);border-color:var(--good);background:var(--good-soft)} .ly.r{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+  .ly.db{color:var(--ink-2);border-color:var(--ink-3);background:var(--surface-2)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ly.v{color:var(--info);border-color:var(--info)}}
+  :root[data-theme="dark"] .ly.v{color:var(--info);border-color:var(--info)}
+  @media print{.sorter,.decide,.sim .ctl,.donebox{display:none!important}.tabs.js .tab:not(.on){display:flex}}
+
+/* ---- screenshots of the working example (figure.shot) ---- */
+figure.shot{margin:1.2rem 0;max-width:62rem}
+figure.shot img{display:block;max-width:100%;height:auto;border:1px solid var(--rule);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+figure.shot figcaption{font-size:.86rem;color:var(--ink-3);margin-top:.5rem}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1rem;max-width:62rem}
+.shots figure.shot{margin:0}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--ink-3)"/></marker>
+  <marker id="aha" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--accent)"/></marker>
+  <marker id="ahg" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--good)"/></marker>
+  <marker id="ahb" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--bad)"/></marker>
+</defs></svg>
+<div class="topbar"><button class="navbtn" id="navBtn" type="button">Menu</button><button class="themebtn" id="themeBtn" type="button">Light / dark</button></div>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+<nav class="sidenav" id="sidenav" aria-label="Page navigation"></nav>
+<main class="page">
+  <header class="hd">
+    <div class="eyebrow">Learning Center · Architecture</div>
+    <h1>Infrastructure as Code: a Roadmap from Scratch, with Blueprints</h1>
+    <p class="standfirst">How to go from <b>empty servers</b> to <b>a running system built entirely from files in Git</b>, on your own machines, with no cloud provider: the road, one stage at a time; <b>blueprint diagrams</b> of each layer; and the <b>pros and cons of two kinds of work</b> on the same base: <b>desktop apps controlled from your servers</b>, and <b>a web app built on the same portal idea</b>. Pictures first. The details of each layer come later.</p>
+    <div class="tags"><span class="tag">Infrastructure as code</span><span class="tag">Roadmap</span><span class="tag">Blueprints</span><span class="tag">Self-hosted</span><span class="tag">Proxmox VE</span><span class="tag">OpenTofu</span><span class="tag">Ansible</span><span class="tag">k3s</span><span class="tag">GitOps</span><span class="tag">Desktop apps</span><span class="tag">Web app</span><span class="tag">Any language</span></div>
+  </header>
+  <dl class="spec"><div><dt>Time</dt><dd>45 min</dd></div><div><dt>Level</dt><dd>Beginner to intermediate</dd></div><div><dt>Hosting</dt><dd>Your own servers: no cloud provider needed</dd></div><div><dt>Language</dt><dd>Any: this page is about servers, not code</dd></div><div><dt>Status</dt><dd>Blueprints first; the details of each layer come later</dd></div></dl>
+  <div class="learn"><span class="h">By the end of this page you can</span><ul><li>Follow the road from empty hardware to a running system, and say what each stage gives you</li><li>Name the tool that builds each layer, and what it is for</li><li>Lay out one repository that describes every environment</li><li>Compare desktop apps controlled from your servers with a web app on the same portal idea, and pick where to start</li><li>Tell when a stage is really done: the proof to ask for</li></ul></div>
+  <nav class="modes" aria-label="On this page"><a href="#picture"><i>1</i>See it</a><a href="#rules"><i>1</i>The rules</a><a href="#two-kinds"><i>2</i>Compare</a><a href="#decide"><i>2</i>Decide</a></nav>
+<section id="idea">
+  <div class="tnum">The idea</div>
+  <h2>By hand, or from code</h2>
+  <p><b>Infrastructure as code</b> means you never build a server by clicking and typing on it. You write down what you want in files, keep the files in Git, and let a tool make the servers match. The files become the truth: you can read them, review a change before it happens, and build the same thing again, for a second environment or after a disaster.</p>
+  <svg class="diagram" viewBox="0 0 780 200" role="img" aria-label="On the left, an admin changes three servers by hand and each ends up a little different; on the right, a file in Git goes through a tool that makes three servers exactly as written">
+    <rect class="zone" x="0" y="20" width="370" height="170"/>
+    <text class="zt" x="10" y="36">BY HAND</text>
+    <g class="d-in"><rect x="12" y="48" width="120" height="46"/></g><text class="t" x="72" y="68" text-anchor="middle">An admin</text><text class="s" x="72" y="84" text-anchor="middle">clicks and types</text>
+    <path class="arrow" style="stroke-dasharray:5 4" d="M132,71 L206,54" marker-end="url(#ah)"/>
+    <path class="arrow" style="stroke-dasharray:5 4" d="M132,71 L206,104" marker-end="url(#ah)"/>
+    <path class="arrow" style="stroke-dasharray:5 4" d="M132,71 L206,154" marker-end="url(#ah)"/>
+    <g class="d-set"><rect x="210" y="34" width="148" height="40"/></g><text class="t" x="284" y="51" text-anchor="middle">Server 1</text><text class="s" x="284" y="66" text-anchor="middle">patched in May</text>
+    <g class="d-set"><rect x="210" y="84" width="148" height="40"/></g><text class="t" x="284" y="101" text-anchor="middle">Server 2</text><text class="s" x="284" y="116" text-anchor="middle">a port opened by hand</text>
+    <g class="d-set"><rect x="210" y="134" width="148" height="40"/></g><text class="t" x="284" y="151" text-anchor="middle">Server 3</text><text class="s" x="284" y="166" text-anchor="middle">nobody knows</text>
+    <text class="s" x="96" y="140" text-anchor="middle">each one drifts</text>
+    <text class="s" x="96" y="155" text-anchor="middle">a little;</text>
+    <text class="s" x="96" y="170" text-anchor="middle">rebuilding is guesswork</text>
+    <rect class="zone acc" x="410" y="20" width="370" height="170"/>
+    <text class="zt" x="420" y="36">FROM CODE</text>
+    <g class="d-calc"><rect x="422" y="48" width="116" height="46"/></g><text class="t" x="480" y="68" text-anchor="middle">A file in Git</text><text class="s" x="480" y="84" text-anchor="middle">what you want</text>
+    <path class="arrow acc" d="M538,71 L556,71" marker-end="url(#aha)"/>
+    <g class="d-set"><rect x="560" y="48" width="84" height="46"/></g><text class="t" x="602" y="68" text-anchor="middle">A tool</text><text class="s" x="602" y="84" text-anchor="middle">makes it so</text>
+    <path class="arrow acc" d="M644,71 L662,54" marker-end="url(#aha)"/>
+    <path class="arrow acc" d="M644,71 L662,104" marker-end="url(#aha)"/>
+    <path class="arrow acc" d="M644,71 L662,154" marker-end="url(#aha)"/>
+    <g class="d-set"><rect x="666" y="34" width="102" height="40"/></g><text class="t" x="717" y="51" text-anchor="middle">Server 1</text><text class="s" x="717" y="66" text-anchor="middle">as written</text>
+    <g class="d-set"><rect x="666" y="84" width="102" height="40"/></g><text class="t" x="717" y="101" text-anchor="middle">Server 2</text><text class="s" x="717" y="116" text-anchor="middle">as written</text>
+    <g class="d-set"><rect x="666" y="134" width="102" height="40"/></g><text class="t" x="717" y="151" text-anchor="middle">Server 3</text><text class="s" x="717" y="166" text-anchor="middle">as written</text>
+    <text class="s" x="540" y="140" text-anchor="middle">every server matches</text>
+    <text class="s" x="540" y="155" text-anchor="middle">the file; rebuilding</text>
+    <text class="s" x="540" y="170" text-anchor="middle">is one command</text>
+  </svg>
+  <div class="legend"><span><i class="l-in"></i>People and clients</span><span><i class="l-calc"></i>Your files and code</span><span><i class="l-set"></i>Servers and installed pieces</span></div>
+</section>
+
+<section id="picture">
+  <div class="tnum">The roadmap</div>
+  <h2>From empty servers to a running system, one layer at a time</h2>
+  <p>This is the whole road. Each stage adds one layer on top of the last, and each layer is built by one tool from one folder in Git. Press <b>Next</b> to build it from the ground up. The same road serves both kinds of work compared <a href="#two-kinds">further down</a>: desktop apps controlled from your servers, and a web app.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 472" role="img" aria-label="The roadmap as layers: hardware by hand, then virtual machines by OpenTofu, the operating system and cluster by Ansible, the platform and your services by Argo CD, the clients by a release pipeline, and backups and restore tests across everything">
+      <text class="zt" x="0" y="14">IN GIT: WHAT YOU WANT</text>
+      <text class="zt" x="226" y="14">APPLIED BY</text>
+      <text class="zt" x="420" y="14">WHAT YOU GET, LAYER BY LAYER</text>
+      <g data-on="1 2 3 4 5 6 7 8">
+        <g class="d-calc"><rect x="0" y="326" width="190" height="46"/></g><text class="t" x="95" y="346" text-anchor="middle">hardware.md</text><text class="s" x="95" y="362" text-anchor="middle">written down, not code</text>
+        <path class="arrow" style="stroke-dasharray:5 4" d="M190,349 L222,349" marker-end="url(#ah)"/>
+        <g class="d-off"><rect x="226" y="326" width="160" height="46"/></g><text class="t" x="306" y="346" text-anchor="middle">By hand, once</text><text class="s" x="306" y="362" text-anchor="middle">the only manual layer</text>
+        <path class="arrow" style="stroke-dasharray:5 4" d="M386,349 L416,349" marker-end="url(#ah)"/>
+        <g class="d-set"><rect x="420" y="326" width="360" height="46"/></g><text class="t" x="600" y="346" text-anchor="middle">Servers + hypervisor</text><text class="s" x="600" y="362" text-anchor="middle">Proxmox VE on one to three machines</text>
+      </g>
+      <g data-on="2 3 4 5 6 7 8">
+        <g class="d-calc"><rect x="0" y="266" width="190" height="46"/></g><text class="t" x="95" y="286" text-anchor="middle">infra/</text><text class="s" x="95" y="302" text-anchor="middle">VMs, disks, networks</text>
+        <path class="arrow acc" d="M190,289 L222,289" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="226" y="266" width="160" height="46"/></g><text class="t" x="306" y="286" text-anchor="middle">OpenTofu</text><text class="s" x="306" y="302" text-anchor="middle">plan, then apply</text>
+        <path class="arrow acc" d="M386,289 L416,289" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="420" y="266" width="360" height="46"/></g><text class="t" x="600" y="286" text-anchor="middle">Virtual machines</text><text class="s" x="600" y="302" text-anchor="middle">from an official image, first boot set by cloud-init</text>
+      </g>
+      <g data-on="3 4 5 6 7 8">
+        <g class="d-calc"><rect x="0" y="206" width="190" height="46"/></g><text class="t" x="95" y="226" text-anchor="middle">config/</text><text class="s" x="95" y="242" text-anchor="middle">OS, users, firewall</text>
+        <path class="arrow acc" d="M190,229 L222,229" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="226" y="206" width="160" height="46"/></g><text class="t" x="306" y="226" text-anchor="middle">Ansible</text><text class="s" x="306" y="242" text-anchor="middle">same result every run</text>
+        <path class="arrow acc" d="M386,229 L416,229" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="420" y="206" width="360" height="46"/></g><text class="t" x="600" y="226" text-anchor="middle">Hardened OS + cluster</text><text class="s" x="600" y="242" text-anchor="middle">k3s on three VMs, or Docker Compose on one</text>
+      </g>
+      <g data-on="4 5 6 7 8">
+        <g class="d-calc"><rect x="0" y="146" width="190" height="46"/></g><text class="t" x="95" y="166" text-anchor="middle">platform/</text><text class="s" x="95" y="182" text-anchor="middle">what the cluster runs</text>
+        <path class="arrow acc" d="M190,169 L222,169" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="226" y="146" width="160" height="46"/></g><text class="t" x="306" y="166" text-anchor="middle">Argo CD</text><text class="s" x="306" y="182" text-anchor="middle">pulls from Git, syncs</text>
+        <path class="arrow acc" d="M386,169 L416,169" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="420" y="146" width="360" height="46"/></g><text class="t" x="600" y="166" text-anchor="middle">Platform pieces</text><text class="s" x="600" y="182" text-anchor="middle">gateway, certs, storage, databases, broker, monitoring</text>
+      </g>
+      <g data-on="5 6 7 8">
+        <g class="d-calc"><rect x="0" y="86" width="190" height="46"/></g><text class="t" x="95" y="106" text-anchor="middle">apps/</text><text class="s" x="95" y="122" text-anchor="middle">services, per environment</text>
+        <path class="arrow acc" d="M190,109 L222,109" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="226" y="86" width="160" height="46"/></g><text class="t" x="306" y="106" text-anchor="middle">CI + Argo CD</text><text class="s" x="306" y="122" text-anchor="middle">build images, deploy</text>
+        <path class="arrow acc" d="M386,109 L416,109" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="420" y="86" width="360" height="46"/></g><text class="t" x="600" y="106" text-anchor="middle">Your services + the portal</text><text class="s" x="600" y="122" text-anchor="middle">the control panel for everything</text>
+      </g>
+      <g data-on="6 7 8">
+        <g class="d-calc"><rect x="0" y="26" width="190" height="46"/></g><text class="t" x="95" y="46" text-anchor="middle">clients/</text><text class="s" x="95" y="62" text-anchor="middle">installers, or web files</text>
+        <path class="arrow acc" d="M190,49 L222,49" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="226" y="26" width="160" height="46"/></g><text class="t" x="306" y="46" text-anchor="middle">Release pipeline</text><text class="s" x="306" y="62" text-anchor="middle">rings to PCs, or deploy</text>
+        <path class="arrow acc" d="M386,49 L416,49" marker-end="url(#aha)"/>
+        <g class="d-in"><rect x="420" y="26" width="360" height="46"/></g><text class="t" x="600" y="46" text-anchor="middle">Clients</text><text class="s" x="600" y="62" text-anchor="middle">agents on PCs, or browsers</text>
+      </g>
+      <g data-on="7 8">
+        <g class="d-tot"><rect x="0" y="390" width="780" height="46"/></g>
+        <text class="t" x="390" y="410" text-anchor="middle">Operate: backups off-site, restore tests, upgrades by pull request</text>
+        <text class="s" x="390" y="426" text-anchor="middle">databases, files and the OpenTofu state, copied to another machine every night</text>
+      </g>
+      <text data-on="8" class="s" x="390" y="462" text-anchor="middle">Everything above the hardware is a file in Git. Change it with a pull request, never by hand.</text>
+    </svg>
+    <ol class="steps">
+      <li><b>The ground, by hand, once.</b> Install a hypervisor (<b>Proxmox VE</b>) on one to three physical servers. This is the only layer you build by hand, so write down what you did in <code>hardware.md</code>. Then create the Git repository: a small Git server (<b>Forgejo</b>) in its own VM, made by hand this one time, or your laptop until the VMs exist. First, though, decide what kind of work this base will carry (<a href="#decide">the decisions</a>).</li>
+      <li><b>Machines from code.</b> <code>infra/</code> describes every virtual machine: CPU, memory, disk, network, address. <b>OpenTofu</b> compares the files with what exists, shows a <b>plan</b> ("3 to add, 0 to change, 0 to destroy"), and applies it after you agree. Each VM starts from the distribution's official cloud image; <b>cloud-init</b> sets its name, the admin user and an SSH key at first boot.</li>
+      <li><b>Inside the machines, from code.</b> <code>config/</code> says how every VM must look inside. <b>Ansible</b> logs in over SSH and makes it so: updates, users, firewall, time, the container runtime, then the <b>k3s</b> cluster (or Docker Compose, for a single VM). Run it twice: the second run changes nothing. That is how you know the files describe the truth.</li>
+      <li><b>The platform, pulled from Git.</b> Install <b>Argo CD</b> into the cluster once. From then on it watches <code>platform/</code> and installs what is listed there: the gateway (Traefik), certificates (cert-manager), storage (Longhorn), databases (a PostgreSQL operator), the message broker (RabbitMQ), monitoring (Prometheus, Loki, Grafana), and the sign-in server. Nobody installs anything into the cluster by hand.</li>
+      <li><b>Your code: the services and the portal.</b> The pipeline (CI) builds each service into a container image, pushes it to the registry, and writes the new version into <code>apps/</code>. Argo CD sees the change and rolls it out. The same files serve development, staging and production; only the values differ. The <b>portal</b>, the one control panel for everything, is one of these apps.</li>
+      <li><b>The clients: here the two kinds of work differ.</b> Desktop apps controlled from your servers: the pipeline builds a signed installer, and PCs receive it in rings, a pilot group first. A web app: the browser files ship with a service like any other, and every user has the new version in minutes. Both are compared <a href="#two-kinds">below</a>.</li>
+      <li><b>Operate.</b> Copy the databases, the files and the OpenTofu state to another machine every night, and test a restore every month. Upgrades (a new k3s, a new PostgreSQL) are pull requests too: tried on staging first, then merged for production.</li>
+      <li><b>The whole road.</b> Each stage stands on the one below it and is done only when its proof passes (<a href="#milestones">the milestones</a>). The real test of infrastructure as code: with Git and the backups, you can rebuild every layer above the hardware.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-calc"></i>Your files and code</span><span><i class="l-set"></i>Servers and installed pieces</span><span><i class="l-in"></i>Clients</span><span><i class="l-tot"></i>Data and backups</span><span><i class="l-off"></i>By hand, outside the code</span></div>
+</section>
+
+<section id="rules">
+  <div class="tnum">The rules</div>
+  <h2>What to remember</h2>
+  <div class="rules">
+    <div class="rule do"><span class="k">Do</span>Describe everything you can in files in Git. Only the physical servers and the hypervisor are made by hand.</div>
+    <div class="rule never"><span class="k">Never</span>Never change a server by hand. In an emergency you may, but write the change into Git the same day.</div>
+    <div class="rule do"><span class="k">Do</span>Every change goes through a pull request with a preview of what it will do, and a second person reads it.</div>
+    <div class="rule do"><span class="k">Do</span>One set of files for every environment. Development, staging and production differ only in their values.</div>
+    <div class="rule never"><span class="k">Never</span>Never put a password or key in Git in plain text. Encrypt it, or keep it in a secrets server.</div>
+    <div class="rule watch"><span class="k">Watch out</span>OpenTofu's state file is its memory of what exists. Keep it locked, encrypted and backed up, one per environment.</div>
+    <div class="rule why"><span class="k">Why</span>The proof of infrastructure as code: from Git and the backups, you can rebuild everything above the hardware. Practice it.</div>
+    <div class="rule tip"><span class="k">Tip</span>Start small: one VM, built entirely from code. Climb to three VMs and a cluster when a real need appears.</div>
+  </div>
+</section>
+
+<section id="change">
+  <div class="tnum">How a change travels</div>
+  <h2>One change, from your editor to the servers</h2>
+  <p>Once the road is built, every change takes the same path, whether it adds a VM, opens a port or upgrades PostgreSQL. Step through it, including what happens when someone changes a server by hand anyway.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 236" role="img" aria-label="A change goes from an edit, to a pull request, to a preview, to a review, to apply, to a nightly drift check; a change made by hand is found by the drift check and written back into Git">
+      <g data-on="1 2 3 4 5 6 7">
+        <g class="d-calc"><rect x="0" y="30" width="114" height="56"/></g><text class="t" x="57" y="54" text-anchor="middle">Edit</text><text class="s" x="57" y="72" text-anchor="middle">on a branch</text>
+      </g>
+      <g data-on="2 3 4 5 6 7">
+        <path class="arrow acc" d="M114,58 L129,58" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="133" y="30" width="114" height="56"/></g><text class="t" x="190" y="54" text-anchor="middle">Pull request</text><text class="s" x="190" y="72" text-anchor="middle">one change</text>
+      </g>
+      <g data-on="3 4 5 6 7">
+        <path class="arrow acc" d="M247,58 L262,58" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="266" y="30" width="114" height="56"/></g><text class="t" x="323" y="54" text-anchor="middle">Preview</text><text class="s" x="323" y="72" text-anchor="middle">plan, diff</text>
+      </g>
+      <g data-on="4 5 6 7">
+        <path class="arrow acc" d="M380,58 L395,58" marker-end="url(#aha)"/>
+        <g class="d-in"><rect x="399" y="30" width="114" height="56"/></g><text class="t" x="456" y="54" text-anchor="middle">Review</text><text class="s" x="456" y="72" text-anchor="middle">a person agrees</text>
+      </g>
+      <g data-on="5 6 7">
+        <path class="arrow acc" d="M513,58 L528,58" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="532" y="30" width="114" height="56"/></g><text class="t" x="589" y="54" text-anchor="middle">Apply</text><text class="s" x="589" y="72" text-anchor="middle">pipeline or Argo</text>
+      </g>
+      <g data-on="6 7">
+        <path class="arrow acc" d="M646,58 L661,58" marker-end="url(#aha)"/>
+        <g class="d-set"><rect x="665" y="30" width="114" height="56"/></g><text class="t" x="722" y="54" text-anchor="middle">Drift check</text><text class="s" x="722" y="72" text-anchor="middle">every night</text>
+      </g>
+      <g data-on="7">
+        <g class="d-warn"><rect x="330" y="150" width="250" height="46"/></g><text class="t" x="455" y="170" text-anchor="middle">A change by hand</text><text class="s" x="455" y="186" text-anchor="middle">someone fixed a server directly</text>
+        <path class="arrow bad" d="M580,173 L722,173 L722,90" marker-end="url(#ahb)"/>
+        <text class="s" x="651" y="164" text-anchor="middle">found the next night</text>
+        <path class="arrow" d="M330,173 L254,173" marker-end="url(#ah)"/>
+        <g class="d-calc"><rect x="0" y="150" width="250" height="46"/></g><text class="t" x="125" y="170" text-anchor="middle">Write it into Git</text><text class="s" x="125" y="186" text-anchor="middle">or the next apply puts it back</text>
+        <path class="arrow acc" d="M57,150 L57,90" marker-end="url(#aha)"/>
+        <text class="s" x="390" y="226" text-anchor="middle">Code and servers must agree. The nightly check finds every difference; you settle it in Git.</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><b>Edit.</b> Change a file on a branch: "add a VM", "open port 443 on the gateway", "PostgreSQL 17.6". Never on the server itself.</li>
+      <li><b>Pull request.</b> One change per pull request, described in one sentence, so it is easy to read and easy to undo.</li>
+      <li><b>Preview.</b> The pipeline runs each tool in preview mode and posts the result into the pull request: OpenTofu's <b>plan</b>, Ansible's check mode with a diff, Argo CD's diff. You see "1 to add, 0 to change, 0 to destroy" before anything happens.</li>
+      <li><b>Review.</b> A second person reads the change and its preview. A plan that destroys something always gets a second look.</li>
+      <li><b>Apply.</b> Merge. For machines and their insides, the pipeline runs OpenTofu or Ansible for real. For the cluster, Argo CD notices the merge and syncs by itself. Staging first; production after it passes.</li>
+      <li><b>Drift check.</b> Every night the pipeline runs the previews again. "No changes" means the servers still match Git.</li>
+      <li><b>A change by hand.</b> During an outage, someone fixed a server directly. The nightly check finds the difference. Write the fix into Git the same day, or the next apply quietly undoes it. Then code and servers agree again.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-calc"></i>Your files</span><span><i class="l-set"></i>Tools and servers</span><span><i class="l-in"></i>People</span></div>
+</section>
+
+<section id="repo">
+  <div class="tnum">The repository</div>
+  <h2>One repository describes every environment</h2>
+  <p>The recipes are written once; each environment only says how big it is and where it lives. So development, staging and production stay alike, and a test on staging means something for production.</p>
+  <svg class="diagram" viewBox="0 0 780 254" role="img" aria-label="The shared recipes in modules feed three environment folders, development, staging and production, each with its own values, and each is applied to its own set of machines">
+    <g class="d-calc"><rect x="0" y="97" width="180" height="56"/></g><text class="t" x="90" y="120" text-anchor="middle">modules/</text><text class="s" x="90" y="137" text-anchor="middle">the recipes, written once</text>
+    <path class="arrow" d="M180,112 L222,52" marker-end="url(#ah)"/>
+    <path class="arrow" d="M180,125 L222,125" marker-end="url(#ah)"/>
+    <path class="arrow" d="M180,138 L222,198" marker-end="url(#ah)"/>
+    <g class="d-calc"><rect x="226" y="20" width="200" height="56"/></g><text class="t" x="326" y="43" text-anchor="middle">envs/development</text><text class="s" x="326" y="60" text-anchor="middle">one VM, small sizes</text>
+    <g class="d-calc"><rect x="226" y="97" width="200" height="56"/></g><text class="t" x="326" y="120" text-anchor="middle">envs/staging</text><text class="s" x="326" y="137" text-anchor="middle">like production, smaller</text>
+    <g class="d-calc"><rect x="226" y="174" width="200" height="56"/></g><text class="t" x="326" y="197" text-anchor="middle">envs/production</text><text class="s" x="326" y="214" text-anchor="middle">three or more VMs</text>
+    <path class="arrow acc" d="M426,48 L476,48" marker-end="url(#aha)"/><text class="s" x="451" y="42" text-anchor="middle">apply</text>
+    <path class="arrow acc" d="M426,125 L476,125" marker-end="url(#aha)"/><text class="s" x="451" y="119" text-anchor="middle">apply</text>
+    <path class="arrow acc" d="M426,202 L476,202" marker-end="url(#aha)"/><text class="s" x="451" y="196" text-anchor="middle">apply</text>
+    <g class="d-set"><rect x="480" y="20" width="300" height="56"/></g><text class="t" x="630" y="43" text-anchor="middle">Development</text><text class="s" x="630" y="60" text-anchor="middle">one VM, Docker Compose</text>
+    <g class="d-set"><rect x="480" y="97" width="300" height="56"/></g><text class="t" x="630" y="120" text-anchor="middle">Staging</text><text class="s" x="630" y="137" text-anchor="middle">the same shape as production, smaller</text>
+    <g class="d-set"><rect x="480" y="174" width="300" height="56"/></g><text class="t" x="630" y="197" text-anchor="middle">Production</text><text class="s" x="630" y="214" text-anchor="middle">three or more VMs, k3s, off-site backups</text>
+    <text class="s" x="390" y="248" text-anchor="middle">A difference between environments is a value in envs/, never a copy of the code.</text>
+  </svg>
+  <div class="legend"><span><i class="l-calc"></i>Your files</span><span><i class="l-set"></i>Servers and installed pieces</span></div>
+  <p>Click a name to see what it holds. Your application's code can live in its own repositories; this one holds <b>where and how everything runs</b>.</p>
+  <div class="tree">
+    <ul class="ft">
+      <li><span class="nm">hardware.md</span><div class="nt"><p>The physical servers: models, disks, network ports, addresses, and how the hypervisor was installed. The only layer made by hand, so it is written down in words.</p></div></li>
+      <li><span class="nm">infra/</span><div class="nt"><p>What OpenTofu builds: virtual machines, disks, networks.</p></div>
+        <ul>
+          <li><span class="nm">modules/</span><div class="nt"><p>The recipes: "a VM", "a three-VM cluster", "a network". Written once, used by every environment.</p></div></li>
+          <li><span class="nm">envs/development/  staging/  production/</span><div class="nt"><p>Each environment's values: how many VMs, how big, which addresses. Each has its <b>own state</b>, so a mistake in development can never touch production.</p></div></li>
+        </ul>
+      </li>
+      <li><span class="nm">config/</span><div class="nt"><p>What Ansible does inside the VMs: <code>inventory/</code> lists the machines of each environment (made from OpenTofu's output), <code>roles/</code> holds the steps (base OS, hardening, container runtime, k3s, backup agent), and one playbook applies them all.</p></div></li>
+      <li><span class="nm">platform/</span><div class="nt"><p>What Argo CD installs into each cluster, one folder per piece: gateway, certificates, storage, PostgreSQL operator, message broker, monitoring, the sign-in server. Values per environment sit next to each.</p></div></li>
+      <li><span class="nm">apps/</span><div class="nt"><p>Your services and the portal: one folder each, with the image version per environment. The pipeline changes the versions; people change everything else.</p></div></li>
+      <li><span class="nm">clients/</span><div class="nt"><p>How the clients are released. For desktop work: the installer's settings and the ring plan (which PCs get a new version, and when). For a web app it is often empty: the browser files ship inside a service.</p></div></li>
+      <li><span class="nm">secrets/</span><div class="nt"><p>Passwords and keys, <b>encrypted</b> (for example with SOPS and age). Git only ever sees scrambled text; the pipeline and the cluster hold the key that opens them.</p></div></li>
+      <li><span class="nm">.forgejo/workflows/</span><div class="nt"><p>The pipelines: a preview on every pull request, apply on merge (staging first), and the nightly drift check.</p></div></li>
+      <li><span class="nm">docs/runbooks/</span><div class="nt"><p>Short "what to do when" pages: restore a database, rebuild a VM, replace a failed server, rotate a key. Each one tried at least once.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<section id="two-kinds">
+  <div class="tnum">Two kinds of work</div>
+  <h2>One base, two ways to reach people</h2>
+  <p>The same base can carry two very different kinds of work. <b>A: desktop apps controlled from your servers.</b> Software runs on every PC, and your servers install, configure and watch it. <b>B: a web app with the same portal idea.</b> The same kind of control panel, but everything runs on your servers and people use a browser. Step through what they share and where they part.</p>
+  <div class="stepper">
+    <svg class="diagram" viewBox="0 0 780 430" role="img" aria-label="A shared base of machines built from code and installed platform pieces, your services and one portal in the middle, and two fronts on top: desktop PCs with an agent connected to an agent gateway and updated by packages in rings, and browsers using a web front updated by one new version on the servers">
+      <g data-on="3 4 5 6 7">
+        <rect class="zone" x="0" y="20" width="380" height="170"/>
+        <text class="zt" x="10" y="36">A · DESKTOP APPS, CONTROLLED FROM YOUR SERVERS</text>
+        <g class="d-in"><rect x="12" y="48" width="170" height="56"/></g><text class="t" x="97" y="70" text-anchor="middle">Office PCs</text><text class="s" x="97" y="88" text-anchor="middle">agent + tray + your apps</text>
+        <path class="arrow acc" d="M182,76 L196,76" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="200" y="48" width="168" height="56"/></g><text class="t" x="284" y="70" text-anchor="middle">Agent gateway</text><text class="s" x="284" y="88" text-anchor="middle">each PC's open line</text>
+        <path class="arrow acc" d="M236,104 L236,218" marker-end="url(#aha)"/>
+      </g>
+      <g data-on="4 5 6 7">
+        <g class="d-tot"><rect x="12" y="124" width="170" height="52"/></g><text class="t" x="97" y="145" text-anchor="middle">Packages, in rings</text><text class="s" x="97" y="162" text-anchor="middle">updates take days</text>
+        <path class="arrow" d="M97,124 L97,108" marker-end="url(#ah)"/>
+      </g>
+      <g data-on="5 6 7">
+        <rect class="zone" x="400" y="20" width="380" height="170"/>
+        <text class="zt" x="410" y="36">B · WEB APP, THE SAME PORTAL IDEA</text>
+        <g class="d-in"><rect x="412" y="48" width="170" height="56"/></g><text class="t" x="497" y="70" text-anchor="middle">Browsers</text><text class="s" x="497" y="88" text-anchor="middle">any device, no install</text>
+        <path class="arrow acc" d="M582,76 L596,76" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="600" y="48" width="168" height="56"/></g><text class="t" x="684" y="70" text-anchor="middle">Web front</text><text class="s" x="684" y="88" text-anchor="middle">browser files + a BFF</text>
+        <path class="arrow acc" d="M700,104 L700,218" marker-end="url(#aha)"/>
+      </g>
+      <g data-on="6 7">
+        <g class="d-tot"><rect x="412" y="124" width="170" height="52"/></g><text class="t" x="497" y="145" text-anchor="middle">One new version</text><text class="s" x="497" y="162" text-anchor="middle">updates take minutes</text>
+        <path class="arrow" d="M582,150 L660,150 L660,108" marker-end="url(#ah)"/>
+      </g>
+      <g data-on="2 3 4 5 6 7">
+        <g class="d-calc"><rect x="0" y="222" width="250" height="52"/></g><text class="t" x="125" y="244" text-anchor="middle">Services for A</text><text class="s" x="125" y="262" text-anchor="middle">devices, jobs, software, policies</text>
+        <path class="arrow acc" d="M272,248 L254,248" marker-end="url(#aha)"/>
+        <g class="d-in"><rect x="272" y="222" width="236" height="52"/></g><text class="t" x="390" y="244" text-anchor="middle">The portal</text><text class="s" x="390" y="262" text-anchor="middle">one control panel, in A and in B</text>
+        <path class="arrow acc" d="M508,248 L526,248" marker-end="url(#aha)"/>
+        <g class="d-calc"><rect x="530" y="222" width="250" height="52"/></g><text class="t" x="655" y="244" text-anchor="middle">Services for B</text><text class="s" x="655" y="262" text-anchor="middle">your business features</text>
+        <path class="arrow" d="M125,274 L125,292" marker-end="url(#ah)"/>
+        <path class="arrow" d="M390,274 L390,292" marker-end="url(#ah)"/>
+        <path class="arrow" d="M655,274 L655,292" marker-end="url(#ah)"/>
+      </g>
+      <g data-on="1 2 3 4 5 6 7">
+        <g class="d-set"><rect x="0" y="296" width="780" height="46"/></g>
+        <text class="t" x="390" y="316" text-anchor="middle">Platform: gateway, databases, broker, monitoring, sign-in</text>
+        <text class="s" x="390" y="332" text-anchor="middle">installed once, the same for A and for B</text>
+        <g class="d-set"><rect x="0" y="356" width="780" height="46"/></g>
+        <text class="t" x="390" y="376" text-anchor="middle">Built from code: machines, OS, cluster</text>
+        <text class="s" x="390" y="392" text-anchor="middle">OpenTofu, Ansible and Argo CD: the road above</text>
+      </g>
+      <text data-on="7" class="s" x="390" y="422" text-anchor="middle">The base is shared. The fronts differ in where the code runs and how a new version reaches people.</text>
+    </svg>
+    <ol class="steps">
+      <li><b>The shared base.</b> Machines, operating system and cluster built from code, and the platform installed on top: the gateway, databases, the message broker, monitoring and the sign-in server. It is the same for both kinds of work.</li>
+      <li><b>Your services and the portal.</b> Both kinds have one control panel, the <b>portal</b>, for the people who run the system. In A it controls PCs and the software on them; in B it controls the web app: users, settings, switches per customer or group. The services behind it differ in what they do, not in how they are built or run.</li>
+      <li><b>A: the PCs.</b> Each PC runs an <b>agent</b> (a background service), a small tray app, and the business apps. The agent opens one connection <b>out</b> to the <b>agent gateway</b>, and the portal's commands reach the PC through it. Nothing on the PC listens on the network, so it works through firewalls and home routers.</li>
+      <li><b>A: new versions travel as packages.</b> A new version is a signed installer, sent to a pilot ring first and to everyone over days. Meanwhile old versions are still in use, so your servers must accept several at once.</li>
+      <li><b>B: the browsers.</b> People open a web address on any device; nothing is installed. The <b>web front</b> (the browser files plus a small back end for them, a BFF) calls your services. All of your code runs on your servers.</li>
+      <li><b>B: one new version.</b> You deploy once, on your servers, and every user has it on their next page load, in minutes. Rolling back is just as fast.</li>
+      <li><b>Both on one base.</b> Most of the system is shared, and you can run A and B side by side on the same base. What differs is where the code runs and how a new version reaches people, and that is where the pros and cons below come from.</li>
+    </ol>
+  </div>
+  <div class="legend"><span><i class="l-in"></i>Clients and the portal</span><span><i class="l-calc"></i>Your services</span><span><i class="l-set"></i>Platform and machines</span><span><i class="l-tot"></i>New versions on their way</span></div>
+</section>
+
+<section id="pros-cons">
+  <div class="tnum">Pros and cons</div>
+  <h2>What each kind of work gives you, and what it costs</h2>
+  <div class="tw"><table class="data">
+    <thead><tr><th></th><th>A · Desktop apps, controlled from your servers</th><th>B · Web app, the same portal idea</th></tr></thead>
+    <tbody>
+      <tr><td><b>Where your code runs</b></td><td>On every PC, and on your servers</td><td>On your servers (and in the browser tab)</td></tr>
+      <tr><td><b>How people get it</b></td><td>An installer, pushed by IT through the portal</td><td>A web address; nothing to install</td></tr>
+      <tr><td><b>A new version reaches people</b></td><td>In rings, over days; old versions linger</td><td>On the next page load, in minutes</td></tr>
+      <tr><td><b>Can it change the PC itself?</b></td><td>Yes: install software, apply settings, read inventory and health</td><td>No: the browser keeps it in a sandbox</td></tr>
+      <tr><td><b>Without a network</b></td><td>Keeps working, queues its reports, catches up later</td><td>Mostly stops; a cached page helps only a little</td></tr>
+      <tr><td><b>Extra pieces you run</b></td><td>Agent gateway, package store, code signing, installer builds</td><td>Nothing beyond the base</td></tr>
+      <tr><td><b>What makes the load grow</b></td><td>The number of PCs connected (mostly quiet connections)</td><td>The number of users and their clicks</td></tr>
+      <tr><td><b>Security to watch</b></td><td>An agent with full rights on every PC; how a PC proves who it is</td><td>The public web front: sign-in, sessions, every input</td></tr>
+      <tr><td><b>What infrastructure as code reaches</b></td><td>Your servers; the PCs are reached by rollouts, not by OpenTofu or Ansible</td><td>Everything</td></tr>
+      <tr><td><b>Support</b></td><td>Every PC differs: Windows versions, antivirus, proxies</td><td>One place to look: your servers</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tabs">
+    <div class="tab" data-t="A · Desktop apps, controlled">
+      <div class="callout good"><span class="lbl">Pros</span><ul>
+        <li>Full control of the PC: install and remove software, apply settings, see inventory and health. A browser can never do this.</li>
+        <li>Keeps working without a network, and catches up when it is back.</li>
+        <li>Fast, native screens for heavy local work: big files, printers, scanners, other devices.</li>
+        <li>The portal sees every PC live, and can act on one PC or on thousands.</li>
+      </ul></div>
+      <div class="callout bad"><span class="lbl">Cons</span><ul>
+        <li>You ship to thousands of machines: installers, code signing, rings and rollback. A fix takes days to reach everyone.</li>
+        <li>Old versions live on, so your servers must accept several client versions at once.</li>
+        <li>More to secure: an agent with full rights on every PC is a powerful target, and each PC needs its own identity.</li>
+        <li>Higher support cost: every PC is a little different, and you cannot rebuild it from your Git repository.</li>
+      </ul></div>
+    </div>
+    <div class="tab" data-t="B · Web app, same portal idea">
+      <div class="callout good"><span class="lbl">Pros</span><ul>
+        <li>Nothing to install: a web address on any device, inside or outside the company.</li>
+        <li>One version for everyone; a fix or a rollback reaches everyone in minutes.</li>
+        <li>All of your code runs on your servers, so infrastructure as code covers all of it, and you can watch and secure it in one place.</li>
+        <li>No fleet of PCs to manage; you grow servers, not installations.</li>
+      </ul></div>
+      <div class="callout bad"><span class="lbl">Cons</span><ul>
+        <li>It cannot touch the PC: no installs, no settings, no deep device access.</li>
+        <li>It needs the network; without it, little works.</li>
+        <li>Every click reaches your servers, so all the load and all the uptime are yours to carry.</li>
+        <li>The web front faces the world, so sign-in, sessions and input checks must be right from day one.</li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="callout key"><span class="lbl">You do not have to choose forever</span><p>Many systems run both on one base: a web app for most of the work, and desktop agents only where the PC itself must be controlled. The portal, the services' shape, the platform and the road to build it stay the same.</p></div>
+</section>
+
+<section id="toolbox">
+  <div class="tnum">The toolbox</div>
+  <h2>What each tool is for</h2>
+  <p>Each layer of <a href="#picture">the road</a> has one job and one default tool, with a second good option. All of them run on your own machines, and all are open source. Check each license again before you commit to it: several well-known tools changed theirs in recent years.</p>
+  <div class="tw"><table class="data">
+    <thead><tr><th>Job</th><th>Default</th><th>Other good option</th><th>Why the default</th></tr></thead>
+    <tbody>
+      <tr><td>Run the virtual machines</td><td><b>Proxmox VE</b></td><td>XCP-ng</td><td>Free and open source, with a web console, clustering and VM backups built in; a paid support subscription is optional. VMware moved to subscription bundles after Broadcom bought it in 2023.</td></tr>
+      <tr><td>Create VMs, disks and networks from files</td><td><b>OpenTofu</b></td><td>Terraform</td><td>Open source, hosted by the Linux Foundation; it began as the community fork when Terraform moved to a source-available license in 2023. It talks to Proxmox through a community provider.</td></tr>
+      <tr><td>First boot of each VM</td><td><b>cloud-init</b> with an official cloud image</td><td>A VM template you build yourself</td><td>Nothing to build or store: the distribution publishes the image, and cloud-init sets the name, user and SSH key.</td></tr>
+      <tr><td>Configure the inside of the VMs</td><td><b>Ansible</b></td><td>cloud-init alone, for very small setups</td><td>Needs only SSH, nothing installed on the VMs; running a playbook again is safe; a large library of ready roles.</td></tr>
+      <tr><td>Run the containers</td><td><b>k3s</b> on three VMs</td><td>Docker Compose on one VM</td><td>Kubernetes in one small program, with a gateway (Traefik) built in. Compose is the right start for one VM.</td></tr>
+      <tr><td>Keep the cluster equal to Git</td><td><b>Argo CD</b></td><td>Flux</td><td>Both are mature and open source. Argo CD has a web view that shows what differs from Git, which helps while you learn.</td></tr>
+      <tr><td>Keep secrets in Git safely</td><td><b>SOPS</b> with <b>age</b> keys</td><td>OpenBao (a secrets server)</td><td>Encrypted files next to the code, reviewed like any change; nothing extra to run. See <a href="#dec-secrets">the decision</a>.</td></tr>
+      <tr><td>Git, pipelines and the image registry</td><td><b>Forgejo</b> with Forgejo Actions</td><td>GitLab Community Edition</td><td>One small server for all three; the pipelines run on a separate small runner. GitLab does more but needs far more memory.</td></tr>
+      <tr><td>Certificates for every connection</td><td><b>cert-manager</b> with an internal CA (step-ca)</td><td>cert-manager with Let's Encrypt</td><td>Every connection encrypted, and certificates renewed by themselves. Let's Encrypt suits names that are public.</td></tr>
+      <tr><td>Disks for the cluster</td><td><b>Longhorn</b></td><td>Ceph, built into Proxmox VE</td><td>Copies each volume across the three VMs, with snapshots and backups built in.</td></tr>
+      <tr><td>Databases in the cluster</td><td><b>CloudNativePG</b> (a PostgreSQL operator)</td><td>PostgreSQL on its own VMs, set up by Ansible</td><td>The operator handles failover, backups and upgrades for you.</td></tr>
+      <tr><td>Backups</td><td><b>Proxmox Backup Server</b> plus each database's own backups</td><td>restic to another machine</td><td>Whole-VM backups, deduplicated and verified, restored from the same web console.</td></tr>
+      <tr><td>Watch everything</td><td><b>Prometheus</b>, <b>Loki</b>, <b>Grafana</b></td><td>Zabbix, if you only watch VMs</td><td>Metrics, logs and dashboards for machines and services in one place.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="lbl">Licenses move</span><p>Terraform, Packer, Vault and Consul became source-available in 2023, and other tools have followed. Prefer projects run by a foundation or under a well-known open-source license, and look again before each major upgrade.</p></div>
+</section>
+
+<section id="milestones">
+  <div class="tnum">Milestones</div>
+  <h2>When is a stage really done? The proof to ask for</h2>
+  <p>A stage is done when its proof passes, not when the tool ran once without errors. Tick each one when you have seen it yourself; the ticks are saved in this browser.</p>
+  <ul class="checklist" id="cl-roadmap">
+    <li><b>The ground.</b> The hypervisor's web console shows every server, <code>hardware.md</code> lists them, and the Git server is reachable.</li>
+    <li><b>Machines from code.</b> Delete a development VM and run OpenTofu: it comes back the same, and the next plan says "No changes".</li>
+    <li><b>Inside from code.</b> Run Ansible twice: the second run changes nothing. A brand-new VM reaches the same state with no hand work.</li>
+    <li><b>The platform from Git.</b> Rebuild the development cluster from nothing and point a fresh Argo CD at Git: it brings every platform piece back by itself, and shows them all in sync.</li>
+    <li><b>Your services and the portal.</b> A merged version change reaches staging with no hand steps, and rolling it back is reverting one commit.</li>
+    <li><b>The clients.</b> Desktop work: a pilot ring receives a new signed installer and the portal shows each PC's new version. Web work: a new version is live in minutes and rolled back in minutes.</li>
+    <li><b>Operate.</b> A restore test passed this month (a database restored on another machine, its data checked), and the nightly drift check says "No changes".</li>
+    <li><b>The whole road.</b> Rebuild drill: from Git and the backups alone, rebuild development (later staging) above the hardware, and write down how long it took.</li>
+  </ul>
+</section>
+
+<section id="decide">
+  <div class="tnum">Decide</div>
+  <h2>Three decisions to make before you start</h2>
+  <div class="choice2" id="dec-first-kind">
+    <p class="cq">Which kind of work do you build first on the base?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>B · A web app first</h4><span class="when">Choose it when</span><ul>
+        <li>The work can be done in a browser: forms, lists, reports, approvals</li>
+        <li>People use many devices, or work from outside the company</li>
+        <li>Fixes must reach everyone in minutes</li>
+        <li>You want infrastructure as code to cover everything from day one</li>
+      </ul></div>
+      <div class="opt2"><h4>A · Desktop apps, controlled from your servers</h4><span class="when">Choose it when</span><ul>
+        <li>The job is to change the PCs themselves: install software, apply settings, read inventory</li>
+        <li>The work must go on without a network</li>
+        <li>Heavy local work: big files, printers, scanners, devices</li>
+        <li>You manage a known fleet of company PCs</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> if the job needs the PC itself, you need A from day one. Otherwise start with B, and add agents later only where a browser cannot reach. Both stand on the same base.</p>
+  </div><!--/choice2-->
+  <div class="decide" data-a="B · A web app first" data-b="A · Desktop apps, controlled" data-default="a">
+    <div class="dh">Answer for your system</div>
+    <div class="dq" data-yes="b" data-no="a" data-must="yes"><span>Must it install software, change settings or read inventory on the PCs?</span><span data-why-yes>Only an agent on the PC can do that.</span><span data-why-no>A browser can do the rest.</span></div>
+    <div class="dq" data-yes="b" data-no="a"><span>Must it keep working without a network?</span><span data-why-yes>An installed app keeps working and catches up later.</span><span data-why-no>A web app is fine while the network is there.</span></div>
+    <div class="dq" data-yes="a" data-no="b"><span>Do people need it on any device, with nothing to install?</span><span data-why-yes>A web address works everywhere.</span><span data-why-no>Company PCs only: an installer is acceptable.</span></div>
+    <div class="dq" data-yes="a" data-no="b"><span>Must a fix reach everyone within minutes?</span><span data-why-yes>Only a web app updates everyone at once.</span><span data-why-no>Rollouts over days are acceptable.</span></div>
+    <div class="dres"></div>
+  </div>
+
+  <div class="choice2" id="dec-machines">
+    <p class="cq">One tool or two to build the machines?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>OpenTofu creates, Ansible configures</h4><span class="when">Choose it when</span><ul>
+        <li>You have more than a handful of VMs, or more than one environment</li>
+        <li>Machines come and go, and you want a plan that shows what will be created or destroyed</li>
+        <li>More than one person changes the infrastructure</li>
+      </ul></div>
+      <div class="opt2"><h4>Ansible for everything</h4><span class="when">Choose it when</span><ul>
+        <li>A few VMs that rarely change</li>
+        <li>One person looks after them</li>
+        <li>You want to learn one tool first, and add OpenTofu later</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> OpenTofu is best at creating and deleting machines; Ansible is best at what happens inside them. Let each do its own job once you have more than a few machines.</p>
+  </div><!--/choice2-->
+
+  <div class="choice2" id="dec-secrets">
+    <p class="cq">Where do passwords and keys live?</p>
+    <div class="opts2">
+      <div class="opt2 def"><h4>Encrypted files in Git (SOPS + age)</h4><span class="when">Choose it when</span><ul>
+        <li>One team and a few dozen secrets</li>
+        <li>You want nothing extra to run, and every change reviewed like code</li>
+        <li>Secrets change rarely</li>
+      </ul></div>
+      <div class="opt2"><h4>A secrets server (OpenBao)</h4><span class="when">Choose it when</span><ul>
+        <li>Many apps and teams need secrets</li>
+        <li>You want short-lived database passwords made on demand, and rotation by itself</li>
+        <li>You need an audit log of who read which secret, and when</li>
+      </ul></div>
+    </div>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> start with encrypted files. If your apps read secrets from the platform (files or environment settings), not from the tool directly, moving to a secrets server later is cheap.</p>
+  </div><!--/choice2-->
+</section>
+
+<section id="next">
+  <div class="tnum">What comes next</div>
+  <h2>Blueprints first; the details come later</h2>
+  <p>This page is the map. Each of these can follow, one at a time, when you are ready:</p>
+  <ul>
+    <li><b>The details of each layer</b>: what goes in each folder, and how to prove it works.</li>
+    <li><b>A build brief for an AI assistant</b> that creates this repository stage by stage, stopping after each stage with its proof.</li>
+    <li><b>The services side</b>: how to design the services that run on this base is in the <a href="../Microservices/index.html">microservices course</a>, next door in this Architecture section.</li>
+    <li><b>Sign-in across everything</b>: a topic of its own, for later.</li>
+  </ul>
+</section>
+
+  <footer class="foot">
+    <span class="own">Infrastructure as Code: a Roadmap from Scratch, with Blueprints &middot; &copy; 2026 Miryasha Asgharpour &middot; CC BY-NC 4.0: share and adapt it with credit, not for money</span>
+    <span>Ticks are saved in this browser only.</span>
+  </footer>
+</main>
+</div>
+<script type="application/json" id="navdata">{"title":"Infrastructure as code","org":"Learning Center · Architecture","current":"doc","hub":"index.html","parts":[{"n":"","title":"Infrastructure as code","mods":[{"id":"doc","n":"","title":"Infrastructure as Code: a Roadmap from Scratch, with Blueprints","href":"index.html","kw":"Infrastructure as code Roadmap Blueprints Self-hosted Proxmox VE OpenTofu Ansible k3s GitOps Desktop apps Web app Any language","secs":[{"id":"idea","t":"By hand, or from code","kw":"Infrastructure as code"},{"id":"picture","t":"From empty servers to a running system, one layer at a time","kw":"Next The ground, by hand, once. Proxmox VE Forgejo Machines from code. OpenTofu plan cloud-init Inside the machines, from code. Ansible k3s The platform, pulled from Git. Argo CD Your code: the services and the portal. portal The clients: here the two kinds of work differ. Operate. The whole road."},{"id":"rules","t":"What to remember","kw":""},{"id":"change","t":"One change, from your editor to the servers","kw":"Edit. Pull request. Preview. plan Review. Apply. Drift check. A change by hand."},{"id":"repo","t":"One repository describes every environment","kw":"where and how everything runs own state encrypted"},{"id":"two-kinds","t":"One base, two ways to reach people","kw":"A: desktop apps controlled from your servers. B: a web app with the same portal idea. The shared base. Your services and the portal. portal A: the PCs. agent out agent gateway A: new versions travel as packages. B: the browsers. web front B: one new version. Both on one base."},{"id":"pros-cons","t":"What each kind of work gives you, and what it costs","kw":"Where your code runs How people get it A new version reaches people Can it change the PC itself? Without a network Extra pieces you run What makes the load grow Security to watch What infrastructure as code reaches Support"},{"id":"toolbox","t":"What each tool is for","kw":"Proxmox VE OpenTofu cloud-init Ansible k3s Argo CD SOPS age Forgejo cert-manager Longhorn CloudNativePG Proxmox Backup Server Prometheus Loki Grafana"},{"id":"milestones","t":"When is a stage really done? The proof to ask for","kw":"The ground. Machines from code. Inside from code. The platform from Git. Your services and the portal. The clients. Operate. The whole road."},{"id":"decide","t":"Three decisions to make before you start","kw":"B · A web app first A · Desktop apps, controlled from your servers Rule of thumb: OpenTofu creates, Ansible configures Ansible for everything Encrypted files in Git (SOPS + age) A secrets server (OpenBao)"},{"id":"next","t":"Blueprints first; the details come later","kw":"The details of each layer A build brief for an AI assistant The services side Sign-in across everything"}],"tasks":[]}]}]}</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  var escH=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
+
+  /* ---------- progress, kept in this browser (localStorage) ---------- */
+  var KEY='iac.progress.v1';
+  var P=(function(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})();
+  P.done=P.done||{};P.check=P.check||{};P.sort=P.sort||{};
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+  window.CourseProgress={get:function(){return P},save:save};
+
+  /* theme */
+  var tb=document.getElementById('themeBtn');
+  if(tb)tb.addEventListener('click',function(){
+    var c=root.getAttribute('data-theme');
+    var dark=c?c==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme',dark?'light':'dark');
+    try{localStorage.setItem('dcc.theme',dark?'light':'dark')}catch(e){}
+  });
+  try{var th=localStorage.getItem('dcc.theme');if(th)root.setAttribute('data-theme',th)}catch(e){}
+
+  /* wide tables scroll on small screens */
+  document.querySelectorAll('table').forEach(function(t){
+    if(t.parentNode.classList&&t.parentNode.classList.contains('tw'))return;
+    var w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t);
+  });
+
+  /* printing opens every folded box */
+  window.addEventListener('beforeprint',function(){document.querySelectorAll('details:not([open])').forEach(function(d){d.setAttribute('open','');d.setAttribute('data-was-closed','')})});
+  window.addEventListener('afterprint',function(){document.querySelectorAll('details[data-was-closed]').forEach(function(d){d.removeAttribute('open');d.removeAttribute('data-was-closed')})});
+
+  /* ---------- code colouring: <pre class="code" data-lang="cs|xml|sh|sql|json"> ---------- */
+  var KW={
+    cs:'abstract as async await base bool break byte case catch char checked class const continue decimal default delegate do double else enum event explicit extern false finally fixed float for foreach get goto if implicit in init int interface internal is lock long namespace new null object operator out override params partial private protected public readonly record ref required return sbyte sealed set short sizeof stackalloc static string struct switch this throw true try typeof uint ulong unchecked unsafe ushort using var virtual void volatile when where while yield value nameof file field global',
+    sql:'select from where insert into values update set delete create table alter add column drop index primary key foreign references not null default unique begin commit rollback transaction backup database restore to disk with go if exists on and or as join left inner order by group having integer text real varchar nvarchar int bit datetime2 identity constraint vacuum pragma',
+    sh:'git dotnet cd mkdir winget npm node code gh cp rm ls echo docker kubectl helm curl msiexec ssh sudo apt',
+    yaml:'true false null',
+    json:'true false null'
+  };
+  function hl(pre){
+    var lang=pre.getAttribute('data-lang')||'';var src=pre.textContent;var out='';
+    if(lang==='xml'||lang==='xaml'){
+      out=escH(src)
+        .replace(/(&lt;!--[\s\S]*?--&gt;)/g,'<span class="com">$1</span>')
+        .replace(/(&lt;\/?)([\w:.]+)/g,'$1<span class="tg">$2</span>')
+        .replace(/([\w:.]+)(=)(&quot;[^&]*?&quot;)/g,'<span class="attr">$1</span>$2<span class="str">$3</span>');
+      pre.innerHTML=out;return;
+    }
+    var kws=(KW[lang]||'').split(' ');var kwset={};kws.forEach(function(k){kwset[k]=1});
+    var re=lang==='sql'?/(--[^\n]*)|('(?:[^'\\]|\\.)*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][\w]*)/g
+          :(lang==='sh'||lang==='yaml')?/(#[^\n]*)|("(?:[^"\\]|\\.)*"|'[^']*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][\w-]*)/g
+          :/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(\$?@?"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)')|(\b\d+(?:\.\d+)?[mMfFdDL]?\b)|(\[?[A-Za-z_][\w]*)/g;
+    var last=0,m;
+    while((m=re.exec(src))){
+      out+=escH(src.slice(last,m.index));last=re.lastIndex;
+      if(m[1])out+='<span class="com">'+escH(m[1])+'</span>';
+      else if(m[2])out+='<span class="str">'+escH(m[2])+'</span>';
+      else if(m[3])out+='<span class="num">'+escH(m[3])+'</span>';
+      else{
+        var w=m[4],pre1='';
+        if(w.charAt(0)==='['){
+          pre1='[';w=w.slice(1);
+          var before=m.index>0?src.charAt(m.index-1):'\n';
+          if(!/[\s(,]/.test(before)){out+='[';pre1=''}   /* items[i] is an index, not an attribute */
+        }
+        var lw=lang==='sql'?w.toLowerCase():w;
+        if(kwset[lw])out+=escH(pre1)+'<span class="kw">'+escH(w)+'</span>';
+        else if(pre1&&lang==='cs')out+='[<span class="attr">'+escH(w)+'</span>';
+        else if(lang==='cs'&&/^[A-Z]/.test(w))out+=escH(pre1)+'<span class="typ">'+escH(w)+'</span>';
+        else out+=escH(pre1+w);
+      }
+    }
+    out+=escH(src.slice(last));
+    pre.innerHTML=out;
+  }
+  document.querySelectorAll('pre.code[data-lang]').forEach(hl);
+
+  /* ---------- tabs: .tabs > .tab[data-t][data-tone=bad|good] ---------- */
+  document.querySelectorAll('.tabs').forEach(function(box,bi){
+    var tabs=[].slice.call(box.children).filter(function(c){return c.classList.contains('tab')});if(!tabs.length)return;
+    var bar=document.createElement('div');bar.className='tabbar';bar.setAttribute('role','tablist');
+    tabs.forEach(function(t,i){
+      var b=document.createElement('button');b.type='button';b.textContent=t.getAttribute('data-t')||('Tab '+(i+1));
+      b.setAttribute('role','tab');if(t.getAttribute('data-tone'))b.className=t.getAttribute('data-tone');
+      b.addEventListener('click',function(){sel(i)});bar.appendChild(b);
+    });
+    box.insertBefore(bar,tabs[0]);box.classList.add('js');
+    function sel(k){tabs.forEach(function(t,i){t.classList.toggle('on',i===k);bar.children[i].setAttribute('aria-selected',i===k?'true':'false')})}
+    sel(0);
+  });
+
+  /* ---------- step-by-step diagrams ---------- */
+  document.querySelectorAll('.stepper').forEach(function(st){
+    var items=st.querySelectorAll('ol.steps > li'),n=items.length,i=0;if(!n)return;
+    st.classList.add('js');st.tabIndex=0;
+    var ol=st.querySelector('ol.steps');
+    var ctl=document.createElement('div');ctl.className='ctl';
+    ctl.innerHTML='<button type="button" class="btn" data-a="prev">&#9664; Back</button><span class="cnt"></span><button type="button" class="btn primary" data-a="next">Next &#9654;</button><button type="button" class="btn" data-a="all">Show all</button>';
+    var narr=document.createElement('div');narr.className='narr';narr.setAttribute('aria-live','polite');
+    ol.parentNode.insertBefore(ctl,ol);ol.parentNode.insertBefore(narr,ol);
+    function show(k){
+      i=Math.max(0,Math.min(n-1,k));
+      narr.innerHTML='<span class="sn">'+(i+1)+'</span>'+items[i].innerHTML;
+      ctl.querySelector('.cnt').textContent='Step '+(i+1)+' of '+n;
+      ctl.querySelector('[data-a=prev]').disabled=i===0;ctl.querySelector('[data-a=next]').disabled=i===n-1;
+      st.querySelectorAll('[data-on]').forEach(function(el){
+        var on=el.getAttribute('data-on').split(/[\s,]+/).indexOf(String(i+1))>=0;
+        el.classList.toggle('on',on);el.classList.toggle('off',!on);
+      });
+      narr.querySelectorAll('pre.code[data-lang]').forEach(hl);
+    }
+    function all(){
+      st.querySelectorAll('[data-on]').forEach(function(el){el.classList.remove('off');el.classList.add('on');if(el.classList.contains('alt'))el.classList.add('off')});
+      narr.innerHTML='All steps shown. Press <b>Next</b> to walk through them one at a time.';
+      ctl.querySelector('.cnt').textContent='';i=-1;ctl.querySelector('[data-a=prev]').disabled=true;ctl.querySelector('[data-a=next]').disabled=false;
+    }
+    ctl.addEventListener('click',function(e){
+      var a=e.target.closest('[data-a]');if(!a)return;a=a.getAttribute('data-a');
+      if(a==='next')show(i+1);else if(a==='prev')show(i-1);else if(a==='all')all();
+    });
+    st.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){show(i+1);e.preventDefault()}if(e.key==='ArrowLeft'){show(i-1);e.preventDefault()}});
+    show(0);
+  });
+
+  /* ---------- decision helper ----------
+     <div class="decide" data-a="Option A" data-b="Option B" data-default="a">
+       <div class="dq" data-yes="b" data-no="a" [data-must="yes|no"]><span>Question?</span>
+         <span data-why-yes>reason if yes</span><span data-why-no>reason if no</span></div>
+       <div class="dres"></div>
+     </div> */
+  document.querySelectorAll('.decide').forEach(function(d){
+    var A=d.getAttribute('data-a'),B=d.getAttribute('data-b'),def=d.getAttribute('data-default')||'a';
+    var qs=[].slice.call(d.querySelectorAll('.dq'));var res=d.querySelector('.dres');if(!res){res=document.createElement('div');res.className='dres';d.appendChild(res)}
+    var ans={};
+    qs.forEach(function(q,i){
+      var yn=document.createElement('span');yn.className='yn';yn.innerHTML='<button type="button" data-v="yes">Yes</button><button type="button" data-v="no">No</button>';
+      q.appendChild(yn);
+      yn.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;ans[i]=b.getAttribute('data-v');yn.querySelectorAll('button').forEach(function(x){x.classList.toggle('sel',x===b)});draw()});
+    });
+    function draw(){
+      var n=Object.keys(ans).length,sa=0,sb=0,must=null,why=[];
+      qs.forEach(function(q,i){
+        var v=ans[i];if(!v)return;
+        var to=q.getAttribute('data-'+v);var w=q.querySelector('[data-why-'+v+']');
+        if(to==='a')sa++;else if(to==='b')sb++;
+        if(q.getAttribute('data-must')===v&&to)must=to;
+        if(w&&w.innerHTML.trim())why.push(w.innerHTML);
+      });
+      if(!n){res.className='dres';res.innerHTML='Answer the questions above. The pick appears here.';return}
+      var pick=must||(sa===sb?def:(sa>sb?'a':'b'));
+      res.className='dres'+(n===qs.length||must?' done':'');
+      res.innerHTML=(n<qs.length&&!must?'<div style="font-size:.78rem;color:var(--ink-3)">So far ('+n+' of '+qs.length+' answered):</div>':'')+
+        '<div class="pick">Pick: '+escH(pick==='a'?A:B)+'</div>'+(must?'<div style="font-size:.8rem">One answer settles it on its own.</div>':'')+
+        (why.length?'<ul>'+why.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>':'');
+    }
+    draw();
+  });
+
+  /* ---------- file tree explorer ----------
+     <div class="tree"><ul class="ft"><li class="dir"><span class="nm">src/</span><div class="nt">note</div><ul>…</ul></li></ul></div> */
+  document.querySelectorAll('.tree').forEach(function(tr){
+    var note=tr.querySelector('.ftnote');if(!note){note=document.createElement('div');note.className='ftnote';tr.appendChild(note)}
+    var intro=note.innerHTML.trim()||'Click a folder or a file to see what goes in it, and why.';note.innerHTML=intro;
+    tr.querySelectorAll('li').forEach(function(li){if(li.querySelector(':scope>ul'))li.classList.add('dir')});
+    function pathOf(li){var p=[];while(li&&li.tagName==='LI'){var nm=li.querySelector(':scope>.nm');if(nm)p.unshift(nm.childNodes[0].textContent.trim());li=li.parentElement.closest('li')}return p.join('/').replace(/\/\//g,'/')}
+    tr.addEventListener('click',function(e){
+      var nm=e.target.closest('.nm');if(!nm||!tr.contains(nm))return;var li=nm.parentElement;
+      tr.querySelectorAll('.nm.sel').forEach(function(x){x.classList.remove('sel')});nm.classList.add('sel');
+      var nt=li.querySelector(':scope>.nt');
+      if(li.classList.contains('dir')&&(!nt||nm.classList.contains('was')))li.classList.toggle('shut');
+      nm.classList.add('was');
+      note.innerHTML='<span class="p">'+escH(pathOf(li))+'</span>'+(nt?nt.innerHTML:'<p style="color:var(--ink-3)">No note for this one: it holds what its name says.</p>');
+      note.querySelectorAll('pre.code[data-lang]').forEach(hl);
+    });
+    tr.querySelectorAll('.nm').forEach(function(nm){nm.tabIndex=0;nm.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();nm.click()}})});
+  });
+
+  /* ---------- sorting game ----------
+     <div class="sorter" id="…"><div class="sh">Where does it go?</div>
+       <div class="bins"><button data-bin="v">View</button>…</div>
+       <ol class="items"><li data-bin="vm">What to place<div class="why">Why</div></li>…</ol></div> */
+  document.querySelectorAll('.sorter').forEach(function(so){
+    var id=so.id||'sorter';var items=[].slice.call(so.querySelectorAll('ol.items>li'));var bins=[].slice.call(so.querySelectorAll('.bins button'));if(!items.length)return;
+    var cur=document.createElement('div');cur.className='card-now';
+    var ver=document.createElement('div');ver.className='verdict';
+    var nav=document.createElement('div');nav.className='ctl';nav.style.cssText='display:flex;gap:.4rem;align-items:center;flex-wrap:wrap';
+    nav.innerHTML='<button type="button" class="btn primary" data-n>Next &#9654;</button><span class="cnt" style="font-family:var(--f-mono);font-size:.75rem;color:var(--ink-3)"></span>';
+    var binsEl=so.querySelector('.bins');so.insertBefore(cur,binsEl);so.appendChild(ver);so.appendChild(nav);
+    var k=0,right=0,locked=false;
+    function show(){
+      locked=false;ver.className='verdict';ver.innerHTML='';bins.forEach(function(b){b.classList.remove('right','wrong');b.disabled=false});
+      if(k>=items.length){
+        cur.innerHTML='<b>Done: '+right+' of '+items.length+' in the right place.</b> '+(right===items.length?'You have the idea.':'Go over the ones you missed, then play again.');
+        bins.forEach(function(b){b.disabled=true});
+        var best=P.sort[id];if(!best||right>best.right){P.sort[id]={right:right,total:items.length};save()}
+        nav.querySelector('[data-n]').textContent='Play again';nav.querySelector('.cnt').textContent='';return;
+      }
+      var it=items[k].cloneNode(true);var w=it.querySelector('.why');if(w)w.remove();
+      cur.innerHTML=it.innerHTML;cur.querySelectorAll('pre.code[data-lang]').forEach(hl);
+      nav.querySelector('[data-n]').innerHTML='Skip &#9654;';
+      nav.querySelector('.cnt').textContent=(k+1)+' of '+items.length+' · '+right+' right';
+    }
+    binsEl.addEventListener('click',function(e){
+      var b=e.target.closest('button');if(!b||locked||k>=items.length)return;locked=true;
+      var want=items[k].getAttribute('data-bin');var ok=b.getAttribute('data-bin')===want;if(ok)right++;
+      b.classList.add(ok?'right':'wrong');bins.forEach(function(x){if(x.getAttribute('data-bin')===want)x.classList.add('right');x.disabled=true});
+      var w=items[k].querySelector('.why');ver.className='verdict '+(ok?'ok':'no');ver.innerHTML=(ok?'<b>Right.</b> ':'<b>Not quite.</b> ')+(w?w.innerHTML:'');
+      nav.querySelector('[data-n]').innerHTML='Next &#9654;';
+      nav.querySelector('.cnt').textContent=(k+1)+' of '+items.length+' · '+right+' right';
+    });
+    nav.addEventListener('click',function(e){if(!e.target.closest('[data-n]'))return;if(k>=items.length){k=0;right=0}else k++;show()});
+    show();
+  });
+
+  /* ---------- checklists that remember: ul.checklist#id > li ---------- */
+  document.querySelectorAll('ul.checklist').forEach(function(ul,ui){
+    var id=ul.id||('cl-'+ui);var st=P.check[id]||[];var lis=[].slice.call(ul.children);
+    var cnt=document.createElement('div');cnt.className='cl-count';ul.parentNode.insertBefore(cnt,ul.nextSibling);
+    lis.forEach(function(li,i){
+      var cb=document.createElement('input');cb.type='checkbox';cb.id=id+'-'+i;cb.checked=st.indexOf(i)>=0;
+      var lab=document.createElement('label');lab.htmlFor=cb.id;while(li.firstChild)lab.appendChild(li.firstChild);
+      li.appendChild(cb);li.appendChild(lab);li.classList.toggle('ok',cb.checked);
+      cb.addEventListener('change',function(){li.classList.toggle('ok',cb.checked);var s=[];lis.forEach(function(l,j){if(l.querySelector('input').checked)s.push(j)});P.check[id]=s;save();count()});
+    });
+    function count(){var c=(P.check[id]||[]).length;cnt.textContent=c+' of '+lis.length+' ticked'+(c===lis.length?' · all done':'')}
+    count();
+  });
+
+  /* ---------- left navigation: parts, modules, sections; search ---------- */
+  var NAV=null;
+  (function(){
+    var holder=document.getElementById('navdata'),side=document.getElementById('sidenav');if(!holder||!side)return;
+    var N;try{N=JSON.parse(holder.textContent)}catch(e){return}NAV=N;
+    var open={};open[N.current]=true;
+    function modHtml(m){
+      var cur=m.id===N.current,isOpen=!!open[m.id],dn=!!P.done[m.id];
+      var h='<li class="mod'+(cur?' cur':'')+(dn?' done':'')+'" data-id="'+m.id+'"><a href="'+m.href+'"><span class="n">'+m.n+'</span><span>'+escH(m.title)+'</span>'+((m.secs.length)?'<span class="car" data-car="'+m.id+'">'+(isOpen?'&#9662;':'&#9656;')+'</span>':'')+'</a>';
+      if(isOpen&&m.secs.length){
+        h+='<ul class="sub">';
+        m.secs.forEach(function(s){
+          h+='<li><a href="'+(cur?'':m.href)+'#'+s.id+'" data-sec="'+s.id+'">'+escH(s.t)+'</a>';
+          var ts=m.tasks.filter(function(t){return t.sec===s.id});
+          if(ts.length){h+='<ul class="sub">';ts.forEach(function(t){h+='<li><a class="tlink" href="'+(cur?'':m.href)+'#'+t.id+'" data-sec="'+t.id+'">'+escH(t.t)+'</a></li>'});h+='</ul>'}
+          h+='</li>';
+        });
+        h+='</ul>';
+      }
+      return h+'</li>';
+    }
+    function tree(){
+      var h='';
+      N.parts.forEach(function(p){
+        var d=p.mods.filter(function(m){return P.done[m.id]}).length;
+        h+='<div class="grp">'+(p.n?'Part '+p.n+' &middot; ':'')+escH(p.title)+' <span style="float:right;font-family:var(--f-mono);letter-spacing:0">'+d+'/'+p.mods.length+'</span></div><ul>';p.mods.forEach(function(m){h+=modHtml(m)});h+='</ul>'});
+      return h;
+    }
+    function results(q){
+      var toks=q.toLowerCase().split(/\s+/).filter(Boolean),out=[];
+      var hit=function(hay){hay=hay.toLowerCase();for(var i=0;i<toks.length;i++)if(hay.indexOf(toks[i])<0)return false;return true};
+      var mark=function(t){var r=escH(t);toks.forEach(function(k){r=r.replace(new RegExp('('+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>')});return r};
+      N.parts.forEach(function(p){p.mods.forEach(function(m){
+        var cur=m.id===N.current,base=cur?'':m.href;
+        var where=(m.n?'Module '+m.n+' · ':'')+m.title;
+        m.tasks.forEach(function(t){if(hit(t.t+' '+t.kw+' '+m.title))out.push({w:0,h:base+'#'+t.id,t:t.t,s:where})});
+        m.secs.forEach(function(s){if(hit(s.t+' '+s.kw+' '+m.title))out.push({w:1,h:base+'#'+s.id,t:s.t,s:where})});
+        if(hit(m.title+' '+m.kw))out.push({w:2,h:m.href,t:m.title,s:where})});});
+      out.sort(function(a,b){return a.w-b.w});
+      if(!out.length)return '<div class="none">Nothing found. Try another word.</div>';
+      return '<ul class="res">'+out.slice(0,40).map(function(r){return '<li><a href="'+r.h+'"><span>'+mark(r.t)+'</span><small>'+escH(r.s)+'</small></a></li>'}).join('')+'</ul>';
+    }
+    side.innerHTML='<a class="home" href="'+N.hub+'"><small>'+escH(N.org)+'</small>'+escH(N.title)+'</a><div class="srch"><input type="search" id="navq" placeholder="Search this page" aria-label="Search this page" autocomplete="off"><span class="kbd-hint">/</span></div><div id="navbody"></div>';
+    var body=document.getElementById('navbody'),q=document.getElementById('navq');
+    function draw(){body.innerHTML=q.value.trim()?results(q.value.trim()):tree();spy()}
+    window.__redrawNav=draw;
+    q.addEventListener('input',draw);
+    q.addEventListener('keydown',function(e){if(e.key==='Escape'){q.value='';draw();q.blur()}if(e.key==='Enter'){var a=body.querySelector('a');if(a)a.click()}});
+    document.addEventListener('keydown',function(e){var t=document.activeElement.tagName;if(e.key==='/'&&t!=='INPUT'&&t!=='TEXTAREA'&&t!=='SELECT'){e.preventDefault();openNav();q.focus()}});
+    body.addEventListener('click',function(e){var c=e.target.closest('[data-car]');if(c){e.preventDefault();var id=c.getAttribute('data-car');open[id]=!open[id];draw()}else if(e.target.closest('a'))closeNav()});
+    var btn=document.getElementById('navBtn'),scrim=document.getElementById('scrim');
+    function openNav(){side.classList.add('open');if(scrim)scrim.classList.add('open')}
+    function closeNav(){side.classList.remove('open');if(scrim)scrim.classList.remove('open')}
+    if(btn)btn.addEventListener('click',function(){side.classList.contains('open')?closeNav():openNav()});
+    if(scrim)scrim.addEventListener('click',closeNav);
+    var targets=[].slice.call(document.querySelectorAll('section[id], .task[id]'));
+    function spy(){
+      var y=window.scrollY+120,curId=null;
+      targets.forEach(function(t){if(t.offsetParent!==null&&t.getBoundingClientRect().top+window.scrollY<=y)curId=t.id});
+      body.querySelectorAll('a[data-sec]').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-sec')===curId)});
+    }
+    window.addEventListener('scroll',spy,{passive:true});
+    draw();
+    var curLi=body.querySelector('li.cur');if(curLi)side.scrollTop=Math.max(0,curLi.offsetTop-120);
+  })();
+
+  /* ---------- "mark this module done" ---------- */
+  document.querySelectorAll('.donebox[data-id]').forEach(function(b){
+    var id=b.getAttribute('data-id');var btn=b.querySelector('button');var txt=b.querySelector('.dt');
+    function draw(){var d=!!P.done[id];b.classList.toggle('is-done',d);btn.textContent=d?'Mark as not done':'Mark this module done';btn.className='btn'+(d?'':' primary');
+      txt.innerHTML=d?'<b>Done.</b> Your progress is saved in this browser. Go on to the next module below.':'Finished the picture, the practice and the check? Mark it, and the start page moves you on.'}
+    btn.addEventListener('click',function(){if(P.done[id])delete P.done[id];else P.done[id]=new Date().toISOString().slice(0,10);save();draw();if(window.__redrawNav)window.__redrawNav()});
+    draw();
+  });
+
+  /* ---------- the hub: progress bars, done cards, "next up" ---------- */
+  (function(){
+    var cards=[].slice.call(document.querySelectorAll('a.card[data-id]'));if(!cards.length)return;
+    var next=null;
+    cards.forEach(function(c){var d=!!P.done[c.getAttribute('data-id')];c.classList.toggle('done',d);if(!d&&!next)next=c});
+    if(next)next.classList.add('next');
+    document.querySelectorAll('[data-partbar]').forEach(function(pb){
+      var ids=pb.getAttribute('data-partbar').split(' ');var d=ids.filter(function(i){return P.done[i]}).length;
+      pb.querySelector('.prog>i').style.width=(100*d/ids.length)+'%';pb.querySelector('.pt').textContent=d+' of '+ids.length+' done';
+    });
+    var all=cards.length,dn=cards.filter(function(c){return c.classList.contains('done')}).length;
+    var tot=document.getElementById('totalbar');
+    if(tot){tot.querySelector('.prog>i').style.width=(100*dn/all)+'%';tot.querySelector('.pt').textContent=dn+' of '+all+' modules done'}
+    var nu=document.getElementById('nextup');
+    if(nu){
+      if(next){nu.innerHTML='<span class="k">'+(dn?'Next up':'Start here')+'</span><a href="'+next.getAttribute('href')+'" style="font-weight:600">'+escH(next.querySelector('.ct').textContent)+'</a><span style="color:var(--ink-3);font-size:.85rem">'+escH(next.querySelector('.no').textContent)+'</span>'}
+      else nu.innerHTML='<span class="k">Finished</span><span>Every module is done. Keep the build brief and its checklists close: they are the plan for your first real system.</span>';
+    }
+    var rs=document.getElementById('resetProgress');
+    if(rs)rs.addEventListener('click',function(){if(confirm('Clear every tick and "done" mark saved in this browser?')){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}});
+  })();
+
+  /* ---------- opening a link to something folded away opens it ---------- */
+  function reveal(id){
+    if(!id)return;var el=document.getElementById(decodeURIComponent(id));if(!el)return;
+    if(el.matches&&el.matches('section.deep')){var d=el.querySelector(':scope>details');if(d)d.open=true}
+    if(el.tagName==='DETAILS')el.open=true;
+    var p=el.parentElement;while(p){if(p.tagName==='DETAILS')p.open=true;p=p.parentElement}
+    setTimeout(function(){el.scrollIntoView({block:'start'})},0);
+  }
+  window.addEventListener('hashchange',function(){reveal(location.hash.slice(1))});
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(a){var id=a.getAttribute('href').slice(1);if(id&&id===location.hash.slice(1))reveal(id)}});
+  if(location.hash)reveal(location.hash.slice(1));
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "title": "Infrastructure as Code: a Roadmap from Scratch, with Blueprints",
+  "short": "Infrastructure as code",
+  "org": "Learning Center · Architecture",
+  "author": "Miryasha Asgharpour",
+  "year": "2026",
+  "license": "CC BY-NC 4.0",
+  "standfirst": "How to go from <b>empty servers</b> to <b>a running system built entirely from files in Git</b>, on your own machines, with no cloud provider: the road, one stage at a time; <b>blueprint diagrams</b> of each layer; and the <b>pros and cons of two kinds of work</b> on the same base: <b>desktop apps controlled from your servers</b>, and <b>a web app built on the same portal idea</b>. Pictures first. The details of each layer come later.",
+  "tags": ["Infrastructure as code", "Roadmap", "Blueprints", "Self-hosted", "Proxmox VE", "OpenTofu", "Ansible", "k3s", "GitOps", "Desktop apps", "Web app", "Any language"],
+  "spec": [
+    ["Time", "45 min"],
+    ["Level", "Beginner to intermediate"],
+    ["Hosting", "Your own servers: no cloud provider needed"],
+    ["Language", "Any: this page is about servers, not code"],
+    ["Status", "Blueprints first; the details of each layer come later"]
+  ],
+  "learn": [
+    "Follow the road from empty hardware to a running system, and say what each stage gives you",
+    "Name the tool that builds each layer, and what it is for",
+    "Lay out one repository that describes every environment",
+    "Compare desktop apps controlled from your servers with a web app on the same portal idea, and pick where to start",
+    "Tell when a stage is really done: the proof to ask for"
+  ]
+}

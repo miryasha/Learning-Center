@@ -31,7 +31,7 @@
       </g>
       <g data-on="6 7 8">
         <rect class="zone" x="12" y="34" width="536" height="86"/><text class="zt" x="22" y="50">SESSION 1: THE SIGNED-IN USER</text>
-        <g class="d-in"><rect x="24" y="60" width="250" height="46"/></g><text class="t" x="149" y="80" text-anchor="middle">DeskOps Tray</text><text class="s" x="149" y="96" text-anchor="middle">WPF app, starts at sign-in</text>
+        <g class="d-in"><rect x="24" y="60" width="250" height="46"/></g><text class="t" x="149" y="80" text-anchor="middle">DeskOps Tray</text><text class="s" x="149" y="96" text-anchor="middle">tray app, starts at sign-in</text>
         <path class="arrow acc" d="M149,106 L149,168" marker-end="url(#aha)"/>
         <text class="s" x="157" y="139">named pipe</text>
       </g>
@@ -47,12 +47,12 @@
       </g>
     </svg>
     <ol class="steps">
-      <li><b>The agent: a Windows service.</b> The DeskOps Agent is a .NET Worker Service registered as a Windows service. It starts when Windows starts, runs whether or not anyone is signed in, and runs as <b>LocalSystem</b>, because installing software for everyone needs it. It lives in <b>session 0</b>, where Windows keeps services, away from every user's desktop.</li>
+      <li><b>The agent: a Windows service.</b> The DeskOps Agent is a background program registered as a Windows service (any language that can build one works). It starts when Windows starts, runs whether or not anyone is signed in, and runs as <b>LocalSystem</b>, because installing software for everyone needs it. It lives in <b>session 0</b>, where Windows keeps services, away from every user's desktop.</li>
       <li><b>Its parts.</b> Inside, a few independent loops: <b>jobs</b> runs one-off commands, but only of types on its allow-list; <b>policies</b> compares the PC with its desired state every 30 minutes; <b>inventory</b> reports installed software, disk space and health. One process, several jobs, each in its own background loop.</li>
       <li><b>A local store.</b> A SQLite database under <code>%ProgramData%\Contoso\DeskOps\</code> holds the cached policies, the queue of reports waiting to be sent (the outbox) and the ids of jobs already run (the inbox). Only SYSTEM and Administrators can read the folder. This is what lets the PC work offline.</li>
       <li><b>A device key.</b> At enrollment the agent made a key pair; the private key is non-exportable in the Windows certificate store, backed by the TPM where there is one. It is how the PC proves who it is, for years, without a password ({{link:hybrid#enroll|module 09}}).</li>
-      <li><b>One connection out.</b> The agent opens one outbound connection to <code>agent-gateway</code> (SignalR over WebSocket, port 443). Nothing on the PC listens on the network.</li>
-      <li><b>The tray app, in the user's world.</b> Each signed-in user gets the DeskOps Tray: a small WPF app that starts at sign-in, in that user's <b>session</b>, with that user's rights. It shows status and notifications, and talks to the agent only through the named pipe <code>\\.\pipe\Contoso.DeskOps</code>.</li>
+      <li><b>One connection out.</b> The agent opens one outbound connection to <code>agent-gateway</code> (a WebSocket, port 443). Nothing on the PC listens on the network.</li>
+      <li><b>The tray app, in the user's world.</b> Each signed-in user gets the DeskOps Tray: a small tray app (any desktop UI toolkit) that starts at sign-in, in that user's <b>session</b>, with that user's rights. It shows status and notifications, and talks to the agent only through the named pipe <code>\\.\pipe\Contoso.DeskOps</code>.</li>
       <li><b>The user's identity.</b> When the user wants self-service ("install an approved app"), the tray signs them in at Keycloak, silently on a domain PC, and calls the server APIs with <b>their</b> token. Contoso's business apps do the same. The agent never borrows the user's identity, and the tray never borrows the machine's ({{link:sso-flows#desktop-app|module 12}}).</li>
       <li><b>Updates.</b> New versions of other apps, and of the agent itself, come from <code>software</code> as signed packages. They are checked three ways before anything runs, then installed silently; the agent's own update can roll itself back.</li>
     </ol>
@@ -138,20 +138,17 @@
   </svg>
   <div class="legend"><span><i class="l-in"></i>On the PC</span><span><i class="l-off"></i>Not allowed in</span></div>
   <ol>
-    <li><b>The access list.</b> The agent creates the pipe with its own security settings (in .NET, <code>NamedPipeServerStreamAcl.Create</code> with a <code>PipeSecurity</code>): SYSTEM has full control, signed-in local users may read and write, and the network is denied. Without this, Windows' defaults decide.</li>
+    <li><b>The access list.</b> The agent creates the pipe with an explicit security descriptor (every language that can make a Windows named pipe can pass one): SYSTEM has full control, signed-in local users may read and write, and the network is denied. Without this, Windows' defaults decide.</li>
     <li><b>The caller check.</b> For every connection the agent asks Windows who is on the other end: which user, which process, which session. It answers only about that session, so one user cannot read another user's notifications on a shared PC.</li>
     <li><b>The allow-list.</b> The pipe accepts a handful of request types, each with checked parameters. Nothing else, ever. A request it does not know is refused and written to the log.</li>
   </ol>
-  <pre class="code" data-lang="cs" data-file="Agent: the only requests the pipe accepts">public enum TrayRequest { GetStatus, GetRecentJobs, GetNotifications, AcknowledgeNotification }
-
-TrayReply Handle(TrayRequest request, Caller caller) => request switch
-{
-    TrayRequest.GetStatus               => Status.Summary(),
-    TrayRequest.GetRecentJobs           => Jobs.RecentFor(caller.SessionId),
-    TrayRequest.GetNotifications        => Notifications.For(caller.SessionId),
-    TrayRequest.AcknowledgeNotification => Notifications.Acknowledge(caller.SessionId, caller.NotificationId),
-    _                                   => TrayReply.Refused   // logged; never "run", "install" or "execute"
-};</pre>
+  <pre class="code" data-lang="yaml" data-file="Agent: the only requests the pipe accepts (outline, any language)"># each request is one small JSON message, for example {"type": "GetRecentJobs"}
+# the session always comes from the caller check, never from the message
+GetStatus:                 the agent's status summary
+GetRecentJobs:             recent jobs, for the caller's session only
+GetNotifications:          notifications, for the caller's session only
+AcknowledgeNotification:   mark one of the caller's notifications as read
+anything else:             refused and logged    # never "run", "install" or "execute"</pre>
   <p>Notice what is missing: no "install", no "run", no "change a setting". Those come from the server as jobs, signed in and audited there. The tray also checks the other way: before trusting the pipe, it can ask Windows which process serves it and refuse if that is not the DeskOps service, so a fake pipe made by malware cannot fool it.</p>
 </section>
 
@@ -328,22 +325,24 @@ TrayReply Handle(TrayRequest request, Caller caller) => request switch
 <section id="how-to">
   <div class="tnum">How it works</div>
   <h2>Building the desktop side</h2>
-  <p>The code below is C# on .NET 10, because DeskOps uses it; any language that can make a Windows service works. For the desktop basics (WPF, packaging) see {{root:../../Apps/Desktop/index.html|the Desktop C# course}}.</p>
+  <p>These cards describe the shape, not one language's code: any language that can make a Windows service, open a named pipe and show a tray icon works. You choose it in the build brief ({{link:ai-build}}).</p>
   <div class="tasks">
 
     <details class="task" id="task-worker-service"><summary><span class="tk">How to</span><h3>Make the agent a Windows service</h3></summary>
       <ol>
-        <li>Start from the .NET <b>Worker Service</b> template and add the <code>Microsoft.Extensions.Hosting.WindowsServices</code> package.</li>
-        <li>Register each loop (connection, jobs, policies, inventory) as its own hosted service.</li>
+        <li>Write one program that can run two ways: in a console while you develop, and as a Windows service when installed. Most languages have a library for the service part; it answers Windows' start and stop requests.</li>
+        <li>Inside, start each loop (connection, jobs, policies, inventory, the pipe) as its own background task, so one slow loop never blocks the others.</li>
+        <li>On stop, let each loop finish its current step and save its state, within the time Windows allows.</li>
         <li>The installer registers the service and sets recovery: restart after the first and second failure.</li>
       </ol>
-      <pre class="code" data-lang="cs" data-file="Agent/Program.cs">var builder = Host.CreateApplicationBuilder(args);
-builder.Services.AddWindowsService(o => o.ServiceName = "DeskOps Agent");
-builder.Services.AddHostedService&lt;ConnectionLoop&gt;();   // SignalR to agent-gateway
-builder.Services.AddHostedService&lt;PolicyLoop&gt;();       // every 30 minutes
-builder.Services.AddHostedService&lt;InventoryLoop&gt;();
-builder.Services.AddHostedService&lt;PipeServer&gt;();       // \\.\pipe\Contoso.DeskOps
-builder.Build().Run();</pre>
+      <pre class="code" data-lang="yaml" data-file="DeskOps Agent: what runs inside the service (outline, any language)">service:      "DeskOps Agent"        # runs as LocalSystem, starts with Windows
+loops:
+  connection: WebSocket to agents.deskops.test/connect   # reconnect with backoff and jitter
+  jobs:       run allow-listed jobs; skip job ids already in the inbox
+  policies:   compare the PC with its desired state every 30 minutes
+  inventory:  installed software, disk and health; on connect and daily
+  pipe:       \\.\pipe\Contoso.DeskOps    # answers the tray; allow-list only
+store:        '%ProgramData%\Contoso\DeskOps\agent.db'   # SQLite: outbox, inbox, policy cache</pre>
       <div class="res"><b>Result:</b> the same program runs in a console while you develop and as a service on the PCs.</div>
     </details>
 
@@ -461,7 +460,7 @@ builder.Build().Run();</pre>
     <tr><td>Package and signature</td><td>MSI, Authenticode</td><td>pkg, Developer ID, notarized</td><td>deb or rpm, GPG-signed</td></tr>
     <tr><td>Key protection</td><td>TPM via the certificate store</td><td>Secure Enclave</td><td>TPM via tpm2 tools</td></tr>
   </table>
-  <p>.NET runs on all three, so the agent's core can be shared. DeskOps starts with Windows only; plan for others by keeping the operating-system parts behind small interfaces.</p>
+  <p>Pick a desktop language that builds for all three, and the agent's core can be shared. DeskOps starts with Windows only; plan for others by keeping the operating-system parts behind small interfaces.</p>
   </details>
 </section>
 

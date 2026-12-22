@@ -231,7 +231,7 @@
     <tr><td><b>E</b>rrors</td><td>Failed requests per second, or as a share</td><td>Is it broken for users?</td></tr>
     <tr><td><b>D</b>uration</td><td>How long requests take (the slow ones: 95th and 99th percentile)</td><td>Is it slow for users?</td></tr>
   </table>
-  <div class="callout key"><span class="lbl">Structured logs</span><p>Write logs as fields, not sentences glued together: <code>{"level":"warning","msg":"job deadline passed","job_id":"7781","device_id":"42","trace_id":"4bf92f35…"}</code>. Then Loki can find "every log line for job 7781" or "everything in this trace" in a second. In .NET, <code>ILogger</code> with message templates does this for you.</p></div>
+  <div class="callout key"><span class="lbl">Structured logs</span><p>Write logs as fields, not sentences glued together: <code>{"level":"warning","msg":"job deadline passed","job_id":"7781","device_id":"42","trace_id":"4bf92f35…"}</code>. Then Loki can find "every log line for job 7781" or "everything in this trace" in a second. Every mainstream language has a structured-logging library that does this for you, and the OpenTelemetry SDK can add the trace id to each line.</p></div>
 </section>
 
 <section id="trace">
@@ -300,62 +300,58 @@
 <section id="how-to">
   <div class="tnum">How it works</div>
   <h2>Resilience and observability, in practice</h2>
-  <p>The examples use C# on .NET; every mainstream language has the same building blocks (OpenTelemetry SDKs exist for all of them).</p>
+  <p>The examples are settings and outlines, not one language's code: every mainstream language has the same building blocks (OpenTelemetry SDKs exist for all of them).</p>
   <div class="tasks">
 
     <details class="task" id="task-resilient-client"><summary><span class="tk">How to</span><h3>Give an HTTP client timeouts, retries and a circuit breaker</h3></summary>
       <ol>
-        <li>Add the package <code>Microsoft.Extensions.Http.Resilience</code> (Microsoft's wrapper around Polly v8).</li>
-        <li>Register a typed client per dependency and add the standard resilience handler: a total timeout, retries with backoff and jitter, a circuit breaker, and a timeout per attempt.</li>
+        <li>Pick your language's resilience library, for example resilience4j (Java), Polly (.NET) or failsafe-go (Go); check its license.</li>
+        <li>Make one client per dependency and give it four things: a timeout per attempt, a total timeout, retries with backoff and jitter, and a circuit breaker.</li>
         <li>Tune the numbers for that dependency, and turn retries off for calls that are not safe to repeat.</li>
       </ol>
-      <pre class="code" data-lang="cs" data-file="services/jobs/src/Program.cs (part)">builder.Services.AddHttpClient&lt;DevicesClient&gt;(c =&gt; c.BaseAddress = new Uri("http://devices:8080"))
-    .AddStandardResilienceHandler(o =&gt;
-    {
-        o.AttemptTimeout.Timeout = TimeSpan.FromSeconds(2);       // each try
-        o.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(6);  // all tries together
-        o.Retry.MaxRetryAttempts = 2;                             // backoff + jitter by default
-        o.Retry.DisableForUnsafeHttpMethods();                    // no retries for POST, PUT, DELETE
-        o.CircuitBreaker.FailureRatio = 0.5;                      // open at 50% failures...
-        o.CircuitBreaker.MinimumThroughput = 10;                  // ...over at least 10 calls
-        o.CircuitBreaker.BreakDuration = TimeSpan.FromSeconds(30);
-    });</pre>
-      <div class="res"><b>Result:</b> every call from <code>jobs</code> to <code>devices</code> is bounded to 6 seconds at most, retried only when safe, and stopped altogether while <code>devices</code> is failing. Catch the breaker's exception and return the fallback.</div>
+      <pre class="code" data-lang="yaml" data-file="services/jobs: its client for devices (the numbers; any resilience library takes the same ones)">devices-client:
+  base-url: http://devices:8080
+  attempt-timeout: 2s          # each try
+  total-timeout: 6s            # all tries together
+  retry:
+    max-attempts: 2            # with exponential backoff and jitter
+    methods: [GET, HEAD]       # no retries for POST, PUT, DELETE
+  circuit-breaker:
+    failure-ratio: 0.5         # open at 50% failures...
+    minimum-calls: 10          # ...over at least 10 calls
+    break-duration: 30s        # then let one test call through</pre>
+      <div class="res"><b>Result:</b> every call from <code>jobs</code> to <code>devices</code> is bounded to 6 seconds at most, retried only when safe, and stopped altogether while <code>devices</code> is failing. When the breaker is open, return the fallback.</div>
     </details>
 
     <details class="task" id="task-health-endpoints"><summary><span class="tk">How to</span><h3>Give a service a live and a ready endpoint</h3></summary>
       <ol>
-        <li>Register checks with tags: one trivial "self" check for liveness, real dependency checks for readiness.</li>
-        <li>Map two endpoints, each running only its own tag.</li>
+        <li>Liveness checks only that the process can answer. Readiness also checks the dependencies: a quick query to its database, and that its broker connection is open.</li>
+        <li>Serve the two endpoints; most web frameworks have a health-check module that does it.</li>
         <li>Point the platform's restart check at <code>/health/live</code>, and the traffic check at <code>/health/ready</code> ({{link:self-host}}).</li>
       </ol>
-      <pre class="code" data-lang="cs" data-file="services/jobs/src/Program.cs (part)">builder.Services.AddHealthChecks()
-    .AddCheck("self", () =&gt; HealthCheckResult.Healthy(), tags: ["live"])
-    .AddNpgSql(jobsConnectionString, tags: ["ready"])            // AspNetCore.HealthChecks.NpgSql
-    .AddCheck&lt;BrokerConnectionCheck&gt;("broker", tags: ["ready"]); // is the RabbitMQ connection open?
-
-app.MapHealthChecks("/health/live",  new HealthCheckOptions { Predicate = c =&gt; c.Tags.Contains("live") });
-app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = c =&gt; c.Tags.Contains("ready") });</pre>
+      <pre class="code term" data-lang="sh" data-file="services/jobs: what the two endpoints answer"># liveness: the process works (no dependency checks)
+GET /health/live     →  200 OK
+# readiness: jobs_db answers a quick query, and the RabbitMQ connection is open
+GET /health/ready    →  200 OK
+GET /health/ready    →  503 Service Unavailable    # for example while jobs_db is down</pre>
       <div class="res"><b>Result:</b> a database outage takes <code>jobs</code> out of traffic without restarting it; a stuck process gets restarted.</div>
     </details>
 
     <details class="task" id="task-otel-sdk"><summary><span class="tk">How to</span><h3>Send traces, metrics and logs with OpenTelemetry</h3></summary>
       <ol>
-        <li>Add the OpenTelemetry packages: hosting, the OTLP exporter, and instrumentation for ASP.NET Core, <code>HttpClient</code> and Npgsql.</li>
-        <li>Name the service, turn on the instrumentation, export everything over OTLP.</li>
-        <li>Set the collector's address once, in the environment: <code>OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317</code>.</li>
+        <li>Add your language's OpenTelemetry SDK, its OTLP exporter, and the instrumentation for your web framework, your HTTP client and your PostgreSQL driver (the OpenTelemetry registry lists them per language).</li>
+        <li>Turn on traces, metrics and logs, and export all three over OTLP.</li>
+        <li>Name the service and set the collector's address in the environment, not in code: the standard <code>OTEL_</code> variables work the same in every language's SDK.</li>
       </ol>
-      <pre class="code" data-lang="cs" data-file="platform/ServiceDefaults/Telemetry.cs (part)">builder.Services.AddOpenTelemetry()
-    .ConfigureResource(r =&gt; r.AddService("jobs"))
-    .WithTracing(t =&gt; t.AddAspNetCoreInstrumentation()
-                       .AddHttpClientInstrumentation()
-                       .AddNpgsql()
-                       .AddOtlpExporter())
-    .WithMetrics(m =&gt; m.AddAspNetCoreInstrumentation()
-                       .AddHttpClientInstrumentation()
-                       .AddRuntimeInstrumentation()
-                       .AddOtlpExporter())
-    .WithLogging(l =&gt; l.AddOtlpExporter());</pre>
+      <pre class="code" data-lang="yaml" data-file="deploy/compose/compose.yaml (jobs, part): the same settings in every language">  jobs:
+    environment:
+      OTEL_SERVICE_NAME: jobs
+      OTEL_RESOURCE_ATTRIBUTES: service.version=1.5.0,deployment.environment.name=production
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+      OTEL_EXPORTER_OTLP_PROTOCOL: grpc
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_METRICS_EXPORTER: otlp
+      OTEL_LOGS_EXPORTER: otlp</pre>
       <div class="res"><b>Result:</b> the service appears in Grafana with its RED metrics, its traces and its logs, all linked by trace id. Put this in the shared service template once, and every new service has it from day one.</div>
     </details>
 
@@ -409,7 +405,7 @@ service:
         <li>The platform sends the container a stop signal (SIGTERM).</li>
         <li>The service fails readiness, so the gateway stops sending it new requests.</li>
         <li>It stops taking new messages from its queues, and finishes the requests and messages already in progress.</li>
-        <li>It closes connections and exits, within the platform's grace period (Kubernetes waits 30 seconds by default; set Compose's <code>stop_grace_period</code>, which defaults to 10). In .NET, set <code>HostOptions.ShutdownTimeout</code> to match.</li>
+        <li>It closes connections and exits, within the platform's grace period (Kubernetes waits 30 seconds by default; set Compose's <code>stop_grace_period</code>, which defaults to 10). Set the program's own shutdown timeout to match.</li>
       </ol>
       <div class="res"><b>Result:</b> deploys in the middle of the day lose no request and no message. An unacknowledged message simply goes back to the queue for the next copy.</div>
     </details>
@@ -491,10 +487,10 @@ service:
     <p class="cq">Should timeouts, retries and circuit breakers live in each service's code, or in the platform (a service mesh)?</p>
     <div class="opts2">
       <div class="opt2 def"><h4>In code, with a library</h4><span class="when">Choose it when</span><ul>
-        <li>Your services share one or two languages (DeskOps: C# throughout)</li>
+        <li>Your services share one or two languages (DeskOps: one language for every service)</li>
         <li>You want per-call decisions: which fallback to show, which calls are safe to retry</li>
         <li>You run Docker Compose, or a small cluster with no one to run a mesh</li>
-        <li>.NET: <code>Microsoft.Extensions.Http.Resilience</code> (Polly v8)</li>
+        <li>Each language has one: resilience4j (Java), Polly (.NET), failsafe-go (Go)</li>
       </ul></div>
       <div class="opt2"><h4>In the platform, with a service mesh</h4><span class="when">Choose it when</span><ul>
         <li>You are on Kubernetes ({{link:self-host#rung-2|rung 2}} or higher)</li>
@@ -521,7 +517,7 @@ service:
     </div>
     <p class="rule-of-thumb"><b>Rule of thumb:</b> both receive OTLP from the same collector, so the choice is cheap to change later. Pick the Grafana stack unless running five pieces is the problem.</p>
   </div><!--/choice2-->
-  <div class="callout info"><span class="lbl">On your laptop</span><p>For local development you do not need either: the <b>Aspire dashboard</b> is a single container that receives OTLP and shows traces, metrics and logs while you work ({{link:delivery#local-dev|module 08}}).</p></div>
+  <div class="callout info"><span class="lbl">On your laptop</span><p>For local development you do not need either: Grafana's <b>otel-lgtm</b> image is a single container with a collector, Prometheus, Loki, Tempo and Grafana inside. It receives OTLP and shows traces, metrics and logs while you work ({{link:delivery#local-dev|module 08}}); it is made for development, not production.</p></div>
 </section>
 
 <div class="deephead">More detail: open what you need</div>
@@ -531,7 +527,7 @@ service:
   <summary><div class="tnum">Too much traffic</div><h2>Rate limits and load shedding</h2></summary>
   <p>Sometimes the problem is not a slow dependency but too many requests: a script gone wrong, a client bug in a loop, or 2,000 agents reconnecting after a restart. Two defenses:</p>
   <ul>
-    <li><b>Rate limits</b> cap how many requests one client may make: at the gateway (Traefik has a rate-limit middleware) for the outside world, and in each service (ASP.NET Core has a built-in rate limiter) for calls from inside. Answer <code>429 Too Many Requests</code> with a <code>Retry-After</code> header, so well-behaved clients back off.</li>
+    <li><b>Rate limits</b> cap how many requests one client may make: at the gateway (Traefik has a rate-limit middleware) for the outside world, and in each service (most web frameworks have a rate-limiting module) for calls from inside. Answer <code>429 Too Many Requests</code> with a <code>Retry-After</code> header, so well-behaved clients back off.</li>
     <li><b>Load shedding</b> protects the service as a whole: when its queue of waiting work is full, it refuses new work at once (<code>503</code>) instead of accepting everything and answering nothing in time. Keep the most important traffic (the agents' heartbeats, an admin pausing a rollout) in a separate pool, so it is shed last.</li>
   </ul>
   </details>

@@ -21,7 +21,7 @@
   ],
   "hubSpec": [
     ["Hosting", "Your own VMs: no cloud provider needed"],
-    ["Examples in", "C# on .NET; the ideas fit any language"]
+    ["Examples in", "Any language: pictures, settings and messages, not one language's code"]
   ],
   "parts": [
     {
@@ -209,7 +209,7 @@
       "standfirst": "Some systems cannot live only on servers: they must install software on people's PCs and still be run from one place. This module is the architecture of such a hybrid system: what runs on each PC, what runs on your servers, how the two stay connected through firewalls, and how one click in the control panel reaches a thousand desktops.",
       "minutes": 45,
       "level": "Advanced",
-      "tags": ["Hybrid", "Desktop agent", "Control panel", "SignalR / WebSocket", "Enrollment", "Desired state", "Update rings"],
+      "tags": ["Hybrid", "Desktop agent", "Control panel", "WebSocket", "Enrollment", "Desired state", "Update rings"],
       "spec": [["You follow", "Enroll, command, update"], ["Try it", "Send a command to offline PCs"]],
       "learn": [
         "Draw the hybrid architecture: PC side, server side, control panel",
@@ -227,7 +227,7 @@
       "minutes": 35,
       "level": "Advanced",
       "tags": ["Windows service", "Tray app", "Named pipes", "Offline queue", "Self-update", "MSI", "Least privilege"],
-      "spec": [["You get", "The PC side, part by part"], ["Builds on", "the Desktop C# course"]],
+      "spec": [["You get", "The PC side, part by part"], ["Builds on", "Module 09, the hybrid picture"]],
       "learn": [
         "Split the PC side into a background service and a user-facing app, and say why",
         "Connect them safely on the same PC with a named pipe",

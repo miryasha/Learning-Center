@@ -1,6 +1,6 @@
 // Opens every built course page in a headless browser (Edge or Chrome), plays every interactive part, and reports
 // anything broken. Uses a throwaway browser profile, so the reader's real progress is never touched.
-// (Apps/Desktop/skills/tools/check-course-pages.mjs, plus the diagram checks this picture-first course needs.)
+// It also checks every diagram's text, because this course teaches mainly through its pictures.
 //
 //   node tools/check-pages.mjs [course folder] [--json out.json] [--shots folder] [--only text]
 //

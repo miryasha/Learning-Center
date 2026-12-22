@@ -4,9 +4,9 @@ Edit only `_source/`. Then run `node "_source/build.mjs"` (from anywhere) and `n
 page in Edge or Chrome, plays every diagram and game, and checks that every diagram's text fits inside its box).
 While working on one module: `node tools/check-pages.mjs --only "04 - " --shots <a folder>` checks only that page and
 saves a PNG of each of its diagrams, all steps lit, so you can look at them.
-The generator and the look are the same as the Desktop course (`Apps/Desktop/_source`); the only differences are the
-start page's facts (`hubSpec` in `course.json`) and the progress key (`msv.progress.v1`), so the two courses never
-mix their progress.
+This course is self-contained: the generator, the look and the checker live in this folder, and nothing here depends on
+another Learning Center course. The start page's facts come from `hubSpec` in `course.json`; progress is saved in the
+browser under its own key (`msv.progress.v1`), so it never mixes with another course's progress.
 
 | File | Holds |
 |---|---|
@@ -50,13 +50,14 @@ Section ids feed the left navigation and the chips under the page header. Ids mu
 
 ## Components (HTML only; styled and wired by the template)
 
-The full list, with examples, is in `Apps/Desktop/_source/AUTHORING.md` ("Components"). The ones this course uses most:
-
 - **Rule card:** `<div class="rule do|never|why|watch|tip"><span class="k">Do|Never|Why|Watch out|Tip</span>One line.</div>`
 - **Task card:** `<details class="task" id="task-…"><summary><span class="tk">How it works</span><h3>…</h3></summary><ol><li>…</li></ol><div class="res"><b>Result:</b> …</div><div class="note">…</div></details>`
   (use `<span class="tk">How to</span>` when the card is something to do, `How it works` when it explains a mechanism).
-- **Code:** `<pre class="code" data-lang="cs|json|yaml|sh|sql|xml" data-file="path">`; write `&lt;` `&gt;` `&amp;` inside (the build refuses a raw `<`).
-  `yaml` colors `#` comments and strings (use it for Compose files, Kubernetes files and service canvases).
+- **Code:** `<pre class="code" data-lang="json|yaml|sh|sql|xml" data-file="path">`; write `&lt;` `&gt;` `&amp;` inside (the build refuses a raw `<`).
+  No tags inside code blocks (the coloring reads plain text). Terminal commands: `<pre class="code term" data-lang="sh">`.
+  `yaml` colors `#` comments and strings (use it for Compose files, Kubernetes files, service canvases and settings).
+  Use `sh` (it colors `#` comments) for HTTP exchanges and plain-words outlines of what code does. No code in one
+  programming language: see "Examples are language-neutral" below.
 - **Tabs:** `<div class="tabs"><div class="tab" data-t="Label" [data-tone="good|bad"]>…</div>…</div>`
 - **Decision (exactly two options; the closing comment is required):**
   `<div class="choice2" id="dec-…"><p class="cq">Question?</p><div class="opts2"><div class="opt2 def"><h4>Default</h4><span class="when">Choose it when</span><ul><li>…</li></ul></div><div class="opt2"><h4>Other</h4><span class="when">Choose it when</span><ul><li>…</li></ul></div></div><p class="rule-of-thumb"><b>Rule of thumb:</b> …</p></div><!--/choice2-->`
@@ -65,9 +66,12 @@ The full list, with examples, is in `Apps/Desktop/_source/AUTHORING.md` ("Compon
 - **Simulator:** `<div class="sim" id="sim-…"><div class="sh">Title</div><div class="ctl">buttons</div>…<div class="log"></div></div>` plus a page `<script>` that works only inside that container (wrap it in an IIFE; no globals).
 - **Callouts:** `<div class="callout key|info|warn|good|bad"><span class="lbl">Label</span><p>…</p></div>`
 - **Tables:** `<table class="data">`; wrap wide ones in `<div class="tw">`.
-- **Links:** `{{link:module-id}}`, `{{link:module-id#section|text}}`, `{{href:module-id}}`; files outside `_source`:
-  `{{root:AI-BUILD-BRIEF.md|the build brief}}`; the Desktop course: `{{root:../../Apps/Desktop/index.html|Desktop C# course}}`
-  (the build checks that the file exists; add an anchor after the placeholder, outside it, when needed).
+- **File tree** (click a name to see its note): `<div class="tree"><ul class="ft"><li><span class="nm">folder/</span><div class="nt"><p>What goes here.</p></div><ul><li>…</li></ul></li></ul><div class="ftnote">Shown before anything is clicked.</div></div>`
+- **Checklist that remembers:** `<ul class="checklist" id="cl-…"><li>Item</li></ul>`
+- **Exercise:** `<div class="exercise"><span class="h">Practice</span><h3>…</h3><ol>…</ol><details><summary>Show a solution</summary>…</details></div>`
+- **Links:** `{{link:module-id}}`, `{{link:module-id#section|text}}`, `{{href:module-id}}`; files in this course folder
+  outside `_source`: `{{root:AI-BUILD-BRIEF.md|the build brief}}` (the build checks that the file exists; add an anchor
+  after the placeholder, outside it, when needed). Do not link to other Learning Center courses: this one stands alone.
 
 ## Diagrams (the most important part of every page)
 
@@ -111,10 +115,10 @@ hybrid side, modules 11 and 12 its sign-in, module 13 its build brief.
 
 | Part | What it is |
 |---|---|
-| DeskOps Agent | A Windows service (a .NET Worker Service), running as LocalSystem because installing software needs it. Keeps one outbound connection to the agent gateway; runs jobs; applies policies; reports inventory and health. Keeps its data in SQLite under `%ProgramData%\Contoso\DeskOps\` (only SYSTEM and Administrators can read it). |
-| DeskOps Tray | A small WPF app in each signed-in user's session (starts at sign-in): shows status and notifications, lets the user sign in for self-service (install approved software). Talks to the agent only through the named pipe `\\.\pipe\Contoso.DeskOps`, which allows only `GetStatus`, `GetRecentJobs`, `GetNotifications`, `AcknowledgeNotification`. Self-service never goes through the pipe: the tray calls `software` at `api.deskops.test` with the user's token and the server creates a job. Per-user settings under `%LocalAppData%\Contoso\DeskOps\`. |
+| DeskOps Agent | A Windows service, running as LocalSystem because installing software needs it. Keeps one outbound connection to the agent gateway; runs jobs; applies policies; reports inventory and health. Keeps its data in SQLite under `%ProgramData%\Contoso\DeskOps\` (only SYSTEM and Administrators can read it). |
+| DeskOps Tray | A small tray app (any desktop UI toolkit) in each signed-in user's session (starts at sign-in): shows status and notifications, lets the user sign in for self-service (install approved software). Talks to the agent only through the named pipe `\\.\pipe\Contoso.DeskOps`, which allows only `GetStatus`, `GetRecentJobs`, `GetNotifications`, `AcknowledgeNotification`. Self-service never goes through the pipe: the tray calls `software` at `api.deskops.test` with the user's token and the server creates a job. Per-user settings under `%LocalAppData%\Contoso\DeskOps\`. |
 | DeskOps Updater | A small separate process that installs a new agent version (the running agent never replaces itself), watches its health for 10 minutes, and rolls back to the cached previous version on failure. |
-| Business desktop apps | Contoso's own desktop apps (built as the Desktop C# course teaches) that call DeskOps's or other services' APIs with the signed-in user's token. |
+| Business desktop apps | Contoso's own desktop apps (any language) that call DeskOps's or other services' APIs with the signed-in user's token. |
 
 **On the servers** (the service name is also its folder, container and database name prefix)
 
@@ -127,14 +131,14 @@ hybrid side, modules 11 and 12 its sign-in, module 13 its build brief.
 | `telemetry` | Health and usage reports from agents, alerts | `telemetry_db` |
 | `notifications` | Emails and chat webhooks; live updates to the console | `notifications_db` |
 | `audit` | Who did what, when (append-only) | `audit_db` |
-| `agent-gateway` | The agents' persistent connections (SignalR hub); routes commands to the right PC; forwards reports to the broker. **No business data** (its connection map is in Valkey). | none |
+| `agent-gateway` | The agents' persistent connections (WebSocket endpoint `/connect`); routes commands to the right PC; forwards reports to the broker. **No business data** (its connection map is in Valkey). | none |
 | `console-bff` | The control panel's back end for front end: serves the console, holds the user's session cookie, calls services with the user's token, pushes live updates to the browser | none (sessions in Valkey) |
 
 The control panel is **DeskOps Console**: a React + TypeScript single-page app served by `console-bff`.
 
 **Platform (installed, not written)**: **Traefik** (edge reverse proxy: TLS and routing), **Keycloak** (identity
 provider), **RabbitMQ** (message broker), **PostgreSQL** (one server, **one database per service**, each with its own
-login), **Valkey** (cache, sessions, SignalR backplane; the open-source fork of Redis), **OpenTelemetry Collector** →
+login), **Valkey** (cache, sessions, and the gateways' connection map and pub/sub; the open-source fork of Redis), **OpenTelemetry Collector** →
 **Prometheus** (metrics), **Loki** (logs), **Tempo** (traces) → **Grafana** (dashboards, alerts), a container registry
 (**Forgejo**'s built-in registry; **Harbor** when bigger), object storage for package files (an S3-compatible store such as
 **Garage** or **SeaweedFS**; a plain disk volume to start).
@@ -171,8 +175,11 @@ service's version lives in `services/<name>/VERSION`; images are tagged with it 
   and the services check device tokens with `devices`'s public keys, exactly as they check user tokens with Keycloak's.
 - Every service checks every token itself (issuer, audience, expiry, signature); the gateway's check is an extra layer.
 
-**The agent connection** (module 09): outbound only, HTTPS on port 443 to `agents.deskops.test`; **SignalR** over
-WebSocket (falls back to long polling); heartbeat every 60 seconds; reconnect with backoff and jitter. A command is always
+**The agent connection** (module 09): outbound only, HTTPS on port 443 to `agents.deskops.test`; a **WebSocket** at
+`/connect` carrying a small JSON message protocol (each message has `type`, `id` and `body`, e.g. `job`, `job-result`,
+`heartbeat`); when a proxy blocks WebSockets the agent falls back to **long polling** (`/poll`) by itself; heartbeat
+every 60 seconds; reconnect with backoff and jitter. With several gateway instances, Valkey records which instance holds
+which PC, and commands reach the right instance through Valkey pub/sub (sticky sessions are needed only for long polling). A command is always
 stored in `jobs` first, so an offline PC gets it when it reconnects (on connect the agent asks for its pending jobs).
 **Policies are desired state** (the agent compares and corrects every 30 minutes and on `policies.policy-changed.v1`);
 **jobs are one-off commands** with an idempotency key and a deadline.
@@ -192,8 +199,13 @@ script, and updates itself afterwards.
   (CloudNativePG), RabbitMQ with quorum queues on three nodes, Keycloak on two or more nodes.
 - Any hypervisor works: Hyper-V, Proxmox VE, VMware, or bare metal.
 
-**Code** in examples: C# on **.NET 10** (the LTS release), ASP.NET Core Web APIs with Controllers, the .NET Generic Host,
-OpenTelemetry's .NET SDK. Say once per module, where it matters, that any language works.
+**Examples are language-neutral.** DeskOps's services, agent and tray app can be written in any mainstream language; the
+course never shows code in one programming language and never links to another course. Show the shape instead: pictures,
+a folder tree, settings (YAML, JSON), messages (JSON), HTTP exchanges, SQL, shell commands, or a plain-words outline of
+what the code does. Name capabilities, not one language's library ("your language's resilience library", "a migration
+tool that runs as a one-shot command"); when a name helps, give several languages' options and say "check the license".
+Ids are UUIDv7; times are UTC in ISO 8601. Say once per module, where it matters, that any mainstream language works. The
+build brief (`AI-BUILD-BRIEF.md`, section 2) asks the person to choose the language before the AI starts.
 
 ### Watch-outs that must stay true (as of December 2026)
 
@@ -203,7 +215,8 @@ OpenTelemetry's .NET SDK. Say once per module, where it matters, that any langua
   default) or another Gateway API implementation.
 - **Licenses changed** for some popular pieces: Redis (use Valkey), HashiCorp Vault, Consul and Nomad (Business Source
   License; OpenBao is the open-source fork of Vault), MinIO (its community edition is no longer maintained as before; use
-  Garage or SeaweedFS), MassTransit v9 (commercial; v8 stays open source). Say "check the license" when naming a library.
+  Garage or SeaweedFS), Liquibase (source-available since 2025). Some messaging and identity libraries also became
+  commercial (MassTransit from v9, Duende's IdentityServer and BFF). Say "check the license" when naming a library.
 
 ### Which module owns which decision (each decision appears once; other modules link to it)
 

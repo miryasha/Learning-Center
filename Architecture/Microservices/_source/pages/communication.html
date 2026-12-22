@@ -45,7 +45,7 @@
       <li><b>The owner decides.</b> <code>jobs</code> checks the token (is this person an operator for the Finance group?) and the rules (does the package exist, is a job for it already running?). Then it saves the job <b>and</b> a "job requested" event in its own database, in <b>one transaction</b> (the outbox, {{link:data#outbox|module 05}}).</li>
       <li><b>Answer at once.</b> <code>jobs</code> answers <code>202 Accepted</code> with the job id, and the answer travels back the chain. The console shows "Queued for 120 PCs" within a fraction of a second. Nobody waits for 120 installs: <b>the waiting part of the trip is over</b>.</li>
       <li><b>Publish.</b> A background loop in <code>jobs</code> reads the outbox and publishes <code>jobs.job-requested.v1</code> to the broker. If the broker is down, the event waits safely in the outbox and goes out later.</li>
-      <li><b>Push to the PCs.</b> <code>agent-gateway</code> receives the event and pushes the command down each connected PC's open line (SignalR, {{link:hybrid#connection|module 09}}). PCs that are off get it when they reconnect and ask "anything pending for me?" ({{link:hybrid#offline|module 09}}).</li>
+      <li><b>Push to the PCs.</b> <code>agent-gateway</code> receives the event and pushes the command down each connected PC's open line (a WebSocket, {{link:hybrid#connection|module 09}}). PCs that are off get it when they reconnect and ask "anything pending for me?" ({{link:hybrid#offline|module 09}}).</li>
       <li><b>Each PC does the work.</b> Each agent installs 7-Zip and sends its result ("installed", or "failed: disk full") back up its line. Minutes may pass; nothing on the server is blocked.</li>
       <li><b>Results flow back.</b> <code>agent-gateway</code> publishes the results; <code>jobs</code> records each PC's result in its own database. When every PC has answered (or the deadline passes), <code>jobs</code> publishes <code>jobs.job-completed.v1</code>.</li>
       <li><b>The admin sees it.</b> <code>console-bff</code> listens for job events and pushes a live update to the browser over its WebSocket: "118 installed, 2 failed". One <b>correlation id</b> rode along every call and message, so {{link:reliability#trace|the trace}} shows the whole trip, click to PC and back.</li>
@@ -263,7 +263,7 @@
     <tr><td>Accept a new optional request parameter</td><td>Make an optional field required</td></tr>
     <tr><td>Add a new value to a list a reader may ignore</td><td>Add a value readers must understand (like "skipped")</td></tr>
   </table></div>
-  <p><b>Write contracts down where tools can read them.</b> HTTP APIs: an <b>OpenAPI</b> file per service (ASP.NET Core can generate it). Events: an <b>AsyncAPI</b> file, or a JSON Schema per event, kept with the publisher's code. In the repository, contracts sit in their own folder so a change to one shows up clearly in review ({{link:delivery#repo|module 08}}), and contract tests catch breaks before release ({{link:delivery#tests|module 08}}).</p>
+  <p><b>Write contracts down where tools can read them.</b> HTTP APIs: an <b>OpenAPI</b> file per service (most web frameworks can generate it from the code). Events: an <b>AsyncAPI</b> file, or a JSON Schema per event, kept with the publisher's code. In the repository, contracts sit in their own folder so a change to one shows up clearly in review ({{link:delivery#repo|module 08}}), and contract tests catch breaks before release ({{link:delivery#tests|module 08}}).</p>
 </section>
 
 <section id="idempotency">

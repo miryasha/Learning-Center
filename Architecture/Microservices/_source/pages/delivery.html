@@ -103,9 +103,11 @@
         <ul>
           <li><span class="nm">jobs/</span><div class="nt"><p>Everything <code>jobs</code> is: its code, its tests, its database migrations, its Dockerfile and its one-page description. Nothing from another service's folder is used directly.</p></div>
             <ul>
-              <li><span class="nm">DeskOps.Jobs.Api/</span><div class="nt"><p>The service: feature folders (<code>Features/CreateJob/</code>), <code>Data/</code> with the database context and <code>Migrations/</code>, <code>Messaging/</code> with the event handlers, and <code>Program.cs</code>.</p></div></li>
-              <li><span class="nm">DeskOps.Jobs.Tests/</span><div class="nt"><p>Unit, integration and contract tests for <code>jobs</code> only. They run in <code>jobs</code>'s pipeline.</p></div></li>
-              <li><span class="nm">Dockerfile</span><div class="nt"><p>How the image is built. It also packs the database migration bundle, so the deploy can migrate with the exact same version of the code.</p></div></li>
+              <li><span class="nm">src/</span><div class="nt"><p>The service's code, in whatever language the team chose: feature folders (<code>features/create-job/</code>), <code>data/</code> with the entities and data access, <code>messaging/</code> with the event handlers, and one entry point that wires them together.</p></div></li>
+              <li><span class="nm">tests/</span><div class="nt"><p>Unit, integration and contract tests for <code>jobs</code> only. They run in <code>jobs</code>'s pipeline.</p></div></li>
+              <li><span class="nm">migrations/</span><div class="nt"><p>The changes to <code>jobs_db</code>, numbered in order. A migration tool applies them with one command, before the new version starts.</p></div></li>
+              <li><span class="nm">Makefile</span><div class="nt"><p>The same commands in every service folder, whatever the language: <code>make build</code>, <code>make test</code>, <code>make image</code>. Pipelines and people never need to know how each language builds.</p></div></li>
+              <li><span class="nm">Dockerfile</span><div class="nt"><p>How the image is built. It also packs the migrations and the migration tool, so the deploy can migrate with the exact same version of the code.</p></div></li>
               <li><span class="nm">VERSION</span><div class="nt"><p>The service's own version, for example <code>1.5.0</code>. Each service has its own; they never move together.</p></div></li>
               <li><span class="nm">SERVICE.md</span><div class="nt"><p>The service canvas: what it owns, its API, the events it publishes and listens to, its owner ({{link:big-picture#how-to|module 01}}).</p></div></li>
             </ul></li>
@@ -120,7 +122,7 @@
       <li><span class="nm">tools/</span><div class="nt"><p><code>agent-sim</code> (runs hundreds of simulated agents for load and end-to-end tests) and the script that makes local certificates for <code>*.deskops.test</code>.</p></div></li>
       <li><span class="nm">.forgejo/workflows/</span><div class="nt"><p>One pipeline file per service (<code>jobs.yml</code>, <code>devices.yml</code>, …), each with a path filter. With GitHub the folder is <code>.github/workflows/</code>; the files look almost the same.</p></div></li>
       <li><span class="nm">CODEOWNERS</span><div class="nt"><p>Who must review changes to which folder: <code>services/jobs/</code> to the jobs team, <code>contracts/</code> to every team that publishes or reads those contracts.</p></div></li>
-      <li><span class="nm">Directory.Packages.props</span><div class="nt"><p>One list of library versions for every .NET project, so all services move to a new version of a library together, on purpose.</p></div></li>
+      <li><span class="nm">Makefile</span><div class="nt"><p>Runs every service's <code>build</code> and <code>test</code> at once. Next to it sit the language's shared build settings and <b>one list of library versions</b>, so all services move to a new version of a library together, on purpose.</p></div></li>
     </ul>
     <div class="ftnote">Start with <b>services/</b> and <b>contracts/</b>: those two folders are what makes this a system of independent services rather than one big app split into folders.</div>
   </div>
@@ -153,7 +155,7 @@
     <g class="d-set"><rect x="508" y="126" width="116" height="46"/></g><text class="t" x="566" y="146" text-anchor="middle">RabbitMQ</text><text class="s" x="566" y="162" text-anchor="middle">events</text>
     <g class="d-set"><rect x="636" y="126" width="116" height="46"/></g><text class="t" x="694" y="146" text-anchor="middle">Grafana</text><text class="s" x="694" y="162" text-anchor="middle">+ the Collector</text>
     <g class="d-tot"><rect x="252" y="194" width="244" height="46"/></g><text class="t" x="374" y="214" text-anchor="middle">PostgreSQL</text><text class="s" x="374" y="230" text-anchor="middle">one database and login per service</text>
-    <g class="d-tot"><rect x="508" y="194" width="244" height="46"/></g><text class="t" x="630" y="214" text-anchor="middle">Valkey</text><text class="s" x="630" y="230" text-anchor="middle">sessions, cache, backplane</text>
+    <g class="d-tot"><rect x="508" y="194" width="244" height="46"/></g><text class="t" x="630" y="214" text-anchor="middle">Valkey</text><text class="s" x="630" y="230" text-anchor="middle">sessions, cache, connection map</text>
     <g class="d-off"><rect x="252" y="258" width="500" height="40"/></g><text class="s" x="502" y="282" text-anchor="middle">seed data, two test users and local certificates are loaded on the first start</text>
     <path class="arrow acc" d="M200,81 L248,81" marker-end="url(#aha)"/>
     <path class="arrow" d="M212,193 L248,154" marker-end="url(#ah)"/>
@@ -164,7 +166,7 @@
   <div class="tw"><table class="data">
     <tr><th>Starter</th><th>What it is</th><th>Good for</th><th>Watch out</th></tr>
     <tr><td><b>Docker Compose</b> (the default)</td><td>One YAML file lists every container: image, settings, health check, network</td><td>Any language; the <b>same file</b> also runs rung 1 in production ({{link:self-host#rung-1|module 07}})</td><td>Running one service in the IDE means pointing it at the containers yourself</td></tr>
-    <tr><td><b>Aspire</b> (formerly .NET Aspire)</td><td>A small C# program (the AppHost) that starts the same containers and your projects, wires their addresses, and opens a dashboard with logs and traces</td><td>A .NET team that wants one F5 to start everything, with telemetry from the first minute</td><td>.NET-centered; you still need deploy files for your servers</td></tr>
+    <tr><td><b>k3d</b> (k3s inside Docker)</td><td>A small Kubernetes cluster on the laptop, running the same Kubernetes files as rung 2</td><td>A team already on k3s that wants the laptop to match the servers exactly</td><td>Heavier and slower to start than Compose; every developer must know some Kubernetes</td></tr>
   </table></div>
 </section>
 
@@ -180,7 +182,7 @@
     <text class="t" x="450" y="29">agent-sim, on staging</text><text class="s" x="450" y="45">a handful · minutes · after each deploy</text>
     <text class="t" x="450" y="91">JSON Schema · Pact</text><text class="s" x="450" y="107">every build · seconds · catch a broken promise</text>
     <text class="t" x="450" y="153">Testcontainers</text><text class="s" x="450" y="169">tens per service · seconds · real PostgreSQL</text>
-    <text class="t" x="450" y="215">xUnit</text><text class="s" x="450" y="231">hundreds · milliseconds · every build</text>
+    <text class="t" x="450" y="215">Your language's test framework</text><text class="s" x="450" y="231">hundreds · milliseconds · every build</text>
     <text class="s" x="210" y="262" text-anchor="middle">higher: slower, costlier, fewer · lower: faster, cheaper, more</text>
   </svg>
   <div class="legend"><span><i class="l-calc"></i>Your code (the tests)</span></div>
@@ -206,16 +208,16 @@ on:
       - "services/jobs/**"
       - "contracts/**"                    # a contract change re-tests every service
       - "building-blocks/**"
-      - "Directory.Packages.props"
+      - "Makefile"                        # the shared commands and library versions
   pull_request:
     paths: ["services/jobs/**", "contracts/**", "building-blocks/**"]
 
 jobs:
   test-and-ship:
-    runs-on: self-hosted                  # your runner: a VM with Docker and the .NET 10 SDK
+    runs-on: self-hosted                  # your runner: a VM with Docker
     steps:
       - uses: actions/checkout@v4         # in real use, pin actions to a commit (see "supply chain")
-      - run: dotnet test services/jobs    # unit, integration (Testcontainers) and contract tests
+      - run: make -C services/jobs test   # unit, integration (Testcontainers) and contract tests
       - name: Build and push one image
         if: github.event_name == 'push'
         run: |
@@ -355,7 +357,7 @@ jobs:
     <details class="task" id="task-new-service"><summary><span class="tk">How to</span><h3>Add a new service so it ships alone from day one</h3></summary>
       <ol>
         <li>Write its one-page canvas first (<code>SERVICE.md</code>): what it owns, its API, its events, its owner ({{link:big-picture#how-to|module 01}}).</li>
-        <li>Copy the shape of an existing service folder: API project, test project, Dockerfile, <code>VERSION</code> starting at <code>0.1.0</code>.</li>
+        <li>Copy the shape of an existing service folder: <code>src/</code>, <code>tests/</code>, <code>migrations/</code>, the <code>Makefile</code>, the Dockerfile, <code>VERSION</code> starting at <code>0.1.0</code>.</li>
         <li>Give it a database and a login in the PostgreSQL init script, and a client of its own in the Keycloak realm file.</li>
         <li>Add it to the Compose file with its health check, so <code>docker compose up</code> starts it too.</li>
         <li>Add its pipeline file with a path filter on its folder, and a line in <code>CODEOWNERS</code>.</li>
@@ -380,19 +382,20 @@ docker compose -f deploy/compose/compose.yaml stop jobs   # then run jobs from y
 
     <details class="task" id="task-testcontainers"><summary><span class="tk">How to</span><h3>Test a service against a real database</h3></summary>
       <ol>
-        <li>In the test project, start a throwaway PostgreSQL container with <b>Testcontainers</b>: the same major version as production.</li>
-        <li>Start the service in memory (<code>WebApplicationFactory</code>) with its connection string pointing at that container, and apply its migrations.</li>
+        <li>In the tests, start a throwaway PostgreSQL container with <b>Testcontainers</b> (it has libraries for most languages): the same major version as production.</li>
+        <li>Start the service inside the test (most web frameworks offer a test host for this) with its database setting pointing at that container, and apply its migrations.</li>
         <li>Call the API as a client would; check the response, the rows, and the event in the outbox.</li>
-        <li>Start one container per test class, not per test, and clean the data between tests: seconds instead of minutes.</li>
+        <li>Start one container per test file, not per test, and clean the data between tests: seconds instead of minutes.</li>
       </ol>
-      <pre class="code" data-lang="cs" data-file="services/jobs/DeskOps.Jobs.Tests (excerpt)">// A real PostgreSQL in a throwaway container: the same major version as production
-var db = new PostgreSqlBuilder("postgres:17").Build();
-await db.StartAsync();
+      <pre class="code" data-lang="yaml" data-file="services/jobs/tests: what one integration test does (outline, any language)"># once per test file
+start:    postgres:17 in a throwaway container   # Testcontainers; same major version as production
+migrate:  apply jobs's migrations to it
+start:    jobs inside the test, its database setting pointing at that container
 
-// jobs, started in memory, pointed at that database
-var app = new WebApplicationFactory&lt;Program&gt;().WithWebHostBuilder(b =&gt;
-    b.UseSetting("ConnectionStrings:Jobs", db.GetConnectionString()));
-var api = app.CreateClient();</pre>
+# each test
+call:     POST /jobs with a test token and an Idempotency-Key
+expect:   "202 Accepted", one row in jobs, one row in the outbox
+clean:    empty the tables</pre>
       <div class="res"><b>Result:</b> a test that fails when the real database would, run on every build, with nothing installed but Docker.</div>
       <div class="note">RabbitMQ works the same way (its own Testcontainers module). The pipeline's runner needs Docker for these tests.</div>
     </details>
@@ -434,16 +437,15 @@ docker push --all-tags registry.deskops.test/deskops/jobs</pre>
     <details class="task" id="task-migrations"><summary><span class="tk">How it works</span><h3>Run database migrations before the new version starts</h3></summary>
       <ol>
         <li>Each service migrates only its own database, with its own migrations ({{link:data#per-service|module 05}}).</li>
-        <li>Pack the migrations into the image as a bundle (Entity Framework Core can build one executable, <code>efbundle</code>).</li>
-        <li>At deploy, run that bundle once, as a short-lived container, and start the new version only when it succeeded.</li>
-        <li>On k3s, the same bundle runs as a Kubernetes Job before the Deployment changes.</li>
+        <li>Pack the migrations into the image together with a migration tool that applies them with one command: for example <b>dbmate</b>, a small tool for plain SQL files that works with any language, or your web framework's own migration tool (check its license).</li>
+        <li>At deploy, run that command once, as a short-lived container, and start the new version only when it succeeded.</li>
+        <li>On k3s, the same command runs as a Kubernetes Job before the Deployment changes.</li>
         <li>Write every migration so the previous version still works (expand, then contract; see <a href="#pipeline">above</a>).</li>
       </ol>
       <pre class="code" data-lang="yaml" data-file="deploy/compose/compose.yaml (excerpt)">  jobs-migrate:
     image: registry.deskops.test/deskops/jobs:1.5.0
-    entrypoint: ["./efbundle"]               # the migration bundle inside the same image
-    env_file: ./env/production/jobs.env      # the same connection string as the service
-                                             # (or pass it explicitly: efbundle --connection "...")
+    command: ["migrate"]                     # the image's one-shot migration command
+    env_file: ./env/production/jobs.env      # the same database settings as the service
     networks: [data]
     restart: "no"                            # runs once, then exits
 
@@ -509,7 +511,7 @@ kubectl rollout undo deployment/jobs -n deskops</pre>
         <li>Separate teams need separate permissions (another department, an outside supplier)</li>
         <li>Services use different languages and build tools</li>
         <li>A service is released to other customers on its own schedule</li>
-        <li>You accept the cost: shared code becomes versioned packages (Forgejo has a NuGet feed), and contracts need a repository of their own</li>
+        <li>You accept the cost: shared code becomes versioned packages (Forgejo can host package feeds for most languages), and contracts need a repository of their own</li>
       </ul></div>
     </div>
     <p class="rule-of-thumb"><b>Rule of thumb:</b> start with one repository and path filters. Move a service out when a team needs its own permissions or its own release rhythm, not before.</p>

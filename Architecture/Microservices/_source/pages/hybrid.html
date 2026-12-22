@@ -57,7 +57,7 @@
       <li><b>The PC side.</b> Each of the 2,000 PCs gets three kinds of software. The <b>DeskOps Agent</b> is a Windows service: it runs whether anyone is signed in or not, with the rights to install software. The <b>DeskOps Tray</b> runs in the signed-in user's session and talks to the agent through a <b>named pipe</b>. Contoso's <b>business apps</b> do people's work. A <b>local store</b> lets the agent work offline. {{link:desktop-agent}} opens each one up.</li>
       <li><b>Outbound only.</b> The agent opens <b>one connection out</b>, over HTTPS on port 443, through whatever sits in the way: a home router doing NAT, an office firewall, a web proxy. Nothing on the PC listens on the network, so there is no port to attack and no firewall to open on 2,000 machines.</li>
       <li><b>One front door.</b> The connection arrives at Traefik on <code>agents.deskops.test</code>, which passes it to <code>agent-gateway</code>. It is the same front door as everything else ({{link:self-host#network|module 07}}).</li>
-      <li><b>The connection holder.</b> <code>agent-gateway</code> keeps all 2,000 connections open (SignalR over WebSocket). It has no business data of its own: it only knows, in <b>Valkey</b>, which PC is connected to which gateway instance, so it can reach any PC in a fraction of a second.</li>
+      <li><b>The connection holder.</b> <code>agent-gateway</code> keeps all 2,000 connections open (one WebSocket each, carrying small JSON messages). It has no business data of its own: it only knows, in <b>Valkey</b>, which PC is connected to which gateway instance, so it can reach any PC in a fraction of a second.</li>
       <li><b>The services do the work.</b> Behind the gateway, the services from {{link:big-picture#deskops|module 01}} own the business: <code>devices</code> (enrollment, inventory), <code>jobs</code> (commands), <code>software</code> (packages, rings), <code>policies</code> (desired state), <code>telemetry</code>, <code>notifications</code>. Reports from agents reach them as events through RabbitMQ.</li>
       <li><b>One control panel.</b> IT staff use the <b>DeskOps Console</b> in a browser. It talks only to <code>console-bff</code>, which holds their session, calls the services for them, and pushes live updates back ("37 of 40 PCs done").</li>
       <li><b>People on the PC.</b> The tray app and the business apps act for the <b>person</b>, not the machine: they sign in at Keycloak and call APIs with a <b>user token</b>. On a domain PC that sign-in can be silent: single sign-on ({{link:sso-flows}}).</li>
@@ -127,7 +127,7 @@
     </svg>
     <ol class="steps">
       <li><b>Connect out.</b> Each PC opens one WebSocket to <code>agents.deskops.test</code>. Traefik spreads new connections over the gateway instances; a connection then stays on its instance until it drops. PC 1 and PC 2 landed on instance 1, PC 3 on instance 2.</li>
-      <li><b>Valkey knows.</b> Each instance writes which PCs it holds and when it last heard from them (their <b>presence</b>), so the console can show "online" at once. Valkey also carries messages between the instances: the <b>backplane</b>.</li>
+      <li><b>Valkey knows.</b> Each instance writes which PCs it holds and when it last heard from them (their <b>presence</b>), so the console can show "online" at once. Valkey also carries messages between the instances (its publish/subscribe channels): the <b>backplane</b>.</li>
       <li><b>Store first, then announce.</b> <code>jobs</code> writes the job for PC 1 to its own database <i>before</i> anything else, so it cannot be lost. Then it publishes <code>jobs.job-requested.v1</code> (through the outbox, {{link:data#outbox|module 05}}).</li>
       <li><b>Any instance takes it.</b> The gateway instances share one queue, so exactly one of them takes each message. Here it is instance 2, which does not hold PC 1.</li>
       <li><b>The backplane delivers.</b> Instance 2 sends "to PC 1" through the Valkey backplane; instance 1, which holds PC 1's connection, sends it down. The agent acknowledges: the job is <b>delivered</b>.</li>
@@ -138,11 +138,11 @@
   <p>Keeping 2,000 connections healthy is its own craft. These are the rules DeskOps follows:</p>
   <div class="tw"><table class="data">
     <tr><th>Concern</th><th>What DeskOps does</th></tr>
-    <tr><td>Firewalls, NAT, proxies</td><td>Outbound HTTPS on 443 only. If a proxy blocks WebSockets, SignalR falls back to long polling by itself: slower, but it works.</td></tr>
+    <tr><td>Firewalls, NAT, proxies</td><td>Outbound HTTPS on 443 only. If a proxy blocks WebSockets, the agent falls back to long polling (<code>/poll</code>) by itself: slower, but it works.</td></tr>
     <tr><td>Knowing a PC is alive</td><td>A heartbeat every 60 seconds. Three missed heartbeats mark the PC offline (<code>devices.device-went-offline.v1</code>).</td></tr>
     <tr><td>Idle connections being cut</td><td>Proxies and load balancers close quiet connections. The heartbeat keeps it busy; every idle timeout on the way must be longer than 60 seconds.</td></tr>
     <tr><td>Reconnecting</td><td>Wait, then try again with growing waits (backoff) plus a random extra (jitter). See the picture below.</td></tr>
-    <tr><td>More than one instance</td><td>A Valkey backplane, and sticky sessions in Traefik: SignalR needs every request of one connection to reach the same instance, unless clients use WebSockets only.</td></tr>
+    <tr><td>More than one instance</td><td>Valkey records which instance holds which PC, and its publish/subscribe channels carry a message to that instance (the backplane above). Sticky sessions in Traefik are needed only for the long-polling fallback, so one PC's polls keep reaching the same instance.</td></tr>
     <tr><td>Token expiry</td><td>The device token lasts 10 minutes; the agent gets a new one before it expires and the gateway checks it again ({{link:sso-flows#agent-identity|module 12}}).</td></tr>
   </table></div>
   <p>Why the jitter matters: when the servers restart, every agent notices within a minute. Without jitter they all retry at the same moments, and each wave knocks the server over again.</p>
@@ -606,7 +606,7 @@
         <li>You want the simplest possible server: plain HTTP requests</li>
       </ul></div>
     </div>
-    <p class="rule-of-thumb"><b>Rule of thumb:</b> a persistent connection for the live channel, plus a slow poll as a safety net. SignalR already falls back to long polling when it must.</p>
+    <p class="rule-of-thumb"><b>Rule of thumb:</b> a persistent connection for the live channel, plus a slow poll as a safety net. The agent's own long-polling fallback already covers proxies that block WebSockets.</p>
   </div><!--/choice2-->
 
   <div class="choice2" id="dec-state">
@@ -649,7 +649,7 @@
 <section id="scale" class="deep">
   <details>
   <summary><div class="tnum">Capacity</div><h2>How many PCs can one gateway hold?</h2></summary>
-  <p>An open WebSocket costs memory, not CPU, while it is quiet. One ASP.NET Core instance commonly holds thousands to tens of thousands of quiet connections, so DeskOps's 2,000 fit easily in one. The limits you meet first are rarely the code:</p>
+  <p>An open WebSocket costs memory, not CPU, while it is quiet. One instance of a typical web server, in most languages, holds thousands to tens of thousands of quiet connections, so DeskOps's 2,000 fit easily in one. The limits you meet first are rarely the code:</p>
   <ul>
     <li><b>Idle timeouts</b> on proxies and load balancers that cut quiet connections (keep the heartbeat shorter).</li>
     <li><b>Reconnect storms</b> after a restart: the real peak load (jitter, above).</li>
@@ -664,7 +664,7 @@
   <summary><div class="tnum">Other channels</div><h2>Why not MQTT, gRPC streaming, or plain polling?</h2></summary>
   <table class="data">
     <tr><th>Channel</th><th>Good at</th><th>Why DeskOps did not choose it</th></tr>
-    <tr><td>SignalR (WebSocket, falls back to long polling)</td><td>Works through proxies, has a .NET client and server, groups and a backplane built in</td><td>(chosen)</td></tr>
+    <tr><td>WebSocket with a small JSON protocol (long polling as the fallback)</td><td>Works through most proxies on port 443; clients and servers exist for every language; the messages are plain JSON you define (<code>type</code>, <code>id</code>, <code>body</code>)</td><td>(chosen)</td></tr>
     <tr><td>MQTT (with a broker such as Mosquitto or EMQX)</td><td>Huge fleets of small devices, tiny messages, offline sessions</td><td>Another broker to run, and corporate proxies often block its port; fine over WebSocket too</td></tr>
     <tr><td>gRPC streaming</td><td>Fast, typed, two-way streams between services</td><td>Needs HTTP/2 end to end; many corporate proxies break it</td></tr>
     <tr><td>Plain polling</td><td>The simplest server; nothing to hold open</td><td>Commands wait minutes, and 2,000 PCs polling often costs more than holding connections</td></tr>

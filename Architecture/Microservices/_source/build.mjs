@@ -1,5 +1,5 @@
 // Builds the course from _source into self-contained pages.
-// (The same generator as Apps/Desktop/_source/build.mjs; here the start page's extra facts come from course.json "hubSpec".)
+// (Self-contained: nothing outside this course folder is needed. The start page's extra facts come from course.json "hubSpec".)
 //
 //   node "_source/build.mjs"        (run from anywhere)
 //

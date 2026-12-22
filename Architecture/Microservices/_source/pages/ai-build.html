@@ -24,12 +24,12 @@
       </g>
       <g data-on="3 4 5 6">
         <g class="d-calc"><rect x="394" y="92" width="154" height="46"/></g><text class="t" x="471" y="112" text-anchor="middle">jobs</text><text class="s" x="471" y="128" text-anchor="middle">phase 2: commands</text>
-        <g class="d-in"><rect x="12" y="208" width="176" height="46"/></g><text class="t" x="100" y="228" text-anchor="middle">DeskOps Tray</text><text class="s" x="100" y="244" text-anchor="middle">phase 2: WPF, named pipe</text>
+        <g class="d-in"><rect x="12" y="208" width="176" height="46"/></g><text class="t" x="100" y="228" text-anchor="middle">DeskOps Tray</text><text class="s" x="100" y="244" text-anchor="middle">phase 2: named pipe</text>
       </g>
       <g data-on="4 5 6">
         <g class="d-calc"><rect x="232" y="150" width="154" height="46"/></g><text class="t" x="309" y="170" text-anchor="middle">software</text><text class="s" x="309" y="186" text-anchor="middle">phase 3: packages, rings</text>
         <g class="d-calc"><rect x="394" y="150" width="154" height="46"/></g><text class="t" x="471" y="170" text-anchor="middle">policies</text><text class="s" x="471" y="186" text-anchor="middle">phase 3: desired state</text>
-        <g class="d-in"><rect x="12" y="266" width="176" height="46"/></g><text class="t" x="100" y="286" text-anchor="middle">MSI + self-update</text><text class="s" x="100" y="302" text-anchor="middle">phase 3: WiX installer</text>
+        <g class="d-in"><rect x="12" y="266" width="176" height="46"/></g><text class="t" x="100" y="286" text-anchor="middle">MSI + self-update</text><text class="s" x="100" y="302" text-anchor="middle">phase 3: signed installer</text>
       </g>
       <g data-on="5 6">
         <g class="d-calc"><rect x="232" y="208" width="154" height="46"/></g><text class="t" x="309" y="228" text-anchor="middle">telemetry</text><text class="s" x="309" y="244" text-anchor="middle">phase 4: health, alerts</text>
@@ -60,7 +60,7 @@
     <div class="rule do"><span class="k">Do</span>One phase at a time. Each one runs end to end before the next starts.</div>
     <div class="rule never"><span class="k">Never</span>Never accept "all tests pass" without the output. No output, no pass.</div>
     <div class="rule tip"><span class="k">Tip</span>Ask for the plan first. Correcting a plan costs a minute; correcting a phase of code costs a day.</div>
-    <div class="rule watch"><span class="k">Watch out</span>Assistants add packages freely. Check every new one's license: some popular .NET libraries became commercial.</div>
+    <div class="rule watch"><span class="k">Watch out</span>Assistants add packages freely. Check every new one's license: some popular libraries became commercial.</div>
     <div class="rule do"><span class="k">Do</span>Read the diff where security lives: token checks, the named pipe, package verification, secrets.</div>
     <div class="rule never"><span class="k">Never</span>Never let the assistant weaken a check to make it pass: no deleted tests, no skipped checks, no disabled warnings.</div>
   </div>
@@ -69,12 +69,12 @@
 <section id="brief">
   <div class="tnum">The brief</div>
   <h2>What is in the brief, and the loop you run with it</h2>
-  <p>The file is {{root:AI-BUILD-BRIEF.md|AI-BUILD-BRIEF.md}}, next to this course. Copy it to the root of a new, empty repository, change its stack table if you want a different one, and start your assistant there. Every section answers a question the assistant would otherwise guess at:</p>
+  <p>The file is {{root:AI-BUILD-BRIEF.md|AI-BUILD-BRIEF.md}}, next to this course. Copy it to the root of a new, empty repository, write your two languages at the top of its section 2 (one for the services, one for the PC side; they may be the same), change its stack table if you want a different one, and start your assistant there. Every section answers a question the assistant would otherwise guess at:</p>
   <div class="tw"><table class="data">
     <tr><th>Section</th><th>Answers</th><th>From module</th></tr>
     <tr><td>0. Rules for the assistant</td><td>How to work: one phase, proof, what to ask first, no secrets, small commits</td><td>this one</td></tr>
     <tr><td>1. What we are building</td><td>DeskOps's parts, and which service owns which data</td><td>{{link:big-picture|01}}, {{link:boundaries|03}}</td></tr>
-    <tr><td>2. The stack</td><td>Every technology choice, in one table you can change</td><td>{{link:self-host|07}} and the decisions in every module</td></tr>
+    <tr><td>2. The stack</td><td>Your two languages, every technology choice in one table you can change, and the library list the assistant proposes in phase 0</td><td>{{link:self-host|07}} and the decisions in every module</td></tr>
     <tr><td>3. Repository layout</td><td>Where every file goes</td><td>{{link:delivery|08}}</td></tr>
     <tr><td>4. Conventions</td><td>Hostnames, health, tokens, events, outbox, ids, logs, the agent's allow-list</td><td>{{link:communication|04}}, {{link:data|05}}, {{link:reliability|06}}, {{link:sso-flows|12}}</td></tr>
     <tr><td>5. The phases</td><td>What to build in each phase, and the checks that prove it</td><td>{{link:hybrid|09}}, {{link:desktop-agent|10}}</td></tr>
@@ -116,7 +116,8 @@
   <p>The prompt that starts phase 0, from the brief:</p>
   <pre class="code" data-lang="sh">You are building DeskOps, described in AI-BUILD-BRIEF.md at the root of this repository.
 Read the whole brief before you write anything.
-Then build Phase 0 only, following section 0's rules.
+If LANGUAGE or DESKTOP LANGUAGE at the top of section 2 is empty, ask me first.
+Then build Phase 0 only, following section 0's rules, starting with the library list.
 Ask me before anything section 0 says to ask about.
 At the end, run every Phase 0 check, show me the real output, write the phase report
 (section 7), and stop.</pre>
@@ -127,8 +128,8 @@ At the end, run every Phase 0 check, show me the real output, write the phase re
   <h2>Five phases, each one a running system</h2>
   <div class="tw"><table class="data">
     <tr><th>Phase</th><th>Builds</th><th>Proved by (in short)</th><th>You need</th></tr>
-    <tr><td>0 · Platform</td><td>Repository, <code>building-blocks</code>, Compose with Traefik, Keycloak, PostgreSQL, RabbitMQ, Valkey, the Grafana stack; empty services</td><td>Zero warnings; all containers healthy; a trace in Grafana</td><td>A PC with Docker and the .NET 10 SDK</td></tr>
-    <tr><td>1 · Enroll and see</td><td><code>devices</code>, <code>agent-gateway</code>, <code>console-bff</code>, the console, the agent, <code>agent-sim</code></td><td>A real PC appears in 10 s and goes offline in 3 min, live; 500 simulated PCs; role checks</td><td>The same PC (the agent runs with <code>dotnet run</code>)</td></tr>
+    <tr><td>0 · Platform</td><td>Repository, <code>building-blocks</code>, Compose with Traefik, Keycloak, PostgreSQL, RabbitMQ, Valkey, the Grafana stack; empty services</td><td>Your OK on the library list; zero warnings; all containers healthy; a trace in Grafana</td><td>A Windows PC with Docker, make, and the tools for your chosen languages</td></tr>
+    <tr><td>1 · Enroll and see</td><td><code>devices</code>, <code>agent-gateway</code>, <code>console-bff</code>, the console, the agent, <code>agent-sim</code></td><td>A real PC appears in 10 s and goes offline in 3 min, live; 500 simulated PCs; role checks</td><td>The same PC (the agent runs from the command line: <code>make run</code>)</td></tr>
     <tr><td>2 · Jobs</td><td><code>jobs</code>, job delivery and results, the tray app</td><td>Offline PCs catch up; duplicates run once; no event lost with the broker down</td><td>The same</td></tr>
     <tr><td>3 · Software and policies</td><td><code>software</code> (rollouts in rings), <code>policies</code>, the MSI, self-update</td><td>Silent install enrolls; a failing ring pauses; a tampered package is refused; rollback works</td><td>A clean Windows VM, a code-signing certificate (a test one is fine)</td></tr>
     <tr><td>4 · Production</td><td>CI, registry, backups, dashboards and alerts, <code>telemetry</code>, <code>notifications</code>, <code>audit</code>, k3s</td><td>Agreed with you first</td><td>Your servers (VMs) and their network</td></tr>
@@ -142,8 +143,8 @@ At the end, run every Phase 0 check, show me the real output, write the phase re
   <p>An assistant's summary always sounds finished. These are the things to check yourself after every phase. Ticks are saved in this browser.</p>
   <ul class="checklist" id="cl-phase-review">
     <li>Every check of the phase is in the report with its <b>real output</b>, and you ran at least one of them yourself.</li>
-    <li><code>dotnet build</code> shows 0 warnings, and the number of tests went up, not down.</li>
-    <li>No test was deleted, skipped (<code>Skip =</code>), or weakened since the last phase (search the diff).</li>
+    <li><code>make build</code> shows 0 warnings, <code>make lint</code> is clean, and the number of tests went up, not down.</li>
+    <li>No test was deleted, skipped, or weakened since the last phase (search the diff for "skip" and for removed tests).</li>
     <li>No new package, tool or image you did not approve; every new one's license is checked; no <code>latest</code> image tags.</li>
     <li>No secret in the diff: no passwords, keys or connection strings outside <code>.env.example</code> placeholders.</li>
     <li>Every service still validates tokens itself (issuer, audience, lifetime, signature), and no service reads another's database.</li>
@@ -162,11 +163,11 @@ At the end, run every Phase 0 check, show me the real output, write the phase re
     <details class="task" id="task-repo"><summary><span class="tk">How to</span><h3>Set up the repository and hand over the brief</h3></summary>
       <ol>
         <li>Create an empty Git repository (on your own Forgejo or Gitea server, or on GitHub) and clone it.</li>
-        <li>Copy {{root:AI-BUILD-BRIEF.md|AI-BUILD-BRIEF.md}} to its root. Read section 2 and change anything you want different now: the language, the identity provider, the broker.</li>
+        <li>Copy {{root:AI-BUILD-BRIEF.md|AI-BUILD-BRIEF.md}} to its root. Write your two languages at the top of section 2, and change anything else you want different now: the identity provider, the broker.</li>
         <li>Commit it: <code>docs: add the build brief</code>.</li>
         <li>Start your assistant in that folder and paste the prompt from the brief's section 9.</li>
       </ol>
-      <div class="res"><b>Result:</b> the assistant answers with a plan for phase 0 (or starts phase 0, then stops at the end with its report).</div>
+      <div class="res"><b>Result:</b> the assistant answers with its library list for phase 0, each library with its license, and waits for your OK before it writes code.</div>
     </details>
 
     <details class="task" id="task-phase0"><summary><span class="tk">How to</span><h3>Run phase 0 and read its report</h3></summary>
@@ -202,7 +203,7 @@ At the end, run every Phase 0 check, show me the real output, write the phase re
     <details class="task" id="task-local-model"><summary><span class="tk">How to</span><h3>Decide where the assistant runs</h3></summary>
       <ol>
         <li>The default is a cloud assistant (Claude Code, or GitHub Copilot in agent mode): this is a large, many-file project.</li>
-        <li>A local model with Ollama keeps the code on your PC, but needs a graphics card that holds the whole model, or every step takes minutes. The Desktop course explains the setup: {{root:../../Apps/Desktop/Part 4 - AI on top of everything/17 - Work with an AI assistant/index.html|module 17, Work with an AI assistant}}.</li>
+        <li>A local model with Ollama keeps the code on your PC, but needs a graphics card that holds the whole model, or every step takes minutes.</li>
         <li>Either way, the brief, the phases and the checks are the same.</li>
       </ol>
       <div class="res"><b>Result:</b> the choice changes speed and privacy, not the process.</div>
@@ -229,13 +230,13 @@ At the end, run every Phase 0 check, show me the real output, write the phase re
   <p>The brief's section 2 is the only place a technology is chosen. Change a row there and the rest still holds, because the rest is design, not technology:</p>
   <div class="tw"><table class="data">
     <tr><th>If you want</th><th>Change section 2 to</th><th>What stays exactly the same</th></tr>
-    <tr><td>Services in another language</td><td>Node.js (NestJS), Java (Spring Boot) or Go; keep one language unless a service has a reason</td><td>Boundaries, one database per service, outbox and inbox, versioned events, token checks in every service</td></tr>
+    <tr><td>Another language later</td><td>Change the LANGUAGE line at the top and redo the library list. Keep one language for all services unless one has a strong reason (for example, machine learning in Python)</td><td>Boundaries, one database per service, outbox and inbox, versioned events, token checks in every service</td></tr>
     <tr><td>A smaller start</td><td>One <code>deskops-server</code> program with modules for devices, jobs, software and policies, plus <code>agent-gateway</code> on its own (its load is different)</td><td>The module walls, a schema per module, events between modules, the phases ({{link:big-picture#decide|module 01's decision}})</td></tr>
     <tr><td>Another identity provider</td><td>Authentik instead of Keycloak</td><td>OpenID Connect, the BFF, PKCE for desktop apps, device tokens from <code>devices</code> ({{link:identity}})</td></tr>
     <tr><td>Another broker</td><td>Kafka (or NATS) instead of RabbitMQ</td><td>Events with versions, idempotent handlers, the outbox ({{link:communication}})</td></tr>
     <tr><td>Kubernetes from the start</td><td>k3s manifests in phase 0 instead of Compose</td><td>Health checks, configuration from the environment, one image per service ({{link:self-host}})</td></tr>
   </table></div>
-  <div class="callout warn"><span class="lbl">Licenses move</span><p>Before you name a library in section 2, check its license today. Some well-known .NET libraries (MassTransit from v9, Duende's BFF and IdentityServer) need paid licenses for commercial use, and Redis, Vault and MinIO changed theirs. The brief already avoids them; keep it that way unless you decide to pay.</p></div>
+  <div class="callout warn"><span class="lbl">Licenses move</span><p>Before you approve a library, check its license today. Some well-known messaging and identity libraries moved to paid licenses for commercial use, and Redis, Vault, MinIO and Liquibase changed theirs. The brief asks the assistant to show every library's license in phase 0 and avoids the changed ones; keep it that way unless you decide to pay.</p></div>
   </details>
 </section>
 
@@ -243,6 +244,6 @@ At the end, run every Phase 0 check, show me the real output, write the phase re
   <details>
   <summary><div class="tnum">Files for assistants</div><h2>AGENTS.md: the rules every assistant reads</h2></summary>
   <p>In phase 0 the assistant copies the brief's section 0 into <code>AGENTS.md</code> at the root, with a <code>CLAUDE.md</code> that includes it. Most coding assistants read that file at the start of every session, so the rules survive after the brief's phases are done: one change at a time, proof before "done", ask before adding packages, no secrets, small commits.</p>
-  <p>This Learning Center uses the same idea: the Desktop course's {{root:../../Apps/Desktop/AGENTS.md|AGENTS.md}} and its skills tell any assistant how to verify, fix and improve that course with proof. Grow DeskOps's <code>AGENTS.md</code> the same way: when you correct the assistant twice for the same thing, add a line.</p>
+  <p>This course uses the same idea: its own {{root:AGENTS.md|AGENTS.md}} tells any assistant how to build, check and improve these pages with proof. Grow DeskOps's <code>AGENTS.md</code> the same way: when you correct the assistant twice for the same thing, add a line.</p>
   </details>
 </section>

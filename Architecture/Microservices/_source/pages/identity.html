@@ -436,25 +436,22 @@
 
     <details class="task" id="task-validate"><summary><span class="tk">How it works</span><h3>Check tokens in a service</h3></summary>
       <ol>
-        <li>Each service trusts two issuers: Keycloak (people) and <code>devices</code> (PCs). Give each its own authentication scheme.</li>
+        <li>Each service trusts two issuers: Keycloak (people) and <code>devices</code> (PCs). Configure your language's JWT library with both.</li>
         <li>The library downloads each issuer's public keys from its JWKS address, caches them, and checks signature, issuer, audience and expiry on every request.</li>
         <li>Roles, scopes and device groups are then checked by authorization policies and by the service's own queries.</li>
       </ol>
-      <pre class="code" data-lang="cs" data-file="services/jobs/Program.cs (part)">builder.Services.AddAuthentication()
-    .AddJwtBearer("people", o =&gt;
-    {
-        o.Authority = "https://id.deskops.test/realms/deskops"; // issuer; its JWKS gives the keys
-        o.Audience = "jobs";                                     // this service's own name
-        o.MapInboundClaims = false;                              // keep claim names as Keycloak wrote them
-    })
-    .AddJwtBearer("devices", o =&gt;
-    {
-        o.Authority = builder.Configuration["DeviceTokens:Issuer"]; // the devices service's issuer address
-        o.Audience = "jobs";
-        o.MapInboundClaims = false;
-    });</pre>
-      <div class="res"><b>Result:</b> a request without a valid token never reaches the controller (401). Business rules only ever see checked identities.</div>
-      <div class="note">Code is C# on .NET; every mainstream language has a JWT library that does the same four checks. Configure it, never write your own.</div>
+      <pre class="code" data-lang="yaml" data-file="services/jobs: its token settings (the same in any JWT library)">trusted-issuers:
+  people:                                   # users, from Keycloak
+    issuer: https://id.deskops.test/realms/deskops
+    jwks:   https://id.deskops.test/realms/deskops/protocol/openid-connect/certs
+  devices:                                  # PCs, from the devices service
+    issuer: (the devices service's issuer address, from configuration)
+    jwks:   https://agents.deskops.test/.well-known/jwks.json
+audience: jobs                              # this service's own name
+check:    [signature, issuer, audience, expiry]   # on every request
+claims:   keep the names as the issuer wrote them  # roles, device_groups</pre>
+      <div class="res"><b>Result:</b> a request without a valid token never reaches the endpoint's code (401). Business rules only ever see checked identities.</div>
+      <div class="note">Every mainstream language has a JWT library that does these four checks. Configure it, never write your own.</div>
     </details>
 
     <details class="task" id="task-mfa"><summary><span class="tk">How to</span><h3>Turn on a second factor where it matters</h3></summary>

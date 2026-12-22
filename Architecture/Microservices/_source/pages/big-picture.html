@@ -385,7 +385,7 @@ on-call: server team rota</pre>
       <li data-bin="b">You are not sure yet where the boundaries in the business are.<div class="why">Wrong boundaries are expensive to move between services and cheap to move inside one program. Find them in a modular monolith first.</div></li>
       <li data-bin="a">The agent side must keep running while the rest of the system is being updated.<div class="why">Different uptime needs: deploying one part must not interrupt another. Separate services make that possible.</div></li>
       <li data-bin="b">The team has no pipelines, no central logs and no monitoring yet.<div class="why">Microservices without a platform are a distributed mess. Build the platform first, or stay with one program.</div></li>
-      <li data-bin="a">One part needs Python for machine learning; everything else is C#.<div class="why">A different runtime is a fair reason to run that part as its own service, behind an API.</div></li>
+      <li data-bin="a">One part needs Python for machine learning; everything else is in the team's main language.<div class="why">A different runtime is a fair reason to run that part as its own service, behind an API.</div></li>
     </ol>
   </div>
 </section>
